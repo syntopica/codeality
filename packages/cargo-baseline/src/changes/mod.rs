@@ -1,4 +1,5 @@
 mod announce_upgrade;
+mod create_temporary;
 mod format_upgrade_notice;
 mod parse_changelog;
 mod parse_version;
