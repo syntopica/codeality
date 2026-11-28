@@ -28,7 +28,7 @@ it from there.
 ```bash
 codeality-test affected [--base <ref>] [--plan] [-- <vitest args>]
 codeality-test check [--json]
-codeality-test measure [--json] [--node-candidates] [--top <n>] [-- <vitest args>]
+codeality-test measure [--json] [--node-candidates] [--coverage-overhead] [--top <n>] [-- <vitest args>]
 ```
 
 `--project <dir>` before the command runs against another directory.
@@ -95,6 +95,7 @@ which project and environment, and reads `package.json` with `lefthook.yml` or
 | ---------------------------- | --------------------------------------------------------------------------- |
 | `dom-environment-candidates` | files under jsdom/happy-dom whose source names no DOM API: guesses for node |
 | `hook-runs-full-gate`        | a hook reaches the static gate and the whole suite                          |
+| `hook-runs-coverage`         | a hook reaches a vitest script that collects coverage on every run          |
 
 `measure` runs the suite once, with vitest's JSON reporter beside the default
 one, sampling the resident memory of vitest and every worker once a second:
@@ -103,15 +104,18 @@ one, sampling the resident memory of vitest and every worker once a second:
 | ------------------------ | ------------------------------------------------------------------------- |
 | `environment-dominates`  | environment setup is over 40% of the work and outweighs the tests         |
 | `dom-environment-unused` | with `--node-candidates`: candidates that pass under `--environment node` |
+| `obsolete-snapshots`     | the summary reports snapshots no test asserts any more                    |
 
-| observation        | meaning                                                                      |
-| ------------------ | ---------------------------------------------------------------------------- |
-| `suite-run`        | vitest's exit code and the run's wall time                                   |
-| `host-load`        | the 1-minute load before and after the run, and the CPU count                |
-| `phase-shares`     | each phase's share of summed worker time, from vitest's `Duration` line      |
-| `slowest-files`    | the `--top` slowest files (default 10)                                       |
-| `memory-use`       | peak and mean RSS of the run                                                 |
-| `worker-processes` | the most processes seen under vitest in one sample: a floor on the real peak |
+| observation         | meaning                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| `suite-run`         | vitest's exit code and the run's wall time                                                   |
+| `host-load`         | the 1-minute load before and after the run, and the CPU count                                |
+| `phase-shares`      | each phase's share of summed worker time, from vitest's `Duration` line                      |
+| `slowest-files`     | the `--top` slowest files (default 10)                                                       |
+| `slowest-tests`     | the `--top` slowest single tests (default 10), from the JSON report                          |
+| `coverage-overhead` | with `--coverage-overhead`: a second run with coverage flipped, and the wall-time difference |
+| `memory-use`        | peak and mean RSS of the run                                                                 |
+| `worker-processes`  | the most processes seen under vitest in one sample: a floor on the real peak                 |
 
 Compare two `measure` runs only when their `host-load` lines are close: on a
 machine shared with other jobs, a slower run can be the neighbours' fault.

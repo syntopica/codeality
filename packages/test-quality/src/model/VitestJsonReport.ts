@@ -5,5 +5,10 @@ export type VitestJsonReport = {
     startTime: number
     endTime: number
     status: string
+    assertionResults?: {
+      fullName: string
+      status: string
+      duration?: number | null
+    }[]
   }[]
 }

@@ -59,6 +59,7 @@ describe('runCli', () => {
     expect(observations.map((o) => o.name)).toEqual([
       'dom-environment-candidates',
       'hook-runs-full-gate',
+      'hook-runs-coverage',
     ])
   })
 

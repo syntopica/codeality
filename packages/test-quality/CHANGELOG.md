@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- `measure` fails on `obsolete-snapshots`: snapshots that no test asserts any
+  more, read from vitest's summary, with the file and name of each.
+- `measure` adds the `slowest-tests` observation, the `--top` slowest single
+  tests from the JSON report.
+- `measure --coverage-overhead` runs the suite a second time with coverage
+  flipped and reports the wall time coverage adds. The rerun writes its report
+  to a scratch directory and turns `thresholds.autoUpdate` off, so it never
+  rewrites the project's config or coverage output.
+- `check` adds the `hook-runs-coverage` observation: a git hook reaches a vitest
+  script that collects coverage on every run.
+
 ## 0.4.1
 
 - `affected` run from a pre-commit hook in a linked git worktree no longer sees
