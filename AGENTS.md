@@ -9,7 +9,7 @@ Read `docs/README.md` inside that installed package first, then read the relevan
 This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
 <!-- END:turborepo-agent-rules -->
 
-<!-- tadu:rule v5 -->
+<!-- tadu:rule v6 -->
 
 ## Continuous TODO, Work Log, and History Coverage
 
@@ -18,6 +18,9 @@ repository keeps one JSON file per task under `todo/` (format 2, `todo/tadu.json
 Use `TODO_HISTORY_INDEX.jsonl`, when present, to avoid parsing unchanged
 conversations more than once.
 
+- For pending-work consultation, use the provided Tadu snapshot or `tadu prime .`
+  once. A review does not authorize executing tasks. Query details only as needed;
+  use `tadu list --open --json --compact --limit 20` for a bounded inventory.
 - Never edit task files by hand. Use `tadu add` (with category, type and
   priority), `tadu set ID key=value`, `tadu claim ID --as agent:<name>` before
   working on a task, and `tadu close --id ID --evidence "<proof>"`
@@ -54,6 +57,11 @@ conversations more than once.
   implement unrelated TODO items unless requested. Immediately report critical
   security, destructive, or data-loss findings. Never put secrets in the
   backlog.
+- Keep formatters and linters off the backlog (`todo/`,
+  `TODO_HISTORY_INDEX.jsonl`): tadu writes its layout itself, so list it in
+  `.prettierignore` and in the excludes of hooks and lint jobs. A commit that
+  changes only the backlog needs `tadu doctor .` and no other check; let hooks
+  and CI skip the rest of the gate for it.
 
 Run `tadu doctor .` after changing the backlog and before committing. If `tadu`
 is not on PATH, install it as https://github.com/syntopica/tadu#install
