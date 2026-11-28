@@ -21,11 +21,58 @@ codeality-py init [--check|--apply|--force]  # scaffold ruff, mypy, deptry,
 codeality-py check [PATH...]                 # run the structural rules
 codeality-py gate                            # run the whole quality chain
 codeality-py baseline create|update|check    # track migration debt
+codeality-py affected [--base REF] [-- ...]  # run only the tests a change reaches
+codeality-py test-audit [--json]             # find what makes the suite costly
 ```
 
 `init` never overwrites: it merges into existing configuration, or reports a
 conflict. `check` never writes. `gate` fails when a required tool is absent
 rather than skipping it.
+
+## Inner loop: `affected`
+
+`codeality-py affected` runs pytest on the test files that import, directly or
+transitively, a Python file changed since `--base` (default `HEAD`: committed
+since, staged, unstaged and untracked). It builds a static import graph with
+`ast`, so there is no state to keep, no first full run and no new dependency.
+`pytest-testmon` was rejected for the opposite reasons: it keeps a
+`.testmondata` database, traces coverage on every run and needs a full run
+first. `--plan` prints the pytest command without running it, and everything
+after `--` goes to pytest. When `addopts` collects coverage, `--no-cov` is
+added, because a subset would fail the coverage threshold.
+
+The whole suite runs when a change can reach every test without an import: a
+`conftest.py`, `pytest.ini`, `tox.ini`, `setup.cfg`, `pyproject.toml`, a
+lockfile, an `.env*` file, or a deleted module. When no test reaches the changed
+files, the command says they are untested and never reports a pass. Every run
+ends by saying the full gate has not run. Git runs without `GIT_DIR`,
+`GIT_WORK_TREE` and `GIT_INDEX_FILE`, so it works inside a hook of a linked
+worktree.
+
+Dynamic imports are followed only for a literal `importlib.import_module("x")`
+or `__import__("x")`. Declare the rest in `codeality-py.toml`:
+
+```toml
+[affected]
+widen = ["fixtures/**"]          # a change here runs the whole suite
+
+[[affected.map]]
+when = "migrations/*.sql"        # a non-Python file...
+to = ["src/app/db"]              # ...counts as a change to these paths
+```
+
+## Suite audit: `test-audit`
+
+Findings exit 1; observations never change the exit code. Both print their
+evidence, and `--json` emits `schemaVersion`, `findings` and `observations`.
+
+| Name                  | Kind        | Reported when                                                               |
+| --------------------- | ----------- | --------------------------------------------------------------------------- |
+| `coverage-in-addopts` | finding     | `addopts` has `--cov*`, so every run pays for tracing.                      |
+| `missing-testpaths`   | finding     | No `testpaths` and a bare run walks 100 or more directories with no test.   |
+| `real-sleep-in-tests` | finding     | A literal `time.sleep(n)` or `asyncio.sleep(n)` of 0.5s or more in a test.  |
+| `xdist-candidate`     | observation | 40 or more test files and no `-n` in `addopts`.                             |
+| `hook-runs-full-gate` | observation | A lefthook, husky or `.githooks` hook runs `pytest` or `codeality-py gate`. |
 
 ## Rules
 

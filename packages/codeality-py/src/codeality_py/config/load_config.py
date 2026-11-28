@@ -15,6 +15,7 @@ from codeality_py.config.environment_test_budget import (
     environment_test_budget,
 )
 from codeality_py.config.limits import Limits
+from codeality_py.config.parse_affected import parse_affected
 from codeality_py.config.parse_overrides import parse_overrides
 from codeality_py.config.parse_roles import parse_roles
 from codeality_py.config.read_config_document import read_config_document
@@ -33,6 +34,7 @@ _TOP_LEVEL_KEYS = {
     "test-budget-seconds",
     "limits",
     "audit",
+    "affected",
     "roles",
     "overrides",
 }
@@ -74,4 +76,5 @@ def load_config(project_root: Path) -> BaselineConfig:
             else int(document.get("test-budget-seconds", 0))
         ),
         test_budget_source=TEST_BUDGET_ENV_VAR if budget_override is not None else CONFIG_FILENAME,
+        affected=parse_affected(document.get("affected", {})),
     )

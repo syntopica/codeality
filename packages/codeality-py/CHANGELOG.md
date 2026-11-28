@@ -6,6 +6,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `affected` command: runs only the pytest files that reach the files changed
+  since a base ref, widens to the whole suite for `conftest.py`, pytest or
+  project configuration, lockfiles, `.env*` files and deleted modules, and ends
+  by saying the full gate has not run. Configure it with `[affected]` in
+  `codeality-py.toml`. Git runs without the hook repository variables.
+- `test-audit` command with the findings `coverage-in-addopts`,
+  `missing-testpaths` and `real-sleep-in-tests`, the observations
+  `xdist-candidate` and `hook-runs-full-gate`, and `--json` output.
+
 ## [0.2.6] - 2026-10-11
 
 ### Changed

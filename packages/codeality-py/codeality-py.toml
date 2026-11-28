@@ -19,6 +19,9 @@ data = [
   "src/codeality_py/engine/rule_registry.py",
   "src/codeality_py/init/managed_asset_files.py",
   "src/codeality_py/commands/project_option.py",
+  "src/codeality_py/affected/hook_git_variables.py",
+  "src/codeality_py/affected/widen_file_names.py",
+  "src/codeality_py/pytest_config/default_norecursedirs.py",
 ]
 entrypoint = ["src/codeality_py/cli.py"]
 

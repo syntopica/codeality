@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from codeality_py.affected.affected_config import AffectedConfig
 from codeality_py.config.limits import Limits
 from codeality_py.config.module_role import ModuleRole
 from codeality_py.config.override import Override
@@ -31,3 +32,5 @@ class BaselineConfig:
     # Where that budget came from: the configuration file, or the environment
     # variable that overrides it for one machine. Reported beside the budget.
     test_budget_source: str = "codeality-py.toml"
+    # Dependencies no import expresses, for the inner-loop ``affected`` run.
+    affected: AffectedConfig = field(default_factory=AffectedConfig)
