@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## 0.4.1
+
+- `affected` run from a pre-commit hook in a linked git worktree no longer sees
+  every file outside the project directory as deleted, which widened every run
+  to the whole suite. git exports `GIT_DIR` to hooks without `GIT_WORK_TREE`;
+  git now runs without them and finds the repository from the project directory.
+
 ## 0.4.0
 
 - `affected` runs the inner loop: the tests that the files changed since
