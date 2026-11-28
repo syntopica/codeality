@@ -84,6 +84,25 @@ def test_does_not_write_under_ci(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert stamp(tmp_path)[PACKAGE] == "0.2.0"
 
 
+def test_never_prints_raw_stamp_text(tmp_path: Path) -> None:
+    (tmp_path / ".baseline-versions.json").write_text(
+        json.dumps({PACKAGE: "0.2.0\x1b]0;pwned\x07"})
+    )
+    notice = upgrade_notice(tmp_path, "0.3.0")
+    assert notice is not None
+    assert "\x1b" not in notice
+    assert "0.2.0 -> 0.3.0" in notice
+
+
+def test_refuses_a_symlinked_stamp(tmp_path: Path) -> None:
+    target = tmp_path / "target.json"
+    target.write_text(json.dumps({PACKAGE: "0.2.0"}))
+    (tmp_path / ".baseline-versions.json").symlink_to(target)
+    upgrade_notice(tmp_path, "0.3.0")
+    assert json.loads(target.read_text()) == {PACKAGE: "0.2.0"}
+    assert (tmp_path / ".baseline-versions.json").is_symlink()
+
+
 def test_downgrade_is_silent(tmp_path: Path) -> None:
     (tmp_path / ".baseline-versions.json").write_text(json.dumps({PACKAGE: "0.3.0"}))
     assert upgrade_notice(tmp_path, "0.2.0") is None

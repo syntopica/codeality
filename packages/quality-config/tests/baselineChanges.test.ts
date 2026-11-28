@@ -1,3 +1,5 @@
+import { lstatSync, readFileSync, renameSync, symlinkSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createUpgradeFixture } from './createUpgradeFixture'
 
@@ -55,6 +57,27 @@ describe('baseline-changes', () => {
       stamp: { '@syntopica/demo': '0.2.0' },
     })
     expect(fixture.run().stdout).toBe('')
+  })
+
+  it('never prints raw stamp text', () => {
+    const fixture = createUpgradeFixture({
+      installed: '0.2.0',
+      stamp: { '@syntopica/demo': '0.1.0\u001b]0;pwned\u0007' },
+    })
+    const { stdout } = fixture.run(['--no-write'])
+    expect(stdout).not.toContain('\u001b')
+    expect(stdout).toContain('0.1.0 -> 0.2.0')
+  })
+
+  it('refuses a symlinked stamp and leaves its target untouched', () => {
+    const fixture = createUpgradeFixture({ installed: '0.2.0', stamp: STAMP })
+    const stamp = join(fixture.root, '.baseline-versions.json')
+    const target = join(fixture.root, 'target.json')
+    renameSync(stamp, target)
+    symlinkSync(target, stamp)
+    fixture.run()
+    expect(readFileSync(target, 'utf8')).toBe(JSON.stringify(STAMP))
+    expect(lstatSync(stamp).isSymbolicLink()).toBe(true)
   })
 
   it('keeps stamp entries written by other ecosystems', () => {

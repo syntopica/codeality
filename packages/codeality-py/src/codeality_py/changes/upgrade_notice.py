@@ -35,4 +35,8 @@ def upgrade_notice(project_root: Path, installed: str) -> str | None:
         section for section in parse_changelog(changelog or "") if old < section.version <= new
     ]
     sections.sort(key=lambda section: section.version, reverse=True)
-    return format_upgrade_notice(PACKAGE, recorded or "", installed, sections, _LINK)
+    # Print the parsed numbers, never the recorded text: a committed stamp is untrusted
+    # input and could carry terminal escape sequences.
+    return format_upgrade_notice(
+        PACKAGE, ".".join(map(str, old)), ".".join(map(str, new)), sections, _LINK
+    )

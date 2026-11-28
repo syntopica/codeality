@@ -42,8 +42,15 @@ pub fn upgrade_notice(
         .filter(|section| old < section.version && section.version <= new)
         .collect();
     sections.sort_by_key(|section| std::cmp::Reverse(section.version));
+    // Print the parsed numbers, never the recorded text: a committed stamp is
+    // untrusted input and could carry terminal escape sequences.
+    let show = |(a, b, c): (u64, u64, u64)| format!("{a}.{b}.{c}");
     Ok(Some(format_upgrade_notice(
-        PACKAGE, &old_text, installed, &sections, LINK,
+        PACKAGE,
+        &show(old),
+        &show(new),
+        &sections,
+        LINK,
     )))
 }
 
@@ -103,6 +110,16 @@ mod tests {
         );
         let text = std::fs::read_to_string(dir.path().join(STAMP_FILE)).unwrap();
         assert!(text.contains("0.2.0"));
+    }
+
+    #[test]
+    fn never_prints_raw_stamp_text() {
+        let dir = project(Some(r#"{"cargo-baseline":"0.2.0\u001b]0;pwned\u0007"}"#));
+        let notice = upgrade_notice(dir.path(), CHANGELOG, "0.3.0", true)
+            .unwrap()
+            .unwrap();
+        assert!(!notice.contains('\u{1b}'));
+        assert!(notice.contains("0.2.0 -> 0.3.0"));
     }
 
     #[test]
