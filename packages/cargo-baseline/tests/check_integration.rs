@@ -6,6 +6,7 @@ use std::process::Command;
 fn check_flags_fixture_project() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/bad-crate");
     let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .env("CI", "1")
         .args(["baseline", "check"])
         .arg(&fixture)
         .output()
@@ -21,6 +22,7 @@ fn check_flags_fixture_project() {
 fn check_reads_cargo_integration_tests_for_sql_only() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/bad-crate");
     let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .env("CI", "1")
         .args(["baseline", "check"])
         .arg(&fixture)
         .output()

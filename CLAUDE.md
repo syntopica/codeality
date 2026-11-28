@@ -99,3 +99,15 @@ its Nitro-3 adapter and the nuxt template's tests die on
 `Could not resolve "h3-next/generic"`. The template imports h3 directly in
 `server/api/greeting.get.ts`, so the dependency is explicit on purpose. Lift the
 rejection only when Nuxt and Nitro adopt h3 v2.
+
+## Release notes reach the person who upgrades
+
+Installed packages carry no release notes of their own, and pnpm 10+ does not
+run dependency lifecycle scripts. Each ecosystem's gate therefore prints them:
+`baseline-changes` (npm, wired into the scaffolded `check:ci`),
+`codeality-py gate` and `cargo baseline check` compare the installed version
+with `.baseline-versions.json` (committed, shared by all three) and print the
+CHANGELOG sections in between, once. Every package ships its `CHANGELOG.md`.
+Anything an upgrader must do goes under a `### Action required` subsection of
+that version's entry: it is printed first. Add one whenever a release removes or
+renames something, adds required config, or needs a migration.

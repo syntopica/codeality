@@ -19,6 +19,9 @@ syn = { version = "3", features = ["full", "visit", "parsing", "printing"] }
 toml = "1"
 walkdir = "2"
 
+[dev-dependencies]
+tempfile = "3"
+
 [lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"

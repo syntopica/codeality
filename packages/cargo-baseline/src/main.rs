@@ -1,4 +1,5 @@
 mod baseline_command;
+mod changes;
 mod cli;
 mod commands;
 mod config;

@@ -10,6 +10,7 @@ use crate::engine::diagnostic::Diagnostic;
 use crate::rules::check_lints_inheritance::check_lints_inheritance;
 
 pub fn run(path: &Path) -> anyhow::Result<()> {
+    crate::changes::announce_upgrade(path);
     let info = CrateInfo::load(path)?;
     let cfg = BaselineConfig::load(path)?;
 
