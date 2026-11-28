@@ -36,8 +36,12 @@ export function baselineScripts() {
     // own when that date passes. Without somewhere to put a judged finding,
     // the only way to silence one is to raise the level for everything.
     'audit:check': 'baseline-audit --level moderate',
+    // Prints what the packages upgraded since the last run changed and what
+    // must be done about it, once. Always exits 0; it first so the notice is
+    // at the top of the gate's output.
+    changes: 'baseline-changes',
     'check:ci':
-      'pnpm lint:fast && pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm dupes && pnpm knip',
+      'pnpm changes && pnpm lint:fast && pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm dupes && pnpm knip',
     'check:quality': 'pnpm deps:graph && pnpm type-coverage',
     'check:security': 'pnpm secrets:check && pnpm audit:check',
   }

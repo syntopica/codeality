@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- feat: `baseline-changes` compares the installed `@syntopica/*` and
+  `eslint-plugin-code-policy` versions with `.baseline-versions.json` and prints
+  the `CHANGELOG.md` sections of every release in between, each
+  `### Action required` subsection first, then records the installed versions.
+  It exits 0, and does not write under `CI` or with `--no-write`.
+- The published package now includes `CHANGELOG.md`.
+
 - feat: `createLefthookConfig({ tadu: true })` excludes the tadu backlog from
   the lint and format hooks and adds a `backlog` hook that runs `tadu doctor .`
   when tadu is installed.

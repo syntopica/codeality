@@ -33,7 +33,8 @@
     "dart-versions.json",
     "swift-versions.json",
     "go-versions.json",
-    "bin"
+    "bin",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "check:self": "node ./bin/create-baseline.mjs --check",

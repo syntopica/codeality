@@ -136,6 +136,31 @@ the same file through `@syntopica/quality-config/jscpd`.
 `jscpd` itself stays a devDependency of the consuming project: the runner
 invokes it, it does not vendor it.
 
+### `baseline-changes`
+
+Installed copies of these packages carry their `CHANGELOG.md`, and pnpm 10+ does
+not run dependency lifecycle scripts, so a package cannot announce its own
+upgrade. `baseline-changes` runs from the project's gate instead: it compares
+the installed versions with `.baseline-versions.json`, prints the changelog
+sections of every release in between with each `### Action required` subsection
+first, then records the installed versions. The notice appears once, in the
+first run after the upgrade. It always exits 0 and never writes under `CI` or
+with `--no-write`. Commit `.baseline-versions.json`.
+
+```json
+{
+  "scripts": {
+    "changes": "baseline-changes",
+    "check:ci": "pnpm changes && ..."
+  }
+}
+```
+
+A release that needs the consumer to do something (a breaking change, a new
+config file, a migration) says so under `### Action required` in its changelog
+section. The same file also records `syntopica-codeality-py` and
+`cargo-baseline` versions, written by those tools.
+
 ## Related
 
 - **Lint / TS configs:** `@syntopica/eslint-config`, `@syntopica/tsconfig`.

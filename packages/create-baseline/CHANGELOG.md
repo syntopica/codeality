@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- The published package now includes `CHANGELOG.md`, so an installed copy
+  carries its own release notes. `baseline-changes` (in
+  `@syntopica/quality-config`) prints the sections an upgrade passed.
+- The generated `package.json` gets a `changes` script (`baseline-changes`) that
+  `check:ci` runs first, so the run after an upgrade prints what changed. Commit
+  the `.baseline-versions.json` it writes. Existing repositories add the script
+  and the `pnpm changes &&` prefix by hand.
+
 - Generated CI workflow and `lefthook.yml` skip the gates on backlog-only
   changes in repositories that keep a tadu backlog (`todo/tadu.json` or
   `TODO.md`), running `tadu doctor .` instead. Output for other repositories is

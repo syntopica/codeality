@@ -23,6 +23,7 @@
   },
   "bin": {
     "baseline-audit": "bin/baseline-audit.mjs",
+    "baseline-changes": "bin/baseline-changes.mjs",
     "baseline-deps-graph": "bin/baseline-deps-graph.mjs",
     "baseline-dupes": "bin/baseline-dupes.mjs",
     "baseline-env-init": "bin/baseline-env-init.mjs",
@@ -38,7 +39,8 @@
     "jscpd.json",
     "oxlintrc.json",
     "src",
-    "tsconfig.json"
+    "tsconfig.json",
+    "CHANGELOG.md"
   ],
   "exports": {
     ".": "./src/index.ts",
