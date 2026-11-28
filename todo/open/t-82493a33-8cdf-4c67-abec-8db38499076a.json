@@ -1,0 +1,13 @@
+{
+  "tadu": 2,
+  "id": "t-82493a33-8cdf-4c67-abec-8db38499076a",
+  "title": "test-quality measure: CI sharding hint for long suites",
+  "state": "pending",
+  "category": "test-quality",
+  "type": "feature",
+  "priority": "low",
+  "created": "2026-11-29",
+  "notes": [
+    "Evidence: compratuentrada suite took 357 s with no --shard in its CI script. Smallest next step: observation when wall time exceeds a threshold and no vitest script passes --shard."
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "tadu": 2,
   "id": "t-56a26298-6898-4344-a8ab-e710c4bfd90f",
-  "title": "test-quality measure: add cold/warm lint-format times and coverage overhead, then validate the report against compratuentrada (357.11 s case)",
+  "title": "test-quality measure: add cold/warm lint-format times, then validate the report against compratuentrada (357.11 s case); coverage overhead shipped as measure --coverage-overhead",
   "state": "pending",
   "category": "cross-project-filed-2026-09-09-from-two-consumer-backlog-runs",
   "type": "feature",

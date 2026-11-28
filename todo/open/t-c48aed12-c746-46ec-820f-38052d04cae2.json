@@ -1,0 +1,13 @@
+{
+  "tadu": 2,
+  "id": "t-c48aed12-c746-46ec-820f-38052d04cae2",
+  "title": "test-quality check: probe resolved coverage reporters and provider per project",
+  "state": "pending",
+  "category": "test-quality",
+  "type": "feature",
+  "priority": "low",
+  "created": "2026-11-29",
+  "notes": [
+    "Evidence: html, clover and json reporters slow every coverage run and hooks now reach coverage (hook-runs-coverage). Smallest next step: read the resolved coverage.reporter and flag html in hook-reached runs."
+  ]
+}
