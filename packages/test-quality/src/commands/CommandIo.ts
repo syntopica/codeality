@@ -1,3 +1,5 @@
+import type { ChangedFile } from '@/model/ChangedFile.js'
+import type { SelectedRun } from '@/model/SelectedRun.js'
 import type { TestFile } from '@/model/TestFile.js'
 import type { VitestRun } from '@/model/VitestRun.js'
 
@@ -10,4 +12,8 @@ export type CommandIo = {
   readText: (path: string) => string | undefined
   inventory: (root: string) => TestFile[]
   runVitest: (root: string, args: string[]) => Promise<VitestRun>
+  /** Files that differ from `base`: committed since, staged, unstaged, untracked. */
+  changedFiles: (root: string, base: string) => ChangedFile[]
+  /** A vitest run streamed to the terminal, with the count of files it ran. */
+  runVitestSelected: (root: string, args: string[]) => Promise<SelectedRun>
 }

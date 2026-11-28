@@ -1,4 +1,6 @@
 import type { CommandIo } from '@/commands/CommandIo.js'
+import type { ChangedFile } from '@/model/ChangedFile.js'
+import type { SelectedRun } from '@/model/SelectedRun.js'
 import type { TestFile } from '@/model/TestFile.js'
 import type { VitestRun } from '@/model/VitestRun.js'
 
@@ -7,15 +9,26 @@ export const commandIoFor = (
   files: Record<string, string>,
   inventory: TestFile[],
   runs: VitestRun[],
-): CommandIo & { out: string[]; err: string[]; vitestArgs: string[][] } => {
+  {
+    changed = [],
+    selected = [],
+  }: { changed?: ChangedFile[]; selected?: SelectedRun[] } = {},
+): CommandIo & {
+  out: string[]
+  err: string[]
+  vitestArgs: string[][]
+  selectedArgs: string[][]
+} => {
   const out: string[] = []
   const err: string[] = []
   const vitestArgs: string[][] = []
+  const selectedArgs: string[][] = []
   return {
     root: '/repo',
     out,
     err,
     vitestArgs,
+    selectedArgs,
     stdout: (text) => out.push(text),
     stderr: (text) => err.push(text),
     readText: (path) => files[path],
@@ -24,6 +37,13 @@ export const commandIoFor = (
       vitestArgs.push(args)
       const run = runs.shift()
       if (!run) throw new Error('no vitest run stubbed')
+      return Promise.resolve(run)
+    },
+    changedFiles: () => changed,
+    runVitestSelected: async (_root, args) => {
+      selectedArgs.push(args)
+      const run = selected.shift()
+      if (!run) throw new Error('no selected vitest run stubbed')
       return Promise.resolve(run)
     },
   }

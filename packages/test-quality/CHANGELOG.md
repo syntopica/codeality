@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## 0.4.0
+
+- `affected` runs the inner loop: the tests that the files changed since
+  `--base` reach, through `vitest related`. It runs the whole suite when a
+  change can reach every test without an import, such as runner configuration,
+  manifests, lockfiles, `.env*` files or a deleted module. `codeality-test.json`
+  adds `widen` globs and `map` entries for dependencies no import expresses. It
+  ends by saying the full gate has not run, and calls a change that no test
+  reaches untested instead of passing it.
+
 ## 0.3.0
 
 - `measure` reports three more observations, so two runs can be compared:

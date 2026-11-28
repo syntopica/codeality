@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+
+import { planAffected } from '@/affected/planAffected.js'
+
+const ROOT = '/repo/apps/web'
+const NONE = { widen: [], map: [] }
+const file = (path: string, deleted = false) => ({ path, deleted })
+
+describe('planAffected', () => {
+  it('runs the tests related to changed modules and lists what the graph cannot trace', () => {
+    expect(
+      planAffected(
+        [file(`${ROOT}/src/Button.tsx`), file(`${ROOT}/README.md`)],
+        NONE,
+        ROOT,
+      ),
+    ).toEqual({
+      kind: 'related',
+      sources: [`${ROOT}/src/Button.tsx`],
+      ignored: [`${ROOT}/README.md`],
+    })
+  })
+
+  it('widens on runner config, lockfiles anywhere, widen globs and deleted modules', () => {
+    expect(
+      planAffected([file(`${ROOT}/vitest.config.ts`)], NONE, ROOT),
+    ).toMatchObject({ kind: 'full' })
+    expect(
+      planAffected([file('/repo/pnpm-lock.yaml')], NONE, ROOT),
+    ).toMatchObject({ kind: 'full' })
+    expect(
+      planAffected(
+        [file(`${ROOT}/db/migrations/001.sql`)],
+        { widen: ['db/**'], map: [] },
+        ROOT,
+      ),
+    ).toEqual({
+      kind: 'full',
+      reason: 'db/migrations/001.sql matches a widen glob',
+    })
+    expect(
+      planAffected([file(`${ROOT}/src/gone.ts`, true)], NONE, ROOT),
+    ).toMatchObject({ kind: 'full' })
+    expect(
+      planAffected([file(`${ROOT}/docs/gone.md`, true)], NONE, ROOT),
+    ).toEqual({ kind: 'none', ignored: [] })
+  })
+
+  it('hands mapped files to vitest for dependencies no import expresses', () => {
+    const config = {
+      widen: [],
+      map: [
+        { when: 'app/api/**/route.ts', to: ['test/tenantIsolationSuite.ts'] },
+      ],
+    }
+    expect(
+      planAffected([file(`${ROOT}/app/api/invoices/route.ts`)], config, ROOT),
+    ).toEqual({
+      kind: 'related',
+      sources: [
+        `${ROOT}/app/api/invoices/route.ts`,
+        `${ROOT}/test/tenantIsolationSuite.ts`,
+      ],
+      ignored: [],
+    })
+  })
+
+  it('runs nothing when no module changed', () => {
+    expect(planAffected([file(`${ROOT}/notes.txt`)], NONE, ROOT)).toEqual({
+      kind: 'none',
+      ignored: [`${ROOT}/notes.txt`],
+    })
+  })
+})

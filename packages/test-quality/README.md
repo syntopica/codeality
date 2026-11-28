@@ -26,6 +26,7 @@ it from there.
 ## Usage
 
 ```bash
+codeality-test affected [--base <ref>] [--plan] [-- <vitest args>]
 codeality-test check [--json]
 codeality-test measure [--json] [--node-candidates] [--top <n>] [-- <vitest args>]
 ```
@@ -48,6 +49,38 @@ without isolation cannot prove that unrelated tests do not leak state. For
 Vitest 5, also inspect tests that change `process.env`: an open
 [isolation issue](https://github.com/vitest-dev/vitest/issues/11423) reports
 `test.env` values leaking between files with `isolate: false`.
+
+`affected` is the inner loop: run it after a coherent batch of edits instead of
+the whole suite, and keep the full gate for the end of the session, before a
+push and in CI. It collects every file that differs from `--base` (default
+`HEAD`): committed since, staged, unstaged and untracked. Then it runs
+`vitest related --run` on the changed modules, or the whole suite when a change
+can reach every test without an import: Vitest or Vite configuration and setup,
+a `package.json`, a lockfile, a `tsconfig*.json`, a `.env*` file, or a deleted
+module. It ends by saying the full gate has not run, and when no test reaches
+the changes it says they are untested instead of reporting a pass. `--plan`
+prints the vitest command without running it.
+
+Dependencies no import expresses go in `codeality-test.json` at the project
+root:
+
+```json
+{
+  "widen": ["../../packages/db/migrations/**"],
+  "map": [
+    {
+      "when": "app/api/**/route.ts",
+      "to": ["test/tenantIsolationSuite.ts"]
+    }
+  ]
+}
+```
+
+A changed file matching a `widen` glob runs the whole suite (SQL, migrations,
+fixtures read from disk). One matching a `map` entry's `when` hands the `to`
+files to `vitest related` too, so a suite that discovers routes with a glob, or
+runs a CLI as a subprocess, still runs when one of them changes. Globs are
+relative to the project root.
 
 `check` executes nothing. It asks the project's vitest which files it runs, in
 which project and environment, and reads `package.json` with `lefthook.yml` or
