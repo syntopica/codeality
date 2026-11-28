@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+- The published package now includes `CHANGELOG.md`, so an installed copy
+  carries its own release notes. `baseline-changes` (in
+  `@syntopica/quality-config`) prints the sections an upgrade passed.
+
 ## 0.3.1
 
 ### Patch Changes

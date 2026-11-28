@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- The published package now includes `CHANGELOG.md`, so an installed copy
+  carries its own release notes. `baseline-changes` (in
+  `@syntopica/quality-config`) prints the sections an upgrade passed.
+
 - New: `input-icon-misaligned` reports a field whose trailing or leading icon
   sits more than 2px off the content box's vertical centre, or whose gap to the
   field's edge differs by more than 2px from its padding on the opposite side.

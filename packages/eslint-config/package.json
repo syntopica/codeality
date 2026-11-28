@@ -27,7 +27,8 @@
     "src",
     "eslint.config.ts",
     "tsconfig.json",
-    "PUBLIC_API.md"
+    "PUBLIC_API.md",
+    "CHANGELOG.md"
   ],
   "exports": {
     "./base": "./src/base.ts",

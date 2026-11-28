@@ -41,7 +41,8 @@
   "files": [
     "LICENSE",
     "README.md",
-    "*.mjs"
+    "*.mjs",
+    "CHANGELOG.md"
   ],
   "peerDependencies": {
     "prettier": ">=3.0.0",

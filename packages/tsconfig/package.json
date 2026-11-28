@@ -23,7 +23,8 @@
   "files": [
     "LICENSE",
     "README.md",
-    "*.json"
+    "*.json",
+    "CHANGELOG.md"
   ],
   "exports": {
     "./base.json": "./base.json",

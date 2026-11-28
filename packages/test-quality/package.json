@@ -29,7 +29,8 @@
     "README.md",
     "assets",
     "bin",
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsup",

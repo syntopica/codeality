@@ -30,7 +30,8 @@
     "assets/codeality-ui.json",
     "assets/generated/probe.global.js",
     "bin",
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "pnpm run build:probe && tsup",

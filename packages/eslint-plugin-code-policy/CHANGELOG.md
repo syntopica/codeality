@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- The published package now includes `CHANGELOG.md`, so an installed copy
+  carries its own release notes. `baseline-changes` (in
+  `@syntopica/quality-config`) prints the sections an upgrade passed.
+
 ## 0.9.1
 
 - Update the TypeScript ESLint utilities to 8.73.0 and refresh the build.

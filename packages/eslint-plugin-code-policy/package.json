@@ -1,7 +1,7 @@
 {
   "name": "eslint-plugin-code-policy",
   "version": "0.9.1",
-  "description": "Architectural linting for TypeScript \u00b7 enforce atomic files, explicit public APIs, clean runtime boundaries, and view/logic separation.",
+  "description": "Architectural linting for TypeScript · enforce atomic files, explicit public APIs, clean runtime boundaries, and view/logic separation.",
   "engines": {
     "node": ">=20"
   },
@@ -74,7 +74,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsup && node node_modules/@typescript/native/bin/tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/emit-cjs-types.mjs && node scripts/strip-sourcemap-sources.mjs",
