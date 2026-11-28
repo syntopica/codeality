@@ -1,0 +1,38 @@
+"""The notice a gate prints once after the tool was upgraded."""
+
+import os
+from pathlib import Path
+
+from codeality_py.changes.format_upgrade_notice import format_upgrade_notice
+from codeality_py.changes.parse_changelog import parse_changelog
+from codeality_py.changes.parse_version import parse_version
+from codeality_py.changes.read_own_changelog import read_own_changelog
+from codeality_py.changes.read_version_stamp import read_version_stamp
+from codeality_py.changes.version_stamp_path import version_stamp_path
+from codeality_py.changes.write_version_stamp import write_version_stamp
+
+PACKAGE = "syntopica-codeality-py"
+_LINK = "https://github.com/syntopica/codeality/blob/main/packages/codeality-py/CHANGELOG.md"
+
+
+def upgrade_notice(project_root: Path, installed: str) -> str | None:
+    """Compare the installed version with the recorded one and record it.
+
+    Returns the changelog sections in between, `### Action required` first, or
+    None when nothing was upgraded. Under `CI` nothing is written, so a pipeline
+    cannot swallow a notice a person has not seen.
+    """
+    path = version_stamp_path(project_root)
+    stamp = read_version_stamp(path) or {}
+    recorded = stamp.get(PACKAGE)
+    if not os.environ.get("CI") and recorded != installed:
+        write_version_stamp(path, stamp, PACKAGE, installed)
+    old, new = parse_version(recorded or ""), parse_version(installed)
+    if old is None or new is None or new <= old:
+        return None
+    changelog = read_own_changelog()
+    sections = [
+        section for section in parse_changelog(changelog or "") if old < section.version <= new
+    ]
+    sections.sort(key=lambda section: section.version, reverse=True)
+    return format_upgrade_notice(PACKAGE, recorded or "", installed, sections, _LINK)

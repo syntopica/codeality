@@ -1,10 +1,12 @@
 """The ``gate`` command: the whole quality chain, defined once."""
 
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 import click
 
+from codeality_py.changes.upgrade_notice import PACKAGE, upgrade_notice
 from codeality_py.config.config_error import ConfigError
 from codeality_py.config.load_config import load_config
 from codeality_py.gate.run_gate import run_gate
@@ -28,6 +30,9 @@ def gate_command(project: Path, fail_fast: bool, as_json: bool) -> None:
     except ConfigError as error:
         click.echo(f"configuration error: {error}", err=True)
         sys.exit(ExitCode.CONFIGURATION)
+    notice = upgrade_notice(config.project_root, version(PACKAGE))
+    if notice:
+        click.echo(notice + "\n", err=True)
     result = run_gate(config, fail_fast)
     click.echo(render_gate_report(result, as_json))
     sys.exit(result.exit_code())

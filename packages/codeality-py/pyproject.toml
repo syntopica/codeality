@@ -43,6 +43,9 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/codeality_py"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"CHANGELOG.md" = "codeality_py/CHANGELOG.md"
+
 [tool.deptry]
 known_first_party = ["codeality_py"]
 

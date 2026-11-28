@@ -16,6 +16,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `test-audit` command with the findings `coverage-in-addopts`,
   `missing-testpaths` and `real-sleep-in-tests`, the observations
   `xdist-candidate` and `hook-runs-full-gate`, and `--json` output.
+- The wheel ships `CHANGELOG.md` (as `codeality_py/CHANGELOG.md`). `gate`
+  compares the installed version with the one recorded in
+  `.baseline-versions.json` and, after an upgrade, prints the changelog sections
+  in between to stderr, every `### Action required` subsection first, once.
+  Commit the file. Under `CI` it prints without recording.
 
 ## [0.2.6] - 2026-10-11
 
