@@ -1,8 +1,8 @@
 import type { ElementBox } from '@/model/ElementBox.js'
-import type { Rgba } from '@/model/Rgba.js'
 import { hasContentSizedWidth } from '@/rules/hasContentSizedWidth.js'
 import { holdsContent } from '@/rules/holdsContent.js'
 import type { InkEdges } from '@/rules/InkEdges.js'
+import type { RaggedScene } from '@/rules/RaggedScene.js'
 import { showsRightEdge } from '@/rules/showsRightEdge.js'
 import { stacksOnLeftEdge } from '@/rules/stacksOnLeftEdge.js'
 
@@ -11,7 +11,7 @@ export const isRaggedCandidate = (
   block: ElementBox,
   blocks: ElementBox[],
   edges: InkEdges,
-  scene: { elements: ElementBox[]; canvas: Rgba },
+  scene: RaggedScene,
 ): boolean =>
   stacksOnLeftEdge(block, blocks, edges) &&
   !hasContentSizedWidth(block) &&

@@ -1,9 +1,9 @@
 import type { ElementBox } from '@/model/ElementBox.js'
-import type { Rgba } from '@/model/Rgba.js'
 import { isCardLike } from '@/rules/isCardLike.js'
 import { isProseBlock } from '@/rules/isProseBlock.js'
 import { isReplacedOrControl } from '@/rules/isReplacedOrControl.js'
 import { isWidthCapped } from '@/rules/isWidthCapped.js'
+import type { RaggedScene } from '@/rules/RaggedScene.js'
 
 /**
  * Next to a full-width block, running text keeps its measure unless the cap is
@@ -14,7 +14,7 @@ export const isExemptFromRagged = (
   block: ElementBox,
   full: ElementBox | undefined,
   children: ElementBox[],
-  scene: { elements: ElementBox[]; canvas: Rgba },
+  scene: RaggedScene,
 ): boolean => {
   const capped = isWidthCapped(block)
   if (!full) return !capped || isReplacedOrControl(block)
