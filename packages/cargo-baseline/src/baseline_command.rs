@@ -9,6 +9,25 @@ pub enum BaselineCommand {
         #[arg(default_value = ".")]
         path: PathBuf,
     },
+    /// Run only the tests the changed files reach (committed, staged, unstaged, untracked)
+    Affected {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Ref the committed changes are measured from
+        #[arg(long, default_value = "HEAD")]
+        base: String,
+        /// Print the plan and run nothing
+        #[arg(long)]
+        plan: bool,
+        /// Extra arguments for `cargo test`, after `--`
+        #[arg(last = true)]
+        extra: Vec<String>,
+    },
+    /// Print test-cost observations (advice only, never fails)
+    Audit {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+    },
     /// Scaffold baseline.toml, clippy.toml, rustfmt.toml, deny.toml, toolchain
     Init {
         #[arg(default_value = ".")]

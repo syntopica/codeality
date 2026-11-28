@@ -24,8 +24,51 @@ cargo baseline check [PATH]  # run structural rules + tips over a crate or
                               # workspace (default PATH: .)
 ```
 
+```bash
+cargo baseline affected [PATH] [--base REF] [--plan] [-- CARGO_TEST_ARGS]
+                              # run only the tests the changes reach
+
+cargo baseline audit [PATH]   # print test-cost observations (never fails)
+```
+
 `check` exits non-zero if any error-severity rule fires - safe as a CI or
 pre-commit gate. Tips never affect the exit code.
+
+## `affected`: the inner-loop test run
+
+`affected` runs `cargo test` for the packages your changes reach, not the whole
+workspace. It reads every change since `--base` (default `HEAD`): committed,
+staged, unstaged and untracked-but-not-ignored files. It then:
+
+- picks the package that owns each changed file and adds its reverse dependents
+  (path dependencies, from `cargo metadata --no-deps`);
+- widens to `cargo test --workspace` when a change can reach every test without
+  a dependency edge: `Cargo.lock`, the root `Cargo.toml`, `build.rs`,
+  `.cargo/config*`, `rust-toolchain*`, `.env*`, a deleted crate manifest, or a
+  match for `affected_widen`;
+- adds the packages named by `affected_map` when a changed file matches.
+
+`--plan` prints what would run and runs nothing. Arguments after `--` go to
+`cargo test`. The last line always says the full gate has not run, or that the
+changes are untested when no package was reached. A file outside every package
+(docs, CI) selects nothing, so a docs-only change reports untested.
+
+Inside a git hook in a linked worktree, git exports `GIT_DIR`, `GIT_WORK_TREE`
+and `GIT_INDEX_FILE`; `affected` removes them before it runs git, so the
+repository is found from the project path and not from the hook's.
+
+It is a feedback loop, not a gate: run `check` and the full `cargo test` in CI.
+Doctests run with the selected packages. nextest is not required.
+
+## `audit`: test-cost observations
+
+Observations are advice with documented backing, printed as `observation[rule]`;
+`audit` always exits 0.
+
+| Observation      | Fires when                                                                  | Why                                                                                   |
+| ---------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `test-binaries`  | A package has more than `test_binaries_max` (default 5) `tests/*.rs` files. | Cargo builds and links each as its own binary; the Cargo book suggests one `main.rs`. |
+| `dev-debug-info` | The root manifest leaves `[profile.dev] debug` unset.                       | Full debug info is the default; `line-tables-only` builds faster (Cargo profiles).    |
 
 For `--ci`: move the generated workflow to the repo root's `.github/workflows/`
 (add `defaults: run: working-directory: src-tauri` for crate-in-subdir layouts
@@ -73,6 +116,9 @@ crate_max_lines = 8000
 unwrap_density = 10
 disabled_rules = []
 disabled_tips = []
+test_binaries_max = 5
+affected_widen = ["migrations/**"]
+affected_map = [{ when = "sql/**", to = ["db"] }]
 ```
 
 - `max_file_lines` - code-line cap enforced by `max-file-lines`.
@@ -83,6 +129,12 @@ disabled_tips = []
   `unwrap-density` tip.
 - `disabled_rules` - rule names to skip entirely.
 - `disabled_tips` - tip names to skip entirely.
+- `test_binaries_max` - integration-test file count above which `audit` reports
+  `test-binaries`.
+- `affected_widen` - globs (relative to the workspace root) that make `affected`
+  run the whole workspace.
+- `affected_map` - `when` glob to `to` package names; a matching change also
+  selects those packages. An unknown package name is an error.
 
 ## No inline SQL
 

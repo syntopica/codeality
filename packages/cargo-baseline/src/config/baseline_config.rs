@@ -3,6 +3,8 @@ use std::path::Path;
 use anyhow::Context;
 use serde::Deserialize;
 
+use super::affected_map_entry::AffectedMapEntry;
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct BaselineConfig {
@@ -11,6 +13,9 @@ pub struct BaselineConfig {
     pub crate_max_files: usize,
     pub crate_max_lines: usize,
     pub unwrap_density: usize,
+    pub test_binaries_max: usize,
+    pub affected_widen: Vec<String>,
+    pub affected_map: Vec<AffectedMapEntry>,
     pub disabled_rules: Vec<String>,
     pub disabled_tips: Vec<String>,
 }
@@ -23,6 +28,9 @@ impl Default for BaselineConfig {
             crate_max_files: 75,
             crate_max_lines: 8000,
             unwrap_density: 10,
+            test_binaries_max: 5,
+            affected_widen: Vec::new(),
+            affected_map: Vec::new(),
             disabled_rules: Vec::new(),
             disabled_tips: Vec::new(),
         }

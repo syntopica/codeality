@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-6a607eb0-f054-4356-ae26-5c136b7560dd",
+  "title": "cargo-baseline audit: flag hooks that run the whole test suite",
+  "state": "pending",
+  "category": "general",
+  "type": "untriaged",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-11-29",
+  "notes": [
+    "Evidence: JS test-quality has hookRunsSuite; not ported because lefthook/husky/pre-commit hook formats need per-format parsing. Smallest next step: scan lefthook.yml and .husky/* for cargo test --workspace without affected."
+  ]
+}

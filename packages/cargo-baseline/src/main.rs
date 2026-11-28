@@ -12,6 +12,13 @@ fn main() -> anyhow::Result<()> {
     let cli::Cli::Baseline(cmd) = cli::Cli::parse();
     match cmd {
         cli::BaselineCommand::Check { path } => commands::check::run(&path),
+        cli::BaselineCommand::Affected {
+            path,
+            base,
+            plan,
+            extra,
+        } => commands::affected::run(&path, &base, plan, &extra),
+        cli::BaselineCommand::Audit { path } => commands::audit::run(&path),
         cli::BaselineCommand::Init { path, ci } => commands::init::run(&path, ci),
     }
 }

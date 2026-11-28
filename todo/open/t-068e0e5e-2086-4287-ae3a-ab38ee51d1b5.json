@@ -1,0 +1,14 @@
+{
+  "tadu": 2,
+  "id": "t-068e0e5e-2086-4287-ae3a-ab38ee51d1b5",
+  "title": "cargo-baseline audit: report slowest tests and doctest cost from a nextest run",
+  "state": "pending",
+  "category": "general",
+  "type": "untriaged",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-11-29",
+  "notes": [
+    "Evidence: nextest and sccache are not installed on this machine, and nextest does not run doctests (nextest docs), so audit cannot measure test time without a run. Smallest next step: add a measure subcommand that shells out to cargo nextest list/run --message-format libtest-json when nextest exists and prints the 10 slowest tests."
+  ]
+}

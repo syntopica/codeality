@@ -17,6 +17,7 @@ impl fmt::Display for Diagnostic {
         let kind = match self.severity {
             Severity::Error => "error",
             Severity::Tip => "tip",
+            Severity::Observation => "observation",
         };
         write!(
             f,
