@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-0e909921-0813-4159-92b6-a021dd42a30c",
+  "title": "Make test-quality --coverage-overhead refuse to compare runs whose exit codes differ",
+  "state": "pending",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-11-29",
+  "notes": [
+    "Observed 2026-11-29 on career-hub: 'coverage adds -0.4 s (-19%)' while 'with coverage: 1.9 s, exit 1'.",
+    "The coverage run failed the repo's own thresholds (lines 99.34% < 100%, branches 97.42% < 99.9%), so the wall times are not comparable."
+  ],
+  "done_when": [
+    "When the two exit codes differ, measure prints that the comparison is not valid and why, instead of the delta; a test covers it."
+  ]
+}
