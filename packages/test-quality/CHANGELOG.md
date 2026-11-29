@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+- `measure --coverage-overhead` no longer reports a delta when the runs with and
+  without coverage exited differently, such as a failed coverage threshold in
+  one run only. It reports that the overhead was not measured, with both wall
+  times and exit codes as evidence.
+
 ## 0.5.0
 
 - `measure` fails on `obsolete-snapshots`: snapshots that no test asserts any
