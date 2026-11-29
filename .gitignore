@@ -42,3 +42,6 @@ reports/mutation/
 
 # coverage.py writes its SQLite database beside the tests it measured.
 .coverage
+
+# The tools record their own version when their gate runs on themselves; that stamp is only meaningful in a consuming repository.
+packages/*/.baseline-versions.json
