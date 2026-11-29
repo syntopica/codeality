@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0e909921-0813-4159-92b6-a021dd42a30c",
   "title": "Make test-quality --coverage-overhead refuse to compare runs whose exit codes differ",
-  "state": "pending",
+  "state": "done",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
@@ -14,5 +14,10 @@
   ],
   "done_when": [
     "When the two exit codes differ, measure prints that the comparison is not valid and why, instead of the delta; a test covers it."
+  ],
+  "closed": "2026-11-29",
+  "result": "Make test-quality --coverage-overhead refuse to compare runs whose exit codes differ",
+  "evidence": [
+    "826b08d8: coverageOverhead returns a 'not measured' observation with both runs' wall time and exit code when the exit codes differ; tests/observations/coverageOverhead.test.ts covers it; check:ci green; released as test-quality 0.5.1"
   ]
 }
