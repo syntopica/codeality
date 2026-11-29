@@ -3,7 +3,7 @@
 > Reconstructed from this repository's git history, which starts at the monorepo
 > migration. Each entry names the commit that introduced the version.
 
-## [Unreleased]
+## 0.3.1
 
 - The published package now includes `CHANGELOG.md`, so an installed copy
   carries its own release notes. `baseline-changes` (in

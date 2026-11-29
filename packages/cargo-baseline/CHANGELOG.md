@@ -3,7 +3,7 @@
 All notable changes to `cargo-baseline` are documented here. A release that
 needs the person upgrading to do something says so under `### Action required`.
 
-## Unreleased
+## 0.2.0
 
 ### Added
 

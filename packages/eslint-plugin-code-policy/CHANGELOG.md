@@ -1,6 +1,6 @@
 # eslint-plugin-code-policy
 
-## [Unreleased]
+## 0.9.2
 
 - The published package now includes `CHANGELOG.md`, so an installed copy
   carries its own release notes. `baseline-changes` (in

@@ -1,6 +1,6 @@
 # @syntopica/quality-config
 
-## [Unreleased]
+## 0.17.0
 
 - feat: `baseline-changes` compares the installed `@syntopica/*` and
   `eslint-plugin-code-policy` versions with `.baseline-versions.json` and prints

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## 0.8.1
 
 - The published package now includes `CHANGELOG.md`, so an installed copy
   carries its own release notes. `baseline-changes` (in

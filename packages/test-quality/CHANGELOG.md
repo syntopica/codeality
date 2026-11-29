@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## 0.5.0
 
 - `measure` fails on `obsolete-snapshots`: snapshots that no test asserts any
   more, read from vitest's summary, with the file and name of each.

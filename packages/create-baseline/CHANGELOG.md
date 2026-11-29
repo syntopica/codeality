@@ -1,6 +1,6 @@
 # @syntopica/create-baseline
 
-## [Unreleased]
+## 0.12.0
 
 - The published package now includes `CHANGELOG.md`, so an installed copy
   carries its own release notes. `baseline-changes` (in

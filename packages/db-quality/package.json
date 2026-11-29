@@ -1,6 +1,6 @@
 {
   "name": "@syntopica/db-quality",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": false,
   "packageManager": "pnpm@12.23.0",
   "license": "MIT",
