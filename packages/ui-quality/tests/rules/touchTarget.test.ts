@@ -128,6 +128,27 @@ describe('touchTarget', () => {
   })
 })
 
+describe('touchTarget on inert targets', () => {
+  it('skips a tappable the probe marked inert', () => {
+    expect(
+      subjectsOf([
+        tap(0, {
+          selector: 'button.behind',
+          tapWidth: 20,
+          tapHeight: 20,
+          inert: true,
+        }),
+        tap(1, { selector: 'button.live', tapWidth: 20, tapHeight: 20 }),
+      ]),
+    ).toEqual(['button.live'])
+  })
+  it('does not report an inert control as overlapping a live one', () => {
+    expect(
+      subjectsOf([tap(0, { x: 0, inert: true }), tap(1, { x: 20 })]),
+    ).toEqual([])
+  })
+})
+
 describe('touchTarget under a modal dialog', () => {
   const dialog = () =>
     elementBox({

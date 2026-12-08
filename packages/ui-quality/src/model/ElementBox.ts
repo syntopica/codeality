@@ -86,6 +86,8 @@ export type ElementBox = {
    * thumb hits. Text fields, which have their own rules, are not.
    */
   tappable: boolean
+  /** A tappable the page cannot reach: `inert`, `pointer-events: none`, or aria-hidden behind an open modal; absent in older snapshots. */
+  inert?: boolean
   /** For a tappable, the width in px it can be hit across: its box, label and absolute ::before/::after; 0 otherwise. */
   tapWidth: number
   /** For a tappable, the height in px it can be hit across; 0 otherwise. */

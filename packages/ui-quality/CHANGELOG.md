@@ -14,6 +14,10 @@
   positioned wrapper. The picker icon is read through DevTools, so it is
   measured in Chromium only.
 
+- Fix: `touch-target` skips controls the page cannot reach: inside `inert`, with
+  `pointer-events: none`, or inside `aria-hidden="true"` while a modal is open
+  (Radix marks the background so). They no longer count as small or overlapping.
+
 - Fix: `touch-target` no longer reports a page control that overlaps a control
   inside a modal dialog (`aria-modal="true"` or `showModal()`): the dialog makes
   the page inert, so the two never compete for a tap. Two controls inside the

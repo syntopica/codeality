@@ -1,5 +1,6 @@
 import { tapOcclusionFields } from '../src/capture/tapOcclusionFields.js'
 
+import { isInertTarget } from './probe/isInertTarget.js'
 import { isNativeDropdown } from './probe/isNativeDropdown.js'
 import { markDropdownsWithoutSearch } from './probe/markDropdownsWithoutSearch.js'
 import { stickyTapCover } from './probe/stickyTapCover.js'
@@ -543,6 +544,8 @@ export default (mainSelector) => {
   }
 
   const ids = new Map()
+  const modalOpen =
+    document.querySelector('[aria-modal="true"], dialog:modal') !== null
   const elements = []
   // Elements with text of their own, for the occlusion pass once every
   // element has an id.
@@ -670,6 +673,7 @@ export default (mainSelector) => {
       measureCh: measureChOf(style, contentWidth, layout.lines),
       display: style.display,
       tappable,
+      inert: tappable && isInertTarget(element, style, modalOpen),
       tapWidth: Math.round(tapWidth),
       tapHeight: Math.round(tapHeight),
       ...tapOcclusionFields(
