@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-d29c1dcc-f362-4baa-a0d4-bf9c2f861238",
+  "title": "Resolve unwaived JavaScript audit findings in the workspace toolchain",
+  "state": "done",
+  "category": "javascript-dependency-security",
+  "type": "chore",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-09",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
+  "notes": [
+    "2026-12-09 pnpm audit:check reports 28 unwaived moderate, high or critical findings across cross-spawn, glob, terser and tar. Resolve using compatible dependency updates and verify the full affected gates."
+  ],
+  "closed": "2026-12-09",
+  "result": "Resolve unwaived JavaScript audit findings in the workspace toolchain",
+  "evidence": [
+    "Frozen install and pnpm audit:check passed, reducing 28 unwaived advisories to zero. Existing zod waiver remains. Seven affected packages passed 162 tests, six template builds passed, and the backported upstream node-pre-gyp tar 8 migration passed archive creation, install, HTTP binary and testpackage checks."
+  ]
+}
