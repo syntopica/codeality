@@ -30,6 +30,11 @@ packageExtensions:
   '@astrojs/astro2tsx@0.1.2':
     dependencies:
       '@emnapi/runtime': 1.11.3
+  # Both Drizzle rules load RuleCreator at runtime. The published plugin lists
+  # its provider only as a dev dependency.
+  'eslint-plugin-drizzle@0.2.3':
+    dependencies:
+      '@typescript-eslint/utils': ^8.73.0
 patchedDependencies:
   # Upstream mapbox/node-pre-gyp#1032 (02818a425caa) ports the callback and
   # Node stream consumers to tar 8. Drop this and its override after a release.

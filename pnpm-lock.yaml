@@ -207,7 +207,7 @@ overrides:
   '@lhci/cli@0.16.1>chrome-launcher': 0.14.2
   '@mapbox/node-pre-gyp@2.0.3>tar': ^8.1.2
 
-packageExtensionsChecksum: sha256-31EpAjdX60TJ77A9ANPbSg0f/I85msQuQIXsPOXt2So=
+packageExtensionsChecksum: sha256-LqiuNpfUoK4RHiGQLWLdaJcXQxZ93gYtCsXAk8z7zFk=
 
 patchedDependencies:
   '@mapbox/node-pre-gyp@2.0.3': 0fc8cca5a8fffb59d689d3acfb6a1ad0942dd8bb0a1e95a05b2beb3e8e57ccf9
@@ -364,7 +364,7 @@ importers:
         version: 10.15.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-drizzle:
         specifier: ^0.2.3
-        version: 0.2.3(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))
+        version: 0.2.3(@typescript/typescript6@6.0.2)(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.0.2)
       kysely:
         specifier: ^0.29.9
         version: 0.29.9
@@ -16885,9 +16885,14 @@ snapshots:
       - eslint-plugin-import-x
       - supports-color
 
-  eslint-plugin-drizzle@0.2.3(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2)):
+  eslint-plugin-drizzle@0.2.3(@typescript/typescript6@6.0.2)(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.0.2):
     dependencies:
+      '@typescript-eslint/utils': 8.73.0(@typescript/typescript6@6.0.2)(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.0.2)
       eslint: 10.15.0(jiti@2.7.0)(supports-color@10.2.2)
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - supports-color
+      - typescript
 
   eslint-plugin-import-lite@0.6.0(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2)):
     dependencies:
