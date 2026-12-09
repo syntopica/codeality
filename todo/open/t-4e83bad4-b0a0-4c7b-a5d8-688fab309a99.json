@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-4e83bad4-b0a0-4c7b-a5d8-688fab309a99",
   "title": "Run the human review pilot (6 reviewers, paired patches); first rebuild both ccmanager trees at 46fe720 durably, then design the 3 other claims",
-  "state": "in_progress",
+  "state": "blocked",
   "category": "positioning-and-documentation-codex-value-review-2026-10-13",
   "type": "test",
   "priority": "low",
@@ -11,6 +11,7 @@
   "assignees": [
     "agent:codex"
   ],
+  "blocker": "The 16 generated patches have passed independent validation. A human preparer must insert the four preselected behavioral defects into the matched pairs and revalidate them before six eligible human reviewers and two blinded scorers can perform the pilot.",
   "notes": [
     "    on strict vs original patches; a lighter cap/complexity/boundary gate",
     "    against the full structural gate; first-run adoption on clean fixtures;",
@@ -23,6 +24,7 @@
     "Companion protocols now define paired smaller/full gate runs, clean fixture first adoption and adjudicated false-report sampling. No study results or human-review claims yet.",
     "Original arm verified from a detached 46fe720 checkout, Bun 1.3.11 and the locked test toolchain: tsc --noEmit passed; vitest run --maxWorkers=2 passed 1042 with 5 skipped. Frozen installation required reconciling five optional platform binaries from 4.4.4 to the manifest 4.4.6 in an isolated copy. The original checkout stays clean.",
     "Both private study arms are durable. The reconstructed strict tree matches all three published metrics (1,342 files, 26,311 nonblank lines, longest file 175); both arms pass tsc and 1,042 upstream tests with five skips. Historical checker 0.8.0 reproduces 15 placement and three parameter findings. Historical strict object unavailable, so byte identity is unverified. Sixteen original eligible task statements and tests are recovered; eight are selected for the pilot. Six human reviewers and two blinded scorers remain outstanding.",
-    "The owner approved 16 independent Codex runs using the existing ChatGPT subscription. Sixteen private baseline workspaces were verified against the two Git trees. The generator is Codex rather than the historical Claude Sonnet; document this protocol deviation in the results. Private study records contain each patch and its independent validation."
+    "The owner approved 16 independent Codex runs using the existing ChatGPT subscription. Sixteen private baseline workspaces were verified against the two Git trees. The generator is Codex rather than the historical Claude Sonnet; document this protocol deviation in the results. Private study records contain each patch and its independent validation.",
+    "Completed eight usable pairs using 16 primary subscription-backed runs with no generation retries. Each patch passed tsc and 1042 frozen upstream tests (five existing skips), both arms passed all 33 frozen task checks across eight tasks, and every strict patch passed its ratchet. Additional generated tests were counted separately. Sixteen private preparer packets and the sealed four-task draw are stored in the study; no participants have reviewed them."
   ]
 }
