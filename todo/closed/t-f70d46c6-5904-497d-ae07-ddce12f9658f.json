@@ -2,11 +2,15 @@
   "tadu": 2,
   "id": "t-f70d46c6-5904-497d-ae07-ddce12f9658f",
   "title": "Confirm the touch-target sticky-header fix against the original consumer screen capture, then close",
-  "state": "pending",
+  "state": "cancelled",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Rows scrolled under a",
     "",
@@ -21,5 +25,7 @@
     "confirm its markup qualifies before claiming that historical report resolved.",
     "No package release or consumer deployment has occurred.",
     "2026-11-24 audit: probe fix is implemented (assets/probe/stickyTapCover.js, commit 6d2611f8 retains exposed tap fragments below sticky headers); not released or deployed. Left: capture the original affected consumer screen and confirm its markup is native tbody buttons under an opaque rectangular sticky THEAD, then close. Needs the consumer app, so not verifiable here."
-  ]
+  ],
+  "closed": "2026-12-09",
+  "resolution": "Superseded in the consumer. The original councils sortable table used sticky TH cells in e2f03fc08, outside the opaque sticky THEAD contract. The replacement DataTable hides its grid on phones. Chromium render of the current CouncilBoardTable with consumer CSS: 390px header height 0, visible cards 353px; 1280px static header 68.5px, cards 0. No claim that the historical TH geometry was fixed by the THEAD rule."
 }
