@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `check` reports long literal sleep candidates, resolved coverage providers and
+  reporters, and HTML coverage in hook-reached Vitest runs.
+- `measure` reports actual retries, DOM environment candidates and long runs
+  worth benchmarking in CI shards. Optional checks measure cold and warm lint
+  and format times on explicit targets and run Vitest doctor on selected files.
+
 ## 0.5.1
 
 - `measure --coverage-overhead` no longer reports a delta when the runs with and

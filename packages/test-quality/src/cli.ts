@@ -6,6 +6,8 @@ import { readChangedFiles } from '@/tools/readChangedFiles.js'
 import { readTextFile } from '@/tools/readTextFile.js'
 import { runVitestMeasured } from '@/tools/runVitestMeasured.js'
 import { runVitestSelected } from '@/tools/runVitestSelected.js'
+import { toolCacheTimings } from '@/tools/toolCacheTimings.js'
+import { vitestDoctor } from '@/tools/vitestDoctor.js'
 
 process.exitCode = await runCli(argv.slice(2), {
   root: cwd(),
@@ -17,6 +19,8 @@ process.exitCode = await runCli(argv.slice(2), {
   },
   readText: readTextFile,
   inventory: collectInventory,
+  toolCacheTimings,
+  vitestDoctor,
   runVitest: runVitestMeasured,
   changedFiles: readChangedFiles,
   runVitestSelected,

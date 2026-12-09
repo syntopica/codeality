@@ -3,4 +3,5 @@ export type TestFile = {
   file: string
   project: string
   environment: string
+  coverage?: { provider: string; reporters: string[]; enabled: boolean }
 }

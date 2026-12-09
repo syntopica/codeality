@@ -28,14 +28,26 @@ it from there.
 ```bash
 codeality-test affected [--base <ref>] [--plan] [-- <vitest args>]
 codeality-test check [--json]
-codeality-test measure [--json] [--node-candidates] [--coverage-overhead] [--top <n>] [-- <vitest args>]
+codeality-test measure [--json] [--node-candidates] [--coverage-overhead] [--lint-targets <paths>] [--format-targets <paths>] [--doctor-subset <files>] [--top <n>] [-- <vitest args>]
 ```
 
 `--project <dir>` before the command runs against another directory.
 
-For a slow Vitest suite, run the installed Vitest's `doctor` command on a
-representative subset after `codeality-test check`, if that Vitest version
-supports it:
+To measure the cost of the same lint and format targets twice, use the installed
+ESLint and Prettier in check mode. Each tool starts with an empty private
+content cache and reuses it on the second run. The report includes exit codes
+and host load for each run. These checks do not invoke package scripts or
+overwrite the normal gate caches. Supply a single path or a quoted JSON array of
+paths and globs.
+
+```bash
+codeality-test measure --lint-targets '["src","test"]' --format-targets .
+codeality-test measure --doctor-subset '["test/a.test.ts","test/b.test.ts"]'
+```
+
+The optional doctor diagnostic checks whether the installed version advertises
+the command and runs it against exact files in the inventory. It records
+candidate timings and failures. To run it manually:
 
 ```bash
 pnpm exec vitest doctor path/to/tests
@@ -91,11 +103,14 @@ which project and environment, and reads `package.json` with `lefthook.yml` or
 | `duplicate-file-run` | a file two projects both run; with `extends: true` a project's `include` is added to the root's |
 | `uncached-hook-lint` | ESLint or Prettier reached from a git hook without `--cache`                                    |
 
-| observation                  | meaning                                                                     |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `dom-environment-candidates` | files under jsdom/happy-dom whose source names no DOM API: guesses for node |
-| `hook-runs-full-gate`        | a hook reaches the static gate and the whole suite                          |
-| `hook-runs-coverage`         | a hook reaches a vitest script that collects coverage on every run          |
+| observation                  | meaning                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `dom-environment-candidates` | files under jsdom/happy-dom whose source names no DOM API: guesses for node                      |
+| `real-sleep-candidates`      | literal delays above one second in sleep and timer calls; skips files that configure fake timers |
+| `coverage-config`            | resolved coverage provider and configured reporters for projects with test files                 |
+| `hook-html-coverage`         | a Git hook reaches a Vitest run that produces HTML coverage                                      |
+| `hook-runs-full-gate`        | a hook reaches the static gate and the whole suite                                               |
+| `hook-runs-coverage`         | a hook reaches a vitest script that collects coverage on every run                               |
 
 `measure` runs the suite once, with vitest's JSON reporter beside the default
 one, sampling the resident memory of vitest and every worker once a second:
@@ -106,16 +121,21 @@ one, sampling the resident memory of vitest and every worker once a second:
 | `dom-environment-unused` | with `--node-candidates`: candidates that pass under `--environment node` |
 | `obsolete-snapshots`     | the summary reports snapshots no test asserts any more                    |
 
-| observation         | meaning                                                                                      |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| `suite-run`         | vitest's exit code and the run's wall time                                                   |
-| `host-load`         | the 1-minute load before and after the run, and the CPU count                                |
-| `phase-shares`      | each phase's share of summed worker time, from vitest's `Duration` line                      |
-| `slowest-files`     | the `--top` slowest files (default 10)                                                       |
-| `slowest-tests`     | the `--top` slowest single tests (default 10), from the JSON report                          |
-| `coverage-overhead` | with `--coverage-overhead`: a second run with coverage flipped, and the wall-time difference |
-| `memory-use`        | peak and mean RSS of the run                                                                 |
-| `worker-processes`  | the most processes seen under vitest in one sample: a floor on the real peak                 |
+| observation                                  | meaning                                                                                                     |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `retried-tests`                              | tests that used retries, including their final status and number of retries                                 |
+| `ci-sharding-candidate`                      | a successful multi-file run over five minutes, with no shard argument in the run or a Vitest package script |
+| `eslint-cache-times`, `prettier-cache-times` | optional cold and warm timings for the selected targets                                                     |
+| `vitest-doctor`                              | optional diagnostic on selected files with candidate outcomes                                               |
+| `dom-environment-candidates`                 | source candidates across the project's inventory                                                            |
+| `suite-run`                                  | vitest's exit code and the run's wall time                                                                  |
+| `host-load`                                  | the 1-minute load before and after the run, and the CPU count                                               |
+| `phase-shares`                               | each phase's share of summed worker time, from vitest's `Duration` line                                     |
+| `slowest-files`                              | the `--top` slowest files (default 10)                                                                      |
+| `slowest-tests`                              | the `--top` slowest single tests (default 10), from the JSON report                                         |
+| `coverage-overhead`                          | with `--coverage-overhead`: a second run with coverage flipped, and the wall-time difference                |
+| `memory-use`                                 | peak and mean RSS of the run                                                                                |
+| `worker-processes`                           | the most processes seen under vitest in one sample: a floor on the real peak                                |
 
 Compare two `measure` runs only when their `host-load` lines are close: on a
 machine shared with other jobs, a slower run can be the neighbours' fault.

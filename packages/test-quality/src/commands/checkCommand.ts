@@ -13,7 +13,7 @@ export const checkCommand = async (
 ): Promise<number> => {
   const { values } = parseCommandArgs(argv, { json: { type: 'boolean' } })
   const reaches = hookReaches(io)
-  const inventory = inventoryReport(io)
+  const inventory = inventoryReport(io, reaches)
   return Promise.resolve(
     writeReport(
       {

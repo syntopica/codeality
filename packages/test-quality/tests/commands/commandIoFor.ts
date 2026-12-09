@@ -24,6 +24,12 @@ export const commandIoFor = (
   const vitestArgs: string[][] = []
   const selectedArgs: string[][] = []
   return {
+    toolCacheTimings: () => {
+      throw new Error('unexpected tool benchmark')
+    },
+    vitestDoctor: () => {
+      throw new Error('unexpected doctor invocation')
+    },
     root: '/repo',
     out,
     err,

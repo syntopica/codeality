@@ -8,6 +8,7 @@ export type VitestJsonReport = {
     assertionResults?: {
       fullName: string
       status: string
+      meta?: { codealityRetryCount?: number }
       duration?: number | null
     }[]
   }[]

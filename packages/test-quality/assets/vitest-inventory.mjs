@@ -14,11 +14,23 @@ const { createVitest } = await import(
 const vitest = await createVitest('test', { watch: false }, {}, {})
 try {
   const specifications = await vitest.globTestSpecifications()
-  const files = specifications.map((specification) => ({
-    file: specification.moduleId,
-    project: specification.project.name,
-    environment: specification.project.config.environment,
-  }))
+  const files = specifications.map((specification) => {
+    const { config, name } = specification.project
+    const coverage = config.coverage ?? vitest.config.coverage
+    const reporters = coverage.reporter ?? vitest.config.coverage.reporter
+    return {
+      file: specification.moduleId,
+      project: name,
+      environment: config.environment,
+      coverage: {
+        provider: coverage.provider,
+        enabled: coverage.enabled,
+        reporters: (Array.isArray(reporters) ? reporters : [reporters]).map(
+          (entry) => (Array.isArray(entry) ? entry[0] : entry),
+        ),
+      },
+    }
+  })
   stdout.write(`${JSON.stringify(files)}\n`)
 } finally {
   await vitest.close()

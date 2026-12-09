@@ -1,11 +1,18 @@
 import type { CommandIo } from '@/commands/CommandIo.js'
 import { nodeCandidates } from '@/inventory/nodeCandidates.js'
+import type { HookReach } from '@/model/HookReach.js'
 import type { Report } from '@/model/Report.js'
+import { coverageReporters } from '@/observations/coverageReporters.js'
 import { domCandidates } from '@/observations/domCandidates.js'
+import { hookCoverageHtml } from '@/observations/hookCoverageHtml.js'
+import { realSleeps } from '@/observations/realSleeps.js'
 import { duplicateRuns } from '@/rules/duplicateRuns.js'
 
 /** What the suite's own vitest config says it runs, without running it. */
-export const inventoryReport = (io: CommandIo): Report => {
+export const inventoryReport = (
+  io: CommandIo,
+  reaches: HookReach[],
+): Report => {
   const files = io.inventory(io.root)
   const { candidates, domFileCount } = nodeCandidates(
     files,
@@ -13,6 +20,11 @@ export const inventoryReport = (io: CommandIo): Report => {
   )
   return {
     findings: duplicateRuns(files),
-    observations: domCandidates(candidates, domFileCount),
+    observations: [
+      ...domCandidates(candidates, domFileCount),
+      ...coverageReporters(files),
+      ...realSleeps(files, io.readText),
+      ...hookCoverageHtml(files, reaches),
+    ],
   }
 }

@@ -40,6 +40,10 @@
     "test": "vitest run --coverage",
     "publish:check": "baseline-licenses && publint --strict"
   },
+  "dependencies": {
+    "@babel/parser": "^7.29.15",
+    "@babel/types": "^7.29.15"
+  },
   "peerDependencies": {
     "vitest": ">=3.0.0"
   },

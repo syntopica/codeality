@@ -5,5 +5,9 @@ import type { VitestRun } from '@/model/VitestRun.js'
 export const suiteRun = (run: VitestRun): Observation => ({
   name: 'suite-run',
   message: `vitest exited ${String(run.exitCode)} after ${run.wallSeconds.toFixed(1)} s wall`,
-  evidence: [],
+  evidence: run.report
+    ? [
+        `files: ${String(run.report.testResults.length)}, tests: ${String(run.report.testResults.reduce((total, file) => total + (file.assertionResults?.length ?? 0), 0))}`,
+      ]
+    : [],
 })

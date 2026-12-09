@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "check:ci": "eslint . && prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run --coverage"
   }
 }

@@ -1,6 +1,8 @@
 import type { ChangedFile } from '@/model/ChangedFile.js'
+import type { Observation } from '@/model/Observation.js'
 import type { SelectedRun } from '@/model/SelectedRun.js'
 import type { TestFile } from '@/model/TestFile.js'
+import type { TimedCheck } from '@/model/TimedCheck.js'
 import type { VitestRun } from '@/model/VitestRun.js'
 
 /** What a command needs from the outside world; tests hand in stubs. */
@@ -11,6 +13,12 @@ export type CommandIo = {
   /** The file's text, or undefined when it does not exist. */
   readText: (path: string) => string | undefined
   inventory: (root: string) => TestFile[]
+  toolCacheTimings: (
+    root: string,
+    tool: 'eslint' | 'prettier',
+    targets: string[],
+  ) => TimedCheck[]
+  vitestDoctor: (root: string, files: string[]) => Observation
   runVitest: (root: string, args: string[]) => Promise<VitestRun>
   /** Files that differ from `base`: committed since, staged, unstaged, untracked. */
   changedFiles: (root: string, base: string) => ChangedFile[]

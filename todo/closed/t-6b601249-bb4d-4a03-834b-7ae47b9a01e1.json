@@ -2,12 +2,21 @@
   "tadu": 2,
   "id": "t-6b601249-bb4d-4a03-834b-7ae47b9a01e1",
   "title": "test-quality measure: report retried and flaky tests",
-  "state": "pending",
+  "state": "done",
   "category": "test-quality",
   "type": "feature",
   "priority": "low",
   "created": "2026-11-29",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Evidence: retry is undefined in the Vitest 5 resolved config, so it cannot be read from config. Smallest next step: read retry counts from the JSON report and note tests that passed only after a retry."
+  ],
+  "closed": "2026-12-09",
+  "result": "test-quality measure: report retried and flaky tests",
+  "evidence": [
+    "CLI integration runs a test that genuinely fails first and then passes, and verifies retry evidence. Full test-quality suite 72/72."
   ]
 }

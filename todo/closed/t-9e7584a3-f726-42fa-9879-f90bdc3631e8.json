@@ -2,12 +2,21 @@
   "tadu": 2,
   "id": "t-9e7584a3-f726-42fa-9879-f90bdc3631e8",
   "title": "test-quality check: flag real sleeps in tests",
-  "state": "pending",
+  "state": "done",
   "category": "test-quality",
   "type": "feature",
   "priority": "low",
   "created": "2026-11-29",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Evidence: sweep of intelifactu, verticagtm, compratuentrada, career-hub found only small literal sleeps (0 to 500 ms); fake timers are the norm. Smallest next step: observation listing setTimeout or sleep literals above 1000 ms in test files."
+  ],
+  "closed": "2026-12-09",
+  "result": "test-quality check: flag real sleeps in tests",
+  "evidence": [
+    "Real timer literals over 1000ms, aliases, browser timers, comments and fake-timer fixtures covered by sleepEvidence.test.ts and CLI check. Package suite 72/72."
   ]
 }

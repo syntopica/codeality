@@ -57,8 +57,20 @@ describe('codeality-test', () => {
     expect(new Set(rules.map((f) => f.severity))).toEqual(new Set(['error']))
     expect(observations.map((o) => o.name)).toEqual([
       'dom-environment-candidates',
+      'coverage-config',
+      'hook-html-coverage',
       'hook-runs-full-gate',
+      'hook-runs-coverage',
     ])
+    expect(
+      observations.find((entry) => entry.name === 'hook-html-coverage')
+        ?.evidence,
+    ).toEqual(
+      expect.arrayContaining([
+        'pre-push: dom (v8); vitest run --coverage',
+        'pre-push: node (v8); vitest run --coverage',
+      ]),
+    )
     const byRule = Object.fromEntries(rules.map((f) => [f.rule, f.evidence]))
     // The root include reaches both projects, so both files run twice.
     expect(byRule['duplicate-file-run']).toEqual([
@@ -86,6 +98,9 @@ describe('codeality-test', () => {
     const byName = Object.fromEntries(observations.map((o) => [o.name, o]))
     expect(byName['suite-run']?.message).toMatch(/^vitest exited 0 after/)
     expect(byName['slowest-files']?.evidence).toHaveLength(2)
+    expect(byName['retried-tests']?.evidence).toContainEqual(
+      expect.stringContaining('passes on retry: passed (retries: 1)'),
+    )
     expect(byName['memory-use']?.message).toMatch(/peaked at \d+ MB/)
     expect(byName['phase-shares']?.evidence).toContainEqual(
       expect.stringMatching(/^tests \d+%$/),

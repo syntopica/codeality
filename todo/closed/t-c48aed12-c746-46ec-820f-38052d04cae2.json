@@ -2,12 +2,21 @@
   "tadu": 2,
   "id": "t-c48aed12-c746-46ec-820f-38052d04cae2",
   "title": "test-quality check: probe resolved coverage reporters and provider per project",
-  "state": "pending",
+  "state": "done",
   "category": "test-quality",
   "type": "feature",
   "priority": "low",
   "created": "2026-11-29",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Evidence: html, clover and json reporters slow every coverage run and hooks now reach coverage (hook-runs-coverage). Smallest next step: read the resolved coverage.reporter and flag html in hook-reached runs."
+  ],
+  "closed": "2026-12-09",
+  "result": "test-quality check: probe resolved coverage reporters and provider per project",
+  "evidence": [
+    "Resolved per-project Vitest coverage provider and reporters via check; packed CLI returned five project configurations in CompratuEntrada. Hook selector and CLI override tests pass."
   ]
 }
