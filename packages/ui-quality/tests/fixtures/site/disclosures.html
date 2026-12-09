@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <title>Disclosure states</title>
+  <main>
+    <h1>Informes</h1>
+    <form>
+      <button aria-expanded="false" aria-controls="submit-panel">Enviar</button>
+    </form>
+    <button hidden aria-controls="hidden-panel" aria-expanded="false">
+      Oculto
+    </button>
+    <button disabled aria-controls="disabled-panel" aria-expanded="false">
+      Desactivado
+    </button>
+  </main>
+  <script type="module">
+    const main = document.querySelector('main')
+    for (let index = 1; index <= 5; index++) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.setAttribute('aria-controls', 'panel-' + index)
+      button.setAttribute('aria-expanded', 'false')
+      button.textContent = 'Abrir informe ' + index
+      button.onclick = () => {
+        button.setAttribute('aria-expanded', 'true')
+        const panel = document.createElement('section')
+        panel.id = 'panel-' + index
+        const date = document.createElement('time')
+        date.id = 'date-' + index
+        date.className = 'date-' + index
+        date.textContent = '2026-09-30'
+        panel.append(date)
+        main.append(panel)
+      }
+      main.append(button)
+    }
+  </script>
+</html>

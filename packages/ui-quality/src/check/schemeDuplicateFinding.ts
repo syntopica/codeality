@@ -15,7 +15,7 @@ export const schemeDuplicateFinding = (
     captured
       .filter(({ snapshot }) => snapshot.screen.colorScheme === 'light')
       .map(({ snapshot }) => [
-        `${snapshot.screen.route} ${viewportLabel(snapshot.screen.viewport)}`,
+        `${snapshot.screen.route} ${viewportLabel(snapshot.screen.viewport)} ${snapshot.screen.disclosure ?? ''}`,
         snapshot.screenshotDigest,
       ]),
   )
@@ -25,7 +25,7 @@ export const schemeDuplicateFinding = (
   const twins = dark.filter(
     ({ snapshot }) =>
       light.get(
-        `${snapshot.screen.route} ${viewportLabel(snapshot.screen.viewport)}`,
+        `${snapshot.screen.route} ${viewportLabel(snapshot.screen.viewport)} ${snapshot.screen.disclosure ?? ''}`,
       ) === snapshot.screenshotDigest,
   )
   const first = twins[0]

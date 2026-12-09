@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-3da0fa57-5473-4cb0-b50c-ec0c065436e9",
   "title": "Count a stretched link's ::after hit area when the pseudo-element is positioned against an ancestor",
-  "state": "pending",
+  "state": "done",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-07",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Observed 2026-12-07 measuring the Minted Assets theme-next blog: .article-card__link::after {position:absolute; inset:0} with .article-card {position:relative} makes the whole card tappable in a browser, but touch-target reported '358x24px tap target on a phone' for each card.",
     "Cause: tapAreaOf in assets/probe.js only grows the box from ::before/::after when the element itself is not position:static, and computes the pseudo box from the element's own rect plus extra.left/top, so a pseudo-element laid out against an ancestor is ignored.",
@@ -16,5 +20,10 @@
   ],
   "done_when": [
     "A stretched card link whose ::after covers a 44px+ card is not reported by touch-target, and a fixture test covers it."
+  ],
+  "closed": "2026-12-09",
+  "result": "Count a stretched link's ::after hit area when the pseudo-element is positioned against an ancestor",
+  "evidence": [
+    "Actual phone capture regressed on a 318x24 stretched card link before the change. Built probe plus vitest run tests/cli.touch.integration.test.ts now passes."
   ]
 }

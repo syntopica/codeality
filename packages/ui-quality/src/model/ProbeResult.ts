@@ -27,6 +27,7 @@ export type ProbeResult = {
   hasThemeColor: boolean
   /** Visible images and videos, at most 200. */
   media: MediaBox[]
+  disclosures: string[]
   hiddenText: HiddenText
   /** CSS background images of visible elements, data: URLs aside, at most 200. */
   backgroundImages: BackgroundImage[]

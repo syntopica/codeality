@@ -26,6 +26,23 @@
       nav a {
         color: #1d4ed8;
       }
+      article {
+        position: relative;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      article a {
+        display: block;
+      }
+      article a::after,
+      article .cover {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      article .cover {
+        z-index: 1;
+      }
       .tools {
         display: flex;
         margin-bottom: 16px;
@@ -66,6 +83,12 @@
         See the <a href="#terms">terms of payment</a> before you send a
         reminder.
       </p>
+      <article>
+        <a id="covered-card" class="card-link" href="#invoice"
+          >Open invoice details</a
+        >
+        <span class="cover">Unavailable</span>
+      </article>
       <div class="tools">
         <button type="button" class="tool" aria-label="Edit"></button>
         <button type="button" class="tool" aria-label="Delete"></button>

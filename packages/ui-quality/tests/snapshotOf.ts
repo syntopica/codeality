@@ -6,6 +6,7 @@ export const snapshotOf = (
   overrides: Partial<PageSnapshot> = {},
 ): PageSnapshot => ({
   elements,
+  disclosures: [],
   variables: {},
   rootBackgrounds: [],
   viewportWidth: 1440,

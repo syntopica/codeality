@@ -75,6 +75,11 @@ pnpm exec codeality-ui init
 - `routes[].click` is a list of Playwright selectors clicked in order after the
   route loads, to measure a tab, drawer or dialog. A selector that matches
   nothing is reported as `click-failed` and the run carries on.
+- Each screen also captures up to four visible, enabled disclosure buttons in
+  the main region that declare `aria-expanded="false"` and `aria-controls`.
+  Codeality reloads the configured route state before opening each one and
+  labels its screenshot and findings separately. Submit buttons, links, popup
+  controls and disclosures mounted inside another disclosure are skipped.
 - `routes[].scroll`, `hover` and `focus` measure a state the page only shows
   after an interaction, applied in that order after the clicks. `scroll` is
   `"bottom"` for the end of the page, or a Playwright selector scrolled into

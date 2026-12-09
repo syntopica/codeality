@@ -47,7 +47,7 @@ describe('sticky table tap coverage', () => {
         const expected = state.covered
           ? { sort: state.headerOverlap ?? false, row: state.exposed }
           : state.scroll > 0
-            ? { sort: true }
+            ? { sort: state.headerOverlap ?? true }
             : {}
         const hiddenHeader =
           state.style === 'visibility:hidden' ? { row: true } : {}

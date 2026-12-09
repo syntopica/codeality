@@ -28,6 +28,20 @@
         padding: 10px 0;
         color: #1d4ed8;
       }
+      article {
+        position: relative;
+        padding: 18px;
+        margin: 20px 0;
+        border: 2px solid #6b7280;
+      }
+      article a {
+        display: block;
+      }
+      article a::after {
+        position: absolute;
+        inset: 0;
+        content: '';
+      }
       .tools {
         display: flex;
         gap: 12px;
@@ -83,6 +97,7 @@
         See the <a href="#terms">terms of payment</a> before you send a
         reminder.
       </p>
+      <article><a href="#invoice">Open invoice details</a></article>
       <div class="tools">
         <button type="button" class="tool" aria-label="Edit"></button>
         <button type="button" class="tool" aria-label="Delete"></button>

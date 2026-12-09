@@ -1,12 +1,11 @@
 import { assertCredentials } from '@/capture/assertCredentials.js'
+import { captureRouteStates } from '@/capture/captureRouteStates.js'
 import type { CaptureRun } from '@/capture/CaptureRun.js'
-import { captureWithRetry } from '@/capture/captureWithRetry.js'
 import { ensureScreensDir } from '@/capture/ensureScreensDir.js'
 import { initScriptsOf } from '@/capture/initScriptsOf.js'
 import { loadPlaywright } from '@/capture/loadPlaywright.js'
 import { openScreenPage } from '@/capture/openScreenPage.js'
 import { probeSource } from '@/capture/probeSource.js'
-import { recordCapture } from '@/capture/recordCapture.js'
 import { screenContextOptions } from '@/capture/screenContextOptions.js'
 import { statePathOf } from '@/capture/statePathOf.js'
 import type { UiQualityConfig } from '@/config/UiQualityConfig.js'
@@ -47,7 +46,7 @@ export const captureScreens = async (
         for (const route of config.routes) {
           const screen = { route: route.path, viewport, colorScheme }
           log(`capturing ${route.path} ${screenLabel(screen)}\n`)
-          const outcome = await captureWithRetry({
+          await captureRouteStates(run, {
             page,
             baseUrl: config.baseUrl,
             auth: config.auth,
@@ -60,7 +59,6 @@ export const captureScreens = async (
             slowRequestMs: config.rules.slowRequest.maxMs,
             axe: config.axe,
           })
-          recordCapture(run, route, screen, outcome)
         }
         await context.close()
       }

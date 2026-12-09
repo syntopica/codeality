@@ -1,8 +1,10 @@
 import { tapOcclusionFields } from '../src/capture/tapOcclusionFields.js'
 
+import { disclosureSelectors } from './probe/disclosureSelectors.js'
 import { isInertTarget } from './probe/isInertTarget.js'
 import { isNativeDropdown } from './probe/isNativeDropdown.js'
 import { markDropdownsWithoutSearch } from './probe/markDropdownsWithoutSearch.js'
+import { pseudoTapBox } from './probe/pseudoTapBox.js'
 import { stickyTapCover } from './probe/stickyTapCover.js'
 
 // Serialises the measurements used by the UI-quality rules. The browser
@@ -432,19 +434,9 @@ export default (mainSelector) => {
       const own = label.getBoundingClientRect()
       grow(own.left, own.top, own.width, own.height)
     }
-    if (style.position !== 'static') {
-      for (const pseudo of ['::before', '::after']) {
-        const extra = getComputedStyle(element, pseudo)
-        if (extra.position !== 'absolute' || extra.content === 'none') continue
-        const left =
-          rect.left + parseFloat(style.borderLeftWidth) + parseFloat(extra.left)
-        const top =
-          rect.top + parseFloat(style.borderTopWidth) + parseFloat(extra.top)
-        const width = parseFloat(extra.width)
-        const height = parseFloat(extra.height)
-        if ([left, top, width, height].every(Number.isFinite))
-          grow(left, top, width, height)
-      }
+    for (const pseudo of ['::before', '::after']) {
+      const area = pseudoTapBox(element, style, rect, pseudo)
+      if (area) grow(...area)
     }
     return [box.right - box.left, box.bottom - box.top]
   }
@@ -977,6 +969,7 @@ export default (mainSelector) => {
     }),
     media,
     hiddenText: hiddenTextOf(main),
+    disclosures: disclosureSelectors(main),
     backgroundImages,
     animations,
   }
