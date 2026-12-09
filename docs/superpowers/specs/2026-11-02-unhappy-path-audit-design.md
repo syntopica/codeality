@@ -348,6 +348,26 @@ identifiers count only when they are not already in the page's visible text
 before the submit. Order numbers and other ids the product chose to show stay
 quiet.
 
+### Defaults for the first English-language rubric
+
+- A failure word cancels a success-only match. Match whole words or phrases,
+  ignoring case: `fail`, `failed`, `fails`, `failure`, `error`, `errors`,
+  `could not`, `couldn't`, `unable`, `cannot`, `can't`, `invalid`, and
+  `not saved`.
+- A detail page is the destination for one record identified by the consumer's
+  route contract. A redirect to a list, sign-in page, or error page is
+  insufficient evidence of acceptance. Without a known detail destination, use
+  the success message signal.
+- A bare numeric status occupies a whole line, optionally prefixed by `HTTP`,
+  and ranges from 100 through 599. “Invoice 500 is locked” gives the number
+  context. The literal “Internal Server Error” also counts as machine text.
+- Record an `as-is` client refusal with feedback as `coverage`. Report these
+  cases separately so the operator can supply valid inputs. A silent refusal
+  still receives the earlier `absent` verdict.
+- In the generic phrase templates, each placeholder spans one word. The
+  standalone English word `error` is generic. Keep specific multiword
+  explanations such as “Could not send invite - You need the Admin role”.
+
 ## Not judged
 
 - **Wrong reasons**: catalog 4, 17, and 20-28. The message is specific but names

@@ -11,6 +11,8 @@ export type ActionMessageObservation = {
   /** The visible lines before the submit. */
   before: string[]
   addressChanged: boolean
+  /** Navigation matched a known detail route for one record. */
+  reachedDetailPage: boolean
   /** Still disabled, `aria-busy`, or showing a progressive verb at the deadline. */
   busy: boolean
   /** No write left the browser. */

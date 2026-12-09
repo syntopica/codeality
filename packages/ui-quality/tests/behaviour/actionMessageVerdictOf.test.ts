@@ -14,6 +14,7 @@ const observed = (
   controlText: 'Save',
   before: [],
   addressChanged: false,
+  reachedDetailPage: false,
   busy: false,
   client: false,
   invalidField: false,
@@ -121,9 +122,20 @@ describe('actionMessageVerdictOf', () => {
 
   it('accepted-wrong: the server took a bad value (#12, #13)', () => {
     expect(verdict('wrong', ['Password updated'])).toBe('accepted-wrong')
-    expect(verdict('missing', [], { addressChanged: true })).toBe(
-      'accepted-wrong',
-    )
+    expect(
+      verdict('missing', [], { addressChanged: true, reachedDetailPage: true }),
+    ).toBe('accepted-wrong')
+  })
+  it('passes a redirect without evidence of a detail page or success message', () => {
+    expect(verdict('wrong', [], { addressChanged: true })).toBe('pass')
+  })
+  it('distinguishes a bare HTTP status from an invoice number', () => {
+    expect(verdict('as-is', ['HTTP 404'])).toBe('raw')
+    expect(verdict('as-is', ['Invoice 404 is locked'])).toBe('pass')
+  })
+  it('matches generic phrases as complete segments', () => {
+    expect(verdict('as-is', ['Error'])).toBe('generic')
+    expect(verdict('as-is', ['Error reading invoice'])).toBe('pass')
   })
   it('accepted-wrong: client refusals and invalid fields pass', () => {
     expect(verdict('wrong', ['Enter a valid email'], { client: true })).toBe(

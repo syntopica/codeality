@@ -2,7 +2,7 @@
 
 <h1 align="center">codeality</h1>
 
-<p align="center"><b>A++ clean code from your AI agents. Zero effort for you. Fewer tokens for them.</b></p>
+<p align="center"><b>Code quality checks that tell you which project rule failed and what to fix.</b></p>
 
 <p align="center">
 Your agent writes fast. codeality makes it write <i>clean</i>: one unit per file,

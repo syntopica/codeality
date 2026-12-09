@@ -11,4 +11,5 @@ export const isAcceptedWrong = (
   (actionCase === 'missing' || actionCase === 'wrong') &&
   !observation.client &&
   !observation.invalidField &&
-  (observation.addressChanged || isSuccessOnly(message))
+  ((observation.addressChanged && observation.reachedDetailPage) ||
+    isSuccessOnly(message))
