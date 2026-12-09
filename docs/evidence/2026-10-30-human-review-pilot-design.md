@@ -283,7 +283,5 @@ Owner decisions, needed before anything runs:
 - where the raw records live (they identify reviewers by number only, but the
   recruitment list does not belong in this repository).
 
-The other three measurements in the same backlog item (a lighter
-cap/complexity/boundary gate against the full structural gate, first-run
-adoption on clean fixtures, per-rule false-positive rate in report-only mode)
-are not designed here.
+The [three companion protocols](./2026-12-09-gate-comparison-protocols.md) cover
+the lighter gate, first-run adoption and per-rule false reports.
