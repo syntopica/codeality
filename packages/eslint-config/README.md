@@ -110,6 +110,12 @@ export default [
 ]
 ```
 
+### JSON file length
+
+The `/data-files` preset reports an error above 1,000 physical lines in JSON and
+JSONC. Split large translation catalogs by feature or namespace. npm lockfiles
+and Drizzle migration snapshots and journals are exempt from the length check.
+
 ## CLI helper
 
 ```bash

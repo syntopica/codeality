@@ -34,6 +34,16 @@ export const createDataFilesConfig = () => [
     files: ['**/*.jsonc', '**/tsconfig*.json', '**/.vscode/*.json'],
     rules: { 'jsonc/no-comments': 'off' },
   },
+  {
+    files: ['**/*.{json,jsonc}'],
+    ignores: [
+      '**/package-lock.json',
+      '**/npm-shrinkwrap.json',
+      '**/migrations/meta/*_snapshot.json',
+      '**/migrations/meta/_journal.json',
+    ],
+    rules: { 'max-lines': ['error', 1000] as const },
+  },
   ...yml.configs['flat/recommended'].map((config) => ({
     ...config,
     files: ['**/*.{yml,yaml}'],
