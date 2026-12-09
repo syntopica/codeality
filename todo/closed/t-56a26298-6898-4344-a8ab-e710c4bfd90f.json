@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-56a26298-6898-4344-a8ab-e710c4bfd90f",
   "title": "test-quality measure: add cold/warm lint-format times, then validate the report against compratuentrada (357.11 s case); coverage overhead shipped as measure --coverage-overhead",
-  "state": "in_progress",
+  "state": "done",
   "category": "cross-project-filed-2026-09-09-from-two-consumer-backlog-runs",
   "type": "feature",
   "priority": "normal",
@@ -31,5 +31,10 @@
     "    out.",
     "2026-11-23: measure now reports host-load, phase-shares and worker-processes (a sampled floor, not a ceiling), on top of suite-run, slowest-files and memory-use. Still missing: cold and warm lint/format times, unnecessary DOM environments in the report, coverage overhead, the opt-in vitest doctor subset run, and validation of the report against the compratuentrada case. Smallest next step: run codeality-test measure in compratuentrada and compare with the 357.11 s figure.",
     "2026-11-24 audit: verified in packages/test-quality: observations host-load, phase-shares, worker-processes, slowest-files, suite-run, memory-use exist (commit cf2c000a); README documents manual `vitest doctor` on a subset (not automated in measure); DOM candidates live in inventoryReport only (src/commands/inventoryReport.ts), via --node-candidates. Still missing: cold/warm lint/format timing, coverage overhead, DOM-env finding inside measure report, opt-in doctor run, validation vs compratuentrada. Next: run codeality-test measure in compratuentrada and compare with 357.11 s."
+  ],
+  "closed": "2026-12-09",
+  "result": "test-quality measure: add cold/warm lint-format times, then validate the report against compratuentrada (357.11 s case); coverage overhead shipped as measure --coverage-overhead",
+  "evidence": [
+    "CompratuEntrada full coverage passed: 695.8s, 2174 files, 10282 test results including skips, 3158MB peak. Historical 357.11s is not a comparable speed baseline. ESLint 265.37s cold/8.83s warm (exit 0); Prettier 69.28s/18.52s (exit 1 for two existing untracked Markdown files). Restored 33-file historical cohort including one exact rename: 140 tests passed; installed doctor timings 1.64s forks, 1.45s threads, 1.36s vmThreads/vmForks, 1.28s no isolation. Four workers without isolation failed; consumer config unchanged. Peer smoke passes Vitest 3.0.0, 4.1.12 and 5.1.1."
   ]
 }
