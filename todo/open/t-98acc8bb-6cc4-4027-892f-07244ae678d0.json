@@ -7,7 +7,7 @@
   "type": "chore",
   "priority": "normal",
   "kind": "waiting",
-  "blocker": "manual (pub.dev cannot enable automated publishing for a package that does not exist). Blocked on the owner's pub.dev login. Smallest step: in each of `packages/codeality-dart-lints` and `packages/codeality-dart` run `dart pub publish`, then on each package's Admin tab enable GitHub Actions publishing (repository `syntopica/codeality`, tag pattern `<name>-v{{version}}`, environment `pub.dev`); CLAUDE.md has the steps. Until then consumers (stagebeat) pin both by git ref.",
+  "blocker": "Both dry runs and the Dart gate passed. No pub CLI credentials were found and the personal Orca Google account selector did not show the owner email. Waiting for the owner to sign in to pub.dev before first publication and GitHub automated publishing.",
   "notes": [
     "2026-11-24 audit: verified still not done. pub.dev API returns 404 for both codeality_lints and codeality_dart; both pubspecs at 0.1.0; no dart tags in repo; CLAUDE.md lines 49-73 hold the steps. Left: owner runs dart pub publish in packages/codeality-dart-lints then packages/codeality-dart, then enables GitHub Actions publishing on each Admin tab (repo syntopica/codeality, tag pattern <name>-v{{version}}, environment pub.dev). Only the owner can do this.",
     "2026-12-09 both public pub.dev package API endpoints return 404. First publication and enabling automation remain separate release actions.",
