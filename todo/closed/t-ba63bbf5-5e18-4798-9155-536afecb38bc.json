@@ -2,11 +2,15 @@
   "tadu": 2,
   "id": "t-ba63bbf5-5e18-4798-9155-536afecb38bc",
   "title": "Adopt data-codeality-sort-value in the consumer app and verify the original multiline count/year screen",
-  "state": "blocked",
+  "state": "done",
   "category": "ui-quality",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
   "blocker": "Consumer adoption is tracked in tieneslavibra. Its calendar accessor and two-line count renderer are confirmed; rerun the original calendar with ties after adoption.",
   "notes": [
     "The",
@@ -22,5 +26,10 @@
     "2026-11-24 audit: engine side done (commit 5a6fe19e, README section on data-codeality-sort-value, src/capture/cellSortReadings.ts, explicitNumericSortKey.ts). Left: adopt accessor-derived marker in the owning consumer app (patch unapplied, other repo), then verify original affected screen; consumer not checked here. Next: apply consumer patch.",
     "Confirmed provenance from c092998e and current useCouncilUpcomingTableColumns / CouncilUpcomingYearsCell. Consumer handoff published in tieneslavibra 6e905e13.",
     "A temporary candidate on the real CouncilUpcomingTable rendered with its CSS and three fixture rows passed Chromium at 1280x800. Clicking Años twice produced accessor-derived keys [2,1,1] and [1,1,2], including the tied 2026/2024 rows, read through cellSortReadings. The checked-in cell remains unmarked pending consumer adoption."
+  ],
+  "closed": "2026-12-09",
+  "result": "Adopt data-codeality-sort-value in the consumer app and verify the original multiline count/year screen",
+  "evidence": [
+    "Verified TienesLaVibra origin/main at 3625efcd0 after its full check:ci gate. On the authenticated local /admin/councils/calendar, two real Años header clicks sorted all 25 visible numeric markers descending and ascending; both orders included ties and each had distinct counts. Independent three-row fixture verifies equal counts from different year labels. No production rollout was used."
   ]
 }
