@@ -5,10 +5,10 @@ import { join } from 'node:path'
 import { env, execPath } from 'node:process'
 
 import type { VitestRun } from '@/model/VitestRun.js'
-import { packageAssetPath } from '@/tools/packageAssetPath.js'
 import { readJsonReport } from '@/tools/readJsonReport.js'
 import { readLoadAverage } from '@/tools/readLoadAverage.js'
 import { resolveVitestBin } from '@/tools/resolveVitestBin.js'
+import { retryReporterModule } from '@/tools/retryReporterModule.js'
 import { startRssSampler } from '@/tools/startRssSampler.js'
 import { waitForExit } from '@/tools/waitForExit.js'
 
@@ -33,7 +33,7 @@ export const runVitestMeasured = async (
       'run',
       '--reporter=default',
       '--reporter=json',
-      `--reporter=${packageAssetPath('vitest-retries.mjs')}`,
+      `--reporter=${retryReporterModule()}`,
       `--outputFile.json=${reportPath}`,
       ...args,
     ],
