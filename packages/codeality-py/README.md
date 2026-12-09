@@ -61,6 +61,13 @@ when = "migrations/*.sql"        # a non-Python file...
 to = ["src/app/db"]              # ...counts as a change to these paths
 ```
 
+`codeality-py test-measure [--project DIR] [--json]` runs the pytest on PATH
+once, with the project's configuration. It reports setup, call and teardown time
+and ranks the ten slowest tests by their combined phase time. In parallel suites
+these are accumulated worker seconds. The command exits with pytest's status on
+failure or 1 when fixture setup exceeds call time. Pytest diagnostics go to
+stderr so callers can parse the JSON on stdout.
+
 ## Suite audit: `test-audit`
 
 Findings exit 1; observations never change the exit code. Both print their

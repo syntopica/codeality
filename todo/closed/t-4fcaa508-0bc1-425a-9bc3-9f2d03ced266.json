@@ -2,12 +2,21 @@
   "tadu": 2,
   "id": "t-4fcaa508-0bc1-425a-9bc3-9f2d03ced266",
   "title": "codeality-py test-audit: report slowest tests and setup share from pytest --durations",
-  "state": "pending",
+  "state": "done",
   "category": "codeality-py",
   "type": "untriaged",
   "priority": "low",
   "created": "2026-11-29",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Evidence: --durations separates setup, call and teardown, so fixture-dominated suites are checkable, but only with a real test run; the shipped checks are static. Smallest next step: a test-measure command that runs pytest --durations=0 once and reports a setup-dominates finding when setup exceeds call time. Slow fixture scopes cannot be checked statically without false positives; import-mode was rejected (a project choice, no measurable cost)."
+  ],
+  "closed": "2026-12-09",
+  "result": "codeality-py test-audit: report slowest tests and setup share from pytest --durations",
+  "evidence": [
+    "Real test-measure CLI runs pytest once, keeps diagnostics on stderr and reports unrounded per-phase durations, slowest tests and setup share. Activated package environment: 283 pytest cases passed, mypy succeeded, codeality-py check found 0 and deptry passed."
   ]
 }
