@@ -2,13 +2,22 @@
   "tadu": 2,
   "id": "t-aa08f087-9883-48fa-948a-c83c5b5c03a0",
   "title": "cargo-baseline affected: run through nextest and add cargo test --doc when nextest is installed",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "untriaged",
   "priority": "low",
   "kind": "task",
   "created": "2026-11-29",
+  "started": "2026-12-09",
+  "assignees": [
+    "agent:codex"
+  ],
   "notes": [
     "Evidence: affected uses plain cargo test, one process per test binary. Smallest next step: detect cargo-nextest on PATH, run cargo nextest run -p ... then cargo test --doc -p ... for the same packages."
+  ],
+  "closed": "2026-12-09",
+  "result": "cargo-baseline affected: run through nextest and add cargo test --doc when nextest is installed",
+  "evidence": [
+    "Verified nextest on selected package and separate cargo test --doc on isolated multi-member workspace, including fallback, native arguments, binary-only and failing doctest. cargo test --locked -p cargo-baseline passed 149 tests."
   ]
 }

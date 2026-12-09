@@ -28,6 +28,11 @@ pub enum BaselineCommand {
         #[arg(default_value = ".")]
         path: PathBuf,
     },
+    /// Time the workspace tests with nextest and measure the separate doctest run
+    Measure {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+    },
     /// Scaffold baseline.toml, clippy.toml, rustfmt.toml, deny.toml, toolchain
     Init {
         #[arg(default_value = ".")]

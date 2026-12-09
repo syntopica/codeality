@@ -3,6 +3,14 @@
 All notable changes to `cargo-baseline` are documented here. A release that
 needs the person upgrading to do something says so under `### Action required`.
 
+## Unreleased
+
+- `affected` runs nextest when installed and includes the selected packages'
+  doctests. Explicit Cargo test arguments retain their existing behavior.
+- `audit` reports full-workspace Cargo test commands in Git hook configuration.
+- `measure` reports the ten slowest nextest cases and separate doctest wall
+  time.
+
 ## 0.2.0
 
 ### Added

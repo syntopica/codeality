@@ -20,6 +20,7 @@ fn main() -> anyhow::Result<()> {
             extra,
         } => commands::affected::run(&path, &base, plan, &extra),
         cli::BaselineCommand::Audit { path } => commands::audit::run(&path),
+        cli::BaselineCommand::Measure { path } => commands::measure::run(&path),
         cli::BaselineCommand::Init { path, ci } => commands::init::run(&path, ci),
     }
 }

@@ -28,7 +28,8 @@ cargo baseline check [PATH]  # run structural rules + tips over a crate or
 cargo baseline affected [PATH] [--base REF] [--plan] [-- CARGO_TEST_ARGS]
                               # run only the tests the changes reach
 
-cargo baseline audit [PATH]   # print test-cost observations (never fails)
+cargo baseline audit [PATH]   # inspect the configuration for test costs
+cargo baseline measure [PATH] # run and time all workspace tests and doctests
 ```
 
 `check` exits non-zero if any error-severity rule fires - safe as a CI or
@@ -36,14 +37,14 @@ pre-commit gate. Tips never affect the exit code.
 
 ## `affected`: the inner-loop test run
 
-`affected` runs `cargo test` for the packages your changes reach, not the whole
-workspace. It reads every change since `--base` (default `HEAD`): committed,
-staged, unstaged and untracked-but-not-ignored files. It then:
+`affected` tests the packages your changes reach. It reads every change since
+`--base` (default `HEAD`): committed, staged, unstaged and
+untracked-but-not-ignored files. It then:
 
 - picks the package that owns each changed file and adds its reverse dependents
   (path dependencies, from `cargo metadata --no-deps`);
-- widens to `cargo test --workspace` when a change can reach every test without
-  a dependency edge: `Cargo.lock`, the root `Cargo.toml`, `build.rs`,
+- widens to the whole workspace when a change can reach every test without a
+  dependency edge: `Cargo.lock`, the root `Cargo.toml`, `build.rs`,
   `.cargo/config*`, `rust-toolchain*`, `.env*`, a deleted crate manifest, or a
   match for `affected_widen`;
 - adds the packages named by `affected_map` when a changed file matches.
@@ -58,17 +59,37 @@ and `GIT_INDEX_FILE`; `affected` removes them before it runs git, so the
 repository is found from the project path and not from the hook's.
 
 It is a feedback loop, not a gate: run `check` and the full `cargo test` in CI.
-Doctests run with the selected packages. nextest is not required.
+When `cargo-nextest` is on PATH, a normal run uses `cargo nextest run` and then
+`cargo test --doc` for the selected members with doctests enabled. Both receive
+shared build flags such as `--features`, `--release` and `--locked`. When
+nextest is absent or the arguments select test targets or change harness
+behavior, the command uses `cargo test`.
 
 ## `audit`: test-cost observations
 
 Observations are advice with documented backing, printed as `observation[rule]`;
 `audit` always exits 0.
 
-| Observation      | Fires when                                                                  | Why                                                                                   |
-| ---------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `test-binaries`  | A package has more than `test_binaries_max` (default 5) `tests/*.rs` files. | Cargo builds and links each as its own binary; the Cargo book suggests one `main.rs`. |
-| `dev-debug-info` | The root manifest leaves `[profile.dev] debug` unset.                       | Full debug info is the default; `line-tables-only` builds faster (Cargo profiles).    |
+| Observation       | Fires when                                                                  | Why                                                                                   |
+| ----------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `test-binaries`   | A package has more than `test_binaries_max` (default 5) `tests/*.rs` files. | Cargo builds and links each as its own binary; the Cargo book suggests one `main.rs`. |
+| `dev-debug-info`  | The root manifest leaves `[profile.dev] debug` unset.                       | Full debug info is the default; `line-tables-only` builds faster (Cargo profiles).    |
+| `hook-runs-suite` | A hook runs an unfiltered workspace test command.                           | Try `cargo baseline affected` in the hook and keep the full suite in CI.              |
+
+The hook check reads Lefthook commands and jobs, Husky pre-commit and pre-push
+scripts, and pre-commit entries that disable filename arguments. It recognizes
+direct `cargo test --workspace` and `cargo nextest run --workspace` invocations.
+In a single-member workspace it also recognizes an unscoped test command. It
+does not execute hooks or follow calls to other scripts.
+
+## `measure`: slow tests and doctest cost
+
+With cargo-nextest installed, `cargo baseline measure` runs the whole workspace
+and prints up to ten tests in descending duration order. It reads nextest's
+libtest JSON events and measures wall time around the complete nextest command.
+It then times a separate Cargo doctest run across all members with doctests
+enabled. Wall times include compilation and runner startup. A failed nextest or
+doctest run exits nonzero. `audit` itself runs no tests.
 
 For `--ci`: move the generated workflow to the repo root's `.github/workflows/`
 (add `defaults: run: working-directory: src-tauri` for crate-in-subdir layouts
