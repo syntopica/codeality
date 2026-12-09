@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8e6c6841-ad0a-4261-8385-df1b89011633",
   "title": "Recapture the InteliFactu documents-viewer row at max scroll to confirm text-occlusion and text-cramped are false positives",
-  "state": "in_progress",
+  "state": "done",
   "category": "ui-quality",
   "type": "bug",
   "priority": "low",
@@ -30,5 +30,10 @@
     "2026-11-23: the crowded-meta-line false negative is filed as its own decision task (no faithful fixture: the original DOM was not captured). The viewer-row recheck still needs the private screen.",
     "2026-11-24 audit: partial. Sticky-pager fixture and test landed (cfd91365 packages/ui-quality tests/fixtures/site/sticky-pager.html, stickyPager.integration.test.ts) and sticky-header tap fragments fixed (6d2611f8); crowded-meta-line false negative split into its own task (done). Still open: recapture /app?view=bank&company=2&screen=documents-viewer at max scroll and inspect the horizontal inset; intelifactu/codeality-ui.json lines 586-594 still disable text-occlusion and text-cramped for it, so the recheck never happened. Needs private InteliFactu screen. Next: rerun the sweep on that route with those two disables lifted.",
     "2026-12-09 Chromium rendered the actual BankDocumentsViewer with application CSS, 50 synthetic records and a live sticky pager at 1280x800. Max scroll 2252/2252; final row bottom and pager top both 540, hit test reached the row, computed padding and measured glyph inset both 12px. Original private company 2 record has not yet been recaptured."
+  ],
+  "closed": "2026-12-09",
+  "result": "Recapture the InteliFactu documents-viewer row at max scroll to confirm text-occlusion and text-cramped are false positives",
+  "evidence": [
+    "Authenticated local company 2 documents-viewer capture, using bankTab=documents (current application routing). Opened a viewer row, scrolled the list of 50 to max 2120/2120. Row bottom and pager top both 887 CSS px, horizontal text inset and padding 12px, hit test reached the row. Current CodealityProbe and unsuppressed textOcclusion/textCramped both returned zero viewer-row findings at observed viewport 936x981. Synthetic 1280x800 capture independently verified the same geometry."
   ]
 }
