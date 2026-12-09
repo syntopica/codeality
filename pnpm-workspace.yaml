@@ -35,6 +35,11 @@ packageExtensions:
   'eslint-plugin-drizzle@0.2.3':
     dependencies:
       '@typescript-eslint/utils': ^8.73.0
+  # The entry point imports PostCSS directly. Its parsers declare PostCSS 8
+  # as a peer, but the plugin omits it from its runtime dependencies.
+  'prettier-plugin-css-order@2.2.0':
+    dependencies:
+      postcss: ^8.5.33
 patchedDependencies:
   # Upstream mapbox/node-pre-gyp#1032 (02818a425caa) ports the callback and
   # Node stream consumers to tar 8. Drop this and its override after a release.
