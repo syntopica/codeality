@@ -11,6 +11,7 @@
   "notes": [
     "2026-11-24 audit: verified still not done. pub.dev API returns 404 for both codeality_lints and codeality_dart; both pubspecs at 0.1.0; no dart tags in repo; CLAUDE.md lines 49-73 hold the steps. Left: owner runs dart pub publish in packages/codeality-dart-lints then packages/codeality-dart, then enables GitHub Actions publishing on each Admin tab (repo syntopica/codeality, tag pattern <name>-v{{version}}, environment pub.dev). Only the owner can do this.",
     "2026-12-09 both public pub.dev package API endpoints return 404. First publication and enabling automation remain separate release actions.",
-    "Both 0.1.0 archives passed dart pub publish --dry-run with zero warnings. No upload occurred."
+    "Both 0.1.0 archives passed dart pub publish --dry-run with zero warnings. No upload occurred.",
+    "dart analyze found no issues and dart test passed all 137 tests. First-time registry configuration is still pending."
   ]
 }

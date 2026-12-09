@@ -20,6 +20,7 @@
     "owning consumer, then verify the original affected screen. The consumer patch",
     "remains unapplied; no package release or deployment occurred.",
     "2026-11-24 audit: engine side done (commit 5a6fe19e, README section on data-codeality-sort-value, src/capture/cellSortReadings.ts, explicitNumericSortKey.ts). Left: adopt accessor-derived marker in the owning consumer app (patch unapplied, other repo), then verify original affected screen; consumer not checked here. Next: apply consumer patch.",
-    "Confirmed provenance from c092998e and current useCouncilUpcomingTableColumns / CouncilUpcomingYearsCell. Consumer handoff published in tieneslavibra 6e905e13."
+    "Confirmed provenance from c092998e and current useCouncilUpcomingTableColumns / CouncilUpcomingYearsCell. Consumer handoff published in tieneslavibra 6e905e13.",
+    "A temporary candidate on the real CouncilUpcomingTable rendered with its CSS and three fixture rows passed Chromium at 1280x800. Clicking Años twice produced accessor-derived keys [2,1,1] and [1,1,2], including the tied 2026/2024 rows, read through cellSortReadings. The checked-in cell remains unmarked pending consumer adoption."
   ]
 }
