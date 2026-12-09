@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-98acc8bb-6cc4-4027-892f-07244ae678d0",
   "title": "Owner: first manual pub.dev publish of codeality_lints then codeality_dart, then enable GitHub Actions automated publishing",
-  "state": "blocked",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "chore",
   "priority": "normal",
@@ -13,5 +13,10 @@
     "2026-12-09 both public pub.dev package API endpoints return 404. First publication and enabling automation remain separate release actions.",
     "Both 0.1.0 archives passed dart pub publish --dry-run with zero warnings. No upload occurred.",
     "dart analyze found no issues and dart test passed all 137 tests. First-time registry configuration is still pending."
+  ],
+  "closed": "2026-12-09",
+  "result": "Owner: first manual pub.dev publish of codeality_lints then codeality_dart, then enable GitHub Actions automated publishing",
+  "evidence": [
+    "Published codeality_lints 0.1.0 then codeality_dart 0.1.0 using the verified owner account. The pub.dev package APIs return both versions. Reloaded both admin pages and verified GitHub Actions enabled for syntopica/codeality, each package-specific <package>-v{{version}} tag and required environment pub.dev. GitHub environment and committed publish-dart.yml match. Both dry runs had zero warnings, lint fixtures passed and dart run bin/codeality_dart.dart gate exited zero. First automated upload will occur on the next release tag."
   ]
 }
