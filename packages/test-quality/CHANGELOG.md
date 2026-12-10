@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+- `affected` no longer runs the whole suite for a deleted test file, which
+  nothing imports, or for a module deleted in a sibling package, whose importers
+  in the root changed with it and are traced. A deleted module of the root still
+  widens the run.
+
 ## 0.6.0
 
 - `affected` no longer runs the whole suite when a sibling package's manifest

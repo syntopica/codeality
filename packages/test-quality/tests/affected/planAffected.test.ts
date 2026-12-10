@@ -72,6 +72,26 @@ describe('planAffected', () => {
     ).toMatchObject({ kind: 'full' })
   })
 
+  it('widens only on deleted modules of the root, never on deleted tests', () => {
+    expect(
+      planAffected([file(`${ROOT}/src/gone.test.ts`, true)], NONE, ROOT),
+    ).toEqual({ kind: 'none', ignored: [] })
+    expect(
+      planAffected(
+        [
+          file('/repo/packages/core/src/old.ts', true),
+          file('/repo/packages/core/src/new.ts'),
+        ],
+        NONE,
+        ROOT,
+      ),
+    ).toEqual({
+      kind: 'related',
+      sources: ['/repo/packages/core/src/new.ts'],
+      ignored: [],
+    })
+  })
+
   it('hands mapped files to vitest for dependencies no import expresses', () => {
     const config = {
       widen: [],
