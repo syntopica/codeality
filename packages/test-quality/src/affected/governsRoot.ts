@@ -1,0 +1,11 @@
+import { dirname, relative } from 'node:path'
+
+/**
+ * Whether a file sits where it can configure the tests under `root`: inside
+ * it, or in a directory above it, as a workspace lockfile does. A manifest in
+ * a sibling package (`packages/core/package.json` beside `apps/web`) cannot,
+ * and the modules it exports are traced through the import graph instead.
+ */
+export const governsRoot = (path: string, root: string): boolean =>
+  !relative(root, path).startsWith('..') ||
+  !relative(dirname(path), root).startsWith('..')

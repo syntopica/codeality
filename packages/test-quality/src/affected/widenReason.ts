@@ -1,5 +1,6 @@
 import { basename, matchesGlob, relative } from 'node:path'
 
+import { governsRoot } from '@/affected/governsRoot.js'
 import type { AffectedConfig } from '@/model/AffectedConfig.js'
 import type { ChangedFile } from '@/model/ChangedFile.js'
 import { MODULE_EXTENSION } from '@/model/MODULE_EXTENSION.js'
@@ -7,7 +8,8 @@ import { WIDEN_FILE_NAMES } from '@/model/WIDEN_FILE_NAMES.js'
 
 /**
  * Why these changes need the whole suite, or undefined when related tests
- * suffice: a file every test may depend on without importing it, a configured
+ * suffice: a file every test may depend on without importing it (inside the
+ * root or above it, never a sibling package's manifest), a configured
  * widen glob, or a deleted module whose importers the graph no longer shows.
  */
 export const widenReason = (
@@ -18,7 +20,10 @@ export const widenReason = (
   for (const file of changed) {
     const name = basename(file.path)
     const local = relative(root, file.path)
-    if (WIDEN_FILE_NAMES.some((pattern) => matchesGlob(name, pattern))) {
+    if (
+      governsRoot(file.path, root) &&
+      WIDEN_FILE_NAMES.some((pattern) => matchesGlob(name, pattern))
+    ) {
       return `${local} can reach every test`
     }
     if (config.widen.some((pattern) => matchesGlob(local, pattern))) {

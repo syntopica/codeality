@@ -46,6 +46,32 @@ describe('planAffected', () => {
     ).toEqual({ kind: 'none', ignored: [] })
   })
 
+  it('traces a sibling package manifest through the graph instead of widening', () => {
+    expect(
+      planAffected(
+        [
+          file('/repo/packages/core/package.json'),
+          file('/repo/packages/core/src/a.ts'),
+        ],
+        NONE,
+        ROOT,
+      ),
+    ).toEqual({
+      kind: 'related',
+      sources: [
+        '/repo/packages/core/package.json',
+        '/repo/packages/core/src/a.ts',
+      ],
+      ignored: [],
+    })
+    expect(
+      planAffected([file('/repo/package.json')], NONE, ROOT),
+    ).toMatchObject({ kind: 'full' })
+    expect(
+      planAffected([file(`${ROOT}/package.json`)], NONE, ROOT),
+    ).toMatchObject({ kind: 'full' })
+  })
+
   it('hands mapped files to vitest for dependencies no import expresses', () => {
     const config = {
       widen: [],

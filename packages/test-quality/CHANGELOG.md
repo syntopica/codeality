@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
+- `affected` no longer runs the whole suite when a sibling package's manifest
+  changes, such as `packages/core/package.json` beside `apps/web`: only files
+  inside the root or above it (a workspace lockfile) widen the run. The
+  sibling's modules are still traced through the import graph.
 - `check` reports long literal sleep candidates, resolved coverage providers and
   reporters, and HTML coverage in hook-reached Vitest runs.
 - `measure` reports actual retries, DOM environment candidates and long runs
