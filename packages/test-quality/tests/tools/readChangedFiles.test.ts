@@ -50,4 +50,31 @@ describe('readChangedFiles', () => {
       { path: join(tree, 'web', 'button.ts'), deleted: false },
     ])
   })
+
+  it('leaves out a package.json whose only change is its exports map', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'changed-files-')))
+    roots.push(root)
+    const git = (...args: string[]): string =>
+      execFileSync(
+        'git',
+        ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args],
+        { cwd: root, encoding: 'utf8' },
+      )
+    const manifest = (exports: object, version = '1.0.0'): string =>
+      `${JSON.stringify({ name: 'core', version, exports }, null, 2)}\n`
+    mkdirSync(join(root, 'core'))
+    const manifestPath = join(root, 'core', 'package.json')
+    writeFileSync(manifestPath, manifest({ './a': './a.ts' }))
+    git('init', '-q')
+    git('add', '-A')
+    git('commit', '-qm', 'init')
+
+    writeFileSync(manifestPath, manifest({ './a': './a.ts', './b': './b.ts' }))
+    expect(readChangedFiles(root, 'HEAD')).toEqual([])
+
+    writeFileSync(manifestPath, manifest({ './a': './a.ts' }, '1.0.1'))
+    expect(readChangedFiles(root, 'HEAD')).toEqual([
+      { path: manifestPath, deleted: false },
+    ])
+  })
 })

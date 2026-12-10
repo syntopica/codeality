@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- `affected` leaves out a `package.json` whose only change is its `exports` map:
+  the modules it adds or moves are in the diff and traced through the graph. Any
+  other manifest change still widens the run.
+
 ## 0.6.1
 
 - `affected` no longer runs the whole suite for a deleted test file, which
