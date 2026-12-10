@@ -1,3 +1,5 @@
+import { matchesGlob, relative } from 'node:path'
+
 import { mappedSources } from '@/affected/mappedSources.js'
 import { widenReason } from '@/affected/widenReason.js'
 import type { AffectedConfig } from '@/model/AffectedConfig.js'
@@ -11,16 +13,26 @@ export const planAffected = (
   config: AffectedConfig,
   root: string,
 ): AffectedPlan => {
-  const reason = widenReason(changed, config, root)
+  const excluded = changed.filter(({ path }) =>
+    config.ignore?.some((pattern) =>
+      matchesGlob(relative(root, path), pattern),
+    ),
+  )
+  const excludedPaths = new Set(excluded.map(({ path }) => path))
+  const relevant = changed.filter(({ path }) => !excludedPaths.has(path))
+  const reason = widenReason(relevant, config, root)
   if (reason !== undefined) return { kind: 'full', reason }
-  const present = changed
+  const present = relevant
     .filter((file) => !file.deleted)
     .map((file) => file.path)
   const modules = present.filter((path) => MODULE_EXTENSION.test(path))
   const mapped = mappedSources(present, config, root)
-  const ignored = present.filter(
-    (path) => !MODULE_EXTENSION.test(path) && !mapped.includes(path),
-  )
+  const ignored = [
+    ...excludedPaths,
+    ...present.filter(
+      (path) => !MODULE_EXTENSION.test(path) && !mapped.includes(path),
+    ),
+  ]
   const sources = [...new Set([...modules, ...mapped])]
   return sources.length === 0
     ? { kind: 'none', ignored }

@@ -48,6 +48,38 @@ describe('affected', () => {
     expect(io.selectedArgs).toEqual([])
   })
 
+  it('excludes configured task moves before widening or tracing changed files', async () => {
+    const files = { '/repo/codeality-test.json': '{"ignore":["todo/**"]}' }
+    const moved = [
+      { path: '/repo/todo/open/t-a.json', deleted: true },
+      { path: '/repo/todo/closed/t-a.json', deleted: false },
+    ]
+    const quiet = commandIoFor(files, [], [], { changed: moved })
+    expect(await runCli(['affected'], quiet)).toBe(0)
+    expect(quiet.selectedArgs).toEqual([])
+    expect(quiet.out.join('')).toContain('no module changed')
+    const mixed = commandIoFor(files, [], [], {
+      changed: [...moved, ...changed('/repo/src/a.ts')],
+    })
+    expect(await runCli(['affected', '--plan'], mixed)).toBe(0)
+    expect(mixed.out.join('')).toContain(
+      'vitest related --run --passWithNoTests /repo/src/a.ts',
+    )
+    const removed = commandIoFor(files, [], [], {
+      changed: [...moved, { path: '/repo/src/data.json', deleted: true }],
+    })
+    expect(await runCli(['affected', '--plan'], removed)).toBe(0)
+    expect(removed.out.join('')).toContain(
+      'whole suite, because src/data.json was deleted',
+    )
+    const invalid = commandIoFor(
+      { '/repo/codeality-test.json': '{"ignore":"todo/**"}' },
+      [],
+      [],
+    )
+    expect(await runCli(['affected'], invalid)).toBe(2)
+  })
+
   it('runs nothing when no module changed, and rejects a malformed config', async () => {
     const quiet = commandIoFor({}, [], [], {
       changed: changed('/repo/README.md'),

@@ -18,9 +18,11 @@ export const readAffectedConfig = (io: CommandIo): AffectedConfig => {
       `${AFFECTED_CONFIG_FILE}: ${(error as Error).message}`,
     )
   }
+  const ignore = raw['ignore'] ?? []
   const widen = raw['widen'] ?? []
   const map = raw['map'] ?? []
   const valid =
+    isStringList(ignore) &&
     isStringList(widen) &&
     Array.isArray(map) &&
     map.every(
@@ -29,8 +31,8 @@ export const readAffectedConfig = (io: CommandIo): AffectedConfig => {
     )
   if (!valid) {
     throw new ConfigError(
-      `${AFFECTED_CONFIG_FILE}: expected { "widen": string[], "map": { "when": string, "to": string[] }[] }`,
+      `${AFFECTED_CONFIG_FILE}: expected { "ignore": string[], "widen": string[], "map": { "when": string, "to": string[] }[] }`,
     )
   }
-  return { widen, map: map as AffectedConfig['map'] }
+  return { ignore, widen, map: map as AffectedConfig['map'] }
 }

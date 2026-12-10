@@ -78,6 +78,7 @@ root:
 
 ```json
 {
+  "ignore": ["todo/**"],
   "widen": ["../../packages/db/migrations/**"],
   "map": [
     {
@@ -87,6 +88,10 @@ root:
   ]
 }
 ```
+
+Use `ignore` for project-relative paths outside the test graph, such as task
+records. Matching additions, edits and deletions are excluded before widening or
+mapping.
 
 A changed file matching a `widen` glob runs the whole suite (SQL, migrations,
 fixtures read from disk). One matching a `map` entry's `when` hands the `to`
