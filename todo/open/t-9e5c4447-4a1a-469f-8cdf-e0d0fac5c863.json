@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-9e5c4447-4a1a-469f-8cdf-e0d0fac5c863",
+  "title": "Resolve auth.storageState the same way in the config check and the runner, and print the resolved path",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-11",
+  "notes": [
+    "2026-12-11 (verticagtm Activity review): with auth.storageState set to an absolute path that exists, check exits 2 with 'auth.storageState /abs/session.json does not exist; mint the session first'.",
+    "Cause: dist/cli.js statePathOf joins root + storageState (join3(root, auth.storageState)), so an absolute value becomes root/abs/...; the message prints the configured value, not the resolved one, so the file looks present.",
+    "Workaround: give a path relative to --project."
+  ],
+  "done_when": [
+    "An absolute storageState is used as-is (or rejected with a message naming the resolved path), with a test for each"
+  ]
+}
