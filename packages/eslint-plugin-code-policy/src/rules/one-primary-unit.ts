@@ -99,7 +99,7 @@ export default createRule<Options, MessageIds>({
                   exportedEntities.push(declaration)
                 }
               }
-            } else if (statement.specifiers.length > 0) {
+            } else {
               for (const specifier of statement.specifiers) {
                 const name =
                   specifier.exported.type === 'Identifier'

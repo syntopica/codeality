@@ -18,6 +18,19 @@ allowBuilds:
 # type-checking toolchain, whose patch releases we track and adopt immediately.
 # Everything else still honors the cooldown.
 minimumReleaseAgeExclude:
+  - '@astrojs/internal-helpers@0.14.0'
+  - '@astrojs/markdown-satteri@0.5.0'
+  - '@astrojs/runtime@0.1.4'
+  - '@astrojs/vite-plugin-astro@0.1.5'
+  - '@nuxt/test-utils@4.5.0'
+  - '@types/node@26.6.12'
+  - 'astro@7.5.0'
+  - 'jsdom@31.1.0'
+  - 'lru-cache@11.6.0'
+  - 'playwright-core@1.66.0'
+  - 'playwright@1.66.0'
+  - 'srvx@1.0.9'
+  - 'vue-router@5.7.0'
   - vue-tsc
   - '@vue/language-core'
 # @astrojs/astro2tsx pins @emnapi/core to 1.11.3 but leaves @emnapi/runtime to

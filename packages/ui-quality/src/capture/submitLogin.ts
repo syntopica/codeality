@@ -20,6 +20,8 @@ export const submitLogin = async (
   const password = await firstInSelectorOrder(page, auth.passwordSelector)
   await password.fill(credentialFrom(auth.passwordEnv))
   const submit = await firstInSelectorOrder(page, auth.submitSelector)
+  // The password field below is the readiness signal for both SPA and navigation logins.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Playwright still waits for navigation by default.
   await submit.click({ noWaitAfter: true })
   await password.waitFor({ state: 'hidden', timeout: 30_000 })
   await settleNavigation(page)

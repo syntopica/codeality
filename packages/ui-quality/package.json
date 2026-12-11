@@ -2,7 +2,7 @@
   "name": "@syntopica/ui-quality",
   "version": "0.11.0",
   "private": false,
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.28.0",
   "license": "MIT",
   "description": "Design gate for rendered web UIs: drive the real routes in Playwright, light and dark, at several widths, and report contrast, clipping, misaligned columns, cramped controls, wasted width and off-palette colours",
   "repository": {
@@ -43,7 +43,7 @@
     "build:probe": "tsup --config tsup.probe.config.ts"
   },
   "dependencies": {
-    "@axe-core/playwright": "^4.14.0"
+    "@axe-core/playwright": "^4.14.1"
   },
   "peerDependencies": {
     "playwright": ">=1.50.0"
@@ -52,14 +52,14 @@
     "@syntopica/gate-kit": "workspace:*",
     "@syntopica/quality-config": "workspace:*",
     "@syntopica/tsconfig": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "@vitest/coverage-v8": "^5.1.1",
-    "eslint": "^10.15.0",
-    "playwright": "^1.65.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "playwright": "^1.66.0",
     "publint": "^0.3.25",
     "tsup": "^9.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }

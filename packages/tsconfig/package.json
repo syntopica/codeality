@@ -2,7 +2,7 @@
   "name": "@syntopica/tsconfig",
   "version": "0.3.2",
   "private": false,
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.28.0",
   "license": "MIT",
   "description": "Shared TypeScript configuration baseline",
   "repository": {
@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "publint": "^0.3.25"
   }
 }
