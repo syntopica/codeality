@@ -67,6 +67,7 @@ patchedDependencies:
 # `pnpm install && pnpm audit --audit-level=high` brings its advisory back.
 # Re-run that check when the upstream named in the comment moves its own floor.
 overrides:
+  'css-what@>=2.0.0 <8.1.0': ^8.1.0
   'tmp@<0.2.6': ^0.2.6 # GHSA-ph9p-34f9-6g65, via @lhci/cli>inquirer>external-editor
   'ip-address@<10.3.1': ^10.3.1 # GHSA-mwp4-54f8-5fhr, via @lhci/cli>proxy-agent>socks
   # GHSA-rgw5-rvv9-x895 patched each major separately, so one entry per affected
