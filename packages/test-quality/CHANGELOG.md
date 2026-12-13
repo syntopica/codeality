@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- `affected` reads an `ignore` list from `codeality-test.json`: changed files
+  matching its globs, such as task records under `todo/**`, are left out before
+  widening or mapping. A deleted backlog file no longer runs the whole suite; a
+  deleted module still does.
+- Depends on `@babel/parser` and `@babel/types` 8.
+
 ## 0.6.2
 
 - `affected` leaves out a `package.json` whose only change is its `exports` map:

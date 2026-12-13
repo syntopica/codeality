@@ -1,6 +1,6 @@
 {
   "name": "@syntopica/test-quality",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "private": false,
   "packageManager": "pnpm@12.28.0",
   "license": "MIT",
