@@ -3,7 +3,7 @@ import { runKyselyChecks } from '@/adapters/kysely/runKyselyChecks.js'
 import { runPrismaLint } from '@/adapters/prisma/runPrismaLint.js'
 import { runSqliteChecks } from '@/adapters/sqlite/runSqliteChecks.js'
 import { runSqliteQueryChecks } from '@/adapters/sqlite/runSqliteQueryChecks.js'
-import { runSquawk } from '@/adapters/squawk/runSquawk.js'
+import { runSquawkAfter } from '@/adapters/squawk/runSquawkAfter.js'
 import type { CheckContext } from '@/check/CheckContext.js'
 import { compareFindings } from '@/model/compareFindings.js'
 import type { Finding } from '@/model/Finding.js'
@@ -22,7 +22,7 @@ export const runCheck = ({ root, config, runner }: CheckContext): Finding[] => {
   if (config.supabase) {
     findings.push(
       ...runSqlRules(set, config.disable),
-      ...runSquawk(runner, root, set, config.disable),
+      ...runSquawkAfter({ root, config, runner }, set),
     )
   }
   if (config.prisma) {

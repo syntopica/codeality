@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.0
+
+### Minor Changes
+
+- feat: `BDB004` judges the effective policy. It tracks each policy by table and
+  name across the ordered migrations, applies `alter policy ... using` /
+  `with check`, `rename to` and `drop policy`, and reports a bare `auth.uid()`
+  or `auth.jwt()` only where the final expression still holds one, on the
+  statement that last set it. A `create policy` later fixed by an `alter policy`
+  is no longer a permanent false positive. Findings still reported keep their
+  message, subject and fingerprint, so baselines stay valid.
+
+- feat: `supabase.appliedThrough` (optional) is the version of the last
+  migration applied to production. squawk (`BDB100`) runs only on later files,
+  and is not invoked when none is later; the static rules, `indexedColumns` and
+  `postgrest` still see every file. It must be a string of digits, else a
+  configuration error. `init` does not write it.
+
 ## 0.8.1
 
 - The published package now includes `CHANGELOG.md`, so an installed copy

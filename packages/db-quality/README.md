@@ -595,6 +595,35 @@ so dead debt is not carried forever. The baseline covers `check` findings only:
 `perf`'s live and bench findings are never recorded there — see
 [Performance](#performance).
 
+## Applied migrations: `supabase.appliedThrough`
+
+A migration that already ran in production cannot be edited, so the squawk
+findings on it (a lock, a table rewrite) are history: the hazard already
+happened. Set `supabase.appliedThrough` to the version of the last migration
+applied, the leading digits of its file name:
+
+```json
+"supabase": { "migrations": "supabase/migrations", "appliedThrough": "20261212130000" }
+```
+
+squawk (`BDB100`) then runs only on files whose version is strictly greater, and
+not at all when none is. The static rules (`BDB001` to `BDB005`) and the
+`indexedColumns` and `postgrest` inputs still read every file, because they
+describe the schema the migrations produce. A stale value never hides a new
+migration: new files carry later versions. The value must be a string of digits,
+otherwise the configuration is rejected (exit 2). `init` does not write it; a
+file name with no leading digits is always checked.
+
+## BDB004 judges the effective policy
+
+`BDB004` follows each policy by qualified table and name across the ordered
+migration set: `alter policy ... using (...)` and `... with check (...)` replace
+that expression, `rename to` renames, `drop policy [if exists]` removes. It
+reports only a policy whose final USING or WITH CHECK still holds an unwrapped
+`auth.uid()` or `auth.jwt()`, on the statement that last set that expression. A
+`create policy` that a later `alter policy` wrapped is no longer reported, so a
+legacy migration needs no edit.
+
 ## Squawk under Supabase
 
 Supabase runs each migration inside one transaction with the CLI's own timeouts,

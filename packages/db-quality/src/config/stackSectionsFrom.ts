@@ -4,6 +4,7 @@ import { kyselySectionFrom } from '@/config/kyselySectionFrom.js'
 import { postgrestSectionFrom } from '@/config/postgrestSectionFrom.js'
 import { sqliteSectionFrom } from '@/config/sqliteSectionFrom.js'
 import type { StackSections } from '@/config/StackSections.js'
+import { supabaseSectionFrom } from '@/config/supabaseSectionFrom.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
 
 export const stackSectionsFrom = (
@@ -11,12 +12,7 @@ export const stackSectionsFrom = (
 ): StackSections => {
   const stacks: StackSections = {}
   const supabase = configSection(raw, 'supabase')
-  if (supabase) {
-    const migrations = supabase['migrations']
-    if (typeof migrations !== 'string')
-      throw new ConfigError('supabase.migrations must be a string')
-    stacks.supabase = { migrations }
-  }
+  if (supabase) stacks.supabase = supabaseSectionFrom(supabase)
   const prisma = configSection(raw, 'prisma')
   if (prisma) {
     const schema = prisma['schema']

@@ -49,6 +49,35 @@ describe('runCheck', () => {
       'BDB003',
     ])
   })
+  const appliedThroughRun = (appliedThrough: string) => {
+    const root = mkdtempSync(join(tmpdir(), 'dbq-'))
+    mkdirSync(join(root, 'm'), { recursive: true })
+    writeFileSync(join(root, 'm/1_a.sql'), 'create table public.t (id int);')
+    writeFileSync(join(root, 'm/2_b.sql'), 'create table public.u (id int);')
+    const calls: string[][] = []
+    const spy: CommandRunner = (command, args) => {
+      calls.push([command, ...args])
+      return { status: 0, stdout: '[]', stderr: '', missing: false }
+    }
+    const config = configFromDocument({
+      schemaVersion: 1,
+      supabase: { migrations: 'm', appliedThrough },
+    })
+    return { findings: runCheck({ root, config, runner: spy }), calls }
+  }
+  it('sends squawk only the migrations after appliedThrough', () => {
+    const { findings, calls } = appliedThroughRun('1')
+    expect(calls).toHaveLength(1)
+    expect(calls[0]?.at(-1)).toBe('m/2_b.sql')
+    expect(calls[0]).not.toContain('m/1_a.sql')
+    // static rules still see the applied file: both tables lack RLS
+    expect(findings.map((f) => f.subject)).toEqual(['public.t', 'public.u'])
+  })
+  it('does not invoke squawk when nothing is later', () => {
+    const { findings, calls } = appliedThroughRun('2')
+    expect(calls).toEqual([])
+    expect(findings).toHaveLength(2)
+  })
   it('does nothing with an empty configuration', () => {
     expect(
       runCheck({
