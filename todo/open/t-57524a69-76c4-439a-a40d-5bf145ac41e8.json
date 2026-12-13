@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-57524a69-76c4-439a-a40d-5bf145ac41e8",
+  "title": "Release @syntopica/test-quality with the affected ignore list",
+  "state": "pending",
+  "category": "test-quality",
+  "type": "chore",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-13",
+  "created_by": "agent:claude",
+  "related": [
+    "t-9abb9293-6085-46ec-80b2-7751513769a2"
+  ],
+  "notes": [
+    "2dfad06e (2026-12-11) added the ignore list for affected selection, but npm still serves 0.6.2 and its CHANGELOG has no entry for it, so consumers never received the fix. Reproduced 2026-12-13 in verticagtm: with codeality-test.json {\"ignore\": [\"todo/**\"]}, a deleted todo/open/*.json still printed 'affected: whole suite, because todo/open/t-00037057-....json was deleted' (codeality-test affected --plan), and each commit closing a tadu task ran the whole suite (95 s pre-commit)."
+  ],
+  "done_when": [
+    "A published version newer than 0.6.2 honors ignore; in verticagtm, codeality-test affected --plan with a deleted todo/open JSON prints a related run, not the whole suite"
+  ]
+}
