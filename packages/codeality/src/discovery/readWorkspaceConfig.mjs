@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { posix, resolve } from 'node:path'
 
 /**
  * `<root>/codeality-workspace.json`: the repositories under a workspace root
  * that must not adopt the baseline (third-party clones), each with a reason.
- * Absent means nothing is ignored. An unreadable file throws, which the CLI
+ * Paths are normalized (`./foo/` is `foo`) to match how discovery spells a
+ * directory relative to the root. Absent means nothing is ignored. An unreadable file throws, which the CLI
  * reports as invalid configuration rather than scanning with a guess.
  */
 export async function readWorkspaceConfig(root) {
@@ -34,5 +35,10 @@ export async function readWorkspaceConfig(root) {
       )
     }
   }
-  return { ignore: ignore.map(({ path, reason }) => ({ path, reason })) }
+  return {
+    ignore: ignore.map(({ path, reason }) => ({
+      path: posix.normalize(path).replace(/\/+$/, ''),
+      reason,
+    })),
+  }
 }
