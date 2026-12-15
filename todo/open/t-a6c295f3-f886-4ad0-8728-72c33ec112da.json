@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-a6c295f3-f886-4ad0-8728-72c33ec112da",
+  "title": "Decide whether install adoption also adds the tools the template scripts call",
+  "state": "pending",
+  "category": "conformance",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "decision",
+  "created": "2026-12-15",
+  "notes": [
+    "2026-12-15 (install plan, task 6): planAdoption adds the catalog packages, the template configs and the lint, type-check, format, format:check and test scripts. The scripts come from the template verbatim, so type-check is 'node node_modules/@typescript/native/bin/tsc --noEmit' and test is 'vitest run --coverage'; a project without @typescript/native or vitest gets scripts that fail until it installs them. eslint, prettier and typescript are not in catalog/npm.json either.",
+    "Options: (a) also add the template devDependencies the project lacks; (b) add only the ones a created script or config names; (c) leave it and report the missing tools from doctor. The field test (spec step 5) will show which real projects hit this."
+  ],
+  "done_when": [
+    "An adopted bare project runs its lint, type-check, format and test scripts after install --write, or doctor names each missing tool with a fix"
+  ]
+}
