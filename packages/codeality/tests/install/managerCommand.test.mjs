@@ -31,7 +31,7 @@ describe('managerCommand', () => {
     ['bun', 'install', 'bun install --ignore-scripts'],
     ['pnpm', 'hooks', 'pnpm exec lefthook install'],
     ['npm', 'hooks', 'npx lefthook install'],
-    ['yarn', 'hooks', 'yarn lefthook install'],
+    ['yarn', 'hooks', 'yarn exec lefthook install'],
     ['bun', 'hooks', 'bunx lefthook install'],
   ])('%s %s', (manager, action, expected) => {
     expect(argv(manager, action)).toBe(expected)

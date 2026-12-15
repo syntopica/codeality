@@ -11,12 +11,14 @@ const COMMANDS = {
     install: ['npm', 'install', '--ignore-scripts'],
     hooks: ['npx', 'lefthook', 'install'],
   },
-  // yarn has no flag that turns lifecycle scripts off for one command.
+  // yarn has no flag that turns lifecycle scripts off for one command; the
+  // runner sets YARN_ENABLE_SCRIPTS=false instead. `yarn exec`, because
+  // `yarn lefthook` would run a package.json script of that name first.
   yarn: {
     add: ['yarn', 'add', '-D'],
     update: ['yarn', 'up'],
     install: ['yarn', 'install'],
-    hooks: ['yarn', 'lefthook', 'install'],
+    hooks: ['yarn', 'exec', 'lefthook', 'install'],
   },
   bun: {
     add: ['bun', 'add', '-d', '--ignore-scripts'],
