@@ -17,7 +17,25 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       directory: ${{ steps.map.outputs.directory }}
+      published: ${{ steps.registry.outputs.published }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # A tag for a version already on pub.dev (every package's first release is
+      # published by hand) skips verify and publish instead of failing on the
+      # duplicate.
+      - id: registry
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/pub-version-published.mjs
+
       - id: map
         env:
           TAG: ${{ github.ref_name }}
@@ -32,6 +50,7 @@ jobs:
   # package's own checks run here first, against the tagged commit.
   verify:
     needs: resolve
+    if: needs.resolve.outputs.published != 'true'
     runs-on: ubuntu-latest
     env:
       DIRECTORY: ${{ needs.resolve.outputs.directory }}

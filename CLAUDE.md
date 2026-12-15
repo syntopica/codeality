@@ -59,7 +59,9 @@ the `## <version>` CHANGELOG entry, then push the tag:
 
 The workflow checks the tag against the pubspec, runs the package's gate (or
 `tool/verify_lints.sh`), then publishes through the reusable
-`dart-lang/setup-dart` workflow in the `pub.dev` environment.
+`dart-lang/setup-dart` workflow in the `pub.dev` environment. A tag whose
+version is already on pub.dev (a release published by hand) skips verify and
+publish and ends green; see `scripts/pub-version-published.mjs`.
 
 **The first release of each package is manual, by the owner**: pub.dev cannot
 enable automated publishing for a package that does not exist yet. Run
