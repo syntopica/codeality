@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { isIsoDate } from './isIsoDate.mjs'
+
 const FILE = 'baseline.exceptions.json'
 
 /**
@@ -80,6 +82,15 @@ export async function loadExceptions(root, today) {
         message: `waiver for \`${id}\` has no reason`,
         detail:
           'An undocumented waiver is indistinguishable from a missing gate.',
+      })
+      continue
+    }
+    if (entry.expires != null && !isIsoDate(entry.expires)) {
+      findings.push({
+        id: `exceptions:${id}`,
+        level: 'error',
+        message: `waiver for \`${id}\` has an invalid expires: ${JSON.stringify(entry.expires)}`,
+        detail: 'Write the date as YYYY-MM-DD, or remove expires.',
       })
       continue
     }

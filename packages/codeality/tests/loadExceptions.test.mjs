@@ -54,6 +54,27 @@ describe('loadExceptions', () => {
     expect(waived.has('gate:dupes')).toBe(true)
   })
 
+  it('rejects an expires that is not a real YYYY-MM-DD date', async () => {
+    // As strings, '2026-9-1' sorts after '2026-08-27' and 20250101 is no
+    // string at all: neither would ever expire.
+    for (const expires of ['2026-9-1', '01/01/2025', 20250101, '2026-02-30']) {
+      await write({ 'gate:dupes': { reason: 'r', expires } })
+      const { waived, waivers, findings } = await loadExceptions(
+        root,
+        '2026-08-27',
+      )
+      expect(waived.size).toBe(0)
+      expect(waivers).toEqual([])
+      expect(findings).toEqual([
+        expect.objectContaining({
+          id: 'exceptions:gate:dupes',
+          level: 'error',
+          message: `waiver for \`gate:dupes\` has an invalid expires: ${JSON.stringify(expires)}`,
+        }),
+      ])
+    }
+  })
+
   it('reports an unparseable file rather than ignoring it', async () => {
     await writeFile(join(root, 'baseline.exceptions.json'), '{ not json')
     const { findings } = await loadExceptions(root, '2026-08-27')
