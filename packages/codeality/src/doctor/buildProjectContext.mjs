@@ -8,12 +8,19 @@ import { loadContext } from '../conformance/loadContext.mjs'
  * check; a project whose package.json cannot be read keeps the error, and
  * each npm check that needs it reports `unknown` instead of crashing the run.
  */
-export async function buildProjectContext({ repo, project, catalogs, today }) {
+export async function buildProjectContext({
+  repo,
+  project,
+  catalogs,
+  today,
+  lookup,
+}) {
   const ctx = {
     repo,
     project: { ...project, abs: resolve(repo.root, project.path) },
     catalogs,
     today,
+    lookup,
   }
   if (project.ecosystem === 'npm' && project.adopted) {
     try {

@@ -10,6 +10,7 @@ import { renderEstateTable } from '../doctor/renderEstateTable.mjs'
 import { renderHuman } from '../doctor/renderHuman.mjs'
 import { renderJsonLines } from '../doctor/renderJsonLines.mjs'
 import { todayIso } from '../legacy/todayIso.mjs'
+import { createVersionLookup } from '../versions/createVersionLookup.mjs'
 import { parseDoctorArgs } from './parseDoctorArgs.mjs'
 
 /**
@@ -44,6 +45,13 @@ export async function runDoctor(argv, io = {}) {
     catalogs[name] = await readCatalog(name)
   }
   const today = todayIso()
+  // One lookup for the whole run, so a workspace scan asks each registry
+  // about each tool once.
+  const lookup = createVersionLookup({
+    offline: options.offline,
+    catalogs,
+    fetch: io.fetch,
+  })
 
   let repos
   let ignored = []
@@ -79,6 +87,7 @@ export async function runDoctor(argv, io = {}) {
         today,
         only: options.only,
         focus,
+        lookup,
       })
       if (!result.projects.length) unsupported.push(repo.name)
       results.push(result)

@@ -2,8 +2,8 @@ import { relative, resolve, sep } from 'node:path'
 
 import { detectProjects } from '../discovery/detectProjects.mjs'
 import { buildProjectContext } from './buildProjectContext.mjs'
-import { legacyChecks } from './legacyChecks.mjs'
 import { loadWaivers } from './loadWaivers.mjs'
+import { checksFor } from './registry.mjs'
 import { runChecks } from './runChecks.mjs'
 import { toFinding } from './toFinding.mjs'
 import { unusedWaivers } from './unusedWaivers.mjs'
@@ -14,7 +14,10 @@ import { unusedWaivers } from './unusedWaivers.mjs'
  * `{ name, projects: [{ path, ecosystem, adopted, findings }], findings }`,
  * where the top-level `findings` are the repository's own.
  */
-export async function doctorRepository(repo, { catalogs, today, only, focus }) {
+export async function doctorRepository(
+  repo,
+  { catalogs, today, only, focus, lookup },
+) {
   const all = await detectProjects(repo.root)
   const focusRel = focus ? relative(repo.root, resolve(focus)) : ''
   const inFocus = (path) => {
@@ -37,9 +40,15 @@ export async function doctorRepository(repo, { catalogs, today, only, focus }) {
   )
   const results = []
   for (const project of projects) {
-    const ctx = await buildProjectContext({ repo, project, catalogs, today })
+    const ctx = await buildProjectContext({
+      repo,
+      project,
+      catalogs,
+      today,
+      lookup,
+    })
     const findings = await runChecks(
-      legacyChecks(project.ecosystem).filter(selected),
+      checksFor(project.ecosystem).filter(selected),
       ctx,
       {
         scope: {
