@@ -1,0 +1,7 @@
+{
+  "lint": "eslint . --max-warnings 0",
+  "type-check": "nuxt prepare && vue-tsc --noEmit",
+  "format": "prettier --write . --list-different",
+  "format:check": "prettier --check .",
+  "test": "vitest run --coverage"
+}

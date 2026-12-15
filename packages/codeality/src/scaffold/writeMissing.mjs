@@ -2,13 +2,9 @@ import { access, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { baselineScripts } from './baselineScripts.mjs'
-import { depCruiserConfig } from './depCruiserConfig.mjs'
 import { detectFramework } from './detectFramework.mjs'
 import { hasTaduBacklog } from './hasTaduBacklog.mjs'
-import { knipConfig } from './knipConfig.mjs'
-import { lefthookConfig } from './lefthookConfig.mjs'
-import { oxlintConfig } from './oxlintConfig.mjs'
-import { renovateConfig } from './renovateConfig.mjs'
+import { wiringFiles } from './wiringFiles.mjs'
 import { writeCiWorkflow } from './writeCiWorkflow.mjs'
 
 // Writes the quality-gate wiring a project is missing and returns what it did.
@@ -30,48 +26,7 @@ export async function writeMissing(root, deps) {
   const framework = detectFramework(deps)
   const tadu = await hasTaduBacklog(root)
 
-  const files = [
-    [
-      'knip.config.ts',
-      () => knipConfig(framework),
-      [
-        'knip.config.js',
-        'knip.config.mjs',
-        'knip.config.cjs',
-        'knip.json',
-        'knip.jsonc',
-        '.knip.json',
-        '.knip.jsonc',
-      ],
-    ],
-    [
-      'lefthook.yml',
-      () => lefthookConfig({ tadu }),
-      ['lefthook.yaml', '.lefthook.yml'],
-    ],
-    ['.oxlintrc.json', () => oxlintConfig(root), ['oxlint.json', '.oxlintrc']],
-    [
-      'renovate.json',
-      renovateConfig,
-      [
-        'renovate.json5',
-        '.renovaterc',
-        '.renovaterc.json',
-        '.github/renovate.json',
-        '.github/renovate.json5',
-      ],
-    ],
-    [
-      '.dependency-cruiser.cjs',
-      depCruiserConfig,
-      [
-        '.dependency-cruiser.js',
-        '.dependency-cruiser.mjs',
-        '.dependency-cruiser.json',
-        '.dependency-cruiser.jsonc',
-      ],
-    ],
-  ]
+  const files = wiringFiles({ root, framework, tadu })
 
   for (const [name, render, alternatives] of files) {
     let found

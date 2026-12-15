@@ -1,0 +1,220 @@
+import { mkdtemp, readFile, realpath } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { planAdoption } from '../../src/install/planAdoption.mjs'
+import { profileFor } from '../../src/install/profileFor.mjs'
+import { runInstallInProcess } from '../cli/runInstallInProcess.mjs'
+import { finding } from '../doctor/finding.mjs'
+import { gitRepo } from '../gitRepo.mjs'
+import { treeHash } from './treeHash.mjs'
+
+const base = async () => realpath(await mkdtemp(join(tmpdir(), 'cq-adopt-')))
+const json = (value) => `${JSON.stringify(value, null, 2)}\n`
+const catalog = {
+  '@syntopica/eslint-config': '^0.10.2',
+  '@syntopica/tsconfig': '^0.3.2',
+  knip: '^6.31.0',
+}
+const adopt = async (files, { project = '.', profile } = {}) => {
+  const root = await gitRepo(join(await base(), 'plain'), files)
+  const operations = await planAdoption(
+    {
+      repo: { root },
+      project: { path: project, abs: join(root, project) },
+      catalogs: { npm: catalog },
+    },
+    finding({ id: 'npm:adoption' }),
+    { profile },
+  )
+  return {
+    created: operations
+      .filter((operation) => operation.edit?.type === 'create')
+      .map((operation) => operation.path)
+      .sort(),
+    scripts: Object.fromEntries(
+      operations
+        .filter((operation) => operation.edit?.type === 'json-set')
+        .map((operation) => [operation.edit.pointer[1], operation.edit.value]),
+    ),
+    commands: operations.filter((operation) => operation.kind === 'command'),
+    operations,
+  }
+}
+
+describe('profileFor', () => {
+  it.each([
+    [{ '@tauri-apps/api': '1', react: '1' }, 'tauri-app'],
+    [{ nuxt: '1', vue: '1' }, 'nuxt-app'],
+    [{ astro: '1' }, 'astro-site'],
+    [{ '@nestjs/core': '1' }, 'nestjs-app'],
+    [{ next: '1', react: '1' }, 'nextjs-app'],
+    [{ vue: '1' }, 'vue-app'],
+    [{ react: '1' }, 'vite-react-app'],
+    [{}, 'ts-package'],
+  ])('%j is adopted from %s', (deps, template) => {
+    expect(profileFor(deps).template).toBe(template)
+  })
+
+  it('does not guess for a framework without a template or a bad override', () => {
+    expect(profileFor({ '@tanstack/react-start': '1', react: '1' })).toEqual({
+      candidates: ['vite-react-app', 'ts-package'],
+    })
+    expect(profileFor({}, 'nope').candidates).toContain('ts-package')
+    expect(profileFor({ react: '1' }, 'ts-package')).toEqual({
+      framework: 'vite-react',
+      template: 'ts-package',
+    })
+  })
+})
+
+describe('planAdoption', () => {
+  it('plans the packages, configs, scripts, wiring and workflow of a bare project', async () => {
+    const plan = await adopt({
+      'package.json': json({
+        name: 'x',
+        devDependencies: { typescript: '^6' },
+      }),
+      'src/index.ts': 'export const a = 1\n',
+    })
+    expect(plan.created).toEqual([
+      '.dependency-cruiser.cjs',
+      '.github/workflows/ci.yml',
+      '.oxlintrc.json',
+      'commitlint.config.mjs',
+      'eslint.config.ts',
+      'knip.config.ts',
+      'lefthook.yml',
+      'prettier.config.mjs',
+      'renovate.json',
+      'tsconfig.json',
+    ])
+    expect(plan.scripts).toMatchObject({
+      lint: 'eslint src --max-warnings 0',
+      'format:check': 'prettier --check .',
+      test: 'vitest run --coverage',
+      knip: 'knip',
+      prepare: 'lefthook install',
+    })
+    expect(plan.scripts['type-check']).toBeDefined()
+    expect(plan.commands).toEqual([
+      {
+        check: 'npm:adoption',
+        subject: null,
+        project: '.',
+        kind: 'command',
+        action: 'add',
+        packages: [
+          '@syntopica/eslint-config@^0.10.2',
+          '@syntopica/tsconfig@^0.3.2',
+          'knip@^6.31.0',
+        ],
+      },
+    ])
+  })
+
+  it('replaces nothing the project already has', async () => {
+    const plan = await adopt({
+      'package.json': json({
+        name: 'x',
+        prettier: '@acme/prettier',
+        scripts: { lint: 'eslint .' },
+        devDependencies: { knip: '^6.0.0' },
+      }),
+      'eslint.config.js': 'export default []\n',
+      'tsconfig.json': '{ "extends": "./.nuxt/tsconfig.json" }\n',
+      '.commitlintrc.json': '{}\n',
+      'knip.json': '{}\n',
+      '.github/workflows/deploy.yml': 'on: push\n',
+    })
+    expect(plan.created).toEqual([
+      '.dependency-cruiser.cjs',
+      '.oxlintrc.json',
+      'lefthook.yml',
+      'renovate.json',
+    ])
+    expect(plan.scripts.lint).toBeUndefined()
+    expect(plan.scripts.test).toBe('vitest run --coverage')
+    expect(plan.commands[0].packages).toEqual([
+      '@syntopica/eslint-config@^0.10.2',
+    ])
+  })
+
+  it('writes a nested project under its own directory, and no workflow', async () => {
+    const plan = await adopt(
+      { 'apps/web/package.json': json({ name: 'web' }) },
+      { project: 'apps/web' },
+    )
+    expect(plan.created).toContain('apps/web/eslint.config.ts')
+    expect(plan.created).not.toContain('.github/workflows/ci.yml')
+    expect(
+      plan.operations.every((operation) => operation.project === 'apps/web'),
+    ).toBe(true)
+  })
+
+  it('creates the file a template config imports beside it', async () => {
+    const plan = await adopt({
+      'package.json': json({ dependencies: { next: '16', react: '19' } }),
+    })
+    expect(plan.created).toEqual(
+      expect.arrayContaining(['eslint.config.ts', 'eslint.architecture.ts']),
+    )
+    const kept = await adopt({
+      'package.json': json({ dependencies: { next: '16', react: '19' } }),
+      'eslint.config.mjs': 'export default []\n',
+    })
+    expect(kept.created).not.toContain('eslint.architecture.ts')
+  })
+
+  it('asks for --profile instead of guessing a template', async () => {
+    const files = {
+      'package.json': json({
+        dependencies: { '@tanstack/react-start': '1', react: '19' },
+      }),
+    }
+    await expect(adopt(files)).rejects.toThrow(
+      'ambiguous profile: vite-react-app, ts-package; pass --profile <template>',
+    )
+    const chosen = await adopt(files, { profile: 'vite-react-app' })
+    expect(chosen.created).toContain('eslint.config.ts')
+  })
+})
+
+describe('codeality install on an unadopted project', () => {
+  it('plans the adoption as a dry run and applies it with --write', async () => {
+    const repo = await gitRepo(join(await base(), 'bare'), {
+      'package.json': json({ name: 'bare', packageManager: 'pnpm@10.0.0' }),
+    })
+    const before = await treeHash(repo)
+    const dry = await runInstallInProcess([repo, '--offline'])
+    expect(dry.code).toBe(1)
+    expect(dry.stdout).toContain('create   eslint.config.ts  [npm:adoption]')
+    expect(dry.stdout).toContain('edit     package.json: scripts.knip = "knip"')
+    expect(await treeHash(repo)).toBe(before)
+
+    const written = await runInstallInProcess([repo, '--offline', '--write'])
+    expect(written.ran).toHaveLength(1)
+    expect(written.ran[0][0]).toMatch(/^pnpm add -D --ignore-scripts /)
+    expect(await readFile(join(repo, 'eslint.config.ts'), 'utf8')).toContain(
+      '@syntopica/eslint-config',
+    )
+    expect(
+      JSON.parse(await readFile(join(repo, 'package.json'), 'utf8')).scripts
+        .knip,
+    ).toBe('knip')
+  })
+
+  it('reports an ambiguous framework as manual', async () => {
+    const repo = await gitRepo(join(await base(), 'start'), {
+      'package.json': json({
+        dependencies: { '@tanstack/react-start': '1', react: '19' },
+      }),
+    })
+    const { stdout } = await runInstallInProcess([repo, '--offline'])
+    expect(stdout).toContain(
+      'manual   .: ambiguous profile: vite-react-app, ts-package; pass --profile <template>  [npm:adoption]',
+    )
+  })
+})

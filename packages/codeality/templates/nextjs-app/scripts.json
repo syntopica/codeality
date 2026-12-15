@@ -1,0 +1,7 @@
+{
+  "lint": "eslint app src --max-warnings 0",
+  "type-check": "node node_modules/@typescript/native/bin/tsc --noEmit",
+  "format": "prettier --write . --list-different",
+  "format:check": "prettier --check .",
+  "test": "vitest run --coverage"
+}

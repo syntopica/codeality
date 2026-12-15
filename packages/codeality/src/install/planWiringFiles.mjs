@@ -1,0 +1,43 @@
+import { access } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+import { wiringFiles } from '../scaffold/wiringFiles.mjs'
+import { inProject } from './inProject.mjs'
+
+/**
+ * A `create` for each gate wiring file (knip, lefthook, oxlint, Renovate,
+ * dependency-cruiser) the project has under no name at all. A row whose file
+ * or one of its alternatives exists yields nothing: the project's own
+ * config is never replaced, and never shadowed by a second one.
+ */
+export async function planWiringFiles(
+  { root, project, framework, tadu },
+  base,
+) {
+  const operations = []
+  const directory = resolve(root, project)
+  for (const [name, render, alternatives] of wiringFiles({
+    root: directory,
+    framework,
+    tadu,
+  })) {
+    let present = false
+    for (const candidate of [name, ...alternatives]) {
+      try {
+        await access(resolve(directory, candidate))
+        present = true
+        break
+      } catch {
+        /* not there */
+      }
+    }
+    if (present) continue
+    operations.push({
+      ...base,
+      kind: 'file',
+      path: inProject(project, name),
+      edit: { type: 'create', content: render() },
+    })
+  }
+  return operations
+}

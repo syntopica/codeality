@@ -35,7 +35,8 @@
     "CHANGELOG.md",
     "bin",
     "catalog",
-    "src"
+    "src",
+    "templates"
   ],
   "scripts": {
     "lint": "eslint bin src tests --max-warnings 0",
