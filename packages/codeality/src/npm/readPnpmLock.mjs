@@ -8,7 +8,9 @@ import { parseAllDocuments } from 'yaml'
  * manifest specifier and locked version (peer suffixes like `(vitest@5)`
  * dropped). pnpm 11+ writes the package-manager pin as a separate YAML
  * document in the same file, so every document's importers are merged.
- * Null when there is no pnpm lock.
+ * `overrides` maps a package name to the override values the lock applied
+ * to it (a selector `name@<range>` counts for `name`). Null when there is
+ * no pnpm lock.
  */
 export async function readPnpmLock(root) {
   let text
@@ -21,8 +23,15 @@ export async function readPnpmLock(root) {
   // Keys come from a lockfile in a repository this tool does not own:
   // prototype-less maps, so `__proto__` is a key and never a prototype.
   const importers = Object.create(null)
+  const overrides = Object.create(null)
   for (const document of parseAllDocuments(text)) {
     const data = document.toJS?.() ?? {}
+    for (const [selector, value] of Object.entries(data?.overrides ?? {})) {
+      const name = /^(@[^@/]+\/[^@]+|[^@]+)/.exec(selector)?.[1]
+      if (!name) continue
+      overrides[name] ??= []
+      overrides[name].push(String(value))
+    }
     for (const [path, importer] of Object.entries(data?.importers ?? {})) {
       for (const field of [
         'dependencies',
@@ -39,5 +48,5 @@ export async function readPnpmLock(root) {
       }
     }
   }
-  return { importers }
+  return { importers, overrides }
 }

@@ -1,4 +1,5 @@
 import { librariesCheck } from '../checks/npm/librariesCheck.mjs'
+import { lockfileCheck } from '../checks/npm/lockfileCheck.mjs'
 import { legacyChecks } from './legacyChecks.mjs'
 
 /**
@@ -8,7 +9,7 @@ import { legacyChecks } from './legacyChecks.mjs'
  */
 export function checksFor(ecosystem) {
   const added = {
-    npm: [librariesCheck],
+    npm: [librariesCheck, lockfileCheck],
   }
   return [...legacyChecks(ecosystem), ...(added[ecosystem] ?? [])]
 }

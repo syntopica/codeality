@@ -5,6 +5,7 @@ import { collectWorkspaceDeps } from '../legacy/collectWorkspaceDeps.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
 import { workspaceRoots } from '../scaffold/workspaceRoots.mjs'
+import { listIgnoredDirectories } from './listIgnoredDirectories.mjs'
 
 /**
  * Every project inside one repository, by manifest: package.json (npm),
@@ -14,7 +15,8 @@ import { workspaceRoots } from '../scaffold/workspaceRoots.mjs'
  * has to include what never adopted anything. Workspace members of an npm
  * root, and crates under a Cargo project, belong to that root. The baseline's
  * own tools are not consumers of themselves. Nested repositories (a `.git`
- * below the root) are their own repositories and are not entered.
+ * below the root) are their own repositories, and directories git ignores
+ * are build output; neither is entered.
  */
 export async function detectProjects(repoRoot, { maxDepth = 3 } = {}) {
   // Every path below is inside the repository this command was pointed at:
@@ -36,6 +38,9 @@ export async function detectProjects(repoRoot, { maxDepth = 3 } = {}) {
     }
   }
   const skip = new Set(['node_modules', 'build', 'dist', 'target'])
+  // A directory git ignores is build output or a local copy, never a
+  // project of this repository.
+  const ignored = await listIgnoredDirectories(repoRoot)
   const npmMembers = new Set()
   const rustRoots = []
   const projects = []
@@ -133,7 +138,8 @@ export async function detectProjects(repoRoot, { maxDepth = 3 } = {}) {
         (entry) =>
           entry.isDirectory() &&
           !/^[._]/.test(entry.name) &&
-          !skip.has(entry.name),
+          !skip.has(entry.name) &&
+          !ignored.has(`${relative(repoRoot, resolve(dir, entry.name))}/`),
       )
       .map((entry) => entry.name)
       .sort()

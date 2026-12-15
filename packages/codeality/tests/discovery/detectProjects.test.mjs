@@ -68,4 +68,16 @@ describe('detectProjects', () => {
     })
     expect(await detectProjects(repo)).toEqual([])
   })
+
+  it('a directory git ignores is build output, not a project', async () => {
+    const base = await realpath(await mkdtemp(join(tmpdir(), 'cq-proj-')))
+    const repo = await gitRepo(join(base, 'repo'), {
+      '.gitignore': '/cpanel-build\n',
+      'pyproject.toml': '[project]\nname = "x"\n',
+      'cpanel-build/package.json': json({ name: 'built' }),
+    })
+    expect(await detectProjects(repo)).toEqual([
+      { path: '.', ecosystem: 'python', adopted: false },
+    ])
+  })
 })

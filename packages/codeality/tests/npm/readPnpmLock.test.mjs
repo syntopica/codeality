@@ -39,6 +39,7 @@ describe('readPnpmLock', () => {
   it('merges the importers of every YAML document and drops peer suffixes', async () => {
     const root = await writeTree({ 'pnpm-lock.yaml': LOCK })
     expect(await readPnpmLock(root)).toEqual({
+      overrides: {},
       importers: {
         '.': {
           '@syntopica/test-quality': { specifier: '^0.8.0', version: '0.8.0' },
