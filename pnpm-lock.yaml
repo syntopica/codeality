@@ -796,6 +796,9 @@ importers:
       '@syntopica/quality-config':
         specifier: workspace:*
         version: link:../../packages/quality-config
+      '@syntopica/test-quality':
+        specifier: workspace:*
+        version: link:../../packages/test-quality
       '@syntopica/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -929,6 +932,9 @@ importers:
       '@syntopica/quality-config':
         specifier: workspace:*
         version: link:../../packages/quality-config
+      '@syntopica/test-quality':
+        specifier: workspace:*
+        version: link:../../packages/test-quality
       '@syntopica/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -1047,6 +1053,9 @@ importers:
       '@syntopica/quality-config':
         specifier: workspace:*
         version: link:../../packages/quality-config
+      '@syntopica/test-quality':
+        specifier: workspace:*
+        version: link:../../packages/test-quality
       '@syntopica/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -1204,6 +1213,9 @@ importers:
       '@syntopica/quality-config':
         specifier: workspace:*
         version: link:../../packages/quality-config
+      '@syntopica/test-quality':
+        specifier: workspace:*
+        version: link:../../packages/test-quality
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -1352,6 +1364,9 @@ importers:
       '@syntopica/quality-config':
         specifier: workspace:*
         version: link:../../packages/quality-config
+      '@syntopica/test-quality':
+        specifier: workspace:*
+        version: link:../../packages/test-quality
       '@syntopica/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -1493,6 +1508,9 @@ importers:
       '@syntopica/quality-config':
         specifier: workspace:*
         version: link:../../packages/quality-config
+      '@syntopica/test-quality':
+        specifier: workspace:*
+        version: link:../../packages/test-quality
       '@syntopica/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -1605,6 +1623,9 @@ importers:
       '@syntopica/quality-config':
         specifier: workspace:*
         version: link:../../packages/quality-config
+      '@syntopica/test-quality':
+        specifier: workspace:*
+        version: link:../../packages/test-quality
       '@syntopica/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -1765,6 +1786,9 @@ importers:
       '@syntopica/quality-config':
         specifier: workspace:*
         version: link:../../packages/quality-config
+      '@syntopica/test-quality':
+        specifier: workspace:*
+        version: link:../../packages/test-quality
       '@syntopica/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -8959,6 +8983,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 
