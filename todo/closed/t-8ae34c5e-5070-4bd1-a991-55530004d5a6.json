@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8ae34c5e-5070-4bd1-a991-55530004d5a6",
   "title": "Finish the test-quality 0.7.0 rollout in poitools, pridefamilymedicine and compratuentrada",
-  "state": "pending",
+  "state": "done",
   "category": "test-quality",
   "type": "chore",
   "priority": "normal",
@@ -17,5 +17,10 @@
   ],
   "done_when": [
     "All three repos declare @syntopica/test-quality 0.7.0 (compratuentrada also db-quality 0.9.0) on origin/main, with the todo/** ignore list where a todo/ backlog exists"
+  ],
+  "closed": "2026-12-15",
+  "result": "Finish the test-quality 0.7.0 rollout in poitools, pridefamilymedicine and compratuentrada",
+  "evidence": [
+    "Superseded by the 0.8.0 rollout; verified read-only on 2026-12-15 after git fetch: origin/main declares @syntopica/test-quality ^0.8.0 in poitools and pridefamilymedicine, and 0.8.0 with db-quality ^0.9.0 in compratuentrada. Each has the todo/** ignore (lefthook.yml in all three; .prettierignore in poitools and compratuentrada; codeality-test.json in compratuentrada). All three checkouts are level with origin/main."
   ]
 }

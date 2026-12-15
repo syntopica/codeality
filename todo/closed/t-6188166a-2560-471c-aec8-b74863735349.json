@@ -2,15 +2,24 @@
   "tadu": 2,
   "id": "t-6188166a-2560-471c-aec8-b74863735349",
   "title": "Resolve the in-repo template findings codeality doctor and baseline-estate report (gate jobs, source pins, stale python lock)",
-  "state": "pending",
+  "state": "done",
   "category": "conformance",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-15",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Observation: codeality doctor in this repository (and baseline-estate ~/p before the engine move) reports templates/dart-package and flutter-app (dart-gate-job-missing, dart-pin-not-released), templates/go-module and swift-package (gate-job-missing) and templates/python-package (py-lock: uv.lock pins syntopica-codeality-py 0.2.6, catalog 0.3.0).",
     "Evidence: node packages/codeality/bin/codeality.mjs doctor on 2026-12-15 exits 1 with these 8 errors; the same rows are FAIL in baseline-estate.",
     "Next step: per template decide by-design (waive in a root baseline.exceptions.json scoped to the template project, with the reason) or defect (relock python-package; add the gate job the template ships)."
+  ],
+  "closed": "2026-12-15",
+  "result": "Resolve the in-repo template findings codeality doctor and baseline-estate report (gate jobs, source pins, stale python lock)",
+  "evidence": [
+    "Commit 383571cf: uv lock --upgrade-package syntopica-codeality-py moved templates/python-package from 0.2.6 to 0.3.0 (uv lock --check ok, codeality-py gate on the template passes). dart-gate-job-missing and dart-pin-not-released (dart-package, flutter-app), go-gate-job-missing and swift-gate-job-missing waived per project in baseline.exceptions.json until 2027-03-31: by design, the root ci.yml runs each template's gate and the Dart path pin is the workspace form. node packages/codeality/bin/codeality.mjs doctor: 46 findings, 0 error, 7 waived, exit 0 (was 7 errors, exit 1). pnpm check:ci exit 0."
   ]
 }
