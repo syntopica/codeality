@@ -43,9 +43,13 @@ Extend `@syntopica/tsconfig/*` from your `tsconfig.json` (for example
 
 ```bash
 pnpm exec create-baseline --check
+pnpm dlx @syntopica/codeality doctor
 ```
 
-Or `npx @syntopica/create-baseline --check` outside this monorepo.
+Or `npx @syntopica/create-baseline --check` outside this monorepo. `doctor`
+lists every finding with its fix, including what `--check` does not cover
+(library versions, lockfile drift, hooks, ESLint presets and overrides, CI
+triggers, release migrations).
 
 ## Naming note
 

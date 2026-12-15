@@ -1,0 +1,30 @@
+import { checksFor } from '../doctor/registry.mjs'
+
+/**
+ * What a check verifies, for `codeality explain <id>`: its id, the
+ * ecosystems and scope it runs in, its description and what it requires.
+ * Accepts a check id (`ci:gates`), a legacy finding id that an npm check
+ * reports (`lint-flag` -> `npm:lint-flag`) or a gate id (`gate:knip` ->
+ * `ci:gates`). Null for an id no check has.
+ */
+export function explainCheck(id) {
+  const all = ['npm', 'python', 'dart', 'go', 'swift', 'rust', 'repo'].flatMap(
+    (ecosystem) => checksFor(ecosystem),
+  )
+  const wanted = [id, `npm:${id}`, id.startsWith('gate:') ? 'ci:gates' : null]
+  const target = wanted.find((candidate) =>
+    all.some((check) => check.id === candidate),
+  )
+  if (!target) return null
+  const matches = all.filter((check) => check.id === target)
+  const [first] = matches
+  const ecosystems = [...new Set(matches.map((check) => check.ecosystem))]
+  return [
+    `${target} (${ecosystems.join(', ')}, ${first.scope})`,
+    `  ${first.description}`,
+    ...(first.requires?.length
+      ? [`  requires: ${first.requires.join(', ')}`]
+      : []),
+    '',
+  ].join('\n')
+}

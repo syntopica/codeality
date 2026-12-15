@@ -10,6 +10,10 @@ touches source code. The generated scripts call the project's existing `lint`,
 `type-check`, `format` and `test` scripts, so those must exist; copy them from
 the closest template under `templates/*` if they do not.
 
+The engine lives in [`@syntopica/codeality`](../codeality/README.md), whose
+`codeality doctor` reports the same baseline check by check, across npm, Python,
+Dart, Go, Swift and Rust projects, with the fix for each finding.
+
 ## Requirements
 
 - Node.js 20+

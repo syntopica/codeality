@@ -1,5 +1,15 @@
 # @syntopica/create-baseline
 
+## 0.13.0
+
+- The engine moved to `@syntopica/codeality`; `create-baseline` and
+  `baseline-estate` are thin wrappers over it with the same flags and output.
+  `codeality doctor` is the new, per-check view of the same baseline.
+- The audit gate no longer accepts `codeality-test check` (`test:audit`) as a
+  dependency audit: that command audits test suites, not dependencies. Projects
+  with `@syntopica/test-quality` are now asked for a separate `test:audit` gate
+  in CI.
+
 ## 0.12.0
 
 - The published package now includes `CHANGELOG.md`, so an installed copy

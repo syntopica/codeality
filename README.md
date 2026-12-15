@@ -18,6 +18,7 @@ You decide the rules once; the agent does the fixing.
 </p>
 
 ```bash
+pnpm dlx @syntopica/codeality doctor          # what is missing, check by check, with the fix
 pnpm dlx @syntopica/create-baseline --write   # add the missing gate config and scripts
 pnpm dlx @syntopica/create-baseline --soft    # print the install line for what is missing
 pnpm check:ci && pnpm check:quality           # then hand these two to your agent

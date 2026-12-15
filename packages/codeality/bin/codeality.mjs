@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import process from 'node:process'
 
+import { explainCheck } from '../src/cli/explainCheck.mjs'
 import { runDoctor } from '../src/cli/runDoctor.mjs'
 
 // exitCode rather than exit(): on macOS a pipe is written asynchronously, and
@@ -8,9 +9,14 @@ import { runDoctor } from '../src/cli/runDoctor.mjs'
 const [command, ...rest] = process.argv.slice(2)
 if (command === 'doctor') {
   process.exitCode = await runDoctor(rest)
+} else if (command === 'explain' && rest.length === 1) {
+  const text = explainCheck(rest[0])
+  if (text) process.stdout.write(text)
+  else process.stderr.write(`codeality: unknown check ${rest[0]}\n`)
+  process.exitCode = text ? 0 : 2
 } else {
   process.stderr.write(
-    'usage: codeality doctor [path] [--workspace [root]] [--json] [--offline] [--strict] [--only <ecosystem|check-id>]\n',
+    'usage: codeality doctor [path] [--workspace [root]] [--json] [--offline] [--strict] [--only <ecosystem|check-id>]\n       codeality explain <check-id>\n',
   )
   process.exitCode = 2
 }
