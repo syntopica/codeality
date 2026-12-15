@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-c9fb8c9f-8c39-42ed-83a8-cdf5cd2ab6a1",
+  "title": "Make codeality-test check say why the vitest inventory failed instead of exiting 3 with no JSON",
+  "state": "pending",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-15",
+  "notes": [
+    "Observed 2026-12-15 on poitools (turbo monorepo, vitest only in apps/*): at the root, 0.8.0 check --json prints nothing on stdout and exits 3 with 'Error: Command failed: node .../assets/vitest-inventory.mjs'.",
+    "Cause: collectInventory runs the asset with stdio stderr 'ignore'; the asset's require.resolve('vitest/node') from the root fails with MODULE_NOT_FOUND, and that message is discarded. Per app (--project apps/web, apps/api) check works.",
+    "Smallest next step: keep the child's stderr (pipe it) and, on MODULE_NOT_FOUND for vitest, report 'vitest is not resolvable from <root>; pass --project <dir>' as a finding or a clear error; add a test with a fixture root that has no vitest."
+  ],
+  "done_when": [
+    "check at a root without vitest prints an actionable message naming --project, covered by a test"
+  ]
+}
