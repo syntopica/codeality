@@ -1,5 +1,23 @@
 # @syntopica/codeality
 
+## 0.1.1
+
+- `doctor` reads ESLint config arrays chained through `.concat()` and `.flat()`,
+  and no longer takes the previous entry's trailing comment or a lint pragma as
+  the reason for an override.
+- A waiver whose `expires` is not a `YYYY-MM-DD` date is rejected.
+- Workspace ignore paths such as `foo/` and `./foo` are normalized.
+- Lockfiles of two package managers without a `packageManager` field are
+  reported as ambiguous.
+- Migrations are evaluated from the lockfile on a fresh clone, and are unknown
+  when the installed version cannot be resolved.
+- Lefthook hooks, commands and jobs that never run (`skip: true`, `only: merge`)
+  no longer count as gates.
+- `npm:libraries` says whether an available major is blocked or has migration
+  records.
+- A gate that only a recursive pnpm step above a nested project names is
+  unknown, not passing.
+
 ## 0.1.0
 
 - New package. The baseline engine that powered `create-baseline` and
