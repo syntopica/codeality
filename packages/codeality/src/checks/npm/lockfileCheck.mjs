@@ -8,7 +8,8 @@ import { readPnpmLock } from '../../npm/readPnpmLock.mjs'
 
 /**
  * The lockfile exists, git tracks it, it belongs to the manager the project
- * declares, and - for pnpm - every importer's manifest ranges are the
+ * declares (lockfiles of two managers with no packageManager are ambiguous),
+ * and - for pnpm - every importer's manifest ranges are the
  * specifiers the lock was resolved from, so a frozen install would not fail.
  * npm, yarn and bun locks are not compared statically yet: their drift is
  * reported as unknown, never as a pass.
@@ -43,6 +44,22 @@ export const lockfileCheck = {
           evidence: manager.conflicting.map((path) => ({ path, line: null })),
           detail:
             'Delete the other manager’s lockfile, or change packageManager.',
+        }),
+      ]
+    }
+    // Without packageManager the first lockfile found was only a guess.
+    if (manager.conflicting.length) {
+      const guessed = lockName[manager.name]
+      return [
+        finding('manager-ambiguous', {
+          actual: `${[guessed, ...manager.conflicting].join(' and ')} are present and package.json declares no packageManager`,
+          expected: 'one lockfile and a packageManager field',
+          evidence: [guessed, ...manager.conflicting].map((path) => ({
+            path,
+            line: null,
+          })),
+          detail:
+            'Set packageManager in package.json and delete the other manager’s lockfile.',
         }),
       ]
     }

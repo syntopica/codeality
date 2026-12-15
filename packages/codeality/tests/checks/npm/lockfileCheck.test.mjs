@@ -86,6 +86,20 @@ describe('npm:lockfile', () => {
     ])
   })
 
+  it('lockfiles of two managers and no packageManager are ambiguous', async () => {
+    const root = await repo({
+      'package.json': JSON.stringify({ devDependencies: { knip: '^6.0.0' } }),
+      'pnpm-lock.yaml': LOCK.replace(/\n {2}apps\/web:[\s\S]*$/, '\n'),
+      'package-lock.json': '{}',
+    })
+    const findings = await lockfileCheck.inspect(ctx(root))
+    expect(brief(findings)).toEqual([['manager-ambiguous', 'error', 'open']])
+    expect(findings[0].evidence).toEqual([
+      { path: 'pnpm-lock.yaml', line: null },
+      { path: 'package-lock.json', line: null },
+    ])
+  })
+
   it('a manifest range the lock does not record is specifier drift', async () => {
     const root = await repo({
       'package.json': manifest({
