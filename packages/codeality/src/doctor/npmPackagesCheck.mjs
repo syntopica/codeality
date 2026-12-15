@@ -1,3 +1,4 @@
+import { planMissingPackage } from '../install/planMissingPackage.mjs'
 import { collectWorkspaceDeps } from '../legacy/collectWorkspaceDeps.mjs'
 import { extendsGeneratedTsConfig } from '../legacy/extendsGeneratedTsConfig.mjs'
 import { missingBaseline } from '../legacy/missingBaseline.mjs'
@@ -17,6 +18,7 @@ export const npmPackagesCheck = {
   description:
     'Each package of the npm catalog is declared by the project root or one of its workspaces (`@syntopica/tsconfig` is not required where the tsconfig extends a framework-generated one).',
   applies: (ctx) => ctx.project.adopted,
+  plan: planMissingPackage,
   async inspect(ctx) {
     if (ctx.npmError) throw ctx.npmError
     const root = ctx.project.abs

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { planHook } from '../../install/planHook.mjs'
 
 import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
 import { expandScripts } from '../../conformance/expandScripts.mjs'
@@ -23,6 +24,7 @@ export const hooksCheck = {
   description:
     'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint; pre-push runs gitleaks; and each wired hook is installed and executable.',
   applies: (ctx) => ctx.adopted !== false,
+  plan: planHook,
   async inspect(ctx) {
     const root = ctx.repo.root
     const state = await readHookState(root)

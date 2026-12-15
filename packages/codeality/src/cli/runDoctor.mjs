@@ -1,10 +1,3 @@
-import { realpath } from 'node:fs/promises'
-import { basename, resolve } from 'node:path'
-
-import { readCatalog } from '../catalog/readCatalog.mjs'
-import { discoverRepositories } from '../discovery/discoverRepositories.mjs'
-import { findGitRoot } from '../discovery/findGitRoot.mjs'
-import { readWorkspaceConfig } from '../discovery/readWorkspaceConfig.mjs'
 import { doctorRepository } from '../doctor/doctorRepository.mjs'
 import { exitCodeFor } from '../doctor/exitCodeFor.mjs'
 import { checksFor } from '../doctor/registry.mjs'
@@ -14,6 +7,8 @@ import { renderJsonLines } from '../doctor/renderJsonLines.mjs'
 import { todayIso } from '../legacy/todayIso.mjs'
 import { createVersionLookup } from '../versions/createVersionLookup.mjs'
 import { parseDoctorArgs } from './parseDoctorArgs.mjs'
+import { readCatalogs } from './readCatalogs.mjs'
+import { resolveRepositories } from './resolveRepositories.mjs'
 
 /**
  * `codeality doctor`: checks one repository (the git root enclosing `path`,
@@ -34,19 +29,7 @@ export async function runDoctor(argv, io = {}) {
     return 2
   }
   const options = parsed.options
-  const catalogs = {}
-  for (const name of [
-    'npm',
-    'npm-optional',
-    'python',
-    'dart',
-    'go',
-    'swift',
-    'rust',
-    'migrations',
-  ]) {
-    catalogs[name] = await readCatalog(name)
-  }
+  const catalogs = await readCatalogs()
   const today = todayIso()
   // One lookup for the whole run, so a workspace scan asks each registry
   // about each tool once.
@@ -69,44 +52,18 @@ export async function runDoctor(argv, io = {}) {
     )
     return 2
   }
-  // git reports real paths; a root or target reached through a symlink
-  // (macOS /var, a linked ~/p) has to be compared in the same form.
-  const real = async (path) => {
-    try {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path the person passed
-      return await realpath(path)
-    } catch {
-      return path
-    }
+  const resolved = await resolveRepositories({
+    cwd,
+    home,
+    workspace: options.workspace,
+    root: options.root,
+    paths: [options.path ?? '.'],
+  })
+  if (resolved.error) {
+    err.write(`codeality doctor: ${resolved.error}\n`)
+    return 2
   }
-
-  let repos
-  let ignored = []
-  let focus = null
-  if (options.workspace) {
-    const root = await real(resolve(cwd, options.root ?? resolve(home, 'p')))
-    let config
-    try {
-      config = await readWorkspaceConfig(root)
-    } catch (error) {
-      err.write(`codeality doctor: ${error.message}\n`)
-      return 2
-    }
-    ;({ repos, ignored } = await discoverRepositories(root, config))
-    if (!repos.length && !ignored.length) {
-      err.write(`codeality doctor: no git repository under ${root}\n`)
-      return 2
-    }
-  } else {
-    const target = await real(resolve(cwd, options.path ?? '.'))
-    const found = await findGitRoot(target)
-    if (!found) {
-      err.write(`codeality doctor: ${target} is not inside a git repository\n`)
-      return 2
-    }
-    repos = [{ name: basename(found.root), ...found }]
-    focus = target
-  }
+  const { repos, ignored } = resolved
 
   const results = []
   const unsupported = []
@@ -117,7 +74,7 @@ export async function runDoctor(argv, io = {}) {
         catalogs,
         today,
         only: options.only,
-        focus,
+        focus: repo.focus,
         lookup,
       })
       if (!result.projects.length) unsupported.push(repo.name)

@@ -1,5 +1,6 @@
 import { join, resolve } from 'node:path'
 
+import { planLibrary } from '../../install/planLibrary.mjs'
 import { applicableRecords } from '../../migrations/applicableRecords.mjs'
 import { rangeAdmits } from '../../npm/rangeAdmits.mjs'
 import { readImporters } from '../../npm/readImporters.mjs'
@@ -26,6 +27,7 @@ export const librariesCheck = {
   description:
     'Baseline packages are locked and installed at the newest release their declared range admits; a newer release outside the range is reported, never applied.',
   applies: (ctx) => ctx.project.adopted,
+  plan: planLibrary,
   async inspect(ctx) {
     const root = ctx.project.abs
     const names = [
@@ -56,6 +58,7 @@ export const librariesCheck = {
         if (locked && installed && /^\d/.test(locked) && installed !== locked) {
           finding(name, manifest, {
             level: 'warn',
+            data: { state: 'installed-differs', importer: importer.path },
             actual: `installed-differs: node_modules has ${installed}, the lock ${locked}`,
             expected: locked,
             detail:
@@ -79,6 +82,7 @@ export const librariesCheck = {
           if (compareSemver(locked, latest.version) < 0) {
             finding(name, manifest, {
               level: 'warn',
+              data: { state: 'lock-behind', importer: importer.path },
               actual: `lock-behind: ${manifest} locks ${locked}, ${specifier} admits ${latest.version}`,
               expected: latest.version,
               detail: `pnpm update ${name}${importer.path === '.' ? '' : ` --filter ./${importer.path}`}`,
@@ -93,6 +97,7 @@ export const librariesCheck = {
           if (rangeAdmits(`^${floor}`, latest.version)) {
             finding(name, manifest, {
               level: 'warn',
+              data: { state: 'pin-behind', importer: importer.path },
               actual: `pin-behind: ${specifier} excludes ${latest.version}, a compatible release`,
               expected: latest.version,
               detail: `Widen the pin or bump it to ${latest.version}.`,
@@ -108,6 +113,7 @@ export const librariesCheck = {
           )
           finding(name, manifest, {
             level: 'info',
+            data: { state: 'major-available', importer: importer.path },
             actual: `major-available: ${latest.version} is outside ${specifier}; ${
               crossing.length
                 ? `migration records: ${crossing.map((record) => record.id).join(', ')}`
@@ -129,6 +135,7 @@ export const librariesCheck = {
     if (runner && declared['@syntopica/test-quality'] == null) {
       finding('@syntopica/test-quality', 'package.json', {
         level: 'warn',
+        data: { state: 'optional-missing', importer: '.' },
         actual: `optional-missing: ${runner} is declared, @syntopica/test-quality is not`,
         expected: ctx.catalogs['npm-optional']['@syntopica/test-quality'],
         detail: `pnpm add -D @syntopica/test-quality@${ctx.catalogs['npm-optional']['@syntopica/test-quality']}, then run codeality-test check in CI.`,

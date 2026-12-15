@@ -22,6 +22,11 @@ export function toFinding(legacy, scope) {
       ? { kind: 'auto', operation: legacy.fix, text: legacy.detail ?? null }
       : { kind: 'manual', text: legacy.detail ?? null },
   }
+  // What a check's `plan` reads instead of parsing `actual`; not enumerable,
+  // so no renderer prints it.
+  if (legacy.data) {
+    Object.defineProperty(result, 'data', { value: legacy.data })
+  }
   if (legacy.waiver) {
     result.waiver = {
       reason: legacy.waiver.reason,

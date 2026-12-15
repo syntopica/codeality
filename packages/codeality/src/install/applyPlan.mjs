@@ -14,7 +14,7 @@ import { writeAtomic } from './writeAtomic.mjs'
  * uncommitted changes (unless `allowDirty`); record every such file in the
  * journal; write each planned file after checking it still has the content
  * it was planned against; run each command with `run(argv, { cwd })`, where
- * `commandFor(command)` gives the argv. Any failure restores the journal.
+ * `commandFor(command)` gives the argv (by default the one the plan carries). Any failure restores the journal.
  *
  * Returns `{ status: 'applied' | 'refused' | 'failed', written, ran,
  * restored, reason? }`. It never stages or commits.
@@ -22,13 +22,16 @@ import { writeAtomic } from './writeAtomic.mjs'
 export async function applyPlan(
   root,
   plan,
-  { allowDirty = false, run, commandFor },
+  { allowDirty = false, run, commandFor = (command) => command.argv },
 ) {
   const restored = await restoreJournal(root)
   const touched = [
     ...new Set([
       ...plan.files.map((file) => file.path),
-      ...plan.commands.flatMap((command) => lockfilesOf(command.project)),
+      // Installing hooks writes inside the git directory only.
+      ...plan.commands
+        .filter((command) => command.action !== 'hooks')
+        .flatMap((command) => lockfilesOf(command.project)),
     ]),
   ]
   const result = { written: [], ran: [], restored }
@@ -67,8 +70,16 @@ export async function applyPlan(
     }
     for (const command of plan.commands) {
       const argv = await commandFor(command)
-      const { code } = await run(argv, { cwd: resolve(root, command.project) })
-      if (code !== 0) throw new Error(`${argv.join(' ')} exited ${code}`)
+      const { code, output } = await run(argv, {
+        cwd: resolve(root, command.project),
+      })
+      if (code !== 0) {
+        // The last lines of the manager's own output say why.
+        const tail = (output ?? '').trim().split('\n').slice(-5).join('\n')
+        throw new Error(
+          `${argv.join(' ')} exited ${code}${tail ? `\n${tail}` : ''}`,
+        )
+      }
       result.ran.push(argv)
     }
   } catch (error) {

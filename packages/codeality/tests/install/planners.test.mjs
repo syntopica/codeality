@@ -1,0 +1,109 @@
+import { mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { planHook } from '../../src/install/planHook.mjs'
+import { planLibrary } from '../../src/install/planLibrary.mjs'
+import { planLockfile } from '../../src/install/planLockfile.mjs'
+import { planMissingPackage } from '../../src/install/planMissingPackage.mjs'
+import { finding } from '../doctor/finding.mjs'
+
+const ctx = { project: { path: 'apps/web' } }
+const library = (state, importer = '.') =>
+  Object.defineProperty(
+    finding({
+      id: 'npm:libraries',
+      subject: '@syntopica/eslint-config',
+      severity: 'warn',
+      expected: '^0.6.1',
+    }),
+    'data',
+    { value: { state, importer } },
+  )
+const shape = (operations) =>
+  operations?.map(({ project, action, packages }) => [
+    project,
+    action,
+    packages,
+  ])
+
+describe('install planners', () => {
+  it('adds a missing package at the catalog range', () => {
+    expect(
+      planMissingPackage(
+        ctx,
+        finding({
+          id: 'npm:packages',
+          subject: '@syntopica/prettier-config',
+          expected: '^0.3.1',
+        }),
+      ),
+    ).toEqual([
+      {
+        kind: 'command',
+        check: 'npm:packages',
+        subject: '@syntopica/prettier-config',
+        project: 'apps/web',
+        action: 'add',
+        packages: ['@syntopica/prettier-config@^0.3.1'],
+      },
+    ])
+  })
+
+  it('updates, adds or reinstalls a library by its state, in its importer', () => {
+    expect(
+      shape(planLibrary(ctx, library('lock-behind', 'packages/ui'))),
+    ).toEqual([
+      ['apps/web/packages/ui', 'update', ['@syntopica/eslint-config']],
+    ])
+    expect(shape(planLibrary(ctx, library('optional-missing')))).toEqual([
+      ['apps/web', 'add', ['@syntopica/eslint-config@^0.6.1']],
+    ])
+    expect(shape(planLibrary(ctx, library('installed-differs')))).toEqual([
+      ['apps/web', 'install', undefined],
+    ])
+    expect(planLibrary(ctx, library('pin-behind'))).toBeNull()
+    expect(planLibrary(ctx, library('major-available'))).toBeNull()
+    expect(planLibrary(ctx, finding({ id: 'npm:libraries' }))).toBeNull()
+  })
+
+  it('reinstalls for a missing or drifting lock only', () => {
+    const lock = (subject) => finding({ id: 'npm:lockfile', subject })
+    expect(shape(planLockfile(ctx, lock('missing')))).toEqual([
+      ['apps/web', 'install', undefined],
+    ])
+    expect(shape(planLockfile(ctx, lock('specifier-drift')))).toEqual([
+      ['apps/web', 'install', undefined],
+    ])
+    for (const subject of [
+      'untracked',
+      'manager-mismatch',
+      'manager-ambiguous',
+    ]) {
+      expect(planLockfile(ctx, lock(subject))).toBeNull()
+    }
+  })
+
+  it('installs hooks through lefthook, and leaves any other setup alone', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'codeality-hook-'))
+    const repo = { repo: { root } }
+    const missing = finding({
+      id: 'hooks',
+      subject: 'pre-commit',
+      severity: 'warn',
+    })
+    expect(await planHook(repo, missing)).toBeNull()
+    await writeFile(
+      join(root, 'lefthook.yml'),
+      'pre-commit:\n  commands:\n    lint:\n      run: eslint .\n',
+    )
+    expect(shape(await planHook(repo, missing))).toEqual([
+      ['.', 'hooks', undefined],
+    ])
+    expect(
+      await planHook(repo, finding({ id: 'hooks', subject: 'pre-push' })),
+    ).toBeNull()
+  })
+})

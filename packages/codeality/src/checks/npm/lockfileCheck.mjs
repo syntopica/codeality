@@ -1,5 +1,6 @@
 import { access } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { planLockfile } from '../../install/planLockfile.mjs'
 
 import { runGit } from '../../git/runGit.mjs'
 import { detectPackageManager } from '../../npm/detectPackageManager.mjs'
@@ -21,6 +22,7 @@ export const lockfileCheck = {
   description:
     'The lockfile exists, is tracked by git, matches the declared package manager, and (pnpm) records the specifiers the manifests declare.',
   applies: (ctx) => ctx.project.adopted,
+  plan: planLockfile,
   async inspect(ctx) {
     const root = ctx.project.abs
     const manager = await detectPackageManager(root)
