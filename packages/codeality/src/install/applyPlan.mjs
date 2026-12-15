@@ -1,0 +1,80 @@
+import { readFile, rm } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+import { contentHash } from './contentHash.mjs'
+import { dirtyPaths } from './dirtyPaths.mjs'
+import { journalPath } from './journalPath.mjs'
+import { lockfilesOf } from './lockfilesOf.mjs'
+import { restoreJournal } from './restoreJournal.mjs'
+import { writeAtomic } from './writeAtomic.mjs'
+
+/**
+ * Applies a plan to a repository, or leaves it as it was. In order: restore
+ * what a killed run left behind; refuse when a file the plan touches has
+ * uncommitted changes (unless `allowDirty`); record every such file in the
+ * journal; write each planned file after checking it still has the content
+ * it was planned against; run each command with `run(argv, { cwd })`, where
+ * `commandFor(command)` gives the argv. Any failure restores the journal.
+ *
+ * Returns `{ status: 'applied' | 'refused' | 'failed', written, ran,
+ * restored, reason? }`. It never stages or commits.
+ */
+export async function applyPlan(
+  root,
+  plan,
+  { allowDirty = false, run, commandFor },
+) {
+  const restored = await restoreJournal(root)
+  const touched = [
+    ...new Set([
+      ...plan.files.map((file) => file.path),
+      ...plan.commands.flatMap((command) => lockfilesOf(command.project)),
+    ]),
+  ]
+  const result = { written: [], ran: [], restored }
+  if (!allowDirty) {
+    const dirty = await dirtyPaths(root, touched)
+    if (dirty.length) {
+      return {
+        ...result,
+        status: 'refused',
+        reason: `uncommitted changes in ${dirty.join(', ')}`,
+      }
+    }
+  }
+  const read = async (path, encoding) => {
+    try {
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- a planned path inside the repository
+      return await readFile(resolve(root, path), encoding)
+    } catch (error) {
+      if (error.code === 'ENOENT') return null
+      throw error
+    }
+  }
+  const files = {}
+  for (const path of touched) {
+    files[path] = (await read(path))?.toString('base64') ?? null
+  }
+  const journal = await journalPath(root)
+  await writeAtomic(journal, JSON.stringify({ files }))
+  try {
+    for (const file of plan.files) {
+      if (contentHash(await read(file.path, 'utf8')) !== file.expect) {
+        throw new Error(`${file.path} changed since it was planned`)
+      }
+      await writeAtomic(resolve(root, file.path), file.text)
+      result.written.push(file.path)
+    }
+    for (const command of plan.commands) {
+      const argv = await commandFor(command)
+      const { code } = await run(argv, { cwd: resolve(root, command.project) })
+      if (code !== 0) throw new Error(`${argv.join(' ')} exited ${code}`)
+      result.ran.push(argv)
+    }
+  } catch (error) {
+    await restoreJournal(root)
+    return { ...result, written: [], status: 'failed', reason: error.message }
+  }
+  await rm(journal, { force: true })
+  return { ...result, status: 'applied' }
+}

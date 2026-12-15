@@ -1,0 +1,17 @@
+import { mkdir, rename, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+
+/**
+ * Replaces a file in one step: the content goes to a sibling temporary file
+ * that is renamed over the target, so a reader or a crash never sees half of
+ * it. Parent directories are created.
+ */
+export async function writeAtomic(path, content) {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- a planned path inside the repository
+  await mkdir(dirname(path), { recursive: true })
+  const temporary = `${path}.codeality-tmp`
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- same
+  await writeFile(temporary, content)
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- same
+  await rename(temporary, path)
+}
