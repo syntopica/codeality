@@ -36,6 +36,13 @@ describe('nodeProjectDomSetup', () => {
       }),
     ])
   })
+  // poitools, 2026-12-15: a config without `projects` names its project ''.
+  it('names an unnamed root project', () => {
+    expect(
+      nodeProjectDomSetup([file('a.test.ts', '', 'node', [setup])], read)[0]
+        ?.evidence,
+    ).toEqual([`(root): ${setup} imports @testing-library/jest-dom/vitest`])
+  })
   // False positives: the same setup under a DOM project, a node project with
   // its own setup, a project without setup files, and an unreadable path.
   it('passes DOM projects, DOM-free setup and missing files', () => {

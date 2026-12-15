@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,10 +15,18 @@ const domSetupFixture = fileURLToPath(
   new URL('fixtures/node-dom-setup', import.meta.url),
 )
 
+const brokenConfigFixture = fileURLToPath(
+  new URL('fixtures/broken-config', import.meta.url),
+)
+// What pnpm's bin shim exports: the package's own dependencies, vitest among
+// them, become resolvable from any root.
+const shimNodePath = fileURLToPath(new URL('../node_modules', import.meta.url))
+
 const audit = (
   command: string,
   args: string[] = [],
   project = fixture,
+  env: NodeJS.ProcessEnv = process.env,
 ): {
   status: number | null
   rules: Finding[]
@@ -28,6 +37,7 @@ const audit = (
     [bin, '--project', project, command, '--json', ...args],
     {
       encoding: 'utf8',
+      env,
     },
   )
   const report = JSON.parse(run.stdout) as {
@@ -103,6 +113,40 @@ describe('codeality-test', () => {
             /^node: .*src\/setup\.mjs imports @testing-library\/jest-dom\/vitest$/,
           ),
         ],
+      }),
+    ])
+  }, 60_000)
+
+  // poitools, 2026-12-15: a turbo root with vitest only in apps/*. Under the
+  // pnpm shim, check audited the shim's own vitest with a default config.
+  it('check names --project at a root that has no vitest of its own', () => {
+    const root = mkdtempSync(join(tmpdir(), 'codeality-test-no-vitest-'))
+    try {
+      const { status, rules } = audit('check', [], root, {
+        ...process.env,
+        NODE_PATH: shimNodePath,
+      })
+      expect(status).toBe(1)
+      expect(rules).toEqual([
+        expect.objectContaining({
+          rule: 'inventory-unavailable',
+          message: expect.stringContaining('--project') as string,
+        }),
+      ])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  }, 60_000)
+
+  it('check says why the inventory failed', () => {
+    const { status, rules } = audit('check', [], brokenConfigFixture)
+    expect(status).toBe(1)
+    expect(rules).toEqual([
+      expect.objectContaining({
+        rule: 'inventory-unavailable',
+        evidence: expect.arrayContaining([
+          expect.stringContaining('broken-config fixture refuses to load'),
+        ]) as string[],
       }),
     ])
   }, 60_000)

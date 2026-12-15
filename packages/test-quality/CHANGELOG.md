@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.1
+
+### Action required
+
+- At a root with no vitest of its own, such as a monorepo whose suites live in
+  `apps/*`, `check` now fails with `inventory-unavailable`. Run it per package
+  with `codeality-test --project <dir> check`.
+
+### Fixed
+
+- `check` no longer audits a phantom suite at a root without vitest. pnpm's bin
+  shim puts this package's own vitest on `NODE_PATH`, so the inventory loaded
+  that copy with a default config and listed every test under the root as one
+  unnamed `node` project. Without the shim it exited 3 with nothing on stdout.
+  Both cases now report `inventory-unavailable`, naming `--project`.
+- When the project's vitest fails to list the suite, `check` reports
+  `inventory-unavailable` with vitest's error as evidence instead of exiting 3
+  with an empty stdout, so `--json` always prints a report. Other commands stop
+  with the same message as a configuration error.
+- `measure` and `affected` resolve the project's vitest without `NODE_PATH` too.
+- `node-project-dom-setup` evidence names an unnamed project `(root)`.
+
 ## 0.8.0
 
 ### Action required

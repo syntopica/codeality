@@ -25,7 +25,7 @@ export const nodeProjectDomSetup = (
       const modules = domSetupImports(readText(setup) ?? '')
       return modules.length === 0
         ? []
-        : [`${project}: ${setup} imports ${modules.join(', ')}`]
+        : [`${project || '(root)'}: ${setup} imports ${modules.join(', ')}`]
     }),
   )
   if (evidence.length === 0) return []
