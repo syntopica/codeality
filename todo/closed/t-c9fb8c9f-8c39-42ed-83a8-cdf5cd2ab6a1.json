@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c9fb8c9f-8c39-42ed-83a8-cdf5cd2ab6a1",
   "title": "Make codeality-test check say why the vitest inventory failed instead of exiting 3 with no JSON",
-  "state": "in_progress",
+  "state": "done",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "check at a root without vitest prints an actionable message naming --project, covered by a test"
+  ],
+  "closed": "2026-12-15",
+  "result": "Make codeality-test check say why the vitest inventory failed instead of exiting 3 with no JSON",
+  "evidence": [
+    "Fixed in 829d1f33, published as @syntopica/test-quality 0.8.1 (tag test-quality@0.8.1, release:check ok). Root cause was wider than recorded: under pnpm's bin shim NODE_PATH exposed the package's own vitest, so the poitools root audited 53 files as one phantom node project; without the shim it exited 3 with empty stdout. Now vitest resolves through node_modules only and check reports inventory-unavailable naming --project (or vitest's stderr as evidence). Published 0.8.1 on poitools: root rc 1 with JSON finding inventory-unavailable; apps/web and apps/api rc 0, no findings."
   ]
 }
