@@ -18,7 +18,9 @@ export async function readPnpmLock(root) {
   } catch {
     return null
   }
-  const importers = {}
+  // Keys come from a lockfile in a repository this tool does not own:
+  // prototype-less maps, so `__proto__` is a key and never a prototype.
+  const importers = Object.create(null)
   for (const document of parseAllDocuments(text)) {
     const data = document.toJS?.() ?? {}
     for (const [path, importer] of Object.entries(data?.importers ?? {})) {
@@ -28,7 +30,7 @@ export async function readPnpmLock(root) {
         'optionalDependencies',
       ]) {
         for (const [name, entry] of Object.entries(importer?.[field] ?? {})) {
-          importers[path] ??= {}
+          importers[path] ??= Object.create(null)
           importers[path][name] = {
             specifier: String(entry.specifier),
             version: String(entry.version).replace(/\(.*$/, ''),

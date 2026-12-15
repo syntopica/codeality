@@ -108,7 +108,10 @@ export const librariesCheck = {
       }
     }
 
-    const declared = Object.assign({}, ...importers.map((i) => i.deps))
+    const declared = Object.assign(
+      Object.create(null),
+      ...importers.map((i) => i.deps),
+    )
     const runner = ['vitest', 'jest'].find((name) => declared[name] != null)
     if (runner && declared['@syntopica/test-quality'] == null) {
       finding('@syntopica/test-quality', 'package.json', {

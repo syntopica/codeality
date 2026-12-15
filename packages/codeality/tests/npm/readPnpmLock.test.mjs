@@ -57,4 +57,15 @@ describe('readPnpmLock', () => {
   it('is null without a pnpm lock', async () => {
     expect(await readPnpmLock(await writeTree({}))).toBeNull()
   })
+
+  it('a crafted __proto__ importer or package cannot pollute Object.prototype', async () => {
+    const root = await writeTree({
+      'pnpm-lock.yaml': `lockfileVersion: '9.0'\n\nimporters:\n\n  __proto__:\n    dependencies:\n      polluted:\n        specifier: x\n        version: x\n\n  .:\n    dependencies:\n      __proto__:\n        specifier: y\n        version: y\n`,
+    })
+    const lock = await readPnpmLock(root)
+    expect({}.polluted).toBeUndefined()
+    expect(Object.prototype.specifier).toBeUndefined()
+    expect(lock.importers.__proto__.polluted.version).toBe('x')
+    expect(lock.importers['.'].__proto__.version).toBe('y')
+  })
 })
