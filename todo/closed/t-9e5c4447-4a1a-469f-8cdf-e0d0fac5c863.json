@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-9e5c4447-4a1a-469f-8cdf-e0d0fac5c863",
   "title": "Resolve auth.storageState the same way in the config check and the runner, and print the resolved path",
-  "state": "pending",
+  "state": "done",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-11",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "2026-12-11 (verticagtm Activity review): with auth.storageState set to an absolute path that exists, check exits 2 with 'auth.storageState /abs/session.json does not exist; mint the session first'.",
     "Cause: dist/cli.js statePathOf joins root + storageState (join3(root, auth.storageState)), so an absolute value becomes root/abs/...; the message prints the configured value, not the resolved one, so the file looks present.",
@@ -15,5 +19,10 @@
   ],
   "done_when": [
     "An absolute storageState is used as-is (or rejected with a message naming the resolved path), with a test for each"
+  ],
+  "closed": "2026-12-15",
+  "result": "Resolve auth.storageState the same way in the config check and the runner, and print the resolved path",
+  "evidence": [
+    "Commit f8d1e942: statePathOf uses resolve(root, auth.storageState), so an absolute path is used as is; assertCredentials and openRoute print the resolved path. tests/cli.storage-state.integration.test.ts covers the relative and the absolute case, missing and minted (red before, green after). @syntopica/ui-quality 0.11.1 published by run 49635457245, tag ui-quality@0.11.1 (annotated), pnpm release:check ok, pnpm check:ci exit 0, CI run 49635429246 green."
   ]
 }

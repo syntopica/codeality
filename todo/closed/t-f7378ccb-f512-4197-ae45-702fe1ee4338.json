@@ -2,14 +2,23 @@
   "tadu": 2,
   "id": "t-f7378ccb-f512-4197-ae45-702fe1ee4338",
   "title": "Run codeality-test check over this repository's own suites, then drop the gate:test-audit waiver",
-  "state": "pending",
+  "state": "done",
   "category": "conformance",
   "type": "chore",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-15",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Observation: the test-audit gate (codeality Task 5) is required here because the templates declare @syntopica/test-quality; nothing in this repository's CI runs codeality-test check, so pnpm run conformance in ci.yml failed until baseline.exceptions.json waived gate:test-audit (expires 2027-03-31).",
     "Next step: decide whether the root CI audits the packages' and templates' suites (codeality-test --project <dir> check per project) or the waiver becomes permanent with that reason."
+  ],
+  "closed": "2026-12-15",
+  "result": "Run codeality-test check over this repository's own suites, then drop the gate:test-audit waiver",
+  "evidence": [
+    "Commit 8387ea21: test:audit script in the 7 packages with a vitest suite, turbo task test:audit, added to check:ci:run; with the 8 templates that already had it, 15 suites audited, all 'no findings'. gate:test-audit waiver removed from baseline.exceptions.json; pnpm run conformance reports 0 errors and no waived gate; pnpm check:ci exit 0 (74 turbo tasks); CI run 49635429246 green. Catalog follow-up: @syntopica/codeality 0.1.2 (dcfb194f, run 49636065174, tag codeality@0.1.2)."
   ]
 }

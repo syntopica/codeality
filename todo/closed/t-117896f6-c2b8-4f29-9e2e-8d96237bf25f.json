@@ -2,13 +2,22 @@
   "tadu": 2,
   "id": "t-117896f6-c2b8-4f29-9e2e-8d96237bf25f",
   "title": "Print the resolved root in the inventory-unavailable message",
-  "state": "pending",
+  "state": "done",
   "category": "test-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-15",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "2026-12-15, 0.8.1 on poitools: codeality-test --project ~/p/poitools/. check says 'vitest is not installed in /Users/cristiandeluxe/p/poitools/. or above it'. collectInventory interpolates the root as given; resolve(root) would print /Users/cristiandeluxe/p/poitools. Smallest next step: resolve the root in the message, assert it in tests/cli.integration.test.ts, ship with the next test-quality release."
+  ],
+  "closed": "2026-12-15",
+  "result": "Print the resolved root in the inventory-unavailable message",
+  "evidence": [
+    "Commit e09bf7e3: collectInventory prints resolve(root); tests/cli.integration.test.ts asserts 'vitest is not installed in <root> or above it' for --project <root>/. (red before, green after). @syntopica/test-quality 0.8.2 published by run 49635450644, tag test-quality@0.8.2 (annotated), pnpm release:check ok, pnpm check:ci exit 0, CI run 49635429246 green."
   ]
 }
