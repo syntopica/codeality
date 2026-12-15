@@ -10,10 +10,14 @@ import type { Observation } from '@/model/Observation.js'
 
 const bin = fileURLToPath(new URL('../bin/codeality-test.mjs', import.meta.url))
 const fixture = fileURLToPath(new URL('fixtures/suite', import.meta.url))
+const domSetupFixture = fileURLToPath(
+  new URL('fixtures/node-dom-setup', import.meta.url),
+)
 
 const audit = (
   command: string,
   args: string[] = [],
+  project = fixture,
 ): {
   status: number | null
   rules: Finding[]
@@ -21,7 +25,7 @@ const audit = (
 } => {
   const run = spawnSync(
     'node',
-    [bin, '--project', fixture, command, '--json', ...args],
+    [bin, '--project', project, command, '--json', ...args],
     {
       encoding: 'utf8',
     },
@@ -85,6 +89,21 @@ describe('codeality-test', () => {
     expect(byRule['uncached-hook-lint']).toEqual([
       'check:ci: eslint without --cache',
       'check:ci: prettier without --cache',
+    ])
+  }, 60_000)
+
+  it("check reads each project's setup files and flags DOM imports under node", () => {
+    const { status, rules } = audit('check', [], domSetupFixture)
+    expect(status).toBe(1)
+    expect(rules).toEqual([
+      expect.objectContaining({
+        rule: 'node-project-dom-setup',
+        evidence: [
+          expect.stringMatching(
+            /^node: .*src\/setup\.mjs imports @testing-library\/jest-dom\/vitest$/,
+          ),
+        ],
+      }),
     ])
   }, 60_000)
 

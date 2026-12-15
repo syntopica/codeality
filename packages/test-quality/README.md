@@ -103,10 +103,11 @@ relative to the project root.
 which project and environment, and reads `package.json` with `lefthook.yml` or
 `.husky/`:
 
-| finding              | meaning                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| `duplicate-file-run` | a file two projects both run; with `extends: true` a project's `include` is added to the root's |
-| `uncached-hook-lint` | ESLint or Prettier reached from a git hook without `--cache`                                    |
+| finding                  | meaning                                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| `duplicate-file-run`     | a file two projects both run; with `extends: true` a project's `include` is added to the root's    |
+| `uncached-hook-lint`     | ESLint or Prettier reached from a git hook without `--cache`                                       |
+| `node-project-dom-setup` | a node project's setup file imports a DOM-only module (`@testing-library/*`, `jsdom`, `happy-dom`) |
 
 | observation                  | meaning                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -123,6 +124,7 @@ one, sampling the resident memory of vitest and every worker once a second:
 | finding                  | meaning                                                                   |
 | ------------------------ | ------------------------------------------------------------------------- |
 | `environment-dominates`  | environment setup is over 40% of the work and outweighs the tests         |
+| `setup-dominates`        | setup files are over 30% of the work and outweigh the tests               |
 | `dom-environment-unused` | with `--node-candidates`: candidates that pass under `--environment node` |
 | `obsolete-snapshots`     | the summary reports snapshots no test asserts any more                    |
 
@@ -149,6 +151,12 @@ The candidate list is deliberately broad on the DOM side: a file that names
 `window`, `render`, `@testing-library/...` and the like is never proposed, and
 the node rerun decides for the rest. Move the files that pass to a node project
 and give the few that need a window a `// @vitest-environment jsdom` docblock.
+
+`node-project-dom-setup` counts only imports that load with the setup file: a
+type-only import, a dynamic `import()` and a `vi.mock` factory load nothing
+until used. Give the node project a setup file of its own without them; a node
+file that opts into jsdom with a docblock and uses the matchers belongs in the
+DOM project.
 
 Hosted CI is not flagged for running ESLint cold: a cache can hold typed-rule
 results that a change elsewhere made stale, so a cold run there is the backstop

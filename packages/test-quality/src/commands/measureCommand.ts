@@ -21,6 +21,7 @@ import { workerProcesses } from '@/observations/workerProcesses.js'
 import { writeReport } from '@/report/writeReport.js'
 import { environmentDominates } from '@/rules/environmentDominates.js'
 import { obsoleteSnapshots } from '@/rules/obsoleteSnapshots.js'
+import { setupDominates } from '@/rules/setupDominates.js'
 import { parseCommandArgs } from '@syntopica/gate-kit/parseCommandArgs'
 
 /** Runs the suite once, measured; `--node-candidates` adds a run under node, `--coverage-overhead` one with coverage flipped. */
@@ -38,6 +39,7 @@ export const measureCommand = async (
   )
   const findings = [
     ...environmentDominates(breakdown),
+    ...setupDominates(breakdown),
     ...obsoleteSnapshots(run.stdout),
     ...(values['node-candidates'] === true
       ? await nodeCandidateFindings(io, candidates)

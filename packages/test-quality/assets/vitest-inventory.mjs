@@ -1,7 +1,8 @@
 // Run with node in the audited project's root. Loads the project's own vitest
 // config through the vitest node API and prints one JSON array: every test
-// file the suite would run, with the project that runs it and that project's
-// environment. Nothing is executed. A file listed twice runs twice.
+// file the suite would run, with the project that runs it, that project's
+// environment and its setup files. Nothing is executed. A file listed twice
+// runs twice.
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { cwd, stdout } from 'node:process'
@@ -22,6 +23,7 @@ try {
       file: specification.moduleId,
       project: name,
       environment: config.environment,
+      setupFiles: config.setupFiles ?? [],
       coverage: {
         provider: coverage.provider,
         enabled: coverage.enabled,

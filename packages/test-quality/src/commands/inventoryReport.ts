@@ -7,6 +7,7 @@ import { domCandidates } from '@/observations/domCandidates.js'
 import { hookCoverageHtml } from '@/observations/hookCoverageHtml.js'
 import { realSleeps } from '@/observations/realSleeps.js'
 import { duplicateRuns } from '@/rules/duplicateRuns.js'
+import { nodeProjectDomSetup } from '@/rules/nodeProjectDomSetup.js'
 
 /** What the suite's own vitest config says it runs, without running it. */
 export const inventoryReport = (
@@ -19,7 +20,10 @@ export const inventoryReport = (
     (file) => io.readText(file) ?? '',
   )
   return {
-    findings: duplicateRuns(files),
+    findings: [
+      ...duplicateRuns(files),
+      ...nodeProjectDomSetup(files, io.readText),
+    ],
     observations: [
       ...domCandidates(candidates, domFileCount),
       ...coverageReporters(files),

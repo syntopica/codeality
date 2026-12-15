@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.8.0
+
+### Action required
+
+- `check` can fail a suite that passed 0.7.0: run it once after upgrading. A
+  `node-project-dom-setup` finding means a node project's setup file imports a
+  DOM-only module; give that project a setup file without it.
+
+### Added
+
+- `check` reports `node-project-dom-setup`: a project running under `node` whose
+  setup files import `@testing-library/*`, `jsdom` or `happy-dom`, which every
+  file of the project then loads. The inventory now carries each project's
+  resolved `setupFiles`. In verticagtm, dropping
+  `@testing-library/jest-dom/vitest` from the node project's setup took setup
+  from 59-62% of that project's work to 26-28%.
+- `measure` reports `setup-dominates`: setup files are 30% or more of the work
+  and outweigh the tests.
+
 ## 0.7.0
 
 - `affected` reads an `ignore` list from `codeality-test.json`: changed files

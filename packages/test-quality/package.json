@@ -1,10 +1,10 @@
 {
   "name": "@syntopica/test-quality",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": false,
   "packageManager": "pnpm@12.28.0",
   "license": "MIT",
-  "description": "Test-suite cost audit: find where a vitest suite spends its time and memory (DOM environments for DOM-free tests, files run twice, uncached local gates, hooks that repeat a gate)",
+  "description": "Test-suite cost audit: find where a vitest suite spends its time and memory (DOM environments for DOM-free tests, DOM setup in node projects, files run twice, uncached local gates, hooks that repeat a gate)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/syntopica/codeality.git",
