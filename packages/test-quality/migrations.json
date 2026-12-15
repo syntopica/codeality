@@ -1,0 +1,53 @@
+[
+  {
+    "id": "test-quality-0.8.0-run-check",
+    "package": "@syntopica/test-quality",
+    "version": "0.8.0",
+    "summary": "CI runs `codeality-test check` (0.8.0 can fail a suite that passed 0.7.0: run it once after upgrading and fix node-project-dom-setup findings)",
+    "applies": {
+      "dependencyAtLeast": {
+        "name": "@syntopica/test-quality",
+        "version": "0.8.0"
+      }
+    },
+    "verify": {
+      "any": [
+        {
+          "scriptInvokes": {
+            "pattern": "\\bcodeality-test(?:\\s+--project\\s+\\S+)?\\s+check\\b"
+          }
+        },
+        { "manualReceipt": "test-quality-0.8.0-run-check" }
+      ]
+    },
+    "manual": "Run `codeality-test check` once after upgrading, fix what it reports, and run it from check:ci."
+  },
+  {
+    "id": "test-quality-0.8.1-per-project",
+    "package": "@syntopica/test-quality",
+    "version": "0.8.1",
+    "summary": "CI runs `codeality-test --project <dir> check` per package (at a root with no vitest of its own, plain `check` fails with inventory-unavailable)",
+    "applies": {
+      "all": [
+        {
+          "dependencyAtLeast": {
+            "name": "@syntopica/test-quality",
+            "version": "0.8.1"
+          }
+        },
+        { "not": { "dependencyDeclared": "vitest" } }
+      ]
+    },
+    "verify": {
+      "any": [
+        {
+          "scriptInvokes": {
+            "pattern": "\\bcodeality-test\\s+--project\\s+\\S+\\s+check\\b"
+          }
+        },
+        { "manualReceipt": "test-quality-0.8.1-per-project" }
+      ]
+    },
+    "manual": "Replace `codeality-test check` with one `codeality-test --project <dir> check` per package that has a vitest suite."
+  }
+]

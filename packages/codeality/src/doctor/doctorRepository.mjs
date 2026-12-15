@@ -46,6 +46,7 @@ export async function doctorRepository(
       catalogs,
       today,
       lookup,
+      waivers,
     })
     const findings = await runChecks(
       checksFor(project.ecosystem).filter(selected),

@@ -5,6 +5,7 @@
 //   - packages/codeality/catalog/npm.json                (the pins create-baseline injects into consumers)
 //   - packages/codeality/catalog/npm-optional.json       (capabilities doctor suggests but --check never requires)
 //   - packages/codeality/catalog/python.json, rust.json  (the native tools' released versions)
+//   - packages/codeality/catalog/migrations.json         (every packages/*/migrations.json, merged)
 //
 // Usage:
 //   node scripts/sync-versions.mjs          write the derived files
@@ -143,7 +144,31 @@ function renderOptionalVersions(versions) {
   return `${JSON.stringify(pins, null, 2)}\n`
 }
 
-function buildTargets(versions) {
+// Every package's Action required records, merged in package then version
+// order, so `codeality doctor` evaluates them without the packages installed.
+async function readMigrations() {
+  const records = []
+  for (const entry of await readdir(PACKAGES_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    try {
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- a direct child of packages/
+      const text = await readFile(
+        resolve(PACKAGES_DIR, entry.name, 'migrations.json'),
+        'utf8',
+      )
+      records.push(...JSON.parse(text))
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+  }
+  return records.sort(
+    (a, b) =>
+      a.package.localeCompare(b.package) ||
+      a.version.localeCompare(b.version, undefined, { numeric: true }),
+  )
+}
+
+function buildTargets(versions, migrations) {
   return [
     {
       path: resolve(PACKAGES_DIR, 'eslint-plugin-code-policy/src/version.ts'),
@@ -167,13 +192,17 @@ function buildTargets(versions) {
       path: resolve(PACKAGES_DIR, 'codeality/catalog/rust.json'),
       content: `${JSON.stringify({ [RUST_PACKAGE]: versions[RUST_PACKAGE] }, null, 2)}\n`,
     },
+    {
+      path: resolve(PACKAGES_DIR, 'codeality/catalog/migrations.json'),
+      content: `${JSON.stringify(migrations, null, 2)}\n`,
+    },
   ]
 }
 
 async function main() {
   const check = argv.includes('--check')
   const versions = await readWorkspaceVersions()
-  const targets = buildTargets(versions)
+  const targets = buildTargets(versions, await readMigrations())
 
   let drift = false
   for (const { path, content } of targets) {

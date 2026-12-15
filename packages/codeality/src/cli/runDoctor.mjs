@@ -41,6 +41,7 @@ export async function runDoctor(argv, io = {}) {
     'go',
     'swift',
     'rust',
+    'migrations',
   ]) {
     catalogs[name] = await readCatalog(name)
   }

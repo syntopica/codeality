@@ -1,5 +1,4 @@
-import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
-import { expandScripts } from '../../conformance/expandScripts.mjs'
+import { projectSteps } from '../../ci/projectSteps.mjs'
 import { GATES } from '../../conformance/gates.mjs'
 
 /**
@@ -21,19 +20,8 @@ export const ciGatesCheck = {
   inspect(ctx) {
     if (ctx.npmError) throw ctx.npmError
     if (ctx.ciError) throw ctx.ciError
-    const { scripts, runners, deps } = ctx.npm
-    const here = (dir) =>
-      (dir ?? '.').replace(/^\.\//, '').replace(/\/$/, '') || '.'
-    const steps = ctx.ci.commands
-      .filter((command) => here(command.workingDirectory) === ctx.project.path)
-      .map((command) => {
-        const entries = ciEntrypoints(
-          [{ name: command.workflow, text: command.text }],
-          scripts,
-        )
-        const { names, text } = expandScripts(scripts, entries, runners)
-        return { command, names, text: `${command.text}\n${text}` }
-      })
+    const { scripts, deps } = ctx.npm
+    const steps = projectSteps(ctx)
     const rank = { ok: 0, 'not enforcing': 1, 'manual only': 2 }
     const findings = []
     for (const gate of GATES) {

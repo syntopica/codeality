@@ -17,6 +17,7 @@ export async function buildProjectContext({
   catalogs,
   today,
   lookup,
+  waivers = [],
 }) {
   const ctx = {
     repo,
@@ -24,6 +25,9 @@ export async function buildProjectContext({
     catalogs,
     today,
     lookup,
+    // Read by migration predicates: a waiver of migration:<id> is the
+    // manual receipt for that record.
+    waivers,
   }
   if (project.ecosystem === 'npm' && project.adopted) {
     try {

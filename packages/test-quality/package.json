@@ -30,6 +30,7 @@
     "assets",
     "bin",
     "dist",
+    "migrations.json",
     "CHANGELOG.md"
   ],
   "scripts": {

@@ -1,6 +1,7 @@
 import { ciGatesCheck } from '../checks/ci/ciGatesCheck.mjs'
 import { ciTriggerCheck } from '../checks/ci/ciTriggerCheck.mjs'
 import { hooksCheck } from '../checks/hooks/hooksCheck.mjs'
+import { migrationsCheck } from '../checks/migrationsCheck.mjs'
 import { eslintOverridesCheck } from '../checks/npm/eslintOverridesCheck.mjs'
 import { eslintPresetsCheck } from '../checks/npm/eslintPresetsCheck.mjs'
 import { librariesCheck } from '../checks/npm/librariesCheck.mjs'
@@ -23,6 +24,7 @@ export function checksFor(ecosystem) {
       ciGatesCheck,
       eslintPresetsCheck,
       eslintOverridesCheck,
+      migrationsCheck,
     ],
   }
   // ci:gates supersedes the legacy gate coverage, which read workflow text
