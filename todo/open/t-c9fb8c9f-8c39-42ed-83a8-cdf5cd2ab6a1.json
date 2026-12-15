@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c9fb8c9f-8c39-42ed-83a8-cdf5cd2ab6a1",
   "title": "Make codeality-test check say why the vitest inventory failed instead of exiting 3 with no JSON",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-15",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Observed 2026-12-15 on poitools (turbo monorepo, vitest only in apps/*): at the root, 0.8.0 check --json prints nothing on stdout and exits 3 with 'Error: Command failed: node .../assets/vitest-inventory.mjs'.",
     "Cause: collectInventory runs the asset with stdio stderr 'ignore'; the asset's require.resolve('vitest/node') from the root fails with MODULE_NOT_FOUND, and that message is discarded. Per app (--project apps/web, apps/api) check works.",

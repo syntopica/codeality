@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-6add905f-9110-47a8-a4a5-742c93e4c9a5",
   "title": "Name the unnamed root project in node-project-dom-setup evidence",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-15",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Observed 2026-12-15 on poitools apps/web (single unnamed vitest project): evidence reads ': /Users/.../apps/web/vitest.setup.ts imports jsdom' with an empty project name.",
     "Cause: packages/test-quality/src/rules/nodeProjectDomSetup.ts formats `${project}: ...` and the inventory gives '' for a config without projects; the coverage-config observation already prints '(root)'.",
