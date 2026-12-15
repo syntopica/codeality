@@ -1,15 +1,18 @@
 import { ciGatesCheck } from '../checks/ci/ciGatesCheck.mjs'
 import { ciTriggerCheck } from '../checks/ci/ciTriggerCheck.mjs'
+import { hooksCheck } from '../checks/hooks/hooksCheck.mjs'
 import { librariesCheck } from '../checks/npm/librariesCheck.mjs'
 import { lockfileCheck } from '../checks/npm/lockfileCheck.mjs'
 import { legacyChecks } from './legacyChecks.mjs'
 
 /**
- * The ordered check descriptors `doctor` runs for one ecosystem: today's
+ * The ordered check descriptors `doctor` runs for one ecosystem (`repo` for
+ * the repository-level ones, such as hooks): today's
  * conformance checks first (parity), then the doctor-only ones. Every check
  * is imported here explicitly; there is no discovery by file name.
  */
 export function checksFor(ecosystem) {
+  if (ecosystem === 'repo') return [hooksCheck]
   const added = {
     npm: [librariesCheck, lockfileCheck, ciTriggerCheck, ciGatesCheck],
   }

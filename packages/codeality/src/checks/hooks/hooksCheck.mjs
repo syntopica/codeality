@@ -1,0 +1,93 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
+import { expandScripts } from '../../conformance/expandScripts.mjs'
+import { readHookState } from '../../hooks/readHookState.mjs'
+import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
+import { readManifest } from '../../scaffold/readManifest.mjs'
+
+/**
+ * What each git hook runs: lint or format on pre-commit (any baseline
+ * ecosystem's tool), commitlint on
+ * commit-msg, gitleaks on pre-push - read from lefthook.yml when there is
+ * one, otherwise from the installed hook file itself, following package
+ * scripts to the tool. A hook that runs none of it is a wiring error of the
+ * repository; a wired hook missing or not executable in this clone is a
+ * local installation warning. Nothing is executed.
+ */
+export const hooksCheck = {
+  id: 'hooks',
+  ecosystem: 'repo',
+  scope: 'repository',
+  description:
+    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint; pre-push runs gitleaks; and each wired hook is installed and executable.',
+  applies: (ctx) => ctx.adopted !== false,
+  async inspect(ctx) {
+    const root = ctx.repo.root
+    const state = await readHookState(root)
+    const lefthook = await readLefthookCommands(root)
+    let scripts = {}
+    try {
+      scripts = (await readManifest(root)).scripts ?? {}
+    } catch {
+      /* not an npm root */
+    }
+    const expected = {
+      // The lint and format tools of every ecosystem the baseline covers,
+      // or a native gate that runs them; `affected` runs tests only.
+      'pre-commit': [
+        /\b(?:eslint|oxlint|prettier|ruff|golangci-lint|gofmt|swift-format|swiftlint)\b|\bdart\s+(?:format|analyze)\b|\bcargo\s+(?:fmt|clippy|baseline\s+check)\b|\bcodeality-(?:py|dart|go|swift)\s+gate\b/,
+        'lint or format',
+      ],
+      'commit-msg': [/\bcommitlint\b/, 'commitlint'],
+      'pre-push': [/\bgitleaks\b/, 'gitleaks'],
+    }
+    const findings = []
+    for (const [hook, [pattern, tool]] of Object.entries(expected)) {
+      const installed = state.hooks[hook]
+      const path = join(state.hooksDir, hook)
+      let sources = []
+      if (lefthook) sources = lefthook[hook] ?? []
+      else if (installed.exists) {
+        // eslint-disable-next-line security/detect-non-literal-fs-filename
+        sources = [await readFile(path, 'utf8')]
+      }
+      const text = sources
+        .map((source) => {
+          const entries = ciEntrypoints([{ name: hook, text: source }], scripts)
+          return `${source}\n${expandScripts(scripts, entries).text}`
+        })
+        .join('\n')
+      if (!pattern.test(text)) {
+        findings.push({
+          id: 'hooks',
+          subject: hook,
+          level: 'error',
+          actual: sources.length
+            ? `${lefthook ? 'lefthook.yml' : path} ${hook} does not run ${tool}`
+            : `no ${hook} hook`,
+          expected: `${hook} runs ${tool}`,
+          evidence: lefthook ? [{ path: 'lefthook.yml', line: null }] : [],
+          detail: `Add ${tool} to the ${hook} hook${lefthook ? ' in lefthook.yml' : ''}.`,
+        })
+        continue
+      }
+      if (!installed.exists || !installed.executable) {
+        findings.push({
+          id: 'hooks',
+          subject: hook,
+          level: 'warn',
+          actual: installed.exists
+            ? `${path} is not executable`
+            : `${path} is missing`,
+          expected: 'installed and executable in this clone',
+          detail: lefthook
+            ? 'Run `lefthook install` (or the repository’s hooks install script).'
+            : `chmod +x ${path}`,
+        })
+      }
+    }
+    return findings
+  },
+}

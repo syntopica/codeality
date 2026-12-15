@@ -62,8 +62,25 @@ export async function doctorRepository(
     results.push({ ...project, findings })
   }
   const repoScope = { repo: repo.name, project: '.', ecosystem: 'repo' }
-  const projectFindings = results.flatMap((result) => result.findings)
+  // Hooks and other repository-level checks run once per repository, and
+  // only where something adopted the baseline.
+  const repositoryFindings = await runChecks(
+    checksFor('repo').filter(selected),
+    Object.freeze({
+      repo,
+      catalogs,
+      today,
+      lookup,
+      adopted: all.some((project) => project.adopted),
+    }),
+    { scope: repoScope, waivers },
+  )
+  const projectFindings = [
+    ...results.flatMap((result) => result.findings),
+    ...repositoryFindings,
+  ]
   const findings = [
+    ...repositoryFindings,
     ...exceptionFindings.map(({ path, finding }) =>
       toFinding(finding, { ...repoScope, project: path }),
     ),

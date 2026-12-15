@@ -1,0 +1,206 @@
+import { execFileSync } from 'node:child_process'
+import { chmod, mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { hooksCheck } from '../../../src/checks/hooks/hooksCheck.mjs'
+import { readHookState } from '../../../src/hooks/readHookState.mjs'
+import { readLefthookCommands } from '../../../src/hooks/readLefthookCommands.mjs'
+import { gitRepo } from '../../gitRepo.mjs'
+
+const FULL = `pre-commit:
+  commands:
+    lint:
+      run: pnpm lint:staged
+    format:
+      run: prettier --check {staged_files}
+commit-msg:
+  jobs:
+    - run: pnpm exec commitlint --edit {1}
+pre-push:
+  commands:
+    secrets:
+      run: gitleaks git --redact
+`
+const base = async () => realpath(await mkdtemp(join(tmpdir(), 'cq-hooks-')))
+const installHook = async (hooksDir, name, mode = 0o755) => {
+  await mkdir(hooksDir, { recursive: true })
+  await writeFile(join(hooksDir, name), '#!/bin/sh\nlefthook run "$0" "$@"\n')
+  await chmod(join(hooksDir, name), mode)
+}
+const ctxFor = (root) => ({ repo: { root } })
+const brief = (findings) => findings.map((f) => [f.subject, f.level])
+
+describe('readHookState', () => {
+  it('a linked worktree resolves the main checkout hooks dir', async () => {
+    const dir = await base()
+    const repo = await gitRepo(join(dir, 'repo'))
+    execFileSync('git', ['worktree', 'add', '-q', join(dir, 'wt')], {
+      cwd: repo,
+    })
+    const state = await readHookState(join(dir, 'wt'))
+    expect(state.hooksDir).toBe(join(repo, '.git/hooks'))
+    expect(state.configured).toBe(false)
+  })
+
+  it('honours core.hooksPath and reads executable bit and manager', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'))
+    execFileSync('git', ['config', 'core.hooksPath', '.githooks'], {
+      cwd: repo,
+    })
+    await installHook(join(repo, '.githooks'), 'pre-commit')
+    await installHook(join(repo, '.githooks'), 'pre-push', 0o644)
+    const state = await readHookState(repo)
+    expect(state.hooksDir).toBe(join(repo, '.githooks'))
+    expect(state.configured).toBe(true)
+    expect(state.hooks['pre-commit']).toEqual({
+      exists: true,
+      executable: true,
+      manager: 'lefthook',
+    })
+    expect(state.hooks['pre-push'].executable).toBe(false)
+    expect(state.hooks['commit-msg']).toEqual({
+      exists: false,
+      executable: false,
+      manager: null,
+    })
+  })
+})
+
+describe('readLefthookCommands', () => {
+  it('reads jobs nested in a group, at any depth', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'lefthook.yml': `pre-commit:
+  jobs:
+    - name: staged
+      group:
+        parallel: true
+        jobs:
+          - run: pnpm exec eslint {staged_files}
+          - group:
+              jobs:
+                - run: pnpm exec prettier --check {staged_files}
+    - run: pnpm test:affected
+`,
+    })
+    expect(await readLefthookCommands(repo)).toEqual({
+      'pre-commit': [
+        'pnpm exec eslint {staged_files}',
+        'pnpm exec prettier --check {staged_files}',
+        'pnpm test:affected',
+      ],
+    })
+  })
+
+  it('reads commands and jobs per hook, null without a config', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'lefthook.yml': FULL,
+    })
+    expect(await readLefthookCommands(repo)).toEqual({
+      'pre-commit': ['pnpm lint:staged', 'prettier --check {staged_files}'],
+      'commit-msg': ['pnpm exec commitlint --edit {1}'],
+      'pre-push': ['gitleaks git --redact'],
+    })
+    expect(
+      await readLefthookCommands(await gitRepo(join(await base(), 'x'))),
+    ).toBeNull()
+  })
+})
+
+describe('hooks', () => {
+  it('a lefthook.yml with only pre-commit misses commit-msg and pre-push', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'lefthook.yml':
+        'pre-commit:\n  commands:\n    lint:\n      run: pnpm exec eslint {staged_files}\n',
+    })
+    await installHook(join(repo, '.git/hooks'), 'pre-commit')
+    expect(brief(await hooksCheck.inspect(ctxFor(repo)))).toEqual([
+      ['commit-msg', 'error'],
+      ['pre-push', 'error'],
+    ])
+  })
+
+  it('a hook wired but not installed, or not executable, is a warning', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'lefthook.yml': FULL,
+    })
+    await installHook(join(repo, '.git/hooks'), 'pre-commit')
+    await installHook(join(repo, '.git/hooks'), 'pre-push', 0o644)
+    const findings = await hooksCheck.inspect(ctxFor(repo))
+    expect(brief(findings)).toEqual([
+      ['commit-msg', 'warn'],
+      ['pre-push', 'warn'],
+    ])
+    expect(findings[1].actual).toBe(
+      `${join(repo, '.git/hooks/pre-push')} is not executable`,
+    )
+  })
+
+  it('a package script the hook runs is followed to its tool', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': JSON.stringify({
+        scripts: { 'lint:staged': 'eslint --fix' },
+      }),
+      'lefthook.yml': FULL.replace(
+        'prettier --check {staged_files}',
+        'echo ok',
+      ),
+    })
+    for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
+      await installHook(join(repo, '.git/hooks'), hook)
+    }
+    expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+  })
+
+  it('a custom hook is judged by its own text', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'))
+    await mkdir(join(repo, '.git/hooks'), { recursive: true })
+    await writeFile(
+      join(repo, '.git/hooks/pre-commit'),
+      '#!/bin/sh\nnpx prettier --check .\n',
+    )
+    await chmod(join(repo, '.git/hooks/pre-commit'), 0o755)
+    const findings = await hooksCheck.inspect(ctxFor(repo))
+    expect(brief(findings)).toEqual([
+      ['commit-msg', 'error'],
+      ['pre-push', 'error'],
+    ])
+  })
+
+  it('the lint and format tools of every baseline ecosystem satisfy pre-commit', async () => {
+    for (const run of [
+      'uv run ruff check {staged_files}',
+      'uv run codeality-py gate',
+      'dart format --set-exit-if-changed .',
+      'golangci-lint run',
+      'cargo fmt --check',
+      'swift-format lint -r .',
+    ]) {
+      const repo = await gitRepo(join(await base(), 'repo'), {
+        'lefthook.yml': FULL.replace('pnpm lint:staged', run).replace(
+          'prettier --check {staged_files}',
+          'echo ok',
+        ),
+      })
+      for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
+        await installHook(join(repo, '.git/hooks'), hook)
+      }
+      expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+    }
+  })
+
+  it('a pre-commit that only runs the affected tests does not lint', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'lefthook.yml': FULL.replace(
+        'pnpm lint:staged',
+        'uv run codeality-py affected',
+      ).replace('prettier --check {staged_files}', 'echo ok'),
+    })
+    expect(brief(await hooksCheck.inspect(ctxFor(repo)))[0]).toEqual([
+      'pre-commit',
+      'error',
+    ])
+  })
+})
