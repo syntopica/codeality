@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-4c1a19d9-6d8b-458e-93bf-3b712b9b1d02",
+  "title": "Write and build the codeality install plan (spec delivery step 3)",
+  "state": "done",
+  "category": "conformance",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-15",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
+  "done_when": [
+    "install --write makes doctor pass on every mutated fixture and a second run plans nothing"
+  ],
+  "links": [
+    "https://github.com/syntopica/codeality/blob/main/docs/superpowers/specs/2026-12-15-codeality-cli-design.md"
+  ],
+  "closed": "2026-12-15",
+  "result": "Write and build the codeality install plan (spec delivery step 3)",
+  "evidence": [
+    "Plan docs/superpowers/plans/2026-12-15-codeality-install-npm.md (73caa6dd), built in 8 tasks: commits through 184eed89 (acceptance) and 7e6bd120 (release 0.2.0). packages/codeality: 71 test files, 508 tests pass; tests/install/acceptance.test.mjs covers a wired consumer (nothing to do, tree byte-identical) and one mutation per case (missing package, missing workflow, lock behind its range, hook without the executable bit: --write then 'after install: nothing to do', exit 0; owned script: conflict; removed preset and expired waiver: manual, tree unchanged). pnpm check:ci exit 0 (74/74 turbo tasks). Dry runs in codeality, poitools and pridefamilymedicine: exit 1 with a plan, tree hashes identical before and after. Published @syntopica/codeality 0.2.0: publish run 49653432752 success, npm view shows 0.2.0, annotated tag codeality@0.2.0 on 7e6bd120, pnpm release:check '14 packages fully released', CI on main run 49653399677 success. Scope: npm and repository findings; python, dart, go, swift and rust findings are manual until plan 4."
+  ]
+}
