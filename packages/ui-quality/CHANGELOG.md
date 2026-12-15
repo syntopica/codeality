@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.1
+
+- Fix: an absolute `auth.storageState` is used as it is. It was joined under the
+  project root, so a session file that existed was reported as missing. A
+  relative path still starts at the project root.
+
+- Fix: the messages about a missing or expired `auth.storageState` print the
+  resolved path of the session file instead of the configured value.
+
 ## 0.11.0
 
 - The published package now includes `CHANGELOG.md`, so an installed copy

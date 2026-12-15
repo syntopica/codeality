@@ -33,7 +33,7 @@ export const openRoute = async (
   if (!bounced && !(await hasVisibleLoginForm(page, auth))) return
   expectConfig(
     !auth.storageState,
-    `${path} asked for a sign-in: the session in auth.storageState ${auth.storageState ?? ''} has expired; mint it again`,
+    `${path} asked for a sign-in: the session in auth.storageState ${statePath} has expired; mint it again`,
   )
   if (bounced) await login(page, baseUrl, auth)
   else await submitLogin(page, auth)

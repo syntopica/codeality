@@ -39,7 +39,7 @@ describe('codeality-ui auth.storageState', () => {
     const missing = await check(root)
     expect(missing.code).toBe(2)
     expect(missing.err).toContain(
-      'auth.storageState session.json does not exist',
+      `auth.storageState ${join(root, 'session.json')} does not exist`,
     )
     writeFileSync(
       join(root, 'session.json'),
@@ -48,5 +48,27 @@ describe('codeality-ui auth.storageState', () => {
     const minted = await check(root)
     expect(minted.code).not.toBe(2)
     expect(minted.err).not.toContain('UIQ_TEST_MISSING_USER')
+  })
+
+  // verticagtm, 2026-12-11: an absolute path was joined under the project root,
+  // so a session that existed was reported missing under its configured name.
+  it('uses an absolute session path as it is', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'uiq-'))
+    const session = join(mkdtempSync(join(tmpdir(), 'uiq-session-')), 's.json')
+    writeFileSync(
+      join(root, 'codeality-ui.json'),
+      JSON.stringify({
+        baseUrl: `file://${site}`,
+        routes: ['/fixed.html'],
+        viewports: [{ width: 1440, height: 900 }],
+        colorSchemes: ['light'],
+        auth: { loginPath: '/login.html', storageState: session },
+      }),
+    )
+    const missing = await check(root)
+    expect(missing.code).toBe(2)
+    expect(missing.err).toContain(`auth.storageState ${session} does not exist`)
+    writeFileSync(session, JSON.stringify({ cookies: [], origins: [] }))
+    expect((await check(root)).code).not.toBe(2)
   })
 })

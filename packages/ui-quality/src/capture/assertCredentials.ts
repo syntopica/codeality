@@ -17,7 +17,7 @@ export const assertCredentials = (
   if (auth.storageState) {
     expectConfig(
       existsSync(statePath),
-      `auth.storageState ${auth.storageState} does not exist; mint the session first`,
+      `auth.storageState ${statePath} does not exist; mint the session first`,
     )
     return
   }
