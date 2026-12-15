@@ -16,6 +16,12 @@ const FILE = 'baseline.exceptions.json'
  * `expires` is optional and, when present, enforced: a stale waiver becomes a
  * finding of its own. That is the difference between this file and the prose
  * exceptions that accumulated in TODO.md, where nothing ever re-checked them.
+ *
+ * A value may also be an array of entries, and an entry may name a `project`
+ * (path relative to the repository) and a `subject` to waive one occurrence
+ * rather than every finding with that id. `waivers` lists every valid entry
+ * with its scope for `doctor`; `waived` keeps the legacy one-per-id map of
+ * unscoped entries that `create-baseline --check` reads.
  */
 export async function loadExceptions(root, today) {
   let raw
@@ -23,7 +29,7 @@ export async function loadExceptions(root, today) {
     // eslint-disable-next-line security/detect-non-literal-fs-filename
     raw = await readFile(resolve(root, FILE), 'utf8')
   } catch {
-    return { waived: new Map(), findings: [] }
+    return { waived: new Map(), waivers: [], findings: [] }
   }
 
   let parsed
@@ -32,6 +38,7 @@ export async function loadExceptions(root, today) {
   } catch (error) {
     return {
       waived: new Map(),
+      waivers: [],
       findings: [
         {
           id: 'exceptions',
@@ -44,9 +51,13 @@ export async function loadExceptions(root, today) {
   }
 
   const waived = new Map()
+  const waivers = []
   const findings = []
 
-  for (const [id, entry] of Object.entries(parsed)) {
+  const entries = Object.entries(parsed).flatMap(([id, value]) =>
+    (Array.isArray(value) ? value : [value]).map((entry) => [id, entry]),
+  )
+  for (const [id, entry] of entries) {
     if (!entry?.reason) {
       findings.push({
         id: `exceptions:${id}`,
@@ -66,8 +77,15 @@ export async function loadExceptions(root, today) {
       })
       continue
     }
-    waived.set(id, entry)
+    waivers.push({
+      id,
+      reason: entry.reason,
+      expires: entry.expires ?? null,
+      project: entry.project ?? null,
+      subject: entry.subject ?? null,
+    })
+    if (entry.project == null && entry.subject == null) waived.set(id, entry)
   }
 
-  return { waived, findings }
+  return { waived, waivers, findings }
 }

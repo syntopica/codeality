@@ -60,3 +60,62 @@ describe('loadExceptions', () => {
     expect(findings[0].id).toBe('exceptions')
   })
 })
+
+describe('loadExceptions waivers list', () => {
+  it('lists every waiver with its scope, accepting an array per id', async () => {
+    await write({
+      'gate:knip': { reason: 'broad' },
+      'npm:libraries': [
+        { reason: 'web pins knip', project: 'apps/web', subject: 'knip' },
+        { reason: 'missing project key is fine' },
+      ],
+    })
+    const { waivers, waived } = await loadExceptions(root, '2026-08-27')
+    expect(waivers).toEqual([
+      {
+        id: 'gate:knip',
+        reason: 'broad',
+        expires: null,
+        project: null,
+        subject: null,
+      },
+      {
+        id: 'npm:libraries',
+        reason: 'web pins knip',
+        expires: null,
+        project: 'apps/web',
+        subject: 'knip',
+      },
+      {
+        id: 'npm:libraries',
+        reason: 'missing project key is fine',
+        expires: null,
+        project: null,
+        subject: null,
+      },
+    ])
+    // The legacy map keeps one entry per id: the unscoped one.
+    expect(waived.get('npm:libraries').reason).toBe(
+      'missing project key is fine',
+    )
+  })
+
+  it('a scoped waiver alone never waives the legacy unscoped finding', async () => {
+    await write({ 'gate:knip': [{ reason: 'r', project: 'apps/web' }] })
+    const { waived, waivers } = await loadExceptions(root, '2026-08-27')
+    expect(waived.has('gate:knip')).toBe(false)
+    expect(waivers).toHaveLength(1)
+  })
+
+  it('an array entry with no reason or an expired date is a finding', async () => {
+    await write({
+      'gate:knip': [{ project: 'a' }, { reason: 'r', expires: '2026-01-01' }],
+    })
+    const { waivers, findings } = await loadExceptions(root, '2026-08-27')
+    expect(waivers).toEqual([])
+    expect(findings.map((f) => f.message)).toEqual([
+      'waiver for `gate:knip` has no reason',
+      'waiver for `gate:knip` expired on 2026-01-01',
+    ])
+  })
+})
