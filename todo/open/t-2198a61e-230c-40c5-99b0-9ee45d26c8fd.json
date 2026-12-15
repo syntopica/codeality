@@ -3,7 +3,7 @@
   "id": "t-2198a61e-230c-40c5-99b0-9ee45d26c8fd",
   "title": "Dependency audit gate accepts test:audit: \\baudit\\b matches codeality-test check, so 10xjoy passes with no pnpm audit",
   "state": "pending",
-  "category": "tooling",
+  "category": "conformance",
   "type": "bug",
   "priority": "high",
   "kind": "task",
