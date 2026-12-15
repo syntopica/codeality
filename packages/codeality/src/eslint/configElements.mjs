@@ -1,8 +1,11 @@
+import { flattenArrayElements } from './flattenArrayElements.mjs'
+
 /**
  * The config-array elements of an `export default` expression, unwrapping
  * `await`, `satisfies`/`as`, a wrapping call such as `withNuxt(...)` or
  * `defineConfig([...])` with its method chain (`.append(...)`,
- * `.toConfigs()`), and an identifier bound to an array in the same module.
+ * `.toConfigs()`), an array literal chained through `.concat(...)` or
+ * `.flat()`, and an identifier bound to an array in the same module.
  * `opaque` is true when the export cannot be read this way.
  */
 export function configElements(expression, program, depth = 0) {
@@ -32,12 +35,23 @@ export function configElements(expression, program, depth = 0) {
     node.arguments.length === 1 && first.type === 'ArrayExpression'
       ? first.elements.filter(Boolean)
       : node.arguments
-  if (
-    node.callee.type === 'MemberExpression' &&
-    node.callee.object.type === 'CallExpression'
-  ) {
-    const chained = configElements(node.callee.object, program, depth + 1)
-    return { elements: [...chained.elements, ...own], opaque: chained.opaque }
+  if (node.callee.type === 'MemberExpression') {
+    const receiver = node.callee.object.type
+    const method = node.callee.property?.name
+    const arrayMethod = method === 'concat' || method === 'flat'
+    if (receiver === 'ArrayExpression' && !arrayMethod) {
+      return { elements: [], opaque: true }
+    }
+    if (receiver === 'CallExpression' || receiver === 'ArrayExpression') {
+      const chained = configElements(node.callee.object, program, depth + 1)
+      const elements =
+        method === 'flat'
+          ? flattenArrayElements(chained.elements)
+          : method === 'concat'
+            ? [...chained.elements, ...flattenArrayElements(node.arguments)]
+            : [...chained.elements, ...own]
+      return { elements, opaque: chained.opaque }
+    }
   }
   return { elements: own, opaque: false }
 }

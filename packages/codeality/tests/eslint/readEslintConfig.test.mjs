@@ -117,6 +117,78 @@ export default await withNuxt(
     ])
   })
 
+  it('reads an array chained through .concat() or .flat()', async () => {
+    const preamble = `import { createBaseConfig } from '@syntopica/eslint-config/base'
+import { createCodeQualityConfig } from '@syntopica/eslint-config/code-quality'
+`
+    const concat = await readEslintConfig(
+      await dirWith({
+        'eslint.config.mjs': `${preamble}export default [...createBaseConfig()].concat(
+  createCodeQualityConfig(),
+  [{ rules: { eqeqeq: 'off' } }],
+)
+`,
+      }),
+    )
+    expect(concat.dynamic).toBe(false)
+    expect(concat.presets.map((preset) => preset.subpath)).toEqual([
+      'base',
+      'code-quality',
+    ])
+    expect(concat.overrides.map((override) => override.rule)).toEqual([
+      'eqeqeq',
+    ])
+    const flat = await readEslintConfig(
+      await dirWith({
+        'eslint.config.mjs': `${preamble}export default [
+  createBaseConfig(),
+  [createCodeQualityConfig(), { rules: { eqeqeq: 'off' } }],
+].flat()
+`,
+      }),
+    )
+    expect(flat.dynamic).toBe(false)
+    expect(flat.presets.map((preset) => preset.subpath)).toEqual([
+      'base',
+      'code-quality',
+    ])
+    expect(flat.overrides.map((override) => override.rule)).toEqual(['eqeqeq'])
+    const mapped = await readEslintConfig(
+      await dirWith({
+        'eslint.config.mjs': `${preamble}export default [createBaseConfig()].map((config) => config)
+`,
+      }),
+    )
+    expect(mapped).toMatchObject({ presets: [], dynamic: true })
+  })
+
+  it('a trailing comment of the previous entry or a lint pragma is no reason', async () => {
+    const config = await readEslintConfig(
+      await dirWith({
+        'eslint.config.mjs': `export default [
+  {
+    rules: {
+      'no-console': 'off', // the CLI prints
+      eqeqeq: 'off',
+      // eslint-disable-next-line no-restricted-syntax
+      'no-var': 'off',
+      // legacy bundle
+      // prettier-ignore
+      'prefer-const': 'off',
+    },
+  },
+]
+`,
+      }),
+    )
+    expect(config.overrides.map(({ rule, reason }) => [rule, reason])).toEqual([
+      ['no-console', null],
+      ['eqeqeq', null],
+      ['no-var', null],
+      ['prefer-const', 'legacy bundle'],
+    ])
+  })
+
   it('null without a config file', async () => {
     expect(await readEslintConfig(await dirWith({}))).toBeNull()
   })
