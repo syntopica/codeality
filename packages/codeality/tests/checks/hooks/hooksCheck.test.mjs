@@ -94,6 +94,43 @@ describe('readLefthookCommands', () => {
     })
   })
 
+  it('leaves out what lefthook never runs on a plain commit or push', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'lefthook.yml': `pre-commit:
+  commands:
+    lint:
+      run: pnpm exec eslint {staged_files}
+      skip: true
+    format:
+      run: pnpm exec prettier --check {staged_files}
+      skip: [merge, rebase]
+  jobs:
+    - run: pnpm test:affected
+      only: merge
+    - group:
+        jobs:
+          - run: pnpm exec oxlint
+      skip: true
+    - run: pnpm knip
+      only:
+        - ref: main
+pre-push:
+  skip: true
+  commands:
+    secrets:
+      run: gitleaks git --redact
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+      only: [merge, rebase]
+`,
+    })
+    expect(await readLefthookCommands(repo)).toEqual({
+      'pre-commit': ['pnpm exec prettier --check {staged_files}', 'pnpm knip'],
+    })
+  })
+
   it('reads commands and jobs per hook, null without a config', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
       'lefthook.yml': FULL,
