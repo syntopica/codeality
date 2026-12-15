@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-c28bb017-5536-4fe7-aff8-42a68ad32e0c",
+  "title": "Resolve the deferred minors of the codeality doctor final review",
+  "state": "done",
+  "category": "conformance",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-15",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "From the brp-reviewer pass on 2fdbac23..40917f98 (2026-12-15):",
+    "configElements drops [..].flat()/.concat() chains (false error); bare @syntopica/eslint-config import counted third-party; commentAbove takes a previous entry's trailing comment or a lint pragma as reason; exceptions expires compared as strings; migration check skips packages not installed (fresh clone) instead of unknown/lock version; nested npm projects miss root pnpm -r/--filter steps (false never invoked); major-available is info where the spec says blocked until a migration record; workspace ignore paths matched literally (foo/, ./foo); lefthook skip:/only: ignored; detectPackageManager reports no ambiguity with two lockfiles and no packageManager."
+  ],
+  "done_when": [
+    "Each item fixed with a regression test or ruled out with a reason"
+  ],
+  "closed": "2026-12-15",
+  "result": "Resolve the deferred minors of the codeality doctor final review",
+  "evidence": [
+    "Fixed with failing-test-first regression tests, commits 8baf994e (configElements reads [..].concat()/.flat(); commentAbove ignores a previous entry's trailing comment and eslint/@ts-/prettier-ignore pragmas), fb35fae9 (expires must be a real YYYY-MM-DD, else an error finding), 264e233b (workspace ignore paths normalized: foo/, ./foo), 78e2c72d (two managers' lockfiles without packageManager: npm:lockfile manager-ambiguous), 85487922 (migrations read the pnpm-lock version on a fresh clone; declared but unresolved is unknown), 42324fc7 (lefthook skip: true and only: merge/rebase/merge-commit left out at hook, command and job level), 2600668e (major-available stays info but says 'blocked: no migration record covers it' or names the records crossing the range; status blocked not used because the spec reserves it for a prerequisite finding and it would make every project with an available major unwired), eb9aef8c (a gate only a recursive or filtered pnpm step above a nested project names is warn/unknown, not never invoked: membership in the ancestor's workspace is not read statically; no ~/p workflow uses pnpm -r/--filter today). Ruled out: bare @syntopica/eslint-config import counted third-party - the package has never had a root export (only subpaths in package.json exports), so such an import cannot load and no eslint.config in ~/p uses it. Checks: packages/codeality eslint bin src tests --max-warnings 0 exit 0; vitest run --coverage 420 passed (All files 94.12/88.2/98.01/95.63); root pnpm check:ci exit 0; doctor --workspace ~/p before (0.1.0 tarball) vs after: 961 findings both, only 8 major-available texts differ, no new false positive."
+  ]
+}
