@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.2
+
+### Fixed
+
+- The `inventory-unavailable` message names the resolved project directory.
+  `codeality-test --project ~/app/. check` printed
+  `vitest is not installed in /home/me/app/. or above it`; it now prints
+  `/home/me/app`.
+
 ## 0.8.1
 
 ### Action required

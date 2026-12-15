@@ -122,7 +122,9 @@ describe('codeality-test', () => {
   it('check names --project at a root that has no vitest of its own', () => {
     const root = mkdtempSync(join(tmpdir(), 'codeality-test-no-vitest-'))
     try {
-      const { status, rules } = audit('check', [], root, {
+      // `--project dir/.` as a shell completes it: the message names the
+      // resolved directory, not the argument.
+      const { status, rules } = audit('check', [], `${root}/.`, {
         ...process.env,
         NODE_PATH: shimNodePath,
       })
@@ -133,6 +135,9 @@ describe('codeality-test', () => {
           message: expect.stringContaining('--project') as string,
         }),
       ])
+      expect(rules[0]?.message).toContain(
+        `vitest is not installed in ${root} or above it`,
+      )
     } finally {
       rmSync(root, { recursive: true, force: true })
     }
