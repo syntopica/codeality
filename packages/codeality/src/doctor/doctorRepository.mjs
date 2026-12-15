@@ -16,7 +16,7 @@ import { unusedWaivers } from './unusedWaivers.mjs'
  */
 export async function doctorRepository(
   repo,
-  { catalogs, today, only, focus, lookup },
+  { catalogs, today, only, focus, lookup, onOpen },
 ) {
   const all = await detectProjects(repo.root)
   const focusRel = focus ? relative(repo.root, resolve(focus)) : ''
@@ -58,6 +58,7 @@ export async function doctorRepository(
           ecosystem: project.ecosystem,
         },
         waivers,
+        onOpen,
       },
     )
     results.push({ ...project, findings })
@@ -74,7 +75,7 @@ export async function doctorRepository(
       lookup,
       adopted: all.some((project) => project.adopted),
     }),
-    { scope: repoScope, waivers },
+    { scope: repoScope, waivers, onOpen },
   )
   const projectFindings = [
     ...results.flatMap((result) => result.findings),

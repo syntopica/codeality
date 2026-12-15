@@ -2,19 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { writeCiWorkflow } from '../scaffold/writeCiWorkflow.mjs'
-
-const THRESHOLDS = `      thresholds: {
-        // vitest's own ratchet: the first run with --coverage raises each
-        // value to what the suite actually reaches and writes it back here.
-        // Entering an existing repository at a flat 80 turns the build red on
-        // day one, and a gate that starts red gets deleted rather than met.
-        autoUpdate: true,
-        lines: 0,
-        functions: 0,
-        branches: 0,
-        statements: 0,
-      },
-`
+import { COVERAGE_THRESHOLDS_BLOCK } from './coverageThresholdsBlock.mjs'
 
 /**
  * Applies the mechanical half of a conformance report.
@@ -84,7 +72,10 @@ export async function applyFixes(root, findings) {
     if (fix.kind === 'insert-coverage-thresholds') {
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       const text = await readFile(fix.path, 'utf8')
-      const patched = text.replace(/(\bcoverage\s*:\s*\{\n)/, `$1${THRESHOLDS}`)
+      const patched = text.replace(
+        /(\bcoverage\s*:\s*\{\n)/,
+        `$1${COVERAGE_THRESHOLDS_BLOCK}`,
+      )
       if (patched === text) continue
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       await writeFile(fix.path, patched, 'utf8')

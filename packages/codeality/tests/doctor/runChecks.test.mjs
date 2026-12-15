@@ -112,4 +112,23 @@ describe('runChecks', () => {
     expect(findings[0].status).toBe('waived')
     expect(findings[0].waiver.reason).toBe('narrow')
   })
+  it('hands each open finding to onOpen, and no waived one', async () => {
+    const seen = []
+    await runChecks(
+      [
+        check('a', () => [
+          { id: 'a', level: 'error', message: 'open' },
+          { id: 'b', level: 'error', message: 'waived' },
+        ]),
+      ],
+      { marker: 1 },
+      {
+        scope,
+        waivers: [{ id: 'b', reason: 'accepted' }],
+        onOpen: (found, ctx, finding) =>
+          seen.push([found.id, ctx.marker, finding.id, finding.status]),
+      },
+    )
+    expect(seen).toEqual([['a', 1, 'a', 'open']])
+  })
 })
