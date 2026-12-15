@@ -238,8 +238,8 @@ The checks use static evidence only. Each finding says how far it got:
   on each run; a record stays a finding until `verify` holds or a waiver names
   it. `.baseline-versions.json` stays the notice stamp that `baseline-changes`
   uses; it is not proof that work was done.
-- Records are written for all six existing `Action required` entries
-  (cargo-baseline 2, codeality-py 1, quality-config 1, test-quality 2), so
+- Records are written for both existing `Action required` entries (test-quality
+  0.8.0 and 0.8.1; the other changelogs only mention the convention), so
   `release:check` enforces the rule over the whole history from day one.
 
 ### `install`
@@ -314,6 +314,24 @@ Plan, then apply, then run `doctor` again:
 3. `install` for npm, then Python, Dart, Go, Rust, Swift, each enabled only
    after its fixtures pass.
 4. `doctor` P1 and P2 checks.
+5. Field test over the real estate: run `doctor --workspace ~/p` and `install`
+   (dry run, then `--write` repository by repository) on the repositories and
+   projects under `~/p`. Every false positive, false negative, crash or wrong
+   plan is a defect in `codeality`, fixed at its source with a regression
+   fixture, not worked around in the consumer.
+6. Fix what the field test finds in the consumers: apply `install --write` where
+   the plan is clean, resolve conflicts by hand where it is not, and commit and
+   push each consumer on its own `main`. Record what cannot be fixed now in that
+   repository's backlog. Re-run `doctor --workspace` until every counted project
+   is fully wired or carries a dated waiver.
+7. Make agents use the CLI by default instead of rolling versions by hand: the
+   `codeality` repository's `CLAUDE.md`, the `~/p` workspace `CLAUDE.md`, and
+   the shared agent guidance (the `dependency-upgrade` skill and any rule or
+   skill that describes a manual baseline rollout, edited at their source in
+   `~/p/agents` through `agent-guidance-maintenance`) point at
+   `codeality doctor` and `codeality install`. The manual rollout steps they
+   describe today are replaced, not kept beside the new ones. The memory files
+   that record manual rollout procedures are updated to match.
 
 ## Acceptance
 
