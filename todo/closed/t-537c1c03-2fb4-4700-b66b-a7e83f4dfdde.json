@@ -1,0 +1,38 @@
+{
+  "tadu": 2,
+  "id": "t-537c1c03-2fb4-4700-b66b-a7e83f4dfdde",
+  "title": "Roll out test-quality 0.8.0 to the consumer repos",
+  "state": "done",
+  "category": "test-quality",
+  "type": "task",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-15",
+  "started": "2026-12-15",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Released 2026-12-15 (48f7a3f7, tag test-quality@0.8.0); verticagtm already on it (3813208b, cc4fc7c2).",
+    "node-project-dom-setup fires on 10xjoy (src/test/setup.ts, node project) and compratuentrada (src/test/setup.ts in projects db-migrations, db, packages, unit-node), both via @testing-library/jest-dom/vitest: split the DOM-only imports into a setup file only DOM projects load before bumping, or their test:audit fails.",
+    "Clean on the other 24 consumers checked; poitools could not be audited (check returned no JSON). Each bump needs the version added to minimumReleaseAgeExclude in pnpm-workspace.yaml until 2026-12-18.",
+    "10xjoy: split f1cca09 (jest-dom to src/test/setup-dom.ts, dom project only), bump 4c4b4cb, stamp 14d9608. Node project 9.54/9.55 s before, 7.09/7.12 s after (n=2 interleaved, load 11-13); setup 51-53% to 4-5%; 175 files/704 tests unchanged.",
+    "poitools: split 0b40524 (apps/web setup imported jsdom for DOMParser; five KML/GPX tests now use the jsdom docblock, setup file removed), bump bda5537, stamp af6792d. Web suite 4.71/4.80 s before, 2.75/2.52 s after (n=2, load 11-13); setup 73% to 0%; 29 files/103 tests. 'No JSON' cause: root has no vitest, check must run per app (backlog a079d967).",
+    "busirocket 64f6547+10edcc0; calculadora 4671353+d109543; capture 4e306d1+10132bf; career-hub c9dbcd5+16e263b; clips 6661909+7219d67; contratica ed537b66+1c983f76 (bump+stamp each).",
+    "cristiandeluxe-dev 347301ffe (no pre-push gate or stamp file; lint, type-check, 7 files/25 tests run by hand); deluxeweddings b28ec56+0a1c0fc; dj-rocket 930237bd+72480ca9; lemi 3582fdf+b71b1fb; livesalescoach 76c7ad5+40a3be9.",
+    "nubenode-web b72e0c1+28856c7; portal-unico 51e2b91+90c222d; proeventy 69040cc+03b6982; tieneslavibra ae2961372+3f3c259c8; vexa fbcadb83e+d07c88153.",
+    "pridefamilymedicine aa9974f+cfcbc4e (gate first failed on stale pnpm peer links to an old vitest copy; fixed with pnpm install --force, clean-worktree install of the commit type-checked fine).",
+    "teleporte-web f8f9fb29+0a8a17c5 (pushed together with another session's eae49328; gate run by hand: 57 files/192 tests).",
+    "pxpn d827c73+7ee1921 pushed to main on the owner's explicit override of its PR-only rule; PR #386 (0.7.0) closed as superseded; migration --check blocked by the expired vault token, recorded as pxpn c82db28.",
+    "Blocked, recorded in their own backlogs: compratuentrada 249cf091 (uncommitted 0.7.0 bump, 73 behind; rule fires in src/test/setup.ts), inbox-companion d8447ab, jobradar 0b93125+a714b42, ventanilla-unica d85435e, vexa-insight 80f75a66 (each with another session's uncommitted or unpushed work).",
+    "No consumer except verticagtm and career-hub runs codeality-test check in its gate; check was run by hand. node-project-dom-setup silent on every bumped repo; most still print the older uncached-hook-lint finding."
+  ],
+  "done_when": [
+    "every repo depending on @syntopica/test-quality is on 0.8.0 with test:audit passing"
+  ],
+  "closed": "2026-12-15",
+  "result": "Roll out test-quality 0.8.0 to the consumer repos",
+  "evidence": [
+    "21 consumers on 0.8.0 on origin/main (2 with setup splits), 5 recorded blocked in their own backlogs; per-repo commits and timings in the notes"
+  ]
+}
