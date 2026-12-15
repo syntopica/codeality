@@ -80,4 +80,14 @@ describe('detectProjects', () => {
       { path: '.', ecosystem: 'python', adopted: false },
     ])
   })
+
+  it('a codeality-swift.yaml without Package.swift is an adopted Swift project', async () => {
+    const base = await realpath(await mkdtemp(join(tmpdir(), 'cq-proj-')))
+    const repo = await gitRepo(join(base, 'repo'), {
+      'codeality-swift.yaml': 'version: 1\n',
+    })
+    expect(await detectProjects(repo)).toEqual([
+      { path: '.', ecosystem: 'swift', adopted: true },
+    ])
+  })
 })

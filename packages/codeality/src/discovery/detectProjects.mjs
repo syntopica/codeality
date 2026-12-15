@@ -117,8 +117,14 @@ export async function detectProjects(repoRoot, { maxDepth = 3 } = {}) {
       add(dir, 'rust', await exists(dir, 'baseline.toml'))
     }
     const swift = await text(dir, 'Package.swift')
-    if (swift != null && !/name:\s*"codeality-swift"/.test(swift)) {
-      add(dir, 'swift', await exists(dir, 'codeality-swift.yaml'))
+    const swiftConfig = await exists(dir, 'codeality-swift.yaml')
+    // An app built by Xcode (or Flutter) has no Package.swift; its
+    // codeality-swift.yaml is what marks it, as baseline-estate reads it.
+    if (
+      (swift != null || swiftConfig) &&
+      !/name:\s*"codeality-swift"/.test(swift ?? '')
+    ) {
+      add(dir, 'swift', swiftConfig)
     }
   }
 

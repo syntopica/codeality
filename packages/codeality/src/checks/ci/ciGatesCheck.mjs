@@ -1,5 +1,9 @@
 import { projectSteps } from '../../ci/projectSteps.mjs'
+import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
+import { expandScripts } from '../../conformance/expandScripts.mjs'
 import { GATES } from '../../conformance/gates.mjs'
+import { matchWaiver } from '../../doctor/matchWaiver.mjs'
+import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
 
 /**
  * Every baseline gate is reached by a CI step that runs automatically and
@@ -8,6 +12,11 @@ import { GATES } from '../../conformance/gates.mjs'
  * `manual only`, only from a step that cannot fail is `not enforcing`, and
  * otherwise `never invoked`. Replaces the legacy gate coverage in `doctor`
  * and keeps its `gate:<id>` finding ids, so existing waivers still match.
+ *
+ * When the owner waived ci:trigger (CI is manual on purpose and the gates
+ * run locally from the pre-push hook), a manual step counts and each
+ * lefthook pre-push command is an entrypoint, so only a gate nothing runs
+ * is reported.
  */
 export const ciGatesCheck = {
   id: 'ci:gates',
@@ -17,11 +26,32 @@ export const ciGatesCheck = {
   description:
     'Each gate (type-check, lint, format, test, dupes, knip, deps:graph, type-coverage, secrets, audit, and test-audit with @syntopica/test-quality) is reached by an automatic, enforcing CI step.',
   applies: (ctx) => ctx.project.adopted,
-  inspect(ctx) {
+  async inspect(ctx) {
     if (ctx.npmError) throw ctx.npmError
     if (ctx.ciError) throw ctx.ciError
-    const { scripts, deps } = ctx.npm
+    const { scripts, runners, deps } = ctx.npm
     const steps = projectSteps(ctx)
+    const manualAccepted =
+      !ctx.ci.workflows.some((workflow) => workflow.automatic) &&
+      matchWaiver(
+        { id: 'ci:trigger', project: ctx.project.path, subject: null },
+        ctx.waivers ?? [],
+      ) !== null
+    if (manualAccepted) {
+      const hooks = await readLefthookCommands(ctx.repo.root)
+      for (const run of hooks?.['pre-push'] ?? []) {
+        const entries = ciEntrypoints(
+          [{ name: 'pre-push', text: run }],
+          scripts,
+        )
+        const { names, text } = expandScripts(scripts, entries, runners)
+        steps.push({
+          command: { automatic: true, enforcing: true },
+          names,
+          text: `${run}\n${text}`,
+        })
+      }
+    }
     const rank = { ok: 0, 'not enforcing': 1, 'manual only': 2 }
     const findings = []
     for (const gate of GATES) {
@@ -29,7 +59,8 @@ export const ciGatesCheck = {
       let best = null
       for (const step of steps) {
         if (!step.names.has(gate.script) && !gate.tool.test(step.text)) continue
-        const { automatic, enforcing } = step.command
+        const { enforcing } = step.command
+        const automatic = step.command.automatic || manualAccepted
         const state =
           automatic && enforcing
             ? 'ok'

@@ -34,4 +34,12 @@ describe('matchWaiver', () => {
     expect(matchWaiver(target, [broad, narrow])).toBe(narrow)
     expect(matchWaiver(target, [narrow, broad])).toBe(narrow)
   })
+
+  it('a legacy ci-workflow waiver covers ci:trigger, which replaced its concern', () => {
+    const waiver = { id: 'ci-workflow', reason: 'no paid Actions minutes' }
+    expect(
+      matchWaiver(finding({ id: 'ci:trigger', subject: null }), [waiver]),
+    ).toBe(waiver)
+    expect(matchWaiver(finding({ id: 'gate:knip' }), [waiver])).toBeNull()
+  })
 })
