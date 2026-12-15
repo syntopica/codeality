@@ -110,6 +110,39 @@ describe('createVersionLookup', () => {
     expect(Date.now() - started).toBeLessThan(1000)
   })
 
+  it('after a registry stops answering, the rest of the run does not wait on it', async () => {
+    let calls = 0
+    const fetch = (_url, { signal }) => {
+      calls += 1
+      return new Promise((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new Error('aborted')))
+      })
+    }
+    const lookup = createVersionLookup({
+      offline: false,
+      fetch,
+      catalogs,
+      timeoutMs: 20,
+    })
+    await lookup('npm', '@syntopica/eslint-config')
+    const second = await lookup('npm', '@syntopica/tsconfig')
+    expect(second.status).toBe('unknown')
+    expect(second.reason).toMatch(/did not answer/)
+    expect(calls).toBe(2)
+  })
+
+  it('a 404 for one package does not stop lookups of the others', async () => {
+    const { fetch, calls } = fakeFetch((url) =>
+      url.includes('tsconfig')
+        ? response(200, { 'dist-tags': { latest: '0.5.0' } })
+        : response(404, {}),
+    )
+    const lookup = createVersionLookup({ offline: false, fetch, catalogs })
+    await lookup('npm', '@syntopica/eslint-config')
+    expect((await lookup('npm', '@syntopica/tsconfig')).version).toBe('0.5.0')
+    expect(calls.length).toBe(3)
+  })
+
   it('reads the Go module proxy', async () => {
     const { fetch, calls } = fakeFetch(() =>
       response(200, { Version: 'v0.2.0' }),

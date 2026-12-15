@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os'
+
 /**
  * The tag names of the public codeality repository, read with
  * `git ls-remote` (no token, no API rate limit). cargo-baseline and
@@ -7,7 +9,9 @@ export async function listCodealityTags({ exec, timeoutMs }) {
   const { stdout } = await exec(
     'git',
     ['ls-remote', '--tags', 'https://github.com/syntopica/codeality'],
-    { timeout: timeoutMs },
+    // From the temp dir: no repository's config (url.insteadOf, an ssh
+    // command) can redirect or run anything.
+    { timeout: timeoutMs, cwd: tmpdir() },
   )
   const tags = new Set()
   for (const line of stdout.split('\n')) {

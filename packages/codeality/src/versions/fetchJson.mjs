@@ -12,15 +12,25 @@ export async function fetchJson(url, { fetch, timeoutMs }) {
       signal: controller.signal,
       headers: { accept: 'application/json' },
     })
-    if (!response.ok)
-      throw new Error(`${host} answered HTTP ${response.status}`)
+    if (!response.ok) {
+      throw Object.assign(
+        new Error(`${host} answered HTTP ${response.status}`),
+        // A 5xx says the registry is down; a 404 is about one package.
+        { transient: response.status >= 500 },
+      )
+    }
     return await response.json()
   } catch (error) {
     if (controller.signal.aborted) {
-      throw new Error(`${host} did not answer within ${timeoutMs} ms`, {
-        cause: error,
-      })
+      throw Object.assign(
+        new Error(`${host} did not answer within ${timeoutMs} ms`, {
+          cause: error,
+        }),
+        { transient: true },
+      )
     }
+    // fetch rejects with a TypeError when the network itself fails.
+    if (error instanceof TypeError) error.transient = true
     throw error
   } finally {
     clearTimeout(timer)

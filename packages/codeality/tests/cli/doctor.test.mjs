@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, realpath, writeFile } from 'node:fs/promises'
+import { mkdtemp, realpath, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -115,6 +115,45 @@ describe('codeality doctor', () => {
     await gitRepo(join(home, 'p', 'notes'), { 'README.md': '# n\n' })
     const { stdout } = await runInProcess(['--workspace'], { home })
     expect(stdout).toContain('unsupported: notes')
+  })
+
+  it('a workspace root reached through a symlink finds its repositories', async () => {
+    const real = await base()
+    await gitRepo(join(real, 'notes'), { 'README.md': '# n\n' })
+    const link = join(await base(), 'link')
+    await symlink(real, link)
+    const { stdout } = await runInProcess(['--workspace', link])
+    expect(stdout).toContain('unsupported: notes')
+  })
+
+  it('a project path reached through a symlink keeps its subprojects', async () => {
+    const repo = await gitRepo(join(await base(), 'r'), {
+      'pyproject.toml': '[project]\nname = "r"\n',
+      'sub/pyproject.toml': '[project]\nname = "s"\n',
+    })
+    const link = join(await base(), 'link')
+    await symlink(repo, link)
+    const { stdout } = await runInProcess([
+      join(link, 'sub'),
+      '--json',
+      '--offline',
+    ])
+    expect(new Set(lines(stdout).map((f) => f.project))).toContain('sub')
+  })
+
+  it('a workspace with no repository is an invalid invocation', async () => {
+    const { code, stderr } = await runInProcess(['--workspace', await base()])
+    expect(code).toBe(2)
+    expect(stderr).toContain('no git repository')
+  })
+
+  it('--only with no matching check or ecosystem is an invalid invocation', async () => {
+    const repo = await gitRepo(join(await base(), 'r'), {
+      'pyproject.toml': '[project]\nname = "r"\n',
+    })
+    const { code, stderr } = await runInProcess([repo, '--only', 'nonsense'])
+    expect(code).toBe(2)
+    expect(stderr).toContain('nonsense')
   })
 
   it('--only narrows the run to one ecosystem', async () => {

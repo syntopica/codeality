@@ -46,13 +46,26 @@ describe('readEslintConfig', () => {
     ])
     expect(config.overrides).toEqual([
       {
+        path: 'eslint.config.ts',
         rule: 'unicorn/filename-case',
         severity: 'off',
         line: 11,
         reason: 'generated route names',
       },
-      { rule: 'no-console', severity: 'warn', line: 12, reason: null },
-      { rule: 'eqeqeq', severity: 'off', line: 13, reason: null },
+      {
+        path: 'eslint.config.ts',
+        rule: 'no-console',
+        severity: 'warn',
+        line: 12,
+        reason: null,
+      },
+      {
+        path: 'eslint.config.ts',
+        rule: 'eqeqeq',
+        severity: 'off',
+        line: 13,
+        reason: null,
+      },
     ])
   })
 

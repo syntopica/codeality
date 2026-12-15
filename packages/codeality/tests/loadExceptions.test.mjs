@@ -118,4 +118,13 @@ describe('loadExceptions waivers list', () => {
       'waiver for `gate:knip` expired on 2026-01-01',
     ])
   })
+
+  it('a file that is not an object is a finding, not a crash', async () => {
+    for (const value of [null, 3, ['gate:knip']]) {
+      await write(value)
+      const { waivers, findings } = await loadExceptions(root, '2026-08-27')
+      expect(waivers).toEqual([])
+      expect(findings.map((f) => f.id)).toEqual(['exceptions'])
+    }
+  })
 })

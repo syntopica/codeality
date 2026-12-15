@@ -18,23 +18,42 @@ export const eslintOverridesCheck = {
   async inspect(ctx) {
     const config = await readEslintConfig(ctx.project.abs)
     if (!config) return []
-    return config.overrides
-      .filter(({ rule }) => {
-        const namespace = ruleNamespace(rule)
-        return namespace === null || BASELINE_RULE_NAMESPACES.has(namespace)
-      })
-      .map((override) => ({
-        id: 'eslint:overrides',
-        subject: override.rule,
-        level: override.reason ? 'info' : 'error',
-        actual: override.reason
-          ? `${override.rule} is ${override.severity}: ${override.reason}`
-          : `${override.rule} is ${override.severity} with no reason`,
-        expected: 'the baseline severity, or a comment saying why not',
-        evidence: [{ path: config.path, line: override.line }],
-        detail: override.reason
-          ? null
-          : `Add a comment above the ${override.rule} entry saying why it is ${override.severity}, or remove the override.`,
-      }))
+    // Overrides may hide in what cannot be read statically: say so once
+    // rather than pass.
+    const hidden = config.dynamic
+      ? [
+          {
+            id: 'eslint:overrides',
+            subject: null,
+            level: 'warn',
+            status: 'unknown',
+            actual: `part of ${config.path} cannot be read statically`,
+            expected:
+              'every turned-down baseline rule visible, with its reason',
+            evidence: [{ path: config.path, line: null }],
+          },
+        ]
+      : []
+    return [
+      ...hidden,
+      ...config.overrides
+        .filter(({ rule }) => {
+          const namespace = ruleNamespace(rule)
+          return namespace === null || BASELINE_RULE_NAMESPACES.has(namespace)
+        })
+        .map((override) => ({
+          id: 'eslint:overrides',
+          subject: override.rule,
+          level: override.reason ? 'info' : 'error',
+          actual: override.reason
+            ? `${override.rule} is ${override.severity}: ${override.reason}`
+            : `${override.rule} is ${override.severity} with no reason`,
+          expected: 'the baseline severity, or a comment saying why not',
+          evidence: [{ path: override.path, line: override.line }],
+          detail: override.reason
+            ? null
+            : `Add a comment above the ${override.rule} entry saying why it is ${override.severity}, or remove the override.`,
+        })),
+    ]
   },
 }

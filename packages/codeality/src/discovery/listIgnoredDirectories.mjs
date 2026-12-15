@@ -1,5 +1,4 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { runGit } from '../git/runGit.mjs'
 
 /**
  * The directories git ignores in a repository, as `path/` relative to its
@@ -9,8 +8,7 @@ import { promisify } from 'node:util'
  */
 export async function listIgnoredDirectories(repoRoot) {
   try {
-    const { stdout } = await promisify(execFile)(
-      'git',
+    const { stdout } = await runGit(
       [
         'ls-files',
         '--others',
@@ -19,7 +17,7 @@ export async function listIgnoredDirectories(repoRoot) {
         '--directory',
         '--no-empty-directory',
       ],
-      { cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 },
+      { cwd: repoRoot },
     )
     return new Set(stdout.split('\n').filter((line) => line.endsWith('/')))
   } catch {

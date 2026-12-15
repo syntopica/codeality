@@ -1,7 +1,7 @@
-import { execFile } from 'node:child_process'
 import { readFile, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { promisify } from 'node:util'
+
+import { runGit } from '../git/runGit.mjs'
 
 /**
  * Where git looks for this repository's hooks and what is installed there.
@@ -10,17 +10,14 @@ import { promisify } from 'node:util'
  * `.git/hooks` directly gets both wrong. Read-only.
  */
 export async function readHookState(repoRoot) {
-  const run = promisify(execFile)
-  const { stdout } = await run(
-    'git',
+  const { stdout } = await runGit(
     ['rev-parse', '--path-format=absolute', '--git-path', 'hooks'],
     { cwd: repoRoot },
   )
   const hooksDir = resolve(repoRoot, stdout.trim())
   let configured = false
   try {
-    const { stdout: path } = await run(
-      'git',
+    const { stdout: path } = await runGit(
       ['config', '--get', 'core.hooksPath'],
       {
         cwd: repoRoot,

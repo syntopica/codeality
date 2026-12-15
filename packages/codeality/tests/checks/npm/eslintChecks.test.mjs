@@ -91,6 +91,43 @@ describe('eslint:overrides', () => {
   })
 })
 
+describe('local config modules', () => {
+  it('a spread of a local module is read: its presets and overrides count', async () => {
+    const dir = await withConfig(`import local from './eslint.local.js'
+export default [...local]
+`)
+    await writeFile(
+      join(dir, 'eslint.local.ts'),
+      `import { createBaseConfig } from '@syntopica/eslint-config/base'
+import { createNodeConfig } from '@syntopica/eslint-config/node'
+import { createCodeQualityConfig } from '@syntopica/eslint-config/code-quality'
+export default [
+  ...createBaseConfig(),
+  ...createNodeConfig(),
+  ...createCodeQualityConfig(),
+  { rules: { 'unicorn/filename-case': 'off' } },
+]
+`,
+    )
+    expect(await eslintPresetsCheck.inspect(ctxAt(dir))).toEqual([])
+    const [override] = await eslintOverridesCheck.inspect(ctxAt(dir))
+    expect(override).toMatchObject({
+      subject: 'unicorn/filename-case',
+      level: 'error',
+      evidence: [{ path: 'eslint.local.ts', line: 8 }],
+    })
+  })
+
+  it('overrides that may hide in an unreadable part are unknown', async () => {
+    const dir = await withConfig(`import { extra } from './extra.mjs'
+export default [...extra()]
+`)
+    expect(brief(await eslintOverridesCheck.inspect(ctxAt(dir)))).toEqual([
+      ['eslint:overrides', null, 'warn', 'unknown'],
+    ])
+  })
+})
+
 describe('the templates', () => {
   it('give no error, warning or unknown from either check', async () => {
     const deps = {

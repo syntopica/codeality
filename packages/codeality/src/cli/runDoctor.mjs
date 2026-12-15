@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 
 import { readCatalog } from '../catalog/readCatalog.mjs'
@@ -6,6 +7,7 @@ import { findGitRoot } from '../discovery/findGitRoot.mjs'
 import { readWorkspaceConfig } from '../discovery/readWorkspaceConfig.mjs'
 import { doctorRepository } from '../doctor/doctorRepository.mjs'
 import { exitCodeFor } from '../doctor/exitCodeFor.mjs'
+import { checksFor } from '../doctor/registry.mjs'
 import { renderEstateTable } from '../doctor/renderEstateTable.mjs'
 import { renderHuman } from '../doctor/renderHuman.mjs'
 import { renderJsonLines } from '../doctor/renderJsonLines.mjs'
@@ -54,11 +56,35 @@ export async function runDoctor(argv, io = {}) {
     fetch: io.fetch,
   })
 
+  const ecosystems = ['npm', 'python', 'dart', 'go', 'swift', 'rust', 'repo']
+  if (
+    options.only &&
+    !ecosystems.includes(options.only) &&
+    !ecosystems.some((ecosystem) =>
+      checksFor(ecosystem).some((check) => check.id === options.only),
+    )
+  ) {
+    err.write(
+      `codeality doctor: --only ${options.only} names no check or ecosystem (see codeality explain <id>)\n`,
+    )
+    return 2
+  }
+  // git reports real paths; a root or target reached through a symlink
+  // (macOS /var, a linked ~/p) has to be compared in the same form.
+  const real = async (path) => {
+    try {
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path the person passed
+      return await realpath(path)
+    } catch {
+      return path
+    }
+  }
+
   let repos
   let ignored = []
   let focus = null
   if (options.workspace) {
-    const root = resolve(cwd, options.root ?? resolve(home, 'p'))
+    const root = await real(resolve(cwd, options.root ?? resolve(home, 'p')))
     let config
     try {
       config = await readWorkspaceConfig(root)
@@ -67,8 +93,12 @@ export async function runDoctor(argv, io = {}) {
       return 2
     }
     ;({ repos, ignored } = await discoverRepositories(root, config))
+    if (!repos.length && !ignored.length) {
+      err.write(`codeality doctor: no git repository under ${root}\n`)
+      return 2
+    }
   } else {
-    const target = resolve(cwd, options.path ?? '.')
+    const target = await real(resolve(cwd, options.path ?? '.'))
     const found = await findGitRoot(target)
     if (!found) {
       err.write(`codeality doctor: ${target} is not inside a git repository\n`)

@@ -8,7 +8,11 @@ export function exitCodeFor(findings, { strict, incomplete = false }) {
   if (incomplete) return 3
   const fails = (finding) => {
     if (finding.status === 'waived' || finding.severity === 'info') return false
-    if (finding.status === 'unknown') return strict
+    // An unknown error is a check that could not run (it threw): not a
+    // pass. Unknown warnings (offline freshness, a dynamic config) are
+    // usable without --strict.
+    if (finding.status === 'unknown')
+      return strict || finding.severity === 'error'
     return finding.severity === 'error' || strict
   }
   return findings.some(fails) ? 1 : 0

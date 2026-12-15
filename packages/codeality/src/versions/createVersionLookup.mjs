@@ -13,7 +13,9 @@ import { listCodealityTags } from './listCodealityTags.mjs'
  * A lookup of the newest release of a baseline tool, one network call per
  * `(ecosystem, name)` per run. Each request has `timeoutMs` and one retry;
  * after that, and always when `offline`, the answer is the bundled catalog's
- * version with `status: 'unknown'` - never a pass. Tags for cargo-baseline
+ * version with `status: 'unknown'` - never a pass. A registry that times out
+ * or fails is skipped for the rest of the run, so an outage costs one
+ * timeout per registry, not one per package. Tags for cargo-baseline
  * and codeality-swift come from one `git ls-remote` shared by both.
  */
 export function createVersionLookup({
@@ -24,6 +26,7 @@ export function createVersionLookup({
   timeoutMs = 5000,
 }) {
   const cache = new Map()
+  const down = new Map()
   let tags = null
   const options = { fetch, timeoutMs }
   const fromTags = (prefix) => async () => {
@@ -35,6 +38,7 @@ export function createVersionLookup({
       names = await tags
     } catch (error) {
       tags = null
+      error.transient = true
       throw error
     }
     const versions = names
@@ -66,6 +70,9 @@ export function createVersionLookup({
       reason,
     })
     if (offline) return fallback('offline')
+    // A registry that timed out or failed once in this run is not asked
+    // again: every later lookup would wait out the same timeout.
+    if (down.has(ecosystem)) return fallback(down.get(ecosystem))
     const source = sources[ecosystem]
     if (!source) return fallback(`no registry for ${ecosystem}`)
     const attempt = source(name)
@@ -77,7 +84,9 @@ export function createVersionLookup({
         lastError = error
       }
     }
-    return fallback(String(lastError?.message ?? lastError))
+    const reason = String(lastError?.message ?? lastError)
+    if (lastError?.transient) down.set(ecosystem, reason)
+    return fallback(reason)
   }
   return (ecosystem, name) => {
     const key = `${ecosystem}\u0000${name}`

@@ -50,6 +50,21 @@ export async function loadExceptions(root, today) {
     }
   }
 
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {
+      waived: new Map(),
+      waivers: [],
+      findings: [
+        {
+          id: 'exceptions',
+          level: 'error',
+          message: `${FILE} is not an object of waivers by finding id`,
+          detail: `Write {"<finding id>": {"reason": "..."}}; it holds ${JSON.stringify(parsed)?.slice(0, 40)}.`,
+        },
+      ],
+    }
+  }
+
   const waived = new Map()
   const waivers = []
   const findings = []

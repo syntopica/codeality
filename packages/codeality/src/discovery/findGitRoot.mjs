@@ -1,6 +1,6 @@
-import { execFile } from 'node:child_process'
 import { realpath } from 'node:fs/promises'
-import { promisify } from 'node:util'
+
+import { runGit } from '../git/runGit.mjs'
 
 /**
  * The working tree root and the shared git directory of the repository that
@@ -10,8 +10,7 @@ import { promisify } from 'node:util'
  */
 export async function findGitRoot(path) {
   try {
-    const { stdout } = await promisify(execFile)(
-      'git',
+    const { stdout } = await runGit(
       [
         'rev-parse',
         '--path-format=absolute',

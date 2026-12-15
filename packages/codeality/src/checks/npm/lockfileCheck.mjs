@@ -1,8 +1,7 @@
-import { execFile } from 'node:child_process'
 import { access } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { promisify } from 'node:util'
 
+import { runGit } from '../../git/runGit.mjs'
 import { detectPackageManager } from '../../npm/detectPackageManager.mjs'
 import { readImporters } from '../../npm/readImporters.mjs'
 import { readPnpmLock } from '../../npm/readPnpmLock.mjs'
@@ -75,13 +74,7 @@ export const lockfileCheck = {
       ]
     }
     try {
-      await promisify(execFile)(
-        'git',
-        ['ls-files', '--error-unmatch', lockfile],
-        {
-          cwd: root,
-        },
-      )
+      await runGit(['ls-files', '--error-unmatch', lockfile], { cwd: root })
     } catch {
       return [
         finding('untracked', {
