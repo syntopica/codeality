@@ -1,5 +1,6 @@
 import { join, resolve } from 'node:path'
 
+import { applicableRecords } from '../../migrations/applicableRecords.mjs'
 import { rangeAdmits } from '../../npm/rangeAdmits.mjs'
 import { readImporters } from '../../npm/readImporters.mjs'
 import { readInstalledVersion } from '../../npm/readInstalledVersion.mjs'
@@ -12,7 +13,8 @@ import { compareSemver } from '../../versions/compareSemver.mjs'
  * when the range admits the latest release but the lock resolves older,
  * `installed-differs` when node_modules is not what the lock says,
  * `pin-behind` when an exact or tilde pin excludes a compatible release,
- * `major-available` (info) when the latest is outside the range, and an
+ * `major-available` (info) when the latest is outside the range - blocked
+ * until a migration record released outside the range covers it - and an
  * `unknown` freshness when the registry could not answer. Missing packages
  * and ranges below the catalog floor stay with `npm:packages` and
  * `npm:version-ranges`, so nothing is reported twice.
@@ -97,9 +99,20 @@ export const librariesCheck = {
             })
             continue
           }
+          const crossing = applicableRecords(ctx.catalogs.migrations ?? [], {
+            package: name,
+            from: floor,
+            to: latest.version,
+          }).filter(
+            (record) => rangeAdmits(specifier, record.version) === false,
+          )
           finding(name, manifest, {
             level: 'info',
-            actual: `major-available: ${latest.version} is outside ${specifier}`,
+            actual: `major-available: ${latest.version} is outside ${specifier}; ${
+              crossing.length
+                ? `migration records: ${crossing.map((record) => record.id).join(', ')}`
+                : 'blocked: no migration record covers it'
+            }`,
             expected: latest.version,
             detail:
               'A release outside the declared range may need migration steps; widen the range by hand after reading its changelog.',

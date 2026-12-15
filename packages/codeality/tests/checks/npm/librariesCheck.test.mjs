@@ -149,7 +149,10 @@ describe('npm:libraries', () => {
     )
     expect(findings.map((f) => [f.level, f.actual])).toEqual([
       ['warn', 'installed-differs: node_modules has 0.10.1, the lock 0.10.2'],
-      ['info', 'major-available: 0.11.0 is outside ^0.10.2'],
+      [
+        'info',
+        'major-available: 0.11.0 is outside ^0.10.2; blocked: no migration record covers it',
+      ],
     ])
     expect(findings[1].fix).toBeUndefined()
   })
@@ -181,7 +184,40 @@ describe('npm:libraries', () => {
       [
         '@syntopica/test-quality',
         'info',
-        'major-available: 0.8.1 is outside ^0.7.0',
+        'major-available: 0.8.1 is outside ^0.7.0; blocked: no migration record covers it',
+      ],
+    ])
+  })
+
+  it('a major with migration records names them instead of blocking', async () => {
+    const root = await writeTree({
+      'package.json': {
+        devDependencies: { '@syntopica/test-quality': '^0.7.0' },
+      },
+    })
+    const findings = await librariesCheck.inspect({
+      ...ctxFor(root, registry({ '@syntopica/test-quality': '0.8.1' })),
+      catalogs: {
+        ...catalogs,
+        migrations: [
+          {
+            id: 'tq-0.8.0',
+            package: '@syntopica/test-quality',
+            version: '0.8.0',
+          },
+          {
+            id: 'tq-0.7.1',
+            package: '@syntopica/test-quality',
+            version: '0.7.1',
+          },
+          { id: 'other', package: '@syntopica/db-quality', version: '0.8.0' },
+        ],
+      },
+    })
+    expect(findings.map((f) => [f.level, f.actual])).toEqual([
+      [
+        'info',
+        'major-available: 0.8.1 is outside ^0.7.0; migration records: tq-0.8.0',
       ],
     ])
   })
