@@ -102,3 +102,51 @@ describe('checkGateCoverage', () => {
     expect(finding.fix.name).toBe('check:quality')
   })
 })
+
+describe('checkGateCoverage audit gates match commands, not words', () => {
+  const withoutAudit = () => {
+    const scripts = { ...WIRED }
+    delete scripts['audit:check']
+    scripts['check:security'] = 'pnpm secrets:check'
+    return scripts
+  }
+  const ids = (findings) => findings.map((finding) => finding.id)
+
+  it('test:audit running codeality-test check does not satisfy the dependency audit', () => {
+    const scripts = {
+      ...withoutAudit(),
+      'check:ci': `${WIRED['check:ci']} && pnpm test:audit`,
+      'test:audit': 'codeality-test check',
+    }
+    expect(ids(checkGateCoverage({ scripts }))).toContain('gate:audit')
+  })
+
+  it('pnpm audit --prod satisfies the dependency audit', () => {
+    const scripts = {
+      ...withoutAudit(),
+      'check:security': 'pnpm secrets:check && pnpm audit --prod',
+    }
+    expect(ids(checkGateCoverage({ scripts }))).not.toContain('gate:audit')
+  })
+
+  it('baseline-audit satisfies the dependency audit', () => {
+    const scripts = {
+      ...withoutAudit(),
+      'check:security': 'pnpm secrets:check && baseline-audit --level moderate',
+    }
+    expect(ids(checkGateCoverage({ scripts }))).not.toContain('gate:audit')
+  })
+
+  it('the suite audit is required only where @syntopica/test-quality is declared', () => {
+    expect(ids(checkGateCoverage({ scripts: WIRED, deps: {} }))).toEqual([])
+    const deps = { '@syntopica/test-quality': '^0.8.1' }
+    expect(ids(checkGateCoverage({ scripts: WIRED, deps }))).toEqual([
+      'gate:test-audit',
+    ])
+    const scripts = {
+      ...WIRED,
+      'check:ci': `${WIRED['check:ci']} && codeality-test --project apps/web check`,
+    }
+    expect(ids(checkGateCoverage({ scripts, deps }))).toEqual([])
+  })
+})

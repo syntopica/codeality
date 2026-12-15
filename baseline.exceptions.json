@@ -1,0 +1,6 @@
+{
+  "gate:test-audit": {
+    "reason": "Only the templates declare @syntopica/test-quality, and each runs `test:audit` in its own check:ci once copied out as a consumer. This repository's CI does not run codeality-test over its own suites yet; tracked in the backlog.",
+    "expires": "2027-03-31"
+  }
+}

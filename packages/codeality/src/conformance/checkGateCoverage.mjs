@@ -1,42 +1,10 @@
 import { ciEntrypoints } from './ciEntrypoints.mjs'
 import { expandScripts } from './expandScripts.mjs'
+import { GATES } from './gates.mjs'
 
 // The fallback entrypoints, used only when there is no workflow to read the
 // real ones from.
 const ENTRIES = ['check:ci', 'check:quality', 'check:security']
-
-// Each gate, the script name that conventionally runs it, and the command
-// fragment that proves it ran even when the project spells it inline. Matching
-// on both is what lets a repo write `pnpm exec knip` or `depcruise src`
-// directly instead of going through the named script.
-const GATES = [
-  {
-    id: 'type-check',
-    script: 'type-check',
-    tool: /\btsc\b|\bvue-tsc\b|\btype-check\b/,
-  },
-  // Only ESLint satisfies this. oxlint is a pre-filter with no type
-  // information, so it cannot see most of what the baseline enforces;
-  // accepting it here would let a repository drop the real gate and still
-  // report as wired.
-  { id: 'lint', script: 'lint', tool: /\beslint\b/ },
-  { id: 'format', script: 'format:check', tool: /prettier\s+--check/ },
-  { id: 'test', script: 'test', tool: /\bvitest\b|\bjest\b|\bnode --test\b/ },
-  { id: 'dupes', script: 'dupes', tool: /baseline-dupes|\bjscpd\b/ },
-  { id: 'knip', script: 'knip', tool: /\bknip\b/ },
-  {
-    id: 'deps:graph',
-    script: 'deps:graph',
-    tool: /baseline-deps-graph|\bdepcruise\b|dependency-cruiser/,
-  },
-  {
-    id: 'type-coverage',
-    script: 'type-coverage',
-    tool: /baseline-type-coverage|\btype-coverage\b/,
-  },
-  { id: 'secrets', script: 'secrets:check', tool: /\bgitleaks\b/ },
-  { id: 'audit', script: 'audit:check', tool: /\baudit\b/ },
-]
 
 /**
  * Every gate must be reachable from what CI runs.
@@ -59,7 +27,12 @@ const GATES = [
  * type-coverage - the findings a reviewer cannot see in a diff - dead
  * configuration.
  */
-export function checkGateCoverage({ scripts, workflows = [], runners = {} }) {
+export function checkGateCoverage({
+  scripts,
+  workflows = [],
+  runners = {},
+  deps = {},
+}) {
   const fromCi = ciEntrypoints(workflows, scripts)
   const entries = fromCi.length ? fromCi : ENTRIES
   const source = fromCi.length ? 'CI' : 'any check:* entrypoint'
@@ -80,6 +53,7 @@ export function checkGateCoverage({ scripts, workflows = [], runners = {} }) {
   const findings = []
 
   for (const gate of GATES) {
+    if (gate.when && !gate.when(deps)) continue
     if (names.has(gate.script) || gate.tool.test(text)) continue
     findings.push({
       id: `gate:${gate.id}`,
