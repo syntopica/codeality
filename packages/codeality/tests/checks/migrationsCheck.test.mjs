@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -141,5 +141,34 @@ describe('migration', () => {
       },
     }
     expect(await subjects(broken)).toEqual([['broken', 'warn', 'unknown']])
+  })
+
+  it('a fresh clone without node_modules reads the locked version', async () => {
+    const ctx = await monorepo({ audit: 'codeality-test check' })
+    await rm(join(ctx.project.abs, 'node_modules'), { recursive: true })
+    await writeFile(
+      join(ctx.project.abs, 'pnpm-lock.yaml'),
+      `lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    devDependencies:
+      '@syntopica/test-quality':
+        specifier: ^0.8.1
+        version: 0.8.1(vitest@5.1.2)
+`,
+    )
+    expect((await subjects(ctx)).map(([subject]) => subject)).toEqual([
+      'test-quality-0.8.1-per-project',
+    ])
+  })
+
+  it('a declared package neither installed nor locked is unknown', async () => {
+    const ctx = await monorepo({ audit: 'codeality-test check' })
+    await rm(join(ctx.project.abs, 'node_modules'), { recursive: true })
+    expect(await subjects(ctx)).toEqual([
+      ['@syntopica/test-quality', 'warn', 'unknown'],
+    ])
   })
 })

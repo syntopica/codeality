@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { projectSteps } from '../ci/projectSteps.mjs'
 import { applicableRecords } from '../migrations/applicableRecords.mjs'
 import { evaluatePredicate } from '../migrations/evaluatePredicate.mjs'
-import { readInstalledVersion } from '../npm/readInstalledVersion.mjs'
+import { readPnpmLock } from '../npm/readPnpmLock.mjs'
+import { readResolvedVersion } from '../npm/readResolvedVersion.mjs'
 
 /**
  * Every migration record released between the version stamped in
@@ -13,6 +14,8 @@ import { readInstalledVersion } from '../npm/readInstalledVersion.mjs'
  * error until its verify predicate holds or a waiver for `migration:<id>`
  * is the manual receipt. The stamp says which notes were shown, never that
  * the work was done. A record whose predicate cannot be evaluated is
+ * `unknown`. Without node_modules the locked version stands in for the
+ * installed one; a declared package neither installed nor locked is
  * `unknown`.
  */
 export const migrationsCheck = {
@@ -35,9 +38,11 @@ export const migrationsCheck = {
     }
     const { dependencies = {}, devDependencies = {} } = ctx.npm.manifest ?? {}
     const steps = ctx.ci ? projectSteps(ctx) : []
+    const lock = await readPnpmLock(root)
+    const declared = { ...devDependencies, ...dependencies }
     const facts = {
-      declared: { ...devDependencies, ...dependencies },
-      installedVersion: (name) => readInstalledVersion(root, name),
+      declared,
+      installedVersion: (name) => readResolvedVersion(root, name, lock),
       async fileExists(path) {
         try {
           await access(resolve(root, path))
@@ -60,8 +65,22 @@ export const migrationsCheck = {
     const records = ctx.catalogs.migrations ?? []
     const findings = []
     for (const name of new Set(records.map((record) => record.package))) {
-      const installed = await readInstalledVersion(root, name)
-      if (!installed) continue
+      const installed = await readResolvedVersion(root, name, lock)
+      if (!installed) {
+        if (Object.hasOwn(declared, name)) {
+          findings.push({
+            id: 'migration',
+            subject: name,
+            level: 'warn',
+            status: 'unknown',
+            actual: `${name} is declared but neither installed nor locked`,
+            expected: 'an installed or locked version to compare',
+            evidence: [{ path: 'package.json', line: null }],
+            detail: 'Run the package manager install.',
+          })
+        }
+        continue
+      }
       const from = stamp[name] ?? '0.0.0'
       for (const record of applicableRecords(records, {
         package: name,
