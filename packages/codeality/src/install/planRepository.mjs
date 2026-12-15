@@ -10,7 +10,8 @@ import { resolveCommands } from './resolveCommands.mjs'
  * Runs `doctor` over one repository and plans what would close its open
  * findings: a check's own `plan(ctx, finding, { profile })`, the legacy
  * `fix` of a conformance check, or nothing (manual). A planner that throws
- * makes its finding manual with the error as the text. Read-only. Returns
+ * makes its finding manual with the error as the text; so is a finding no
+ * check produced (a problem in baseline.exceptions.json). Read-only. Returns
  * `{ result, plan }`.
  */
 export async function planRepository(repo, { profile, ...options }) {
@@ -34,6 +35,21 @@ export async function planRepository(repo, { profile, ...options }) {
       }
     },
   })
+  // Findings about the exception files themselves (expired, no reason,
+  // unused) come from no check, so no onOpen saw them: a person edits those.
+  const seen = new Set(collected.map(({ finding }) => finding))
+  for (const finding of result.findings) {
+    if (finding.status === 'open' && !seen.has(finding)) {
+      // The fix text alone ("renew or remove it") does not say what is wrong.
+      const text = [finding.actual, finding.fix?.text]
+        .filter(Boolean)
+        .join('. ')
+      collected.push({
+        finding: { ...finding, fix: { kind: 'manual', text } },
+        operations: null,
+      })
+    }
+  }
   const read = async (path) => {
     try {
       // eslint-disable-next-line security/detect-non-literal-fs-filename -- a planned path inside the repository
