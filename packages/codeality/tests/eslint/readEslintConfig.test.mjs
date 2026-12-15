@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -119,5 +119,27 @@ export default await withNuxt(
 
   it('null without a config file', async () => {
     expect(await readEslintConfig(await dirWith({}))).toBeNull()
+  })
+
+  it('never reads a local module outside the project, by path or symlink', async () => {
+    const base = await mkdtemp(join(tmpdir(), 'cq-eslint-escape-'))
+    const preset = `import { createBaseConfig } from '@syntopica/eslint-config/base'
+export default [...createBaseConfig()]
+`
+    await writeFile(join(base, 'outside.js'), preset)
+    await mkdir(join(base, 'project'))
+    await symlink(join(base, 'outside.js'), join(base, 'project', 'linked.js'))
+    for (const source of [
+      '../outside.js',
+      './linked.js',
+      '../../../../../../dev/zero',
+    ]) {
+      await writeFile(
+        join(base, 'project', 'eslint.config.js'),
+        `import local from '${source}'\nexport default [...local]\n`,
+      )
+      const config = await readEslintConfig(join(base, 'project'))
+      expect(config, source).toMatchObject({ presets: [], dynamic: true })
+    }
   })
 })

@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 
 import { parseSync } from 'oxc-parser'
@@ -7,6 +6,7 @@ import { commentAbove } from './commentAbove.mjs'
 import { configElements } from './configElements.mjs'
 import { lineAt } from './lineAt.mjs'
 import { localModuleCandidates } from './localModuleCandidates.mjs'
+import { readContainedFile } from './readContainedFile.mjs'
 import { rootIdentifier } from './rootIdentifier.mjs'
 import { turnedDownSeverity } from './turnedDownSeverity.mjs'
 
@@ -64,8 +64,7 @@ export async function readConfigModule(root, path, text, depth = 0) {
       join(dirname(path), source),
     )) {
       try {
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- a module the config imports, inside the project
-        const localText = await readFile(join(root, candidate), 'utf8')
+        const localText = await readContainedFile(root, candidate)
         return await readConfigModule(
           root,
           relative('.', candidate),
