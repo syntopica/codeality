@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest'
+
+import { createVersionLookup } from '../../src/versions/createVersionLookup.mjs'
+
+const catalogs = {
+  npm: { '@syntopica/eslint-config': '^0.10.2' },
+  python: { 'syntopica-codeality-py': '0.3.0' },
+  dart: { codeality_lints: '0.1.0' },
+  go: { 'codeality-go': '0.1.0' },
+  rust: { 'cargo-baseline': '0.2.0' },
+  swift: { 'codeality-swift': '0.1.0' },
+}
+const response = (status, body) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  json: async () => body,
+})
+const fakeFetch = (handler) => {
+  const calls = []
+  const fetch = async (url, options) => {
+    calls.push(url)
+    return handler(url, options)
+  }
+  return { fetch, calls }
+}
+
+describe('createVersionLookup', () => {
+  it('reads dist-tags.latest from the npm registry', async () => {
+    const { fetch, calls } = fakeFetch(() =>
+      response(200, { 'dist-tags': { latest: '0.11.0' } }),
+    )
+    const lookup = createVersionLookup({ offline: false, fetch, catalogs })
+    expect(await lookup('npm', '@syntopica/eslint-config')).toEqual({
+      version: '0.11.0',
+      source: 'registry',
+      status: 'ok',
+    })
+    expect(calls).toEqual([
+      'https://registry.npmjs.org/@syntopica%2Feslint-config',
+    ])
+  })
+
+  it('503 twice gives unknown with the catalog version', async () => {
+    const { fetch, calls } = fakeFetch(() => response(503, {}))
+    const lookup = createVersionLookup({ offline: false, fetch, catalogs })
+    expect(await lookup('npm', '@syntopica/eslint-config')).toEqual({
+      version: '0.10.2',
+      source: 'catalog',
+      status: 'unknown',
+      reason: 'registry.npmjs.org answered HTTP 503',
+    })
+    expect(calls).toHaveLength(2)
+  })
+
+  it('offline never calls fetch', async () => {
+    const { fetch, calls } = fakeFetch(() => response(200, {}))
+    const lookup = createVersionLookup({ offline: true, fetch, catalogs })
+    expect(await lookup('python', 'syntopica-codeality-py')).toEqual({
+      version: '0.3.0',
+      source: 'catalog',
+      status: 'unknown',
+      reason: 'offline',
+    })
+    expect(calls).toEqual([])
+  })
+
+  it('a second lookup of the same name fetches once', async () => {
+    const { fetch, calls } = fakeFetch(() =>
+      response(200, { latest: { version: '0.2.0' } }),
+    )
+    const lookup = createVersionLookup({ offline: false, fetch, catalogs })
+    await lookup('dart', 'codeality_lints')
+    expect((await lookup('dart', 'codeality_lints')).version).toBe('0.2.0')
+    expect(calls).toEqual(['https://pub.dev/api/packages/codeality_lints'])
+  })
+
+  it('PyPI skips prereleases and fully yanked releases', async () => {
+    const { fetch } = fakeFetch(() =>
+      response(200, {
+        releases: {
+          '0.3.0': [{ yanked: false }],
+          '0.4.0': [{ yanked: true }],
+          '0.10.0': [{ yanked: false }],
+          '2.0.0rc1': [{ yanked: false }],
+          '0.11.0': [],
+        },
+      }),
+    )
+    const lookup = createVersionLookup({ offline: false, fetch, catalogs })
+    expect((await lookup('python', 'syntopica-codeality-py')).version).toBe(
+      '0.10.0',
+    )
+  })
+
+  it('a registry that never answers gives unknown after the timeout', async () => {
+    const fetch = (_url, { signal }) =>
+      new Promise((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new Error('aborted')))
+      })
+    const lookup = createVersionLookup({
+      offline: false,
+      fetch,
+      catalogs,
+      timeoutMs: 20,
+    })
+    const started = Date.now()
+    const result = await lookup('npm', '@syntopica/eslint-config')
+    expect(result.status).toBe('unknown')
+    expect(result.version).toBe('0.10.2')
+    expect(Date.now() - started).toBeLessThan(1000)
+  })
+
+  it('reads the Go module proxy', async () => {
+    const { fetch, calls } = fakeFetch(() =>
+      response(200, { Version: 'v0.2.0' }),
+    )
+    const lookup = createVersionLookup({ offline: false, fetch, catalogs })
+    expect(
+      (
+        await lookup(
+          'go',
+          'github.com/syntopica/codeality/packages/codeality-go',
+        )
+      ).version,
+    ).toBe('0.2.0')
+    expect(calls).toEqual([
+      'https://proxy.golang.org/github.com/syntopica/codeality/packages/codeality-go/@latest',
+    ])
+  })
+
+  it('reads cargo-baseline and codeality-swift from the repository tags, once', async () => {
+    const execCalls = []
+    const exec = async (command, args) => {
+      execCalls.push([command, ...args].join(' '))
+      return {
+        stdout: [
+          'aaa\trefs/tags/cargo-baseline-v0.2.0',
+          'bbb\trefs/tags/cargo-baseline-v0.10.0',
+          'ccc\trefs/tags/cargo-baseline-v0.11.0-rc.1',
+          'ddd\trefs/tags/codeality-swift-v0.1.0^{}',
+          'eee\trefs/tags/codeality-swift-v0.1.0',
+        ].join('\n'),
+      }
+    }
+    const lookup = createVersionLookup({
+      offline: false,
+      fetch: () => {
+        throw new Error('no fetch for tags')
+      },
+      exec,
+      catalogs,
+    })
+    expect((await lookup('rust', 'cargo-baseline')).version).toBe('0.10.0')
+    expect((await lookup('swift', 'codeality-swift')).version).toBe('0.1.0')
+    expect(execCalls).toEqual([
+      'git ls-remote --tags https://github.com/syntopica/codeality',
+    ])
+  })
+})

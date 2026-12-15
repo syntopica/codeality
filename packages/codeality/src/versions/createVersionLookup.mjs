@@ -1,0 +1,87 @@
+import { execFile } from 'node:child_process'
+import { basename } from 'node:path'
+import { promisify } from 'node:util'
+
+import { compareSemver } from './compareSemver.mjs'
+import { fetchGoLatest } from './fetchGoLatest.mjs'
+import { fetchNpmLatest } from './fetchNpmLatest.mjs'
+import { fetchPubLatest } from './fetchPubLatest.mjs'
+import { fetchPypiLatest } from './fetchPypiLatest.mjs'
+import { listCodealityTags } from './listCodealityTags.mjs'
+
+/**
+ * A lookup of the newest release of a baseline tool, one network call per
+ * `(ecosystem, name)` per run. Each request has `timeoutMs` and one retry;
+ * after that, and always when `offline`, the answer is the bundled catalog's
+ * version with `status: 'unknown'` - never a pass. Tags for cargo-baseline
+ * and codeality-swift come from one `git ls-remote` shared by both.
+ */
+export function createVersionLookup({
+  offline,
+  fetch = globalThis.fetch,
+  exec = promisify(execFile),
+  catalogs,
+  timeoutMs = 5000,
+}) {
+  const cache = new Map()
+  let tags = null
+  const options = { fetch, timeoutMs }
+  const fromTags = (prefix) => async () => {
+    // One ls-remote for every tag-released tool; a failure is not cached,
+    // so the retry asks again.
+    tags ??= listCodealityTags({ exec, timeoutMs })
+    let names
+    try {
+      names = await tags
+    } catch (error) {
+      tags = null
+      throw error
+    }
+    const versions = names
+      .filter((tag) => tag.startsWith(prefix))
+      .map((tag) => tag.slice(prefix.length))
+      .filter((version) => /^\d+\.\d+\.\d+$/.test(version))
+      .sort(compareSemver)
+    if (!versions.length) throw new Error(`no ${prefix}* tag`)
+    return versions.at(-1)
+  }
+  const sources = {
+    npm: (name) => () => fetchNpmLatest(name, options),
+    python: (name) => () => fetchPypiLatest(name, options),
+    dart: (name) => () => fetchPubLatest(name, options),
+    go: (name) => () => fetchGoLatest(name, options),
+    rust: (name) => fromTags(`${name}-v`),
+    swift: (name) => fromTags(`${name}-v`),
+  }
+  const catalogVersion = (ecosystem, name) => {
+    const catalog = catalogs?.[ecosystem] ?? {}
+    const pinned = catalog[name] ?? catalog[basename(name)] ?? null
+    return pinned == null ? null : pinned.replace(/^[\^~>=<\s]+/, '')
+  }
+  const resolve = async (ecosystem, name) => {
+    const fallback = (reason) => ({
+      version: catalogVersion(ecosystem, name),
+      source: 'catalog',
+      status: 'unknown',
+      reason,
+    })
+    if (offline) return fallback('offline')
+    const source = sources[ecosystem]
+    if (!source) return fallback(`no registry for ${ecosystem}`)
+    const attempt = source(name)
+    let lastError
+    for (let tries = 0; tries < 2; tries += 1) {
+      try {
+        return { version: await attempt(), source: 'registry', status: 'ok' }
+      } catch (error) {
+        lastError = error
+      }
+    }
+    return fallback(String(lastError?.message ?? lastError))
+  }
+  return (ecosystem, name) => {
+    const key = `${ecosystem}\u0000${name}`
+    if (!cache.has(key)) cache.set(key, resolve(ecosystem, name))
+    return cache.get(key)
+  }
+}
