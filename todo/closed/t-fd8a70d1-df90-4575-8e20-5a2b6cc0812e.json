@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-fd8a70d1-df90-4575-8e20-5a2b6cc0812e",
+  "title": "Tag codeality_dart-v0.1.0 and codeality_lints-v0.1.0 so pnpm release:check passes",
+  "state": "done",
+  "category": "release",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-15",
+  "notes": [
+    "2026-12-15: pnpm release:check fails only on 'no git tag codeality_dart-v0.1.0' and 'no git tag codeality_lints-v0.1.0'. Both 0.1.0 are on pub.dev (owner's manual first publish, closed task t-98acc8bb), but the tags were never pushed. Pushing such a tag triggers .github/workflows/publish-dart.yml, which would try to republish 0.1.0 and fail on the existing version; check whether the workflow can skip an already-published version, or tag the commit the owner published from and accept one red run. Smallest next step: find that commit (last change to each pubspec before 2026-12-09), then decide."
+  ],
+  "done_when": [
+    "pnpm release:check lists both Dart packages as ok"
+  ],
+  "closed": "2026-12-15",
+  "result": "Tag codeality_dart-v0.1.0 and codeality_lints-v0.1.0 so pnpm release:check passes",
+  "evidence": [
+    "pub.dev archives of codeality_lints 0.1.0 and codeality_dart 0.1.0 (sha256 5e5bf769..., 2e3e353d...) match commits 2dcd019c and 3909d4ea byte for byte, and are unchanged at 711d47cc. A tag on those old commits would run their publish-dart.yml, which has no guard and ends in 'dart pub publish --force' (red on the duplicate). With owner approval, 711d47cc adds scripts/pub-version-published.mjs + pubVersionState.mjs (node --test, wired into check:ci) so publish-dart.yml skips verify and publish when the tagged version is already on pub.dev. Annotated tags codeality_lints-v0.1.0 and codeality_dart-v0.1.0 on 711d47cc pushed; runs 49628852698 and 49628852377 success (resolve ok, verify/publish skipped, log 'codeality_dart 0.1.0 is already on pub.dev'); pub.dev still lists only 0.1.0. pnpm release:check: 14 packages fully released, codeality_dart@0.1.0 and codeality_lints@0.1.0 ok."
+  ]
+}
