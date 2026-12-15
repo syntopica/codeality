@@ -28,21 +28,15 @@
   "files": [
     "LICENSE",
     "README.md",
-    "baseline-versions.json",
-    "python-versions.json",
-    "dart-versions.json",
-    "swift-versions.json",
-    "go-versions.json",
     "bin",
     "CHANGELOG.md"
   ],
   "scripts": {
     "check:self": "node ./bin/create-baseline.mjs --check",
-    "lint": "eslint bin tests --max-warnings 0",
-    "lint:fix": "eslint bin tests --fix",
-    "lint:suppress": "eslint bin tests --suppress-all",
-    "lint:prune": "eslint bin tests --prune-suppressions",
-    "test": "vitest run --coverage",
+    "lint": "eslint bin --max-warnings 0",
+    "lint:fix": "eslint bin --fix",
+    "lint:suppress": "eslint bin --suppress-all",
+    "lint:prune": "eslint bin --prune-suppressions",
     "publish:check": "baseline-licenses && publint --strict && attw --pack . --profile node16"
   },
   "keywords": [
@@ -51,13 +45,14 @@
     "typescript",
     "baseline"
   ],
+  "dependencies": {
+    "@syntopica/codeality": "workspace:*"
+  },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@syntopica/eslint-config": "workspace:*",
-    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "eslint-plugin-regexp": "^3.3.3",
-    "publint": "^0.3.25",
-    "vitest": "^5.1.2"
+    "publint": "^0.3.25"
   }
 }

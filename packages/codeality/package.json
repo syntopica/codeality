@@ -1,0 +1,60 @@
+{
+  "name": "@syntopica/codeality",
+  "version": "0.1.0",
+  "private": false,
+  "packageManager": "pnpm@12.28.0",
+  "license": "MIT",
+  "description": "Check and adopt the @syntopica code-quality baseline across every ecosystem",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/syntopica/codeality.git",
+    "directory": "packages/codeality"
+  },
+  "homepage": "https://github.com/syntopica/codeality/tree/main/packages/codeality#readme",
+  "bugs": {
+    "url": "https://github.com/syntopica/codeality/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    "./legacy/create-baseline": "./src/legacy/createBaselineMain.mjs",
+    "./legacy/baseline-estate": "./src/legacy/baselineEstateMain.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "catalog",
+    "src"
+  ],
+  "scripts": {
+    "lint": "eslint src tests --max-warnings 0",
+    "lint:fix": "eslint src tests --fix",
+    "lint:suppress": "eslint src tests --suppress-all",
+    "lint:prune": "eslint src tests --prune-suppressions",
+    "test": "vitest run --coverage",
+    "publish:check": "baseline-licenses && publint --strict && attw --pack . --profile node16"
+  },
+  "keywords": [
+    "eslint",
+    "prettier",
+    "typescript",
+    "baseline",
+    "doctor"
+  ],
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@syntopica/eslint-config": "workspace:*",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-regexp": "^3.3.3",
+    "publint": "^0.3.25",
+    "vitest": "^5.1.2"
+  }
+}

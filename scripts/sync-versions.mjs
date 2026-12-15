@@ -2,7 +2,9 @@
 // Single source of truth = each workspace package's package.json "version".
 // Regenerates the derived files that otherwise drift silently:
 //   - packages/eslint-plugin-code-policy/src/version.ts  (PLUGIN_VERSION, reported as the plugin's meta.version)
-//   - packages/create-baseline/baseline-versions.json    (the pins create-baseline injects into consumers)
+//   - packages/codeality/catalog/npm.json                (the pins create-baseline injects into consumers)
+//   - packages/codeality/catalog/npm-optional.json       (capabilities doctor suggests but --check never requires)
+//   - packages/codeality/catalog/python.json, rust.json  (the native tools' released versions)
 //
 // Usage:
 //   node scripts/sync-versions.mjs          write the derived files
@@ -50,6 +52,29 @@ const THIRD_PARTY_PINS = {
   '@commitlint/config-conventional': '^21.2.2',
 }
 
+// Capabilities a project adopts when it has the matching surface (a test
+// suite, a UI, a database). Pinned apart from the required set so
+// `create-baseline --check` keeps treating every key of npm.json as mandatory.
+const OPTIONAL_CONSUMER_PACKAGES = [
+  '@syntopica/test-quality',
+  '@syntopica/ui-quality',
+  '@syntopica/db-quality',
+]
+
+// cargo-baseline is not on crates.io; its version lives in Cargo.toml and is
+// released as a git tag consumers install from.
+const RUST_PACKAGE = 'cargo-baseline'
+
+async function readRustVersion() {
+  const text = await readFile(
+    resolve(PACKAGES_DIR, 'cargo-baseline/Cargo.toml'),
+    'utf8',
+  )
+  const match = /^version = "([^"]+)"/m.exec(text)
+  if (!match) throw new Error('sync-versions: cargo-baseline version not found')
+  return match[1]
+}
+
 // The Python package has no package.json; its version lives in pyproject.toml
 // and travels to consumers as the exact release their uv.lock should pin.
 const PYTHON_PACKAGE = 'syntopica-codeality-py'
@@ -66,7 +91,10 @@ async function readPythonVersion() {
 
 async function readWorkspaceVersions() {
   const entries = await readdir(PACKAGES_DIR, { withFileTypes: true })
-  const versions = { [PYTHON_PACKAGE]: await readPythonVersion() }
+  const versions = {
+    [PYTHON_PACKAGE]: await readPythonVersion(),
+    [RUST_PACKAGE]: await readRustVersion(),
+  }
   for (const entry of entries) {
     if (!entry.isDirectory()) continue
     const manifestPath = resolve(PACKAGES_DIR, entry.name, 'package.json')
@@ -104,6 +132,17 @@ function renderBaselineVersions(versions) {
   return `${JSON.stringify(pins, null, 2)}\n`
 }
 
+function renderOptionalVersions(versions) {
+  const pins = {}
+  for (const name of OPTIONAL_CONSUMER_PACKAGES) {
+    const version = versions[name]
+    if (!version)
+      throw new Error(`sync-versions: ${name} version not found in packages/*`)
+    pins[name] = `^${version}`
+  }
+  return `${JSON.stringify(pins, null, 2)}\n`
+}
+
 function buildTargets(versions) {
   return [
     {
@@ -111,14 +150,22 @@ function buildTargets(versions) {
       content: renderPluginVersion(versions),
     },
     {
-      path: resolve(PACKAGES_DIR, 'create-baseline/baseline-versions.json'),
+      path: resolve(PACKAGES_DIR, 'codeality/catalog/npm.json'),
       content: renderBaselineVersions(versions),
     },
-    // Kept apart from the npm pins: `create-baseline --check` treats every
-    // key of baseline-versions.json as a package the repository must install.
     {
-      path: resolve(PACKAGES_DIR, 'create-baseline/python-versions.json'),
+      path: resolve(PACKAGES_DIR, 'codeality/catalog/npm-optional.json'),
+      content: renderOptionalVersions(versions),
+    },
+    // Kept apart from the npm pins: `create-baseline --check` treats every
+    // key of npm.json as a package the repository must install.
+    {
+      path: resolve(PACKAGES_DIR, 'codeality/catalog/python.json'),
       content: `${JSON.stringify({ [PYTHON_PACKAGE]: versions[PYTHON_PACKAGE] }, null, 2)}\n`,
+    },
+    {
+      path: resolve(PACKAGES_DIR, 'codeality/catalog/rust.json'),
+      content: `${JSON.stringify({ [RUST_PACKAGE]: versions[RUST_PACKAGE] }, null, 2)}\n`,
     },
   ]
 }

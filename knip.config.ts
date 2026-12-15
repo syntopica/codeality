@@ -36,7 +36,11 @@ const config: KnipConfig = {
     },
     'packages/create-baseline': {
       entry: ['bin/*.mjs!'],
-      project: ['bin/**/*.mjs!', 'tests/**/*.mjs'],
+      project: ['bin/**/*.mjs!'],
+    },
+    'packages/codeality': {
+      entry: ['bin/*.mjs!', 'src/legacy/*Main.mjs!'],
+      project: ['bin/**/*.mjs!', 'src/**/*.mjs!', 'tests/**/*.mjs'],
     },
     'packages/eslint-config': {
       entry: ['src/*.ts!'],
