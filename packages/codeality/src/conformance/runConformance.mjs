@@ -1,26 +1,6 @@
-import { checkActionPins } from './checkActionPins.mjs'
-import { checkCiWorkflow } from './checkCiWorkflow.mjs'
-import { checkCoverageThresholds } from './checkCoverageThresholds.mjs'
-import { checkGateCoverage } from './checkGateCoverage.mjs'
-import { checkHooksInstalled } from './checkHooksInstalled.mjs'
-import { checkLintFlag } from './checkLintFlag.mjs'
-import { checkTsconfigPresets } from './checkTsconfigPresets.mjs'
-import { checkTsconfigProjects } from './checkTsconfigProjects.mjs'
-import { checkVersionRanges } from './checkVersionRanges.mjs'
+import { CONFORMANCE_CHECKS } from './conformanceChecks.mjs'
 import { loadContext } from './loadContext.mjs'
 import { loadExceptions } from './loadExceptions.mjs'
-
-const CHECKS = [
-  checkLintFlag,
-  checkGateCoverage,
-  checkTsconfigProjects,
-  checkTsconfigPresets,
-  checkCiWorkflow,
-  checkActionPins,
-  checkCoverageThresholds,
-  checkHooksInstalled,
-  checkVersionRanges,
-]
 
 /**
  * Whether a repository's baseline gates are wired, not merely installed.
@@ -33,13 +13,14 @@ const CHECKS = [
  * construction, and every finding in the estate sweep traced back to it.
  *
  * Returns `{ findings, waived, context }`. Findings are ordered as declared
- * above: the wiring failures that make other gates unreachable come first.
+ * in conformanceChecks.mjs: the wiring failures that make other gates
+ * unreachable come first.
  */
 export async function runConformance(root, versions, today) {
   const context = await loadContext(root, versions)
   const exceptions = await loadExceptions(root, today)
 
-  const raw = CHECKS.flatMap((check) => check(context))
+  const raw = CONFORMANCE_CHECKS.flatMap((check) => check(context))
   const findings = []
   const waived = []
 

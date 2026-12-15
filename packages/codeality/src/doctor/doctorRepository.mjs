@@ -1,0 +1,68 @@
+import { relative, resolve, sep } from 'node:path'
+
+import { detectProjects } from '../discovery/detectProjects.mjs'
+import { buildProjectContext } from './buildProjectContext.mjs'
+import { legacyChecks } from './legacyChecks.mjs'
+import { loadWaivers } from './loadWaivers.mjs'
+import { runChecks } from './runChecks.mjs'
+import { toFinding } from './toFinding.mjs'
+import { unusedWaivers } from './unusedWaivers.mjs'
+
+/**
+ * Every check for one repository: its projects (narrowed to `focus`, a path
+ * inside it, when given) and the repository-level findings. Returns
+ * `{ name, projects: [{ path, ecosystem, adopted, findings }], findings }`,
+ * where the top-level `findings` are the repository's own.
+ */
+export async function doctorRepository(repo, { catalogs, today, only, focus }) {
+  const all = await detectProjects(repo.root)
+  const focusRel = focus ? relative(repo.root, resolve(focus)) : ''
+  const inFocus = (path) => {
+    if (!focusRel) return true
+    const project = path === '.' ? '' : path
+    return (
+      project === '' ||
+      focusRel === project ||
+      focusRel.startsWith(project + sep) ||
+      project.startsWith(focusRel + sep)
+    )
+  }
+  const projects = all.filter((project) => inFocus(project.path))
+  const selected = (check) =>
+    !only || check.id === only || check.ecosystem === only
+  const { waivers, findings: exceptionFindings } = await loadWaivers(
+    repo.root,
+    projects.map((project) => project.path),
+    today,
+  )
+  const results = []
+  for (const project of projects) {
+    const ctx = await buildProjectContext({ repo, project, catalogs, today })
+    const findings = await runChecks(
+      legacyChecks(project.ecosystem).filter(selected),
+      ctx,
+      {
+        scope: {
+          repo: repo.name,
+          project: project.path,
+          ecosystem: project.ecosystem,
+        },
+        waivers,
+      },
+    )
+    results.push({ ...project, findings })
+  }
+  const repoScope = { repo: repo.name, project: '.', ecosystem: 'repo' }
+  const projectFindings = results.flatMap((result) => result.findings)
+  const findings = [
+    ...exceptionFindings.map(({ path, finding }) =>
+      toFinding(finding, { ...repoScope, project: path }),
+    ),
+    ...(only
+      ? []
+      : unusedWaivers(waivers, projectFindings).map((finding) =>
+          toFinding(finding, repoScope),
+        )),
+  ]
+  return { name: repo.name, projects: results, findings }
+}

@@ -1,0 +1,16 @@
+{
+  "tadu": 2,
+  "id": "t-6188166a-2560-471c-aec8-b74863735349",
+  "title": "Resolve the in-repo template findings codeality doctor and baseline-estate report (gate jobs, source pins, stale python lock)",
+  "state": "pending",
+  "category": "conformance",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-15",
+  "notes": [
+    "Observation: codeality doctor in this repository (and baseline-estate ~/p before the engine move) reports templates/dart-package and flutter-app (dart-gate-job-missing, dart-pin-not-released), templates/go-module and swift-package (gate-job-missing) and templates/python-package (py-lock: uv.lock pins syntopica-codeality-py 0.2.6, catalog 0.3.0).",
+    "Evidence: node packages/codeality/bin/codeality.mjs doctor on 2026-12-15 exits 1 with these 8 errors; the same rows are FAIL in baseline-estate.",
+    "Next step: per template decide by-design (waive in a root baseline.exceptions.json scoped to the template project, with the reason) or defect (relock python-package; add the gate job the template ships)."
+  ]
+}

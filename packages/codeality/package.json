@@ -21,6 +21,9 @@
   "engines": {
     "node": ">=20"
   },
+  "bin": {
+    "codeality": "bin/codeality.mjs"
+  },
   "exports": {
     "./legacy/create-baseline": "./src/legacy/createBaselineMain.mjs",
     "./legacy/baseline-estate": "./src/legacy/baselineEstateMain.mjs",
@@ -30,14 +33,15 @@
     "LICENSE",
     "README.md",
     "CHANGELOG.md",
+    "bin",
     "catalog",
     "src"
   ],
   "scripts": {
-    "lint": "eslint src tests --max-warnings 0",
-    "lint:fix": "eslint src tests --fix",
-    "lint:suppress": "eslint src tests --suppress-all",
-    "lint:prune": "eslint src tests --prune-suppressions",
+    "lint": "eslint bin src tests --max-warnings 0",
+    "lint:fix": "eslint bin src tests --fix",
+    "lint:suppress": "eslint bin src tests --suppress-all",
+    "lint:prune": "eslint bin src tests --prune-suppressions",
     "test": "vitest run --coverage",
     "publish:check": "baseline-licenses && publint --strict && attw --pack . --profile node16"
   },
