@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-919384ab-a0e9-4d80-a6c9-6f341252b574",
+  "title": "Decide whether install --write ignores the repository's .pnpmfile.cjs",
+  "state": "pending",
+  "category": "conformance",
+  "type": "security",
+  "priority": "normal",
+  "kind": "decision",
+  "created": "2026-12-15",
+  "notes": [
+    "2026-12-15: the commit security review flagged that install --write runs the project's package manager with lifecycle scripts off but still loads repository-controlled configuration: .pnpmfile.cjs (arbitrary code in pnpm hooks), yarnPath, bunfig preloads. Fixed already: yarn hooks run through 'yarn exec' and YARN_ENABLE_SCRIPTS=false is set (f7aa18d6). Not changed: pnpm keeps loading .pnpmfile.cjs, because a pnpmfile that rewrites dependencies would otherwise produce a different lockfile than the project's own installs. The README states that --write is for repositories the person trusts.",
+    "Options: (a) keep as is; (b) pass --ignore-pnpmfile and report a repository that has a pnpmfile as manual; (c) require a flag before --workspace --write. Matters most for the field test over ~/p (spec step 5)."
+  ],
+  "done_when": [
+    "The choice is recorded and, if it changes behaviour, covered by a managerCommand test"
+  ]
+}
