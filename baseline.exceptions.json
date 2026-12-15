@@ -6,5 +6,43 @@
       "reason": "The root eslint.config.ts is the fallback for repo tooling scripts only (scripts/*.mjs and the .mjs files packages ship); every package and template has its own config with code-quality, and ESLint resolves the nearest one first.",
       "expires": "2027-12-31"
     }
+  ],
+  "dart-gate-job-missing": [
+    {
+      "project": "templates/dart-package",
+      "reason": "This template is nested in the codeality repository, whose root .github/workflows/ci.yml runs its gate in the Dart job; a copy scaffolded outside gets its own codeality.yml from `codeality-dart init --ci --apply`. Drop when doctor traces root workflow steps into nested projects (spec step 4).",
+      "expires": "2027-03-31"
+    },
+    {
+      "project": "templates/flutter-app",
+      "reason": "This template is nested in the codeality repository, whose root .github/workflows/ci.yml runs its gate in the Dart job; a copy scaffolded outside gets its own codeality.yml from `codeality-dart init --ci --apply`. Drop when doctor traces root workflow steps into nested projects (spec step 4).",
+      "expires": "2027-03-31"
+    }
+  ],
+  "dart-pin-not-released": [
+    {
+      "project": "templates/dart-package",
+      "reason": "In this repository the template resolves codeality_lints from packages/codeality-dart-lints by path, the Dart form of workspace:*, so CI tests it against the unreleased lints; a copy outside pins ^0.1.0. Drop when doctor tells an in-repository path from a floating source (spec step 4).",
+      "expires": "2027-03-31"
+    },
+    {
+      "project": "templates/flutter-app",
+      "reason": "In this repository the template resolves codeality_lints from packages/codeality-dart-lints by path, the Dart form of workspace:*, so CI tests it against the unreleased lints; a copy outside pins ^0.1.0. Drop when doctor tells an in-repository path from a floating source (spec step 4).",
+      "expires": "2027-03-31"
+    }
+  ],
+  "go-gate-job-missing": [
+    {
+      "project": "templates/go-module",
+      "reason": "This template is nested in the codeality repository, whose root .github/workflows/ci.yml runs its gate in the Go job; a copy scaffolded outside gets its own codeality.yml from `codeality-go init --ci --apply`. Drop when doctor traces root workflow steps into nested projects (spec step 4).",
+      "expires": "2027-03-31"
+    }
+  ],
+  "swift-gate-job-missing": [
+    {
+      "project": "templates/swift-package",
+      "reason": "This template is nested in the codeality repository, whose root .github/workflows/ci.yml runs its gate in the Swift job; a copy scaffolded outside gets its own codeality.yml from `codeality-swift init --ci --apply`. Drop when doctor traces root workflow steps into nested projects (spec step 4).",
+      "expires": "2027-03-31"
+    }
   ]
 }
