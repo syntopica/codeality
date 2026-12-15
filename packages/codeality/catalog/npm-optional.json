@@ -1,5 +1,5 @@
 {
-  "@syntopica/test-quality": "^0.8.1",
-  "@syntopica/ui-quality": "^0.11.0",
+  "@syntopica/test-quality": "^0.8.2",
+  "@syntopica/ui-quality": "^0.11.1",
   "@syntopica/db-quality": "^0.9.0"
 }

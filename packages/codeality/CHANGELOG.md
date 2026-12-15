@@ -1,5 +1,10 @@
 # @syntopica/codeality
 
+## 0.1.2
+
+- The optional-package catalog expects `@syntopica/test-quality` ^0.8.2 and
+  `@syntopica/ui-quality` ^0.11.1.
+
 ## 0.1.1
 
 - `doctor` reads ESLint config arrays chained through `.concat()` and `.flat()`,
