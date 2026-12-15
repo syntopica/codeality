@@ -14,7 +14,8 @@
   "notes": [
     "Owner action on npmjs.com: package @syntopica/codeality -> Settings -> Trusted publishing: organization syntopica, repository codeality, workflow publish.yml, no environment. The package does not exist on npm yet, so check whether npmjs.com allows a trusted publisher before the first publish; if not, the first publish needs another route the owner chooses.",
     "Then, with owner approval: gh workflow run publish.yml -f package=codeality; gh run watch; gh workflow run publish.yml -f package=create-baseline (0.13.0 depends on codeality via workspace:*, so codeality must be on npm first); pnpm release:check; tag codeality@0.1.0 and create-baseline@0.13.0.",
-    "State on 2026-12-15: main 0dbbc865, pnpm check:ci exit 0; release:check lists only these two as unpublished."
+    "State on 2026-12-15: main 0dbbc865, pnpm check:ci exit 0; release:check lists only these two as unpublished.",
+    "2026-12-15: first publish attempt failed on auth. Run 49612405257 (publish.yml, package=codeality, head 2c8f2e95, pnpm check:ci exit 0 beforehand): OIDC id-token fetched (200, audience npm:registry.npmjs.org), then 'ERR_PNPM_FAILED_TO_PUBLISH Failed to publish package @syntopica/codeality@0.1.0 (status 404 Not Found): {\"error\":\"Not found\"}'. The package still does not exist on npm (registry 404). Either the trusted publisher did not save, or npm does not apply one to a package that does not exist yet; the first publish needs the owner's chosen route."
   ],
   "done_when": [
     "Both versions on npm, tagged, and pnpm release:check all ok"
