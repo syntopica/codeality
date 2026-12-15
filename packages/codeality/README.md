@@ -2,6 +2,7 @@
 
 One CLI that checks the `@syntopica` code-quality baseline in a repository or a
 whole workspace and says, per check, what is missing and how to fix it.
+`install` then closes what a tool can close.
 
 `doctor` reads files and asks registries for versions. It writes nothing and
 executes no project code: ESLint configs are parsed, not loaded; hooks and
@@ -17,6 +18,7 @@ pnpm dlx @syntopica/codeality doctor                 # the repository you are in
 pnpm dlx @syntopica/codeality doctor apps/web        # one project of it
 pnpm dlx @syntopica/codeality doctor --workspace ~/p # every repository below a root
 pnpm dlx @syntopica/codeality explain gate:knip      # what a check verifies
+pnpm dlx @syntopica/codeality install                # plan the fixes (dry run)
 ```
 
 | Flag                             | Effect                                                                                              |
@@ -29,6 +31,51 @@ pnpm dlx @syntopica/codeality explain gate:knip      # what a check verifies
 
 Exit codes: `0` nothing fails, `1` an open error (or, with `--strict`, a warning
 or an unknown), `2` invalid invocation, `3` a repository could not be inspected.
+
+## Install
+
+`install` plans what closes `doctor`'s open findings and, with `--write`, does
+it. Without `--write` it only prints the plan and changes nothing.
+
+```bash
+pnpm dlx @syntopica/codeality install                # print the plan
+pnpm dlx @syntopica/codeality install --write        # apply it, then re-check
+pnpm dlx @syntopica/codeality install --profile ts-package
+```
+
+A plan has five kinds of line: `create` (a file that does not exist), `edit` (a
+key that does not exist), `run` (a package manager command), `conflict` and
+`manual`.
+
+- **Ownership.** install creates absent files, adds absent keys and raises the
+  range of a baseline package. It never replaces a value the project wrote: that
+  is a `conflict`, printed with the proposed value, and left alone.
+- **Packages, locks and hooks** change only through the project's own package
+  manager (`packageManager`, then the lockfile): `add`, `update`, `install` with
+  `--ignore-scripts`, and `lefthook install`. Two lockfiles and no
+  `packageManager` is `manual`.
+- **A project that never adopted the baseline** gets the catalog packages, the
+  ESLint, Prettier, TypeScript and commitlint configs of its framework's
+  template, the scripts it lacks, the gate wiring files and, at the repository
+  root with no workflow yet, the CI workflow. A framework without a template of
+  its own asks for `--profile <template>`.
+- **`--write`** refuses a dirty tree unless `--allow-dirty` is given, records
+  every file it will touch in a journal under the git directory, writes
+  atomically, and restores the journal if a command fails. It then plans again
+  and prints what is left under `after install:`.
+
+`--workspace`, `--json`, `--offline` and `--only` work as in `doctor`. Exit
+codes: `0` nothing to do and nothing failing, `1` something is planned, in
+conflict or left to a person, `2` invalid invocation, `3` the write was refused
+or failed.
+
+Findings of python, dart, go, swift and rust projects are reported as `manual`
+for now.
+
+**`install --write` runs the repository's package manager.** Lifecycle scripts
+are off, but the manager still loads the repository's own configuration
+(`.pnpmfile.cjs`, `yarnPath`, `bunfig.toml`). Use `--write` on repositories you
+trust, and read the dry run first.
 
 ## What it checks
 

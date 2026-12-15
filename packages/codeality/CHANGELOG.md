@@ -1,5 +1,21 @@
 # @syntopica/codeality
 
+## 0.2.0
+
+- New command `codeality install`: plans what closes `doctor`'s open npm and
+  repository findings and, with `--write`, applies it. A dry run by default.
+- It creates absent files, adds absent keys and raises baseline package ranges;
+  a value the project wrote is a `conflict` with the proposed value, never an
+  overwrite.
+- Packages, locks and hooks change only through the project's own package
+  manager, with lifecycle scripts off.
+- A project that never adopted the baseline is adopted from the template of its
+  framework (`--profile <template>` when there is no single answer).
+- `--write` refuses a dirty tree (`--allow-dirty` overrides), journals every
+  file it touches and restores it when a command fails.
+- `explain` says which checks `install` plans a fix for.
+- The `npm:adoption` fix text names `codeality install --write`.
+
 ## 0.1.2
 
 - The optional-package catalog expects `@syntopica/test-quality` ^0.8.2 and

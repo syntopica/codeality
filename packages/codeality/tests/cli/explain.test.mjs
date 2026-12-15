@@ -15,6 +15,13 @@ describe('explain', () => {
     }
   })
 
+  it('says which checks install can close', () => {
+    expect(explainCheck('npm:lockfile')).toContain(
+      '  install: `codeality install` plans the fix for this check',
+    )
+    expect(explainCheck('eslint:presets')).not.toContain('install:')
+  })
+
   it('explains a check by its id, a legacy finding id or a gate id', () => {
     expect(explainCheck('ci:gates')).toMatch(/^ci:gates \(npm, project\)\n/)
     expect(explainCheck('ci:gates')).toMatch(/requires: ci:trigger/)

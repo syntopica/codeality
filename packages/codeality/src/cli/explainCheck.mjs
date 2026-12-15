@@ -2,7 +2,8 @@ import { checksFor } from '../doctor/registry.mjs'
 
 /**
  * What a check verifies, for `codeality explain <id>`: its id, the
- * ecosystems and scope it runs in, its description and what it requires.
+ * ecosystems and scope it runs in, its description, what it requires and
+ * whether `codeality install` plans its fix.
  * Accepts a check id (`ci:gates`), a legacy finding id that an npm check
  * reports (`lint-flag` -> `npm:lint-flag`) or a gate id (`gate:knip` ->
  * `ci:gates`). Null for an id no check has.
@@ -24,6 +25,9 @@ export function explainCheck(id) {
     `  ${first.description}`,
     ...(first.requires?.length
       ? [`  requires: ${first.requires.join(', ')}`]
+      : []),
+    ...(matches.some((check) => check.plan)
+      ? ['  install: `codeality install` plans the fix for this check']
       : []),
     '',
   ].join('\n')
