@@ -157,7 +157,11 @@ and give the few that need a window a `// @vitest-environment jsdom` docblock.
 type-only import, a dynamic `import()` and a `vi.mock` factory load nothing
 until used. Give the node project a setup file of its own without them; a node
 file that opts into jsdom with a docblock and uses the matchers belongs in the
-DOM project.
+DOM project. A suite with one node project whose DOM files all opt in by
+docblock (the nuxt-app template) can keep one setup file instead: setup runs
+inside each file's environment, so
+`if (typeof document !== 'undefined') await import('@testing-library/jest-dom/vitest')`
+loads the matchers only where a DOM exists.
 
 Hosted CI is not flagged for running ESLint cold: a cache can hold typed-rule
 results that a change elsewhere made stale, so a cold run there is the backstop
