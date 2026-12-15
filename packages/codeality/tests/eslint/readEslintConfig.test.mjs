@@ -1,0 +1,110 @@
+import { mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { readEslintConfig } from '../../src/eslint/readEslintConfig.mjs'
+
+const dirWith = async (files) => {
+  const dir = await mkdtemp(join(tmpdir(), 'cq-eslint-'))
+  for (const [name, text] of Object.entries(files)) {
+    await writeFile(join(dir, name), text)
+  }
+  return dir
+}
+
+const BASELINE = `import { createBaseConfig } from '@syntopica/eslint-config/base'
+import { createCodeQualityConfig } from '@syntopica/eslint-config/code-quality'
+
+export default [
+  ...createBaseConfig({ tsconfigRootDir: import.meta.dirname }),
+  ...createCodeQualityConfig(),
+  {
+    files: ['src/routes/**'],
+    rules: {
+      // generated route names
+      'unicorn/filename-case': 'off',
+      'no-console': ['warn', { allow: ['error'] }],
+      eqeqeq: 0,
+      'max-lines': ['error', 300],
+    },
+  },
+]
+`
+
+describe('readEslintConfig', () => {
+  it('reads preset calls and turned-down rules with their reason', async () => {
+    const config = await readEslintConfig(
+      await dirWith({ 'eslint.config.ts': BASELINE }),
+    )
+    expect(config.path).toBe('eslint.config.ts')
+    expect(config.dynamic).toBe(false)
+    expect(config.presets).toEqual([
+      { subpath: 'base', factory: 'createBaseConfig', line: 5 },
+      { subpath: 'code-quality', factory: 'createCodeQualityConfig', line: 6 },
+    ])
+    expect(config.overrides).toEqual([
+      {
+        rule: 'unicorn/filename-case',
+        severity: 'off',
+        line: 11,
+        reason: 'generated route names',
+      },
+      { rule: 'no-console', severity: 'warn', line: 12, reason: null },
+      { rule: 'eqeqeq', severity: 'off', line: 13, reason: null },
+    ])
+  })
+
+  it('a comment above the config object is the reason for its rules', async () => {
+    const config = await readEslintConfig(
+      await dirWith({
+        'eslint.config.mjs': `export default [
+  // Declaration files mirror upstream generics.
+  {
+    files: ['**/*.d.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
+  },
+]
+`,
+      }),
+    )
+    expect(config.overrides[0].reason).toBe(
+      'Declaration files mirror upstream generics.',
+    )
+  })
+
+  it('a spread of a local import is dynamic', async () => {
+    const config = await readEslintConfig(
+      await dirWith({
+        'eslint.config.js': `import base from './eslint.base.js'
+import extra from './eslint.extra.js'
+export default [...base, ...extra]
+`,
+      }),
+    )
+    expect(config).toMatchObject({ presets: [], dynamic: true })
+  })
+
+  it('reads the arguments of a wrapping call such as withNuxt or defineConfig', async () => {
+    const config = await readEslintConfig(
+      await dirWith({
+        'eslint.config.ts': `import { createBaseConfig } from '@syntopica/eslint-config/base'
+import withNuxt from './.nuxt/eslint.config.mjs'
+export default await withNuxt(
+  ...createBaseConfig(),
+  { rules: { 'code-policy/one-primary-unit': 'off' } },
+)
+`,
+      }),
+    )
+    expect(config.presets.map((preset) => preset.subpath)).toEqual(['base'])
+    expect(config.overrides.map((override) => override.rule)).toEqual([
+      'code-policy/one-primary-unit',
+    ])
+  })
+
+  it('null without a config file', async () => {
+    expect(await readEslintConfig(await dirWith({}))).toBeNull()
+  })
+})

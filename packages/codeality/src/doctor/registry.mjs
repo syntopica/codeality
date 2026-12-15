@@ -1,6 +1,8 @@
 import { ciGatesCheck } from '../checks/ci/ciGatesCheck.mjs'
 import { ciTriggerCheck } from '../checks/ci/ciTriggerCheck.mjs'
 import { hooksCheck } from '../checks/hooks/hooksCheck.mjs'
+import { eslintOverridesCheck } from '../checks/npm/eslintOverridesCheck.mjs'
+import { eslintPresetsCheck } from '../checks/npm/eslintPresetsCheck.mjs'
 import { librariesCheck } from '../checks/npm/librariesCheck.mjs'
 import { lockfileCheck } from '../checks/npm/lockfileCheck.mjs'
 import { legacyChecks } from './legacyChecks.mjs'
@@ -14,7 +16,14 @@ import { legacyChecks } from './legacyChecks.mjs'
 export function checksFor(ecosystem) {
   if (ecosystem === 'repo') return [hooksCheck]
   const added = {
-    npm: [librariesCheck, lockfileCheck, ciTriggerCheck, ciGatesCheck],
+    npm: [
+      librariesCheck,
+      lockfileCheck,
+      ciTriggerCheck,
+      ciGatesCheck,
+      eslintPresetsCheck,
+      eslintOverridesCheck,
+    ],
   }
   // ci:gates supersedes the legacy gate coverage, which read workflow text
   // without triggers and could not see inline gates; create-baseline --check

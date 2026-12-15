@@ -2,5 +2,13 @@
   "gate:test-audit": {
     "reason": "Only the templates declare @syntopica/test-quality, and each runs `test:audit` in its own check:ci once copied out as a consumer. This repository's CI does not run codeality-test over its own suites yet; tracked in the backlog.",
     "expires": "2027-03-31"
-  }
+  },
+  "eslint:presets": [
+    {
+      "project": ".",
+      "subject": "code-quality",
+      "reason": "The root eslint.config.ts is the fallback for repo tooling scripts only (scripts/*.mjs and the .mjs files packages ship); every package and template has its own config with code-quality, and ESLint resolves the nearest one first.",
+      "expires": "2027-12-31"
+    }
+  ]
 }
