@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest'
+
+import { applyEdit } from '../../src/install/applyEdit.mjs'
+import { contentHash } from '../../src/install/contentHash.mjs'
+
+const manifest =
+  '{\n  "scripts": {\n    "lint": "eslint ."\n  },\n  "devDependencies": {\n    "@syntopica/test-quality": "^0.7.0"\n  }\n}\n'
+
+describe('contentHash', () => {
+  it('is the sha256 of the text, and null for an absent file', () => {
+    expect(contentHash('a')).toMatch(/^[\da-f]{64}$/)
+    expect(contentHash('a')).not.toBe(contentHash('b'))
+    expect(contentHash(null)).toBeNull()
+  })
+})
+
+describe('applyEdit', () => {
+  it('creates an absent file and refuses an existing one', () => {
+    const edit = { type: 'create', content: 'x\n' }
+    expect(applyEdit(null, edit)).toEqual({ text: 'x\n' })
+    expect(applyEdit('', edit)).toEqual({ conflict: 'already exists' })
+  })
+
+  it('sets an absent JSON key', () => {
+    const result = applyEdit(manifest, {
+      type: 'json-set',
+      pointer: ['scripts', 'knip'],
+      value: 'knip',
+      owned: false,
+    })
+    expect(JSON.parse(result.text).scripts).toEqual({
+      lint: 'eslint .',
+      knip: 'knip',
+    })
+  })
+
+  it('leaves the text alone when the key already has the value', () => {
+    expect(
+      applyEdit(manifest, {
+        type: 'json-set',
+        pointer: ['scripts', 'lint'],
+        value: 'eslint .',
+        owned: false,
+      }),
+    ).toEqual({ text: manifest })
+  })
+
+  it('reports a different value it does not own as a conflict', () => {
+    expect(
+      applyEdit(manifest, {
+        type: 'json-set',
+        pointer: ['scripts', 'lint'],
+        value: 'eslint . --max-warnings 0',
+        owned: false,
+      }),
+    ).toEqual({
+      conflict: 'scripts.lint is "eslint ."',
+      proposed: '"eslint . --max-warnings 0"',
+    })
+  })
+
+  it('replaces a value it owns', () => {
+    const result = applyEdit(manifest, {
+      type: 'json-set',
+      pointer: ['devDependencies', '@syntopica/test-quality'],
+      value: '^0.8.2',
+      owned: true,
+    })
+    expect(result.text).toBe(manifest.replace('^0.7.0', '^0.8.2'))
+  })
+
+  it('reports a missing or unparsable JSON file', () => {
+    const edit = { type: 'json-set', pointer: ['a'], value: 1, owned: false }
+    expect(applyEdit(null, edit)).toEqual({ conflict: 'file is missing' })
+    expect(applyEdit('{', edit)).toEqual({ conflict: 'not valid JSON' })
+  })
+
+  it('inserts after an anchor once', () => {
+    const edit = {
+      type: 'insert-after',
+      pattern: String.raw`coverage:\s*\{\n`,
+      content: '      thresholds: {},\n',
+    }
+    const text = 'test: {\n    coverage: {\n      provider: "v8",\n    },\n}\n'
+    const { text: patched } = applyEdit(text, edit)
+    expect(patched).toBe(
+      'test: {\n    coverage: {\n      thresholds: {},\n      provider: "v8",\n    },\n}\n',
+    )
+    expect(applyEdit(patched, edit)).toEqual({ text: patched })
+    expect(applyEdit('nothing here\n', edit)).toEqual({
+      conflict: 'anchor not found',
+    })
+    expect(applyEdit(null, edit)).toEqual({ conflict: 'file is missing' })
+  })
+})
