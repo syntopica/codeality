@@ -1,0 +1,75 @@
+import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
+import { expandScripts } from '../../conformance/expandScripts.mjs'
+import { GATES } from '../../conformance/gates.mjs'
+
+/**
+ * Every baseline gate is reached by a CI step that runs automatically and
+ * can fail the run - directly (`gitleaks detect` inline) or through the
+ * package scripts it invokes. A gate reached only from a manual workflow is
+ * `manual only`, only from a step that cannot fail is `not enforcing`, and
+ * otherwise `never invoked`. Replaces the legacy gate coverage in `doctor`
+ * and keeps its `gate:<id>` finding ids, so existing waivers still match.
+ */
+export const ciGatesCheck = {
+  id: 'ci:gates',
+  ecosystem: 'npm',
+  scope: 'project',
+  requires: ['ci:trigger'],
+  description:
+    'Each gate (type-check, lint, format, test, dupes, knip, deps:graph, type-coverage, secrets, audit, and test-audit with @syntopica/test-quality) is reached by an automatic, enforcing CI step.',
+  applies: (ctx) => ctx.project.adopted,
+  inspect(ctx) {
+    if (ctx.npmError) throw ctx.npmError
+    if (ctx.ciError) throw ctx.ciError
+    const { scripts, runners, deps } = ctx.npm
+    const here = (dir) =>
+      (dir ?? '.').replace(/^\.\//, '').replace(/\/$/, '') || '.'
+    const steps = ctx.ci.commands
+      .filter((command) => here(command.workingDirectory) === ctx.project.path)
+      .map((command) => {
+        const entries = ciEntrypoints(
+          [{ name: command.workflow, text: command.text }],
+          scripts,
+        )
+        const { names, text } = expandScripts(scripts, entries, runners)
+        return { command, names, text: `${command.text}\n${text}` }
+      })
+    const rank = { ok: 0, 'not enforcing': 1, 'manual only': 2 }
+    const findings = []
+    for (const gate of GATES) {
+      if (gate.when && !gate.when(deps)) continue
+      let best = null
+      for (const step of steps) {
+        if (!step.names.has(gate.script) && !gate.tool.test(step.text)) continue
+        const { automatic, enforcing } = step.command
+        const state =
+          automatic && enforcing
+            ? 'ok'
+            : automatic
+              ? 'not enforcing'
+              : 'manual only'
+        if (!best || rank[state] < rank[best.state]) best = { state, step }
+      }
+      if (best?.state === 'ok') continue
+      findings.push({
+        id: `gate:${gate.id}`,
+        subject: gate.id,
+        level: 'error',
+        actual: best?.state ?? 'never invoked',
+        expected: 'reached by an automatic CI step that can fail the run',
+        evidence: best
+          ? [
+              {
+                path: `.github/workflows/${best.step.command.workflow}`,
+                line: best.step.command.line,
+              },
+            ]
+          : [],
+        detail: scripts[gate.script]
+          ? `Run \`pnpm ${gate.script}\` from the workflow that runs on push and pull_request.`
+          : `Add a \`${gate.script}\` script and run it from the workflow that runs on push and pull_request.`,
+      })
+    }
+    return findings
+  },
+}

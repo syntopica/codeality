@@ -1,6 +1,9 @@
 import { resolve } from 'node:path'
 
+import { parseWorkflow } from '../ci/parseWorkflow.mjs'
+import { traceWorkflows } from '../ci/traceWorkflows.mjs'
 import { loadContext } from '../conformance/loadContext.mjs'
+import { readWorkflows } from '../conformance/readWorkflows.mjs'
 
 /**
  * The snapshot every check of one project reads, built once. The legacy npm
@@ -27,6 +30,17 @@ export async function buildProjectContext({
       ctx.npm = await loadContext(ctx.project.abs, catalogs.npm)
     } catch (error) {
       ctx.npmError = error
+    }
+    // CI belongs to the repository: its workflows live at the git root,
+    // whatever directory the project is in.
+    try {
+      ctx.ci = traceWorkflows(
+        (await readWorkflows(repo.root)).map((workflow) =>
+          parseWorkflow(workflow),
+        ),
+      )
+    } catch (error) {
+      ctx.ciError = error
     }
   }
   return Object.freeze(ctx)
