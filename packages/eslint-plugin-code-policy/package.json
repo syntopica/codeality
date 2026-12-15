@@ -86,6 +86,7 @@
     "lint:prune": "eslint src tests --prune-suppressions",
     "type-check": "node node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.json",
     "test": "vitest run --coverage",
+    "test:audit": "node ../test-quality/bin/codeality-test.mjs check",
     "publish:check": "baseline-licenses && publint --strict && attw --pack . --profile node16 && node scripts/pack-smoke.mjs",
     "mutation": "stryker run"
   },

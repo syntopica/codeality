@@ -64,6 +64,7 @@
     "lint:suppress": "eslint src bin tests --suppress-all",
     "lint:prune": "eslint src bin tests --prune-suppressions",
     "test": "vitest run",
+    "test:audit": "node ../test-quality/bin/codeality-test.mjs check",
     "type-check": "node node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.json",
     "publish:check": "baseline-licenses && publint --strict && attw --pack . --profile node16 --ignore-rules cjs-resolves-to-esm internal-resolution-error"
   },

@@ -48,6 +48,9 @@
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },
+    "test:audit": {
+      "dependsOn": ["^build", "@syntopica/test-quality#build"]
+    },
     "perf:check": {
       "dependsOn": ["build"],
       "cache": false

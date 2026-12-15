@@ -39,6 +39,7 @@
     "lint:fix": "eslint src tests bin --fix",
     "type-check": "node node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.json",
     "test": "vitest run --coverage",
+    "test:audit": "node bin/codeality-test.mjs check",
     "publish:check": "baseline-licenses && publint --strict"
   },
   "dependencies": {

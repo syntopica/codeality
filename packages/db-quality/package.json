@@ -40,6 +40,7 @@
     "lint:prune": "eslint src tests bin --prune-suppressions",
     "type-check": "node node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.json",
     "test": "vitest run --coverage",
+    "test:audit": "node ../test-quality/bin/codeality-test.mjs check",
     "publish:check": "baseline-licenses && publint --strict"
   },
   "peerDependencies": {
