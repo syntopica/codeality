@@ -1,5 +1,6 @@
+import { pythonToolPin } from './pythonToolPin.mjs'
+
 const TOOL = 'syntopica-codeality-py'
-const LOCKED = /^name = "syntopica-codeality-py"\nversion = "([^"]+)"/m
 
 /**
  * The lockfile must pin the current release of the tool.
@@ -23,7 +24,7 @@ export function checkLockPin({ lock, versions }) {
       },
     ]
   }
-  const locked = LOCKED.exec(lock)?.[1]
+  const locked = pythonToolPin({ lock })
   if (locked === expected) return []
   return [
     {

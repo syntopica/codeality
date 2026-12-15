@@ -1,7 +1,5 @@
 import { pinFinding } from '../estate/pinFinding.mjs'
-
-const INSTALL = /cmd\/codeality-go@(\S+)/
-const VERSION = /^v(\d+\.\d+\.\d+)$/
+import { goToolPin } from './goToolPin.mjs'
 
 /**
  * The go job installs codeality-go with `go install ...@v<version>`; it must
@@ -10,12 +8,7 @@ const VERSION = /^v(\d+\.\d+\.\d+)$/
  */
 export function checkGoPin({ codealityWorkflow, versions }) {
   const current = versions['codeality-go']
-  const ref = INSTALL.exec(codealityWorkflow ?? '')?.[1]
-  if (!current || !ref) return []
-  return pinFinding(
-    'go',
-    'codeality-go',
-    VERSION.exec(ref)?.[1] ?? ref,
-    current,
-  )
+  const pinned = goToolPin({ codealityWorkflow })
+  if (!current || !pinned) return []
+  return pinFinding('go', 'codeality-go', pinned, current)
 }

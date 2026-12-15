@@ -6,6 +6,7 @@ import { eslintOverridesCheck } from '../checks/npm/eslintOverridesCheck.mjs'
 import { eslintPresetsCheck } from '../checks/npm/eslintPresetsCheck.mjs'
 import { librariesCheck } from '../checks/npm/librariesCheck.mjs'
 import { lockfileCheck } from '../checks/npm/lockfileCheck.mjs'
+import { toolFreshnessCheck } from '../checks/toolFreshnessCheck.mjs'
 import { legacyChecks } from './legacyChecks.mjs'
 
 /**
@@ -26,6 +27,11 @@ export function checksFor(ecosystem) {
       eslintOverridesCheck,
       migrationsCheck,
     ],
+    python: [toolFreshnessCheck('python')],
+    dart: [toolFreshnessCheck('dart')],
+    go: [toolFreshnessCheck('go')],
+    swift: [toolFreshnessCheck('swift')],
+    rust: [toolFreshnessCheck('rust')],
   }
   // ci:gates supersedes the legacy gate coverage, which read workflow text
   // without triggers and could not see inline gates; create-baseline --check

@@ -1,8 +1,5 @@
 import { pinFinding } from '../estate/pinFinding.mjs'
-
-const CHECKOUT = 'repository: syntopica/codeality'
-const REF = /ref:\s*['"]?([^\s'"#]+)/
-const TAG = /^codeality-swift-v(\d+\.\d+\.\d+)$/
+import { swiftToolPin } from './swiftToolPin.mjs'
 
 /**
  * The swift job builds codeality-swift from a release tag; it must be the
@@ -10,13 +7,7 @@ const TAG = /^codeality-swift-v(\d+\.\d+\.\d+)$/
  */
 export function checkSwiftPin({ codealityWorkflow, versions }) {
   const current = versions['codeality-swift']
-  const at = (codealityWorkflow ?? '').indexOf(CHECKOUT)
-  if (!current || at === -1) return []
-  const ref = REF.exec(codealityWorkflow.slice(at))?.[1] ?? null
-  return pinFinding(
-    'swift',
-    'codeality-swift',
-    TAG.exec(ref ?? '')?.[1] ?? ref,
-    current,
-  )
+  const pinned = swiftToolPin({ codealityWorkflow })
+  if (!current || pinned === undefined) return []
+  return pinFinding('swift', 'codeality-swift', pinned, current)
 }
