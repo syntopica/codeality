@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-82b4c1e0-4517-4899-abf9-97f6486070e6",
+  "title": "Publish a @syntopica/codeality release through publish.yml by 2026-12-17, or recreate its npm trusted publisher",
+  "state": "pending",
+  "category": "release",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "later",
+  "created": "2026-12-15",
+  "due": "2026-12-17",
+  "notes": [
+    "npm docs (docs.npmjs.com/trusted-publishers): 'A newly created trusted publisher configuration must complete its first successful publish within 2 days', otherwise it expires and cannot be used or edited. The codeality config (id e933df62-effa-4944-9f12-9a35bda34ca2) was created 2026-12-15 after 0.1.0 was published by hand. If no codeality release is due by then, let it expire and recreate it right before the next release: npm trust github @syntopica/codeality --file publish.yml --repository syntopica/codeality --allow-publish --auth-type=web (owner approves OTP)."
+  ]
+}

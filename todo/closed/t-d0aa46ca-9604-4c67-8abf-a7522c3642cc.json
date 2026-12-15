@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d0aa46ca-9604-4c67-8abf-a7522c3642cc",
   "title": "Build codeality doctor (plan 1: package move, P0 checks, estate comparison)",
-  "state": "blocked",
+  "state": "done",
   "category": "conformance",
   "type": "feature",
   "priority": "high",
@@ -21,5 +21,10 @@
   "links": [
     "https://github.com/syntopica/codeality/blob/main/docs/superpowers/plans/2026-12-15-codeality-doctor.md",
     "https://github.com/syntopica/codeality/blob/main/docs/superpowers/specs/2026-12-15-codeality-cli-design.md"
+  ],
+  "closed": "2026-12-15",
+  "result": "Build codeality doctor (plan 1: package move, P0 checks, estate comparison)",
+  "evidence": [
+    "Plan docs/superpowers/plans/2026-12-15-codeality-doctor.md Tasks 1-14 done: Task 14 step 4 release closed (codeality 0.1.0 and create-baseline 0.13.0 on npm and tagged, see t-d81b16c1); final-review minors closed in t-c28bb017 (commits 8baf994e..eb9aef8c, pnpm check:ci exit 0, pushed in 4f9aa0e6)."
   ]
 }

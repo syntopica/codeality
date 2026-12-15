@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d81b16c1-044a-44e7-9c2b-662931f50212",
   "title": "Register the npm trusted publisher for @syntopica/codeality, then publish codeality 0.1.0 and create-baseline 0.13.0",
-  "state": "pending",
+  "state": "done",
   "category": "release",
   "type": "chore",
   "priority": "high",
@@ -19,5 +19,10 @@
   ],
   "done_when": [
     "Both versions on npm, tagged, and pnpm release:check all ok"
+  ],
+  "closed": "2026-12-15",
+  "result": "Register the npm trusted publisher for @syntopica/codeality, then publish codeality 0.1.0 and create-baseline 0.13.0",
+  "evidence": [
+    "Trusted publisher could not exist before the package (npm help trust: 'Package must exist'): OIDC run 49612405257 failed with ERR_PNPM_FAILED_TO_PUBLISH 404. Owner ran npm login and published @syntopica/codeality@0.1.0 from the tarball packed at 2c8f2e95 (npm publish --auth-type=web); create-baseline 0.13.0 published by publish.yml run 49616653988 (OIDC, success). npm view: codeality 0.1.0, create-baseline 0.13.0 depending on @syntopica/codeality 0.1.0. Annotated tags pushed: codeality@0.1.0 -> 2c8f2e95, create-baseline@0.13.0 -> 0f137b7f. pnpm release:check ok for both; its only failures are the pre-existing missing Dart tags, tracked in t-fd8a70d1. Owner then ran npm trust github @syntopica/codeality --file publish.yml --repository syntopica/codeality --allow-publish: 'Trust configuration created successfully', id e933df62-effa-4944-9f12-9a35bda34ca2, permissions publish, stage publish."
   ]
 }
