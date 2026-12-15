@@ -88,6 +88,52 @@ describe('ci:gates', () => {
     expect(findings[0]).toMatchObject({ subject: 'knip', level: 'error' })
   })
 
+  it('a nested project whose gate only a recursive pnpm step at the root names is unknown', async () => {
+    const nested = (...runs) => ({
+      ...ctxFor({ 'ci.yml': job('[push, pull_request]', ...runs) }),
+      project: { path: 'packages/web', ecosystem: 'npm', adopted: true },
+    })
+    const brief = async (ctx) =>
+      Object.fromEntries(
+        (await ciGatesCheck.inspect(ctx)).map((f) => [
+          f.id,
+          [f.level, f.status ?? 'open', f.actual],
+        ]),
+      )
+    const unknown = (command) => [
+      'warn',
+      'unknown',
+      `only a recursive pnpm step at the repository root names it (${command}); workspace membership is not verified statically`,
+    ]
+    const filtered = await brief(
+      nested(
+        'pnpm --filter ./packages/web knip',
+        'pnpm -r --filter=other dupes',
+        'gitleaks detect',
+      ),
+    )
+    expect(filtered['gate:knip']).toEqual(
+      unknown('pnpm --filter ./packages/web knip'),
+    )
+    expect(filtered['gate:dupes']).toEqual(
+      unknown('pnpm -r --filter=other dupes'),
+    )
+    expect(filtered['gate:type-check']).toEqual([
+      'error',
+      'open',
+      'never invoked',
+    ])
+    // gitleaks runs at the root, not in packages/web.
+    expect(filtered['gate:secrets']).toEqual(['error', 'open', 'never invoked'])
+    // The project's own check:ci is expanded to the gates it runs.
+    const recursive = await brief(nested('pnpm -r check:ci'))
+    expect(recursive['gate:type-check']).toEqual(unknown('pnpm -r check:ci'))
+    expect(recursive['gate:knip']).toEqual(unknown('pnpm -r check:ci'))
+    // A plain pnpm step at the root says nothing about packages/web.
+    const plain = await brief(nested('pnpm check:ci'))
+    expect(plain['gate:knip']).toEqual(['error', 'open', 'never invoked'])
+  })
+
   it('evidence names the workflow and line of a manual-only gate', async () => {
     const ctx = ctxFor({
       'ci.yml': job('push', 'pnpm check:ci', 'pnpm audit'),

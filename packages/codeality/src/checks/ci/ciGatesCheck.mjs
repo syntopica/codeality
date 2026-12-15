@@ -1,4 +1,5 @@
 import { projectSteps } from '../../ci/projectSteps.mjs'
+import { recursivePnpmSteps } from '../../ci/recursivePnpmSteps.mjs'
 import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
 import { expandScripts } from '../../conformance/expandScripts.mjs'
 import { GATES } from '../../conformance/gates.mjs'
@@ -10,7 +11,9 @@ import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
  * can fail the run - directly (`gitleaks detect` inline) or through the
  * package scripts it invokes. A gate reached only from a manual workflow is
  * `manual only`, only from a step that cannot fail is `not enforcing`, and
- * otherwise `never invoked`. Replaces the legacy gate coverage in `doctor`
+ * otherwise `never invoked` - or `unknown` when only a recursive or filtered
+ * pnpm step in a directory above the project names it, since whether pnpm
+ * counts the project as a workspace member is not read. Replaces the legacy gate coverage in `doctor`
  * and keeps its `gate:<id>` finding ids, so existing waivers still match.
  *
  * When the owner waived ci:trigger (CI is manual on purpose and the gates
@@ -31,6 +34,7 @@ export const ciGatesCheck = {
     if (ctx.ciError) throw ctx.ciError
     const { scripts, runners, deps } = ctx.npm
     const steps = projectSteps(ctx)
+    const recursiveSteps = recursivePnpmSteps(ctx)
     const manualAccepted =
       !ctx.ci.workflows.some((workflow) => workflow.automatic) &&
       matchWaiver(
@@ -70,6 +74,25 @@ export const ciGatesCheck = {
         if (!best || rank[state] < rank[best.state]) best = { state, step }
       }
       if (best?.state === 'ok') continue
+      const recursive = best
+        ? null
+        : recursiveSteps.find(
+            (step) => step.names.has(gate.script) || gate.tool.test(step.text),
+          )
+      if (recursive) {
+        const { workingDirectory, workflow, line, text } = recursive.command
+        const dir = (workingDirectory ?? '.').replace(/^\.\/?|\/$/g, '')
+        findings.push({
+          id: `gate:${gate.id}`,
+          subject: gate.id,
+          level: 'warn',
+          status: 'unknown',
+          actual: `only a recursive pnpm step at ${dir ? dir : 'the repository root'} names it (${text}); workspace membership is not verified statically`,
+          expected: 'reached by an automatic CI step that can fail the run',
+          evidence: [{ path: `.github/workflows/${workflow}`, line }],
+        })
+        continue
+      }
       findings.push({
         id: `gate:${gate.id}`,
         subject: gate.id,
