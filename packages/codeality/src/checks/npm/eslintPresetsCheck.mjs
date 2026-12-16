@@ -1,3 +1,4 @@
+import { hasJsxFiles } from '../../eslint/hasJsxFiles.mjs'
 import { presetsForFramework } from '../../eslint/presetsForFramework.mjs'
 import { readEslintConfig } from '../../eslint/readEslintConfig.mjs'
 import { detectFramework } from '../../scaffold/detectFramework.mjs'
@@ -15,7 +16,7 @@ export const eslintPresetsCheck = {
   ecosystem: 'npm',
   scope: 'project',
   description:
-    'eslint.config spreads the @syntopica/eslint-config presets the framework needs (base, the framework layer, code-quality, and accessibility for React apps).',
+    'eslint.config spreads the @syntopica/eslint-config presets the framework needs (base, the framework layer, code-quality, and accessibility for React apps with JSX files).',
   applies: (ctx) => ctx.project.adopted,
   async inspect(ctx) {
     if (ctx.npmError) throw ctx.npmError
@@ -27,10 +28,13 @@ export const eslintPresetsCheck = {
     // The project's own manifest: a monorepo root merges its members'
     // dependencies into ctx.npm.deps, which would make it a Vue app.
     const { dependencies = {}, devDependencies = {} } = ctx.npm.manifest ?? {}
-    return presetsForFramework(
+    const missing = presetsForFramework(
       detectFramework({ ...devDependencies, ...dependencies }),
-    )
-      .filter((subpath) => !present.has(subpath))
+    ).filter((subpath) => !present.has(subpath))
+    const jsx =
+      !missing.includes('accessibility') || (await hasJsxFiles(ctx.project.abs))
+    return missing
+      .filter((subpath) => jsx || subpath !== 'accessibility')
       .map((subpath) => ({
         id: 'eslint:presets',
         subject: subpath,

@@ -1,5 +1,18 @@
 # @syntopica/codeality
 
+## 0.3.3
+
+- `install` adds a key to a JSON file without laying out the key before it
+  again. Adding `minimumReleaseAge` to a formatted renovate.json used to fail
+  `prettier --check`.
+- `eslint:presets` asks for the accessibility preset only in a project that has
+  JSX files, so not in a Next.js service of route handlers.
+- `coverage-run` accepts a `test` script without `--coverage` when CI runs
+  another script that measures it.
+- The CI and script checks of a monorepo root follow `pnpm -r run <script>` and
+  `pnpm --filter <members> <script>` into the members. A gate counts when every
+  member that has the script reaches it.
+
 ## 0.3.2
 
 - `install` adds the commit-msg and pre-push hooks that an existing lefthook.yml

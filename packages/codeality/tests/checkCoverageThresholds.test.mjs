@@ -44,6 +44,22 @@ describe('checkCoverageThresholds', () => {
     expect(ids).toEqual(['coverage-run'])
   })
 
+  it('accepts a quick test script when CI measures with another one', () => {
+    const scripts = {
+      test: 'vitest run --config vitest.config.ts',
+      'test:coverage': 'vitest run --coverage --config vitest.config.ts',
+    }
+    const ids = (workflows) =>
+      checkCoverageThresholds({
+        scripts,
+        workflows,
+        testConfig: WITH_THRESHOLDS,
+      }).map((f) => f.id)
+    expect(ids([{ text: 'run: pnpm run test:coverage' }])).toEqual([])
+    expect(ids([{ text: 'run: pnpm test' }])).toEqual(['coverage-run'])
+    expect(ids([])).toEqual(['coverage-run'])
+  })
+
   it('offers vitest own ratchet rather than a flat floor', () => {
     const scripts = { test: 'vitest run --coverage' }
     const [finding] = checkCoverageThresholds({ scripts, testConfig: WITHOUT })

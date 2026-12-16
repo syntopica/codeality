@@ -1,5 +1,15 @@
+import { memberScripts } from './memberScripts.mjs'
+
 const NUMERIC_BUDGET = /--max-warnings[=\s]+([1-9]\d*)/
 const ZERO_BUDGET = /--max-warnings[=\s]+0(?!\d)/
+const DELEGATED = {
+  id: 'lint-flag',
+  level: 'info',
+  message: '`lint` delegates to workspaces',
+  detail:
+    'Each workspace carries its own flag; this check cannot see them ' +
+    'from the root. Run the conformance check inside each workspace.',
+}
 
 /**
  * `lint` must fail on warnings.
@@ -16,8 +26,14 @@ const ZERO_BUDGET = /--max-warnings[=\s]+0(?!\d)/
  * the violations to `eslint-suppressions.json`, where `lint:prune` can shrink
  * them and review can see them.
  */
-export function checkLintFlag({ scripts }) {
+export function checkLintFlag({ scripts, members }) {
   const lint = scripts.lint
+  if (
+    !lint &&
+    memberScripts(Object.values(scripts).join('\n'), members).has('lint')
+  ) {
+    return [DELEGATED]
+  }
   if (!lint) {
     return [
       {
@@ -33,16 +49,7 @@ export function checkLintFlag({ scripts }) {
   // the packages it fans out to, not here. Reporting it against the root would
   // be a false positive on every monorepo.
   if (/\b(?:turbo|nx|lerna)\b|--recursive|\s-r\b/.test(lint)) {
-    return [
-      {
-        id: 'lint-flag',
-        level: 'info',
-        message: '`lint` delegates to workspaces',
-        detail:
-          'Each workspace carries its own flag; this check cannot see them ' +
-          'from the root. Run the conformance check inside each workspace.',
-      },
-    ]
+    return [DELEGATED]
   }
 
   const budget = NUMERIC_BUDGET.exec(lint)

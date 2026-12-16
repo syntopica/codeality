@@ -29,7 +29,7 @@ its quality chain is `codeality-py gate` rather than `pnpm check:ci`. It depends
 on `syntopica-codeality-py` from PyPI and ships a committed `uv.lock`.
 
 ```bash
-uv sync --group quality
+uv sync
 uv run codeality-py gate
 ```
 

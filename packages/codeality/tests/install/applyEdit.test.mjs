@@ -34,6 +34,34 @@ describe('applyEdit', () => {
     })
   })
 
+  it('adds a key without laying out its neighbours again', () => {
+    const text = '{\n  "vulnerabilityAlerts": { "labels": ["security"] }\n}\n'
+    const add = (pointer) =>
+      applyEdit(text, {
+        type: 'json-set',
+        pointer,
+        value: '3 days',
+        owned: false,
+      }).text
+    expect(add(['minimumReleaseAge'])).toBe(
+      text.replace('] }\n', '] },\n  "minimumReleaseAge": "3 days"\n'),
+    )
+    expect(add(['npm', 'minimumReleaseAge'])).toBe(
+      text.replace(
+        '] }\n',
+        '] },\n  "npm": {\n    "minimumReleaseAge": "3 days"\n  }\n',
+      ),
+    )
+    expect(
+      JSON.parse(add(['vulnerabilityAlerts', 'minimumReleaseAge'])),
+    ).toEqual({
+      vulnerabilityAlerts: {
+        labels: ['security'],
+        minimumReleaseAge: '3 days',
+      },
+    })
+  })
+
   it('leaves the text alone when the key already has the value', () => {
     expect(
       applyEdit(manifest, {

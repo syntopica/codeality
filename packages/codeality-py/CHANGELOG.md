@@ -6,10 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-16
+
 ### Fixed
 
 - The generated CI job names the exact release of each pinned action. `# v7` is
   a tag that moves, and zizmor reports the comment once it does.
+- `init` sets `[tool.uv] default-groups` beside the `quality` group it adds, so
+  a plain `uv run codeality-py gate` finds the tool. A project that already
+  declares the tool in another group gets no second one.
 
 ## [0.4.0] - 2026-12-16
 

@@ -1,4 +1,5 @@
 import { applyEdits, modify } from 'jsonc-parser'
+import { appendJsonKey } from './appendJsonKey.mjs'
 
 /**
  * Sets one key of a JSON document as a text edit, creating parent objects,
@@ -8,14 +9,18 @@ import { applyEdits, modify } from 'jsonc-parser'
  */
 export function setJsonKey(text, pointer, value) {
   const indent = /\n([\t ]+)\S/.exec(text)?.[1] ?? '  '
-  return applyEdits(
-    text,
-    modify(text, pointer, value, {
-      formattingOptions: {
-        insertSpaces: !indent.startsWith('\t'),
-        tabSize: indent.length,
-        eol: text.includes('\r\n') ? '\r\n' : '\n',
-      },
-    }),
+  const eol = text.includes('\r\n') ? '\r\n' : '\n'
+  return (
+    appendJsonKey(text, pointer, value, { indent, eol }) ??
+    applyEdits(
+      text,
+      modify(text, pointer, value, {
+        formattingOptions: {
+          insertSpaces: !indent.startsWith('\t'),
+          tabSize: indent.length,
+          eol,
+        },
+      }),
+    )
   )
 }

@@ -15,6 +15,10 @@ dependencies = []
 [project.scripts]
 greeting-service = "greeting_service.cli:cli"
 
+# A plain `uv run codeality-py gate` has to find the tools of the quality group.
+[tool.uv]
+default-groups = ["quality"]
+
 [dependency-groups]
 quality = [
   "syntopica-codeality-py>=0.1,<1",

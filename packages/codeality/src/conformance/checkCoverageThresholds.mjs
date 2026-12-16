@@ -29,7 +29,7 @@ export function checkCoverageThresholds(context) {
   // A monorepo root runs its suites through the workspaces, and its coverage
   // configuration lives in each of them. Judging the root would report the
   // reference implementation as having no tests at all.
-  if (delegatesCoverageTests(scripts)) {
+  if (delegatesCoverageTests(scripts, context.members)) {
     return [
       {
         id: 'coverage',

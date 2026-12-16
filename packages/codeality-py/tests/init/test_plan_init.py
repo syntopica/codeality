@@ -1,5 +1,6 @@
 """init plans before it writes, and never shadows an existing ruff config."""
 
+import tomllib
 from pathlib import Path
 
 from click.testing import CliRunner
@@ -62,6 +63,31 @@ def test_merging_preserves_existing_selects_ignores_and_comments(
     assert "line-length = 88" in merged
     assert '"E203"' in merged
     assert '"RUF"' in merged
+
+
+def _merged_pyproject(root: Path, text: str) -> dict:
+    (root / "pyproject.toml").write_text(text, encoding="utf-8")
+    plan = plan_init(root, "lib", with_ci=False)
+    return tomllib.loads(next(i.content for i in plan if i.path.name == "pyproject.toml"))
+
+
+def test_a_plain_uv_run_installs_the_quality_group(tmp_path: Path) -> None:
+    base = '[project]\nname = "demo"\n\n[dependency-groups]\n'
+    merged = _merged_pyproject(tmp_path, base)
+    assert merged["tool"]["uv"]["default-groups"] == ["quality"]
+    merged = _merged_pyproject(tmp_path, base + 'dev = ["pytest>=8"]\n')
+    assert merged["tool"]["uv"]["default-groups"] == ["dev", "quality"]
+    own = base + 'dev = ["pytest>=8"]\n\n[tool.uv]\ndefault-groups = ["dev"]\n'
+    assert _merged_pyproject(tmp_path, own)["tool"]["uv"]["default-groups"] == ["dev"]
+
+
+def test_a_group_that_declares_the_tool_is_enough(tmp_path: Path) -> None:
+    merged = _merged_pyproject(
+        tmp_path,
+        '[project]\nname = "demo"\n\n[dependency-groups]\ndev = ["syntopica-codeality-py>=0.2"]\n',
+    )
+    assert "quality" not in merged["dependency-groups"]
+    assert "uv" not in merged["tool"]
 
 
 def test_plan_mode_writes_nothing(tmp_path: Path) -> None:

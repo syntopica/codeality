@@ -37,9 +37,12 @@ export async function loadContext(root, versions) {
   // none of it - which is how consumer-y, running the whole toolchain, was
   // told it had nothing installed.
   const deps = {}
+  const members = []
   for (const workspace of await workspaceRoots(root)) {
     try {
-      Object.assign(deps, collectDeps(await readManifest(workspace)))
+      const member = await readManifest(workspace)
+      Object.assign(deps, collectDeps(member))
+      members.push(member.scripts ?? {})
     } catch {
       /* a directory without a manifest is not a workspace */
     }
@@ -52,6 +55,7 @@ export async function loadContext(root, versions) {
     root,
     manifest,
     scripts,
+    members,
     deps,
     versions,
     runners: await readRunners(root, scripts),

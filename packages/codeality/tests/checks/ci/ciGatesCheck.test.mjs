@@ -53,6 +53,27 @@ describe('ci:gates', () => {
     })
   })
 
+  it('follows a recursive script into the workspace members', async () => {
+    const member = { ...WIRED, 'gate:pkg': 'pnpm check:ci' }
+    const scripts = {
+      gate: "sh -c 'exec pnpm run gate:run'",
+      'gate:run': 'pnpm -r --workspace-concurrency=1 run gate:pkg',
+    }
+    const inspect = (...members) => {
+      const ctx = ctxFor({ 'ci.yml': job('push', 'pnpm gate') }, scripts)
+      ctx.npm.members = members
+      return ciGatesCheck.inspect(ctx)
+    }
+    expect(Object.keys(states(await inspect(member, member, {})))).toEqual([
+      'gate:secrets',
+      'gate:audit',
+    ])
+    const partial = { ...member, 'check:ci': 'pnpm lint' }
+    expect(Object.keys(states(await inspect(member, partial)))).toContain(
+      'gate:knip',
+    )
+  })
+
   it('a gate reached only through `|| true` is not enforcing', async () => {
     const ctx = ctxFor({
       'ci.yml': job(

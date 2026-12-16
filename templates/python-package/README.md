@@ -7,7 +7,7 @@ structural rules.
 ## Use it
 
 ```bash
-uv sync --group quality
+uv sync
 uv run codeality-py gate
 ```
 

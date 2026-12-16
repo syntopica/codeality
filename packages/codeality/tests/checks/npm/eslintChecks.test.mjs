@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { eslintOverridesCheck } from '../../../src/checks/npm/eslintOverridesCheck.mjs'
 import { eslintPresetsCheck } from '../../../src/checks/npm/eslintPresetsCheck.mjs'
+import { gitRepo } from '../../gitRepo.mjs'
 
 const TEMPLATES = resolve(import.meta.dirname, '../../../../../templates')
 const ctxAt = (abs, deps = {}, workspaceDeps = deps) => ({
@@ -51,6 +52,23 @@ export default [...createBaseConfig(), ...createNodeConfig(), ...createCodeQuali
 `)
     const ctx = ctxAt(dir, { turbo: '*' }, { turbo: '*', vue: '*', nuxt: '*' })
     expect(await eslintPresetsCheck.inspect(ctx)).toEqual([])
+  })
+
+  it('accessibility is required only where there is JSX', async () => {
+    const config = `import { createBaseConfig } from '@syntopica/eslint-config/base'
+import { createNextjsConfig } from '@syntopica/eslint-config/nextjs'
+import { createCodeQualityConfig } from '@syntopica/eslint-config/code-quality'
+export default [...createBaseConfig(), ...createNextjsConfig(), ...createCodeQualityConfig()]
+`
+    const missing = async (source) => {
+      const dir = await mkdtemp(join(tmpdir(), 'cq-eslint-check-'))
+      await gitRepo(dir, { 'eslint.config.mjs': config, [source]: '' })
+      return brief(await eslintPresetsCheck.inspect(ctxAt(dir, { next: '*' })))
+    }
+    expect(await missing('src/app/api/route.ts')).toEqual([])
+    expect(await missing('src/app/page.tsx')).toEqual([
+      ['eslint:presets', 'accessibility', 'error', 'open'],
+    ])
   })
 
   it('a missing preset behind a dynamic spread is unknown', async () => {
