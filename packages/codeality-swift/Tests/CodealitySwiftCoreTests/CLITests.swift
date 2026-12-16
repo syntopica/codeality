@@ -7,7 +7,8 @@ import Testing
     let result = try runBinary(["--version"])
     #expect(result.status == 0)
     #expect(
-      result.stdout.trimmingCharacters(in: .whitespacesAndNewlines) == "codeality-swift \(packageVersion)")
+      result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        == "codeality-swift \(packageVersion)")
   }
 
   @Test func unknownSubcommandIsAConfigurationError() throws {

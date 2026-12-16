@@ -1,4 +1,5 @@
 mod disposition;
+mod is_inside;
 mod is_workspace;
 mod plan_asset;
 mod plan_init;
@@ -10,6 +11,7 @@ mod run;
 mod workspace_members;
 
 pub use disposition::Disposition;
+pub use is_inside::is_inside;
 pub use is_workspace::is_workspace;
 pub use plan_asset::plan_asset;
 pub use plan_init::plan_init;

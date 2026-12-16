@@ -1,6 +1,7 @@
 import { readFile, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { assertInside } from './assertInside.mjs'
 import { contentHash } from './contentHash.mjs'
 import { dirtyPaths } from './dirtyPaths.mjs'
 import { journalPath } from './journalPath.mjs'
@@ -58,6 +59,8 @@ export async function applyPlan(
       throw error
     }
   }
+  // Before the journal: restoring it would write through the same link.
+  for (const path of touched) await assertInside(root, path)
   const files = {}
   for (const path of touched) {
     files[path] = (await read(path))?.toString('base64') ?? null

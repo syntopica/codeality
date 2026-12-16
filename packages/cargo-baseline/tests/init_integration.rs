@@ -161,3 +161,35 @@ fn init_adds_the_lints_once() {
     assert!(out.status.success());
     assert_eq!(read("Cargo.toml"), before);
 }
+
+#[cfg(unix)]
+#[test]
+fn init_writes_nothing_outside_the_repository() {
+    let outside = tempfile::tempdir().expect("temp dir");
+    let manifest = outside.path().join("Cargo.toml");
+    fs::write(&manifest, "[package]\nname = \"o\"\n").expect("write fixture");
+    let root = tempfile::tempdir().expect("temp dir");
+    std::os::unix::fs::symlink(outside.path(), root.path().join("linked")).expect("link");
+    std::os::unix::fs::symlink(outside.path().join("gone"), root.path().join("clippy.toml"))
+        .expect("link");
+    fs::write(
+        root.path().join("Cargo.toml"),
+        format!(
+            "[workspace]\nmembers = [\"linked\", {:?}]\n",
+            outside.path().to_string_lossy()
+        ),
+    )
+    .expect("write fixture");
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .args(["baseline", "init"])
+        .arg(root.path())
+        .output()
+        .expect("binary runs");
+    assert!(out.status.success(), "{out:?}");
+    assert!(
+        !fs::read_to_string(&manifest)
+            .expect("read")
+            .contains("lints")
+    );
+    assert!(!outside.path().join("gone").exists());
+}

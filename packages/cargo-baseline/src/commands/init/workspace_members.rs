@@ -3,9 +3,11 @@ use std::path::Path;
 
 use toml::Table;
 
+use super::{is_inside, repository_root};
+
 /// Member directories of a workspace, relative to its root, with a trailing
-/// `/*` expanded one level. Excluded directories and ones without a manifest
-/// are left out.
+/// `/*` expanded one level. Excluded directories, ones without a manifest and
+/// ones outside the repository are left out.
 pub fn workspace_members(root: &Path, manifest: &Table) -> Vec<String> {
     let list = |key: &str| -> Vec<String> {
         manifest
@@ -20,6 +22,10 @@ pub fn workspace_members(root: &Path, manifest: &Table) -> Vec<String> {
             })
             .unwrap_or_default()
     };
+    let repository = root
+        .canonicalize()
+        .map(|root| repository_root(&root))
+        .unwrap_or_default();
     let excluded = list("exclude");
     let mut members: Vec<String> = list("members")
         .into_iter()
@@ -33,7 +39,10 @@ pub fn workspace_members(root: &Path, manifest: &Table) -> Vec<String> {
                 .collect(),
         })
         .filter(|member| !excluded.contains(member))
-        .filter(|member| root.join(member).join("Cargo.toml").is_file())
+        .filter(|member| {
+            let manifest = root.join(member).join("Cargo.toml");
+            manifest.is_file() && is_inside(&repository, &manifest)
+        })
         .collect();
     members.sort();
     members.dedup();

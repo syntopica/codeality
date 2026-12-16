@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, realpath } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, realpath, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -91,6 +91,23 @@ describe('install in other ecosystems', () => {
     })
     expect(stdout).toContain('outside the repository')
     expect(stdout).not.toContain('create')
+  })
+
+  it('refuses to write through a link that leaves the repository', async () => {
+    const outside = await mkdtemp(join(tmpdir(), 'cq-outside-'))
+    const repo = await repoWith({ 'Cargo.toml': '[package]\nname = "a"\n' })
+    await symlink(outside, join(repo, 'linked'))
+    const { code, stderr } = await runInstallInProcess(
+      [repo, '--offline', '--write', '--allow-dirty'],
+      {
+        run: tool([
+          { path: 'linked/new/x.toml', disposition: 'create', content: 'a' },
+        ]),
+      },
+    )
+    expect(code).toBe(3)
+    expect(stderr).toContain('linked/new/x.toml resolves outside')
+    expect(await readdir(outside)).toEqual([])
   })
 
   it('moves the pin of a release in the workflow', async () => {
