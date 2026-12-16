@@ -1,5 +1,15 @@
 # @syntopica/codeality
 
+## 0.3.4
+
+- `install` allows lefthook's install script in pnpm-workspace.yaml when it adds
+  lefthook. Without it pnpm 11 and later fail the next clean install, usually in
+  CI, with `ERR_PNPM_IGNORED_BUILDS`.
+- The coverage checks read the flags of `node --test`, which has no config file
+  and no `--coverage`, and leave `pnpm --dir <path> test` to that project.
+- `py-lock` is a warning when uv.lock pins an older release of codeality-py, as
+  for npm packages. No uv.lock, or one without the tool, stays an error.
+
 ## 0.3.3
 
 - `install` adds a key to a JSON file without laying out the key before it

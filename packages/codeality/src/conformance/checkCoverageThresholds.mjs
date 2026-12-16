@@ -1,3 +1,4 @@
+import { checkNodeTestCoverage } from './checkNodeTestCoverage.mjs'
 import { coverageBlockPattern } from './coverageBlockPattern.mjs'
 import { coverageTestScripts } from './coverageTestScripts.mjs'
 import { coverageThresholdPattern } from './coverageThresholdPattern.mjs'
@@ -53,6 +54,9 @@ export function checkCoverageThresholds(context) {
       },
     ]
   }
+
+  const nodeTest = testConfig ? null : checkNodeTestCoverage(context)
+  if (nodeTest) return nodeTest
 
   for (const [name, test] of tests) {
     const measures =

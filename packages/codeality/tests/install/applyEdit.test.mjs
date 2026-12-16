@@ -34,6 +34,22 @@ describe('applyEdit', () => {
     })
   })
 
+  it('allows an install script once, beside the ones already allowed', () => {
+    const allow = (text) =>
+      applyEdit(text, { type: 'allow-build', name: 'lefthook' }).text
+    expect(allow(null)).toBe('allowBuilds:\n  lefthook: true\n')
+    expect(allow('packages:\n  - apps/*\n')).toBe(
+      'packages:\n  - apps/*\n\nallowBuilds:\n  lefthook: true\n',
+    )
+    expect(allow('allowBuilds: # vetted\n  esbuild: true\n')).toBe(
+      'allowBuilds: # vetted\n  lefthook: true\n  esbuild: true\n',
+    )
+    const refused = 'allowBuilds:\n  lefthook: false\n'
+    expect(allow(refused)).toBe(refused)
+    const older = 'onlyBuiltDependencies:\n  - esbuild\n'
+    expect(allow(older)).toBe(older)
+  })
+
   it('adds a key without laying out its neighbours again', () => {
     const text = '{\n  "vulnerabilityAlerts": { "labels": ["security"] }\n}\n'
     const add = (pointer) =>

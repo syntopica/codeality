@@ -32,9 +32,9 @@ const shape = (operations) =>
   ])
 
 describe('install planners', () => {
-  it('adds a missing package at the catalog range', () => {
+  it('adds a missing package at the catalog range', async () => {
     expect(
-      planMissingPackage(
+      await planMissingPackage(
         ctx,
         finding({
           id: 'npm:packages',

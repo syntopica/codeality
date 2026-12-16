@@ -11,7 +11,7 @@ export function delegatesCoverageTests(scripts, members) {
   for (const command of Object.values(scripts)) {
     if (
       typeof command === 'string' &&
-      /\b(?:turbo|nx|lerna)\s+run\s+(?:[\w:-]+\s+)*test\b|(?:pnpm|npm|yarn)\s+(?:-r|--recursive)\s+(?:run\s+)?test\b/.test(
+      /\b(?:turbo|nx|lerna)\s+run\s+(?:[\w:-]+\s+)*test\b|(?:pnpm|npm|yarn)\s+(?:-r|--recursive)\s+(?:run\s+)?test\b|\bpnpm\s+(?:--dir|-C)(?:=|\s+)\S+\s+(?:run\s+)?test(?:\s|$)/.test(
         command,
       )
     )

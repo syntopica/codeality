@@ -70,6 +70,13 @@ def test_the_ci_matrix_defaults_to_the_lowest_supported_interpreter(tmp_path: Pa
     assert "python-version: ['3.11', '3.13']" in rendered
 
 
+def test_every_ci_step_runs_on_the_matrix_interpreter(tmp_path: Path) -> None:
+    rendered = render_asset(read_asset("codeality-py-ci.yml"), tmp_path)
+    job, steps = rendered.split("    steps:\n")
+    assert "    env:\n      UV_PYTHON: ${{ matrix.python-version }}\n" in job
+    assert "UV_PYTHON" not in steps
+
+
 def test_a_floor_below_the_tool_is_raised_to_the_tool(tmp_path: Path) -> None:
     project = _project_with_floor(tmp_path, ">=3.9")
     rendered = render_asset(read_asset("codeality-py-ci.yml"), project)

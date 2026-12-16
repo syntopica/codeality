@@ -12,6 +12,7 @@ import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
 import { inProject } from './inProject.mjs'
+import { planAllowedBuild } from './planAllowedBuild.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
 import { readTemplateFile } from './readTemplateFile.mjs'
@@ -131,6 +132,9 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
     .sort()
   if (packages.length) {
     operations.push({ ...base, kind: 'command', action: 'add', packages })
+    if (packages.some((spec) => spec.startsWith('lefthook@'))) {
+      operations.push(...(await planAllowedBuild(root, base)))
+    }
   }
 
   const tadu = await hasTaduBacklog(root)

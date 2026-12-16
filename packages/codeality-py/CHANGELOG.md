@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-16
+
+### Fixed
+
+- The generated CI job sets `UV_PYTHON` for every step. Set on the install step
+  only, the gate's `uv run` followed `.python-version` in a repository that has
+  one and rebuilt the environment on that Python, without the extras. Move the
+  variable to the job's `env` in a workflow generated earlier.
+
 ## [0.4.1] - 2026-12-16
 
 ### Fixed

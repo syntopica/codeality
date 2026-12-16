@@ -1,3 +1,4 @@
+import { allowBuild } from './allowBuild.mjs'
 import { contentHash } from './contentHash.mjs'
 import { setJsonKey } from './setJsonKey.mjs'
 
@@ -11,6 +12,7 @@ import { setJsonKey } from './setJsonKey.mjs'
  * - `json-set`: adds a key; replaces a different value only when `owned`.
  * - `insert-after`: inserts `content` after the first match of `pattern`,
  *   once.
+ * - `allow-build`: lets the package `name` run its install script.
  * - `append`: adds `content` at the end, after a blank line, once.
  * - `merge`: the whole text an ecosystem's `init` planned, for a file that
  *   still hashes to `base`.
@@ -24,6 +26,12 @@ export function applyEdit(current, edit) {
     return current == null || current === edit.content
       ? { text: edit.content }
       : { conflict: 'already exists' }
+  }
+  if (edit.type === 'allow-build') {
+    const text = allowBuild(current, edit.name)
+    return text === null
+      ? { conflict: `add ${edit.name}: true to allowBuilds by hand` }
+      : { text }
   }
   if (current == null) return { conflict: 'file is missing' }
   if (edit.type === 'append') {

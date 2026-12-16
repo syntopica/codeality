@@ -44,6 +44,35 @@ describe('checkCoverageThresholds', () => {
     expect(ids).toEqual(['coverage-run'])
   })
 
+  it('reads the flags of node --test, which has no config file', () => {
+    const ids = (flags) =>
+      checkCoverageThresholds({
+        scripts: {
+          test: 'pnpm run unit:test',
+          'unit:test': `STATE=/tmp tsx --test${flags} "src/**/*_TEST.ts"`,
+        },
+        testConfig: null,
+      }).map((f) => f.id)
+    expect(ids('')).toEqual(['coverage-run', 'coverage-thresholds'])
+    expect(ids(' --experimental-test-coverage')).toEqual([
+      'coverage-thresholds',
+    ])
+    expect(
+      ids(' --experimental-test-coverage --test-coverage-lines=80'),
+    ).toEqual([])
+  })
+
+  it('leaves a suite run in another directory to that project', () => {
+    const scripts = {
+      test: 'node --test tests/*.mjs && pnpm --dir tools/x test',
+    }
+    expect(
+      checkCoverageThresholds({ scripts, testConfig: null }).map(
+        (f) => f.level,
+      ),
+    ).toEqual(['info'])
+  })
+
   it('accepts a quick test script when CI measures with another one', () => {
     const scripts = {
       test: 'vitest run --config vitest.config.ts',
