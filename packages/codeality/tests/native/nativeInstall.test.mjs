@@ -97,14 +97,16 @@ describe('install in other ecosystems', () => {
     const outside = await mkdtemp(join(tmpdir(), 'cq-outside-'))
     const repo = await repoWith({ 'Cargo.toml': '[package]\nname = "a"\n' })
     await symlink(outside, join(repo, 'linked'))
-    const { code, stderr } = await runInstallInProcess(
-      [repo, '--offline', '--write', '--allow-dirty'],
-      {
-        run: tool([
-          { path: 'linked/new/x.toml', disposition: 'create', content: 'a' },
-        ]),
-      },
-    )
+    await symlink(join(outside, 'y'), join(repo, 'y.toml'))
+    await symlink(join(outside, 'z'), join(repo, 'z.toml.codeality-tmp'))
+    const plant = (path) =>
+      runInstallInProcess([repo, '--offline', '--write', '--allow-dirty'], {
+        run: tool([{ path, disposition: 'create', content: 'a' }]),
+      })
+    await plant('y.toml')
+    await plant('z.toml')
+    expect(await readdir(outside)).toEqual([])
+    const { code, stderr } = await plant('linked/new/x.toml')
     expect(code).toBe(3)
     expect(stderr).toContain('linked/new/x.toml resolves outside')
     expect(await readdir(outside)).toEqual([])

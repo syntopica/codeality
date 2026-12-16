@@ -68,7 +68,7 @@ of Python. They keep their ids.
       cooldown, not ignoring baseline packages), `backlog:formatters` (a tadu
       backlog is excluded from Prettier), `instructions:commands` (`CLAUDE.md`
       and `AGENTS.md` name package scripts that exist).
-- [ ] **10. Field calibration.** Run `doctor --workspace ~/p` before and after.
+- [x] **10. Field calibration.** Run `doctor --workspace ~/p` before and after.
       Every new finding is read against the file it names; a false positive is
       fixed with a regression test. Then release 0.3.0.
 

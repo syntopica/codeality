@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-52f1c3ef-4564-4d8a-9133-db0b6ae1b108",
   "title": "Install for Python, Dart, Go, Rust and Swift projects (spec delivery step 3, second half)",
-  "state": "blocked",
+  "state": "done",
   "category": "conformance",
   "type": "feature",
   "priority": "normal",
@@ -19,5 +19,10 @@
   ],
   "links": [
     "https://github.com/syntopica/codeality/blob/main/docs/superpowers/specs/2026-12-15-codeality-cli-design.md"
+  ],
+  "closed": "2026-12-16",
+  "result": "Install for Python, Dart, Go, Rust and Swift projects (spec delivery step 3, second half)",
+  "evidence": [
+    "init --check --json released: codeality-py 0.4.0, codeality_dart 0.2.0, codeality-go 0.2.0, codeality-swift 0.2.0, cargo-baseline 0.3.0; codeality 0.3.0 adopted clones of five real projects with the published tools, second run plans nothing"
   ]
 }

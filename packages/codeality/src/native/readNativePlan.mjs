@@ -57,7 +57,8 @@ export function readNativePlan(ctx, { run }) {
             })),
         )
       }
-      const why = last.output.trim().split('\n').at(-1)
+      const said = last.output.trim().split('\n')
+      const why = said.find((line) => /\berror\b/i.test(line)) ?? said.at(-1)
       throw new Error(
         `${name} init gave no plan: ${why}${setup ? `. To update it: ${setup}` : ''}`,
       )

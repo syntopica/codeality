@@ -1,5 +1,10 @@
 # @syntopica/codeality
 
+## 0.3.1
+
+- `install` creates its temporary files with an unpredictable name and never
+  through a link, so a repository cannot point them outside itself.
+
 ## 0.3.0
 
 - `doctor` reads the configuration behind each gate, not only whether the gate

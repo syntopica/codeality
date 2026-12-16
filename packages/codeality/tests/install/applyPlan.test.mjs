@@ -71,7 +71,7 @@ describe('applyPlan', () => {
     })
     expect(calls).toEqual([[commandFor(), root]])
     expect(await text(root, '.github/workflows/ci.yml')).toBe('name: CI\n')
-    expect(await readdir(root)).not.toContain('knip.config.ts.codeality-tmp')
+    expect((await readdir(root)).join()).not.toContain('codeality-tmp')
     await expect(readFile(await journalPath(root))).rejects.toThrow()
   })
 
