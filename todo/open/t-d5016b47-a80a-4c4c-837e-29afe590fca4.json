@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-d5016b47-a80a-4c4c-837e-29afe590fca4",
+  "title": "Decide what codeality install does in a repository with a .pnpmfile.cjs",
+  "state": "pending",
+  "category": "conformance",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "decision",
+  "created": "2026-12-16",
+  "notes": [
+    "A .pnpmfile.cjs runs code on every pnpm command, and --ignore-scripts does not stop it. Recommended: pass --ignore-pnpmfile when install only plans, and report a repository that has one as manual instead of writing, because ignoring the file would produce a different lockfile. No repository under ~/p had one when checked in December 2026."
+  ],
+  "done_when": [
+    "The owner picked one, and install follows it with a test."
+  ]
+}

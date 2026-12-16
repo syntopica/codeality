@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-79ebfe9d-d96f-4016-8b8d-b35dd8d4bdaf",
   "title": "Field-test codeality over ~/p, fix consumers and point agent guidance at it (spec steps 5-7)",
-  "state": "pending",
+  "state": "in_progress",
   "category": "conformance",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-15",
+  "started": "2026-12-16",
+  "assignees": [
+    "agent:codeality-cli"
+  ],
   "links": [
     "https://github.com/syntopica/codeality/blob/main/docs/superpowers/specs/2026-12-15-codeality-cli-design.md"
   ]
