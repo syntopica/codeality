@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix: `sort-broken` leaves out a cell that spans several columns. A group or
+  summary row at the end of a correctly sorted table was read as a value of its
+  first column and reported as out of order.
+
 ## 0.11.1
 
 - Fix: an absolute `auth.storageState` is used as it is. It was joined under the

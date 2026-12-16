@@ -14,6 +14,9 @@ export const columnKeys = async (
 ): Promise<SortKey[]> =>
   (
     await table
-      .locator(`tbody tr > :nth-child(${String(index + 1)})`)
+      // A spanning cell is a group or summary row, not a value of this column.
+      .locator(
+        `tbody tr > :nth-child(${String(index + 1)}):not([colspan]:not([colspan="1"]))`,
+      )
       .evaluateAll(cellSortReadings)
   ).map(sortKeyFromReading)
