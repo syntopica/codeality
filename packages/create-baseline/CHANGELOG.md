@@ -1,5 +1,11 @@
 # @syntopica/create-baseline
 
+## 0.13.1
+
+- `@syntopica/codeality` is now a version range, not an exact pin. 0.13.0 stayed
+  on codeality 0.1.0, so `create-baseline --check` missed every later fix, such
+  as coverage thresholds passed as `node --test` flags.
+
 ## 0.13.0
 
 - The engine moved to `@syntopica/codeality`; `create-baseline` and

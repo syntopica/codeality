@@ -1,6 +1,6 @@
 {
   "name": "@syntopica/create-baseline",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "private": false,
   "packageManager": "pnpm@12.28.0",
   "license": "MIT",
@@ -46,7 +46,7 @@
     "baseline"
   ],
   "dependencies": {
-    "@syntopica/codeality": "workspace:*"
+    "@syntopica/codeality": "workspace:^"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

@@ -1,12 +1,14 @@
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { inProject } from './inProject.mjs'
+import { planConfigPackages } from './planConfigPackages.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
 import { readTemplateFile } from './readTemplateFile.mjs'
 
 /**
- * A missing tool config is created as adoption would create it. One that
+ * A missing tool config is created as adoption would create it, with the
+ * packages it imports. One that
  * exists and does not build on the baseline's is the project's own: null, so
  * it stays with a person.
  */
@@ -28,8 +30,25 @@ export async function planConfigFile(ctx, finding, { profile } = {}) {
   )
   const path = inProject(project, create)
   const planned = wiring.filter((operation) => operation.path === path)
-  if (planned.length) return planned
-  const content = await readTemplateFile(template ?? 'ts-package', create)
-  if (content === null) return null
-  return [{ ...base, kind: 'file', path, edit: { type: 'create', content } }]
+  if (!planned.length) {
+    const content = await readTemplateFile(template ?? 'ts-package', create)
+    if (content === null) return null
+    planned.push({
+      ...base,
+      kind: 'file',
+      path,
+      edit: { type: 'create', content },
+    })
+  }
+  const packages = await planConfigPackages(
+    {
+      template: template ?? 'ts-package',
+      file: create,
+      content: planned[0].edit.content,
+      deps,
+      catalog: ctx.catalogs.npm,
+    },
+    base,
+  )
+  return [...planned, ...packages]
 }

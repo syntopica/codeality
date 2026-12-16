@@ -349,7 +349,7 @@ importers:
   packages/create-baseline:
     dependencies:
       '@syntopica/codeality':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../codeality
     devDependencies:
       '@arethetypeswrong/cli':

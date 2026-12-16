@@ -39,6 +39,31 @@ describe('npm:config', () => {
     expect(findings.every((finding) => finding.data.create)).toBe(true)
   })
 
+  it('installs what a created config imports, though a member declares it', async () => {
+    const ctx = await projectCtx({
+      'package.json': pkg({ workspaces: ['apps/*'] }),
+      'apps/web/package.json': pkg({
+        devDependencies: { '@syntopica/prettier-config': '^0.3.1' },
+      }),
+    })
+    ctx.catalogs = {
+      npm: {
+        '@syntopica/prettier-config': '^0.3.1',
+        '@syntopica/quality-config': '^0.17.0',
+      },
+    }
+    const findings = await configCheck.inspect(ctx)
+    const plans = await Promise.all(
+      findings.map((finding) => configCheck.plan(ctx, finding, {})),
+    )
+    const added = (subject) =>
+      plans[findings.findIndex((finding) => finding.subject === subject)]
+        .filter(({ action }) => action === 'add')
+        .flatMap(({ packages }) => packages.map((spec) => spec.split('@')[1]))
+    expect(added('prettier')).toContain('syntopica/prettier-config')
+    expect(added('dependency-cruiser')).toContain('syntopica/quality-config')
+  })
+
   it('asks a nested project for no commitlint config', async () => {
     const findings = await configCheck.inspect(
       await projectCtx(

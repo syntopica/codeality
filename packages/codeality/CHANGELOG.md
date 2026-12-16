@@ -1,5 +1,12 @@
 # @syntopica/codeality
 
+## 0.3.5
+
+- `install` adds the packages a config it creates imports when the project
+  itself does not declare them. In a monorepo whose member declared
+  `@syntopica/prettier-config`, the root got a Prettier config that did not
+  load.
+
 ## 0.3.4
 
 - `install` allows lefthook's install script in pnpm-workspace.yaml when it adds
