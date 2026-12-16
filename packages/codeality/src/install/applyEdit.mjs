@@ -1,3 +1,4 @@
+import { contentHash } from './contentHash.mjs'
 import { setJsonKey } from './setJsonKey.mjs'
 
 /**
@@ -10,14 +11,42 @@ import { setJsonKey } from './setJsonKey.mjs'
  * - `json-set`: adds a key; replaces a different value only when `owned`.
  * - `insert-after`: inserts `content` after the first match of `pattern`,
  *   once.
+ * - `merge`: the whole text an ecosystem's `init` planned, for a file that
+ *   still hashes to `base`.
+ * - `replace`: each `[from, to]` of `pairs`, everywhere it appears; the first
+ *   one has to appear.
+ * - `conflict`: never applies; it carries the `reason` of an `init`.
  */
 export function applyEdit(current, edit) {
+  if (edit.type === 'conflict') return { conflict: edit.reason }
   if (edit.type === 'create') {
-    return current == null
+    return current == null || current === edit.content
       ? { text: edit.content }
       : { conflict: 'already exists' }
   }
   if (current == null) return { conflict: 'file is missing' }
+  if (edit.type === 'merge') {
+    return current === edit.content || contentHash(current) === edit.base
+      ? { text: edit.content }
+      : {
+          conflict:
+            'another change of this plan comes first; run install again',
+        }
+  }
+  if (edit.type === 'replace') {
+    const [[first, replacement]] = edit.pairs
+    if (!current.includes(first)) {
+      return current.includes(replacement)
+        ? { text: current }
+        : { conflict: `${first} not found` }
+    }
+    return {
+      text: edit.pairs.reduce(
+        (text, [from, to]) => text.replaceAll(from, to),
+        current,
+      ),
+    }
+  }
   if (edit.type === 'insert-after') {
     if (current.includes(edit.content)) return { text: current }
     // eslint-disable-next-line security/detect-non-literal-regexp -- the pattern comes from a check, not from the project

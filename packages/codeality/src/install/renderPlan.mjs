@@ -15,7 +15,13 @@ export function renderPlan(repoName, plan) {
           ? `create   ${file.path}`
           : edit.type === 'json-set'
             ? `edit     ${file.path}: ${edit.pointer.join('.')} = ${JSON.stringify(edit.value)}`
-            : `edit     ${file.path}: insert ${edit.content.trim().split('\n')[0]}`
+            : `edit     ${file.path}: ${
+                edit.type === 'merge'
+                  ? edit.detail
+                  : edit.type === 'replace'
+                    ? `${edit.pairs[0][0]} to ${edit.pairs[0][1]}`
+                    : `insert ${edit.content.trim().split('\n')[0]}`
+              }`
       lines.push(`  ${what}  ${tag(operation)}`)
     }
   }

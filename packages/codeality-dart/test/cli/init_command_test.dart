@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:test/test.dart';
 
 import '../support/repo_fixture.dart';
@@ -18,6 +20,27 @@ void main() {
     expect(out, contains('create'));
     expect(repo.exists('app/analysis_options.yaml'), isFalse);
     expect(repo.read('app/pubspec.yaml'), contains('flutter_lints'));
+  });
+
+  test('--check --json plans one file per line', () async {
+    final (code, out, _) = await runCliCapture([
+      'init',
+      '--project',
+      app,
+      '--check',
+      '--json',
+      '--ci',
+    ]);
+    expect(code, 0);
+    final plan = {
+      for (final line in const LineSplitter().convert(out))
+        (jsonDecode(line) as Map<String, dynamic>)['path']:
+            jsonDecode(line) as Map<String, dynamic>,
+    };
+    expect(plan['pubspec.yaml']!['disposition'], 'merge');
+    expect(plan['pubspec.yaml']!['content'], contains('codeality_lints'));
+    expect(plan, contains('../.github/workflows/codeality.yml'));
+    expect(repo.exists('app/analysis_options.yaml'), isFalse);
   });
 
   test('--apply writes creates and merges', () async {

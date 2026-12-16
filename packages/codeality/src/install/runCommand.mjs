@@ -8,7 +8,7 @@ import { promisify } from 'node:util'
  * still loads the repository's own configuration (.pnpmfile.cjs, yarnPath):
  * install --write is for repositories the person trusts.
  */
-export async function runCommand(argv, { cwd }) {
+export async function runCommand(argv, { cwd, env }) {
   try {
     const { stdout, stderr } = await promisify(execFile)(
       argv[0],
@@ -18,7 +18,7 @@ export async function runCommand(argv, { cwd }) {
         maxBuffer: 64 * 1024 * 1024,
         // Yarn Berry's switch for dependency build scripts; the other
         // managers take --ignore-scripts in their argv.
-        env: { ...process.env, YARN_ENABLE_SCRIPTS: 'false' },
+        env: { ...process.env, YARN_ENABLE_SCRIPTS: 'false', ...env },
       },
     )
     return { code: 0, output: `${stdout}${stderr}` }

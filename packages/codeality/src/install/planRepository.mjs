@@ -11,10 +11,12 @@ import { resolveCommands } from './resolveCommands.mjs'
  * findings: a check's own `plan(ctx, finding, { profile })`, the legacy
  * `fix` of a conformance check, or nothing (manual). A planner that throws
  * makes its finding manual with the error as the text; so is a finding no
- * check produced (a problem in baseline.exceptions.json). Read-only. Returns
+ * check produced (a problem in baseline.exceptions.json). Writes nothing to the
+ * repository: `run` only asks an ecosystem's own `init --check` for its plan.
+ * Returns
  * `{ result, plan }`.
  */
-export async function planRepository(repo, { profile, ...options }) {
+export async function planRepository(repo, { profile, run, ...options }) {
   const collected = []
   const result = await doctorRepository(repo, {
     ...options,
@@ -22,7 +24,7 @@ export async function planRepository(repo, { profile, ...options }) {
     async onOpen(check, ctx, finding) {
       try {
         const operations = check.plan
-          ? await check.plan(ctx, finding, { profile })
+          ? await check.plan(ctx, finding, { profile, run })
           : finding.fix.kind === 'auto' && ctx.npm
             ? await operationsFromLegacyFix(finding, ctx)
             : null

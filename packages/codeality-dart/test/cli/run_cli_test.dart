@@ -6,7 +6,7 @@ void main() {
   test('--version prints the tool name and version', () async {
     final (code, out, _) = await runCliCapture(['--version']);
     expect(code, 0);
-    expect(out.trim(), 'codeality-dart 0.1.0');
+    expect(out.trim(), 'codeality-dart 0.2.0');
   });
 
   test('an unknown command exits 2 with usage on stderr', () async {

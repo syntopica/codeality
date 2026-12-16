@@ -14,6 +14,12 @@ export async function resolveCommands(root, plan) {
   const commands = []
   const manual = [...plan.manual]
   for (const command of plan.commands) {
+    // A command of another ecosystem comes with its argv.
+    const own = command.operations[0]?.argv
+    if (own) {
+      commands.push({ ...command, argv: own })
+      continue
+    }
     const manager = await findPackageManager(root, command.project)
     let workspaceRoot = true
     try {

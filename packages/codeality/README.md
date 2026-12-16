@@ -71,8 +71,11 @@ codes: `0` nothing to do and nothing failing, `1` something is planned, in
 conflict or left to a person, `2` invalid invocation, `3` the write was refused
 or failed.
 
-Findings of python, dart, go, swift and rust projects are reported as `manual`
-for now.
+**Python, Dart, Go, Swift and Rust.** Their own `init` decides what to write:
+install runs it with `--check --json`, also in a dry run, and applies the files
+and merges it prints. It downloads `codeality-py`, `codeality_dart` and
+`codeality-go` for the run. `codeality-swift` (0.2.0 or later) and
+`cargo-baseline` (0.3.0 or later) have to be on `PATH`.
 
 **`install --write` runs the repository's package manager.** Lifecycle scripts
 are off, but the manager still loads the repository's own configuration

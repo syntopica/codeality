@@ -263,8 +263,9 @@ Plan, then apply, then run `doctor` again:
    `codeality-go init`, `codeality-swift init`, `cargo baseline init`) are the
    authority for their own files. Python, Go, Dart and Swift already have a
    plan-only mode (`--check`, exit 2 on conflict) and `--apply`, but print human
-   text. Each gains `init --check --json` (one planned operation per line: path,
-   disposition create/merge/conflict, content hash), released before install is
+   text. Each gains `init --check --json` (one planned operation per line: path
+   relative to the project, disposition, detail and the resulting content, which
+   install writes itself through its journal), released before install is
    enabled for that ecosystem; `cargo baseline init`, which writes directly
    today, gains `--check` and `--json` first. Install applies only creations and
    merges; native `--force` is never used. The unified CLI does not reimplement

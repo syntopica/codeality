@@ -5,6 +5,7 @@ import { lineOfEntry } from '../../config/lineOfEntry.mjs'
 import { readProjectFile } from '../../config/readProjectFile.mjs'
 import { readReference } from '../../config/readReference.mjs'
 import { weakened } from '../../config/weakened.mjs'
+import { planNativeFinding } from '../../native/planNativeFinding.mjs'
 
 /**
  * The configuration behind swift format and SwiftLint: both files exist, and
@@ -16,6 +17,7 @@ export const swiftConfigCheck = {
   scope: 'project',
   description:
     '.swift-format and .swiftlint.yml exist, and each SwiftLint rule disabled beyond the shipped list has a comment saying why.',
+  plan: planNativeFinding,
   applies: (ctx) => ctx.project.adopted,
   async inspect(ctx) {
     const root = ctx.project.abs

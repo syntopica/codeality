@@ -2,7 +2,6 @@ package cli
 
 import (
 	"flag"
-	"fmt"
 	"os"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/exitcode"
@@ -20,6 +19,7 @@ func runInit(app *App, args []string) exitcode.Code {
 	checkOnly := set.Bool("check", false, "fail when a file differs from what init would write")
 	apply := set.Bool("apply", false, "write the files")
 	force := set.Bool("force", false, "with --apply, also replace the files that differ")
+	asJSON := set.Bool("json", false, "print one JSON object per planned file")
 	withCI := set.Bool("ci", false, "also plan the module's job in .github/workflows/codeality.yml")
 
 	if _, err := parseFlags(set, args); err != nil {
@@ -35,27 +35,15 @@ func runInit(app *App, args []string) exitcode.Code {
 		return app.refuse(err, exitcode.Infrastructure)
 	}
 
-	for index := range plan.Files {
-		planned := &plan.Files[index]
-		app.print(fmt.Sprintf("%-9s %s (%s)\n", planned.Disposition, planned.Path, planned.Detail))
+	if code := printPlan(app, plan, *asJSON); code != exitcode.Clean {
+		return code
 	}
-
-	conflicts := plan.Conflicts()
 
 	if *apply && !*checkOnly {
-		written, applyErr := plan.Apply(*force)
-		if applyErr != nil {
-			return app.refuse(applyErr, exitcode.Infrastructure)
-		}
-
-		app.print(fmt.Sprintf("wrote %d files\n", len(written)))
-
-		if *force {
-			conflicts = 0
-		}
+		return applyPlan(app, plan, *force, *asJSON)
 	}
 
-	if conflicts > 0 {
+	if plan.Conflicts() > 0 {
 		return exitcode.Config
 	}
 

@@ -31,7 +31,11 @@ export async function applyPlan(
       // Installing hooks writes inside the git directory only.
       ...plan.commands
         .filter((command) => command.action !== 'hooks')
-        .flatMap((command) => lockfilesOf(command.project)),
+        .flatMap(
+          (command) =>
+            command.operations?.find(({ touches }) => touches)?.touches ??
+            lockfilesOf(command.project),
+        ),
     ]),
   ]
   const result = { written: [], ran: [], restored }

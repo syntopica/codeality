@@ -14,7 +14,8 @@ import { resolveRepositories } from './resolveRepositories.mjs'
  * `codeality install`: plans what would close each repository's open
  * `doctor` findings and prints it; with `--write` applies the plan (files
  * through a journal, packages through the project's manager) and plans
- * again to show what is left. A dry run writes nothing and runs nothing.
+ * again to show what is left. A dry run writes nothing; the
+ * only commands it runs are the `init --check` of other ecosystems' tools.
  * Returns the exit code: 0 nothing left to do, 1 operations planned,
  * conflicts or failing findings left, 2 invalid invocation, 3 a repository
  * could not be planned or applied. One failing repository does not stop the
@@ -47,6 +48,7 @@ export async function runInstall(argv, io = {}) {
     catalogs,
     today: todayIso(),
     only: options.only,
+    run: io.run ?? runCommand,
     profile: options.profile,
     lookup: createVersionLookup({
       offline: options.offline,

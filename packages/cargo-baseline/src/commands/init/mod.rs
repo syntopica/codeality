@@ -1,3 +1,21 @@
+mod disposition;
+mod is_workspace;
+mod plan_asset;
+mod plan_init;
+mod plan_manifests;
+mod plan_workflow;
+mod planned_file;
+mod repository_root;
 mod run;
+mod workspace_members;
 
+pub use disposition::Disposition;
+pub use is_workspace::is_workspace;
+pub use plan_asset::plan_asset;
+pub use plan_init::plan_init;
+pub use plan_manifests::plan_manifests;
+pub use plan_workflow::plan_workflow;
+pub use planned_file::PlannedFile;
+pub use repository_root::repository_root;
 pub use run::run;
+pub use workspace_members::workspace_members;

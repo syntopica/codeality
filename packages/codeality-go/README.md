@@ -39,9 +39,9 @@ codeality-go gate                # every stage
 codeality-go check               # the structural rules alone
 ```
 
-- `init [--check] [--apply] [--force] [--ci]` prints what it would write and
-  writes it under `--apply`. `codeality-go.yaml` is the module's own and is
-  written once. `.golangci.yml` belongs to the tool down to its
+- `init [--check] [--apply] [--force] [--ci] [--json]` prints what it would
+  write and writes it under `--apply`. `codeality-go.yaml` is the module's own
+  and is written once. `.golangci.yml` belongs to the tool down to its
   `# local overrides` line: what a module adds below that line is kept, and an
   edit above it is a conflict that only `--force` replaces. `--ci` adds the
   module's job to `.github/workflows/codeality.yml` at the repository root,

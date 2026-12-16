@@ -20,7 +20,8 @@ export function pinFinding(prefix, tool, pinned, current) {
       id: `${prefix}-pin-outdated`,
       level: 'error',
       message: `${tool} is pinned to ${pinned}, current is ${current}`,
-      detail: 'Re-run init, or bump the pin by hand.',
+      detail: `Move the pin to ${current}.`,
+      data: { tool, from: pinned, to: current },
     },
   ]
 }

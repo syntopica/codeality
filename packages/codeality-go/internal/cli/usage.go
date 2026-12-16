@@ -6,7 +6,7 @@ const usage = `codeality-go - quality gate for Go modules
 
 Run it from the directory that holds go.mod.
 
-  codeality-go init [--check] [--apply] [--force] [--ci]
+  codeality-go init [--check] [--apply] [--force] [--ci] [--json]
       Plan, and with --apply write, codeality-go.yaml, .golangci.yml and
       (--ci) the module's job in .github/workflows/codeality.yml.
   codeality-go check [PATH...] [--format text|json] [--fail-fast]

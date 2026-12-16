@@ -13,6 +13,7 @@ struct InitCommand: AsyncParsableCommand {
   @Flag(help: "Plan only; exit 2 on a conflict.") var check = false
   @Flag(help: "Write creates and merges.") var apply = false
   @Flag(help: "Also replace conflicts.") var force = false
+  @Flag(help: "Print one JSON object per planned file.") var json = false
   @Flag(help: "Also merge the CI job.") var ci = false
 
   func run() async throws {
@@ -21,9 +22,15 @@ struct InitCommand: AsyncParsableCommand {
       projectRoot: projectRoot, ci: ci, roots: root.isEmpty ? ["Sources"] : root,
       testRoots: testRoot.isEmpty && root.isEmpty ? ["Tests"] : testRoot, entrypoints: entrypoint)
     for planned in plan {
-      print("\(renderPlannedFile(planned, projectRoot: projectRoot))")
+      print(
+        json
+          ? try renderPlanJson(planned, projectRoot: projectRoot)
+          : renderPlannedFile(planned, projectRoot: projectRoot))
     }
-    if apply || force { print("wrote \(try applyInit(plan, force: force).count) files") }
+    if apply || force {
+      let written = try applyInit(plan, force: force)
+      if !json { print("wrote \(written.count) files") }
+    }
     let conflict = plan.contains { $0.disposition == .conflict }
     try finish(with: conflict && check ? .configuration : .ok)
   }

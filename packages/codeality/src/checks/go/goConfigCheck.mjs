@@ -3,6 +3,7 @@ import { parse } from 'yaml'
 import { lineOfEntry } from '../../config/lineOfEntry.mjs'
 import { readProjectFile } from '../../config/readProjectFile.mjs'
 import { readReference } from '../../config/readReference.mjs'
+import { planNativeFinding } from '../../native/planNativeFinding.mjs'
 
 const FILES = [
   '.golangci.yml',
@@ -21,6 +22,7 @@ export const goConfigCheck = {
   scope: 'project',
   description:
     '.golangci.yml enables every linter of the config codeality-go ships.',
+  plan: planNativeFinding,
   applies: (ctx) => ctx.project.adopted,
   async inspect(ctx) {
     const finding = (subject, fields) => ({

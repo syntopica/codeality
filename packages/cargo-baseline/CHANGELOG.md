@@ -3,8 +3,17 @@
 All notable changes to `cargo-baseline` are documented here. A release that
 needs the person upgrading to do something says so under `### Action required`.
 
-## Unreleased
+## 0.3.0
 
+- `init --check` prints what init would do and writes nothing; `--json` prints
+  it as one JSON object per file.
+- `init` adds the lint table to a `Cargo.toml` that has none, and
+  `[lints] workspace = true` to the members, instead of leaving
+  `workspace-lints.toml` to be pasted. A manifest that already has a lint table
+  is left alone.
+- `init --ci` writes the workflow at the repository root, with the crate's
+  directory, and installs cargo-baseline from its release tag. The old workflow
+  installed it from crates.io, where it is not published, and failed.
 - `affected` runs nextest when installed and includes the selected packages'
   doctests. Explicit Cargo test arguments retain their existing behavior.
 - `audit` reports full-workspace Cargo test commands in Git hook configuration.

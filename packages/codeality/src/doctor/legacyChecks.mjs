@@ -1,6 +1,7 @@
 import { CONFORMANCE_CHECKS } from '../conformance/conformanceChecks.mjs'
 import { runDartConformance } from '../dart/runDartConformance.mjs'
 import { runGoConformance } from '../go/runGoConformance.mjs'
+import { planNativeFinding } from '../native/planNativeFinding.mjs'
 import { runPythonConformance } from '../python/runPythonConformance.mjs'
 import { runSwiftConformance } from '../swift/runSwiftConformance.mjs'
 import { adoptionCheck } from './adoptionCheck.mjs'
@@ -52,6 +53,7 @@ export function legacyChecks(ecosystem) {
             scope: 'project',
             description: `The ${ecosystem} checks of baseline-estate: tool declared and locked at the catalog version, gate job in CI, pinned actions.`,
             applies: adopted,
+            plan: planNativeFinding,
             async inspect(ctx) {
               const { findings } = await runner(
                 ctx.project.abs,

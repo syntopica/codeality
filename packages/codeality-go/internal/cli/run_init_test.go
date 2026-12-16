@@ -20,6 +20,10 @@ func TestInit(t *testing.T) {
 	}{
 		{args: []string{"init"}, code: exitcode.Config, stdout: "conflict  .golangci.yml"},
 		{args: []string{"init", "--check"}, code: exitcode.Config, stdout: "create    codeality-go.yaml"},
+		{
+			args: []string{"init", "--check", "--json", "--ci"}, code: exitcode.Config,
+			stdout: `"disposition":"create","path":"codeality-go.yaml"`,
+		},
 		{args: []string{"init", "--apply"}, code: exitcode.Config, stdout: "wrote 1 files"},
 		{args: []string{"init", "--apply", "--force", "--ci"}, code: exitcode.Clean, stdout: "wrote 3 files"},
 		{args: []string{"init", "--check", "--ci"}, code: exitcode.Clean, stdout: "unchanged .github/workflows/codeality.yml"},

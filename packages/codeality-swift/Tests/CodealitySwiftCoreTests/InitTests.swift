@@ -120,4 +120,19 @@ private let dartWorkflow = """
     ])
     #expect(result.status == 2)
   }
+
+  @Test func theJsonPlanIsRelativeToTheProject() throws {
+    let fixture = repo()
+    let result = try runBinary([
+      "init", "--project", fixture.root + "/ios", "--check", "--json", "--ci",
+    ])
+    #expect(result.status == 0)
+    let lines = try result.stdout.split(separator: "\n").map {
+      try JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] ?? [:]
+    }
+    let paths = lines.compactMap { $0["path"] as? String }
+    #expect(paths.contains("codeality-swift.yaml"))
+    #expect(paths.contains("../.github/workflows/codeality.yml"))
+    #expect(lines.first?["disposition"] as? String == "create")
+  }
 }

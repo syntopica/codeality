@@ -1,26 +1,28 @@
-# This workflow must live at the REPO ROOT (.github/workflows/), not inside src-tauri/.
-# Crate-in-subdir layouts (e.g. Tauri apps) need this under jobs.check:
-#   defaults:
-#     run:
-#       working-directory: src-tauri
-# cargo install cargo-baseline --locked needs crates.io; until published: cargo install --git https://github.com/syntopica/codeality cargo-baseline
+# Written by `cargo baseline init --ci`.
 name: baseline
 on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
-      - uses: EmbarkStudios/cargo-deny-action@v2
-      - run: cargo install cargo-baseline --locked
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: ./Cargo.toml
+      # Not on crates.io: the release is the tag.
+      - run: cargo install --locked --git https://github.com/syntopica/codeality --tag cargo-baseline-v{version} cargo-baseline
       - run: cargo baseline check

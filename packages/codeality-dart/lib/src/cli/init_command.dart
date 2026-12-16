@@ -8,6 +8,7 @@ import '../init/apply_init.dart';
 import '../init/local_sdk_version.dart';
 import '../init/plan_disposition.dart';
 import '../init/plan_init.dart';
+import '../init/render_plan_json.dart';
 import '../report/exit_code.dart';
 import 'project_root.dart';
 
@@ -23,6 +24,11 @@ final class InitCommand extends Command<int> {
       )
       ..addFlag('apply', negatable: false, help: 'Write creates and merges.')
       ..addFlag('force', negatable: false, help: 'Also replace conflicts.')
+      ..addFlag(
+        'json',
+        negatable: false,
+        help: 'Print one JSON object per planned file.',
+      )
       ..addFlag('ci', negatable: false, help: 'Also merge the CI job.')
       ..addOption(
         'profile',
@@ -52,7 +58,12 @@ final class InitCommand extends Command<int> {
       profile: profile,
       sdkVersion: localSdkVersion(root),
     );
+    final json = results.flag('json');
     for (final planned in plan) {
+      if (json) {
+        _out.writeln(renderPlanJson(planned, root));
+        continue;
+      }
       final shown = p.isWithin(root, planned.path)
           ? p.relative(planned.path, from: root)
           : planned.path;
@@ -62,7 +73,8 @@ final class InitCommand extends Command<int> {
     }
     final force = results.flag('force');
     if (results.flag('apply') || force) {
-      _out.writeln('wrote ${applyInit(plan, force: force).length} files');
+      final written = applyInit(plan, force: force);
+      if (!json) _out.writeln('wrote ${written.length} files');
     }
     final conflict = plan.any((f) => f.disposition == PlanDisposition.conflict);
     if (conflict && results.flag('check')) return ExitCode.configuration.value;

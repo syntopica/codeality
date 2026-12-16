@@ -33,12 +33,18 @@ pub enum BaselineCommand {
         #[arg(default_value = ".")]
         path: PathBuf,
     },
-    /// Scaffold baseline.toml, clippy.toml, rustfmt.toml, deny.toml, toolchain
+    /// Scaffold baseline.toml, clippy.toml, rustfmt.toml, deny.toml, toolchain and lints
     Init {
         #[arg(default_value = ".")]
         path: PathBuf,
         /// Also write a GitHub Actions workflow
         #[arg(long)]
         ci: bool,
+        /// Print the plan and write nothing
+        #[arg(long)]
+        check: bool,
+        /// Print one JSON object per planned file
+        #[arg(long)]
+        json: bool,
     },
 }

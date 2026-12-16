@@ -82,3 +82,82 @@ fn init_skips_existing_files() {
     // Clean up
     fs::remove_dir_all(&temp_dir).ok();
 }
+
+/// Runs `cargo baseline init` in a fresh project that holds `files`.
+fn init_in(files: &[(&str, &str)], project: &str, args: &[&str]) -> (tempfile::TempDir, String) {
+    let root = tempfile::tempdir().expect("temp dir");
+    for (path, text) in files {
+        let target = root.path().join(path);
+        fs::create_dir_all(target.parent().expect("a parent")).expect("create dir");
+        fs::write(target, text).expect("write fixture");
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .args(["baseline", "init"])
+        .arg(root.path().join(project))
+        .args(args)
+        .output()
+        .expect("binary runs");
+    assert!(out.status.success(), "{out:?}");
+    (root, String::from_utf8(out.stdout).expect("utf-8"))
+}
+
+#[test]
+fn init_check_json_writes_nothing() {
+    let (root, stdout) = init_in(
+        &[
+            (".git/HEAD", ""),
+            ("src-tauri/Cargo.toml", "[package]\nname = \"a\"\n"),
+            ("src-tauri/clippy.toml", "# own\n"),
+        ],
+        "src-tauri",
+        &["--ci", "--check", "--json"],
+    );
+    let plan: Vec<serde_json::Value> = stdout
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("JSON line"))
+        .collect();
+    let find = |path: &str| plan.iter().find(|file| file["path"] == path).expect(path);
+    assert_eq!(find("baseline.toml")["disposition"], "create");
+    assert_eq!(find("clippy.toml")["disposition"], "unchanged");
+    let manifest = find("Cargo.toml")["content"].as_str().expect("content");
+    assert!(manifest.starts_with("[package]\nname = \"a\"\n"));
+    assert!(manifest.contains("[lints.clippy]"));
+    assert!(!manifest.contains("[workspace"));
+    let workflow = find("../.github/workflows/baseline.yml")["content"]
+        .as_str()
+        .expect("content");
+    assert!(workflow.contains("working-directory: src-tauri"));
+    assert!(workflow.contains("workspaces: src-tauri"));
+    assert!(workflow.contains("manifest-path: src-tauri/Cargo.toml"));
+    assert!(workflow.contains(concat!("cargo-baseline-v", env!("CARGO_PKG_VERSION"))));
+    assert!(!root.path().join("src-tauri/baseline.toml").exists());
+}
+
+#[test]
+fn init_adds_the_lints_once() {
+    let files = [
+        (
+            "Cargo.toml",
+            "[workspace]\nmembers = [\"crates/*\"]\nexclude = [\"crates/old\"]\n",
+        ),
+        ("crates/a/Cargo.toml", "[package]\nname = \"a\"\n"),
+        ("crates/old/Cargo.toml", "[package]\nname = \"old\"\n"),
+        (".github/workflows/ci.yml", "run: cargo baseline check\n"),
+    ];
+    let (root, _) = init_in(&files, ".", &["--ci"]);
+    let read = |path: &str| fs::read_to_string(root.path().join(path)).expect("read");
+    assert!(read("Cargo.toml").contains("[workspace.lints.clippy]"));
+    assert!(read("crates/a/Cargo.toml").ends_with("[lints]\nworkspace = true\n"));
+    assert!(!read("crates/old/Cargo.toml").contains("lints"));
+    assert!(!root.path().join("workspace-lints.toml").exists());
+    assert!(!root.path().join(".github/workflows/baseline.yml").exists());
+
+    let before = read("Cargo.toml");
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .args(["baseline", "init"])
+        .arg(root.path())
+        .output()
+        .expect("binary runs");
+    assert!(out.status.success());
+    assert_eq!(read("Cargo.toml"), before);
+}

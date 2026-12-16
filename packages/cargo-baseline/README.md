@@ -10,15 +10,18 @@ Rust/Tauri crates.
 ## Install
 
 ```bash
-cargo install cargo-baseline
+cargo install --locked --git https://github.com/syntopica/codeality \
+  --tag cargo-baseline-v0.3.0 cargo-baseline
 ```
 
 ## Usage
 
 ```bash
-cargo baseline init [--ci]   # scaffold baseline.toml, clippy.toml, rustfmt.toml,
-                              # deny.toml, rust-toolchain.toml, workspace-lints.toml
-                              # (--ci also writes .github/workflows/baseline.yml)
+cargo baseline init [--ci] [--check] [--json]
+                              # scaffold baseline.toml, clippy.toml, rustfmt.toml,
+                              # deny.toml, rust-toolchain.toml and the lint table
+                              # of Cargo.toml (--ci also writes the workflow;
+                              # --check writes nothing)
 
 cargo baseline check [PATH]  # run structural rules + tips over a crate or
                               # workspace (default PATH: .)
@@ -91,11 +94,8 @@ It then times a separate Cargo doctest run across all members with doctests
 enabled. Wall times include compilation and runner startup. A failed nextest or
 doctest run exits nonzero. `audit` itself runs no tests.
 
-For `--ci`: move the generated workflow to the repo root's `.github/workflows/`
-(add `defaults: run: working-directory: src-tauri` for crate-in-subdir layouts
-like Tauri), and until `cargo-baseline` is published on crates.io, install it
-with
-`cargo install --git https://github.com/syntopica/codeality cargo-baseline`.
+`--ci` writes the workflow at the repository root, with the crate's directory as
+its working directory when the crate is below it.
 
 ## Enforcement
 

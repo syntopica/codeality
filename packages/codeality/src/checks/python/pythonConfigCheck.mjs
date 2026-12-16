@@ -1,3 +1,4 @@
+import { planNativeFinding } from '../../native/planNativeFinding.mjs'
 import { mypyFindings } from './mypyFindings.mjs'
 import { pyprojectFindings } from './pyprojectFindings.mjs'
 import { ruffFindings } from './ruffFindings.mjs'
@@ -9,6 +10,7 @@ export const pythonConfigCheck = {
   scope: 'project',
   description:
     'The Ruff configuration Ruff loads selects every baseline rule and explains each project-wide ignore; mypy is strict; deptry, pytest and a coverage floor are configured.',
+  plan: planNativeFinding,
   applies: (ctx) => ctx.project.adopted,
   async inspect(ctx) {
     return [

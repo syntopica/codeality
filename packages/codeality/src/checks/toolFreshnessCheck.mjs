@@ -4,6 +4,7 @@ import { findRustConsumers } from '../discovery/findRustConsumers.mjs'
 import { goToolPin } from '../go/goToolPin.mjs'
 import { loadGoContext } from '../go/loadGoContext.mjs'
 import { applicableRecords } from '../migrations/applicableRecords.mjs'
+import { planToolUpgrade } from '../native/planToolUpgrade.mjs'
 import { loadPythonContext } from '../python/loadPythonContext.mjs'
 import { pythonToolPin } from '../python/pythonToolPin.mjs'
 import { loadSwiftContext } from '../swift/loadSwiftContext.mjs'
@@ -79,6 +80,7 @@ export function toolFreshnessCheck(ecosystem) {
         level: crossing.length ? 'error' : 'warn',
         actual: `pinned ${pinned}`,
         expected: latest.version,
+        data: { tool, from: pinned, to: latest.version },
         evidence: [{ path, line }],
         detail: crossing.length
           ? `Upgrade to ${latest.version} and do what ${crossing.map((record) => record.id).join(', ')} asks.`
@@ -93,6 +95,7 @@ export function toolFreshnessCheck(ecosystem) {
     description:
       'The baseline tool the project pins (codeality-py, codeality_dart/codeality_lints, codeality-go, codeality-swift, cargo-baseline) is the newest release.',
     applies: (ctx) => ctx.project.adopted,
+    plan: planToolUpgrade,
     async inspect(ctx) {
       if (ecosystem === 'rust') {
         const findings = []

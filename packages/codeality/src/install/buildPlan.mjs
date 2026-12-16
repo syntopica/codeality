@@ -8,7 +8,7 @@ const DEPENDENCY_FIELDS = new Set([
   'peerDependencies',
   'optionalDependencies',
 ])
-const ACTIONS = ['add', 'update', 'install', 'hooks']
+const ACTIONS = ['add', 'update', 'install', 'upgrade', 'lock', 'hooks']
 
 /**
  * Turns the operations collected from open findings into one plan for a

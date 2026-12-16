@@ -10,6 +10,15 @@
   reported.
 - New repository checks, all warnings: `renovate`, `backlog:formatters` and
   `instructions:commands`.
+- `install` works in Python, Dart, Go, Swift and Rust projects. It asks the
+  ecosystem's own `init --check --json` for the plan, then writes it with the
+  rest: adoption, a missing configuration file, a missing CI job. It also moves
+  an outdated tool pin, in the lock or in the workflow. The Python, Dart and Go
+  tools are downloaded for the run; `codeality-swift` 0.2.0 and `cargo-baseline`
+  0.3.0 have to be on `PATH`. With `--offline` the downloaded ones are left to a
+  person.
+- New check `ci:gate-called`: the reusable `codeality.yml` that the Dart, Go and
+  Swift tools write is called by a workflow that runs on push or pull_request.
 - `install` creates a missing Prettier, knip, dependency-cruiser, oxlint,
   commitlint or Renovate config.
 - Adopting a project that does not have `@syntopica/quality-config` yet works.

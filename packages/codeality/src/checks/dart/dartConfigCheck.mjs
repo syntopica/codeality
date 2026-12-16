@@ -2,6 +2,7 @@ import { hashCommentReason } from '../../config/hashCommentReason.mjs'
 import { lineOfEntry } from '../../config/lineOfEntry.mjs'
 import { weakened } from '../../config/weakened.mjs'
 import { analysisOptions } from '../../dart/analysisOptions.mjs'
+import { planNativeFinding } from '../../native/planNativeFinding.mjs'
 
 /**
  * What the analyzer runs: codeality_lints is included (directly or through a
@@ -14,6 +15,7 @@ export const dartConfigCheck = {
   scope: 'project',
   description:
     'analysis_options.yaml includes codeality_lints, keeps the strict language modes on and explains each diagnostic it ignores.',
+  plan: planNativeFinding,
   applies: (ctx) => ctx.project.adopted,
   async inspect(ctx) {
     const files = await analysisOptions(ctx.repo.root, ctx.project.path)

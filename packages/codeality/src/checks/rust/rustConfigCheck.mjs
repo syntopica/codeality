@@ -1,4 +1,5 @@
 import { readProjectFile } from '../../config/readProjectFile.mjs'
+import { planNativeFinding } from '../../native/planNativeFinding.mjs'
 import { clippyFindings } from './clippyFindings.mjs'
 import { lintsFindings } from './lintsFindings.mjs'
 
@@ -16,6 +17,7 @@ export const rustConfigCheck = {
   scope: 'project',
   description:
     'clippy.toml, rustfmt.toml, deny.toml and rust-toolchain.toml exist, clippy thresholds are not raised, and the Cargo lints table holds every baseline level and is inherited by each member.',
+  plan: planNativeFinding,
   applies: (ctx) => ctx.project.adopted,
   async inspect(ctx) {
     const root = ctx.project.abs

@@ -8,6 +8,7 @@ import click
 from codeality_py.init.apply_init import apply_init
 from codeality_py.init.plan_disposition import PlanDisposition
 from codeality_py.init.plan_init import plan_init
+from codeality_py.init.render_plan_json import render_plan_json
 from codeality_py.report.exit_code import ExitCode
 
 
@@ -21,6 +22,7 @@ from codeality_py.report.exit_code import ExitCode
 @click.option("--check", "check_only", is_flag=True, help="Plan only; exit 2 on any conflict.")
 @click.option("--apply", "should_apply", is_flag=True, help="Write creates and merges.")
 @click.option("--force", is_flag=True, help="Also replace conflicting managed files.")
+@click.option("--json", "as_json", is_flag=True, help="Print one JSON object per planned file.")
 @click.option("--ci", "with_ci", is_flag=True, help="Also scaffold the CI workflow.")
 @click.option(
     "--profile",
@@ -33,6 +35,7 @@ def init_command(  # noqa: PLR0913, PLR0917 - one parameter per click option
     check_only: bool,
     should_apply: bool,
     force: bool,
+    as_json: bool,
     with_ci: bool,
     profile: str,
 ) -> None:
@@ -40,13 +43,17 @@ def init_command(  # noqa: PLR0913, PLR0917 - one parameter per click option
     root = project.resolve()
     plan = plan_init(root, profile, with_ci)
     for managed in plan:
+        if as_json:
+            click.echo(render_plan_json(managed, root))
+            continue
         # A nested project's workflow lives at the repository root, outside it.
         path = managed.path.resolve()
         shown = path.relative_to(root) if path.is_relative_to(root) else path
         click.echo(f"{managed.disposition.value:>9}  {shown}  ({managed.detail})")
     if should_apply or force:
         written = apply_init(plan, force)
-        click.echo(f"wrote {len(written)} files")
+        if not as_json:
+            click.echo(f"wrote {len(written)} files")
     conflicts = [item for item in plan if item.disposition is PlanDisposition.CONFLICT]
     if conflicts and check_only:
         sys.exit(ExitCode.CONFIGURATION)

@@ -1,5 +1,6 @@
 import { ciGatesCheck } from '../checks/ci/ciGatesCheck.mjs'
 import { ciTriggerCheck } from '../checks/ci/ciTriggerCheck.mjs'
+import { gateCalledCheck } from '../checks/ci/gateCalledCheck.mjs'
 import { dartConfigCheck } from '../checks/dart/dartConfigCheck.mjs'
 import { goConfigCheck } from '../checks/go/goConfigCheck.mjs'
 import { hooksCheck } from '../checks/hooks/hooksCheck.mjs'
@@ -47,9 +48,17 @@ export function checksFor(ecosystem) {
       migrationsCheck,
     ],
     python: [toolFreshnessCheck('python'), pythonConfigCheck],
-    dart: [toolFreshnessCheck('dart'), dartConfigCheck],
-    go: [toolFreshnessCheck('go'), goConfigCheck],
-    swift: [toolFreshnessCheck('swift'), swiftConfigCheck],
+    dart: [
+      toolFreshnessCheck('dart'),
+      gateCalledCheck('dart'),
+      dartConfigCheck,
+    ],
+    go: [toolFreshnessCheck('go'), gateCalledCheck('go'), goConfigCheck],
+    swift: [
+      toolFreshnessCheck('swift'),
+      gateCalledCheck('swift'),
+      swiftConfigCheck,
+    ],
     rust: [toolFreshnessCheck('rust'), rustConfigCheck],
   }
   // ci:gates supersedes the legacy gate coverage, which read workflow text
