@@ -16,7 +16,8 @@ import { listCodealityTags } from './listCodealityTags.mjs'
  * version with `status: 'unknown'` - never a pass. A registry that times out
  * or fails is skipped for the rest of the run, so an outage costs one
  * timeout per registry, not one per package. Tags for cargo-baseline
- * and codeality-swift come from one `git ls-remote` shared by both.
+ * and codeality-swift come from one `git ls-remote` shared by both. The third
+ * argument leaves out npm releases younger than that many minutes.
  */
 export function createVersionLookup({
   offline,
@@ -50,7 +51,8 @@ export function createVersionLookup({
     return versions.at(-1)
   }
   const sources = {
-    npm: (name) => () => fetchNpmLatest(name, options),
+    npm: (name, minimumAge) => () =>
+      fetchNpmLatest(name, { ...options, minimumAge }),
     python: (name) => () => fetchPypiLatest(name, options),
     dart: (name) => () => fetchPubLatest(name, options),
     go: (name) => () => fetchGoLatest(name, options),
@@ -62,7 +64,7 @@ export function createVersionLookup({
     const pinned = catalog[name] ?? catalog[basename(name)] ?? null
     return pinned == null ? null : pinned.replace(/^[\^~>=<\s]+/, '')
   }
-  const resolve = async (ecosystem, name) => {
+  const resolve = async (ecosystem, name, minimumAge) => {
     const fallback = (reason) => ({
       version: catalogVersion(ecosystem, name),
       source: 'catalog',
@@ -75,7 +77,7 @@ export function createVersionLookup({
     if (down.has(ecosystem)) return fallback(down.get(ecosystem))
     const source = sources[ecosystem]
     if (!source) return fallback(`no registry for ${ecosystem}`)
-    const attempt = source(name)
+    const attempt = source(name, minimumAge)
     let lastError
     for (let tries = 0; tries < 2; tries += 1) {
       try {
@@ -88,9 +90,9 @@ export function createVersionLookup({
     if (lastError?.transient) down.set(ecosystem, reason)
     return fallback(reason)
   }
-  return (ecosystem, name) => {
-    const key = `${ecosystem}\u0000${name}`
-    if (!cache.has(key)) cache.set(key, resolve(ecosystem, name))
+  return (ecosystem, name, minimumAge = 0) => {
+    const key = `${ecosystem}\u0000${name}\u0000${minimumAge}`
+    if (!cache.has(key)) cache.set(key, resolve(ecosystem, name, minimumAge))
     return cache.get(key)
   }
 }

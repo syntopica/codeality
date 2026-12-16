@@ -22,7 +22,7 @@ export const hooksCheck = {
   ecosystem: 'repo',
   scope: 'repository',
   description:
-    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint; pre-push runs gitleaks; and each wired hook is installed and executable.',
+    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint where there is a package.json; pre-push runs gitleaks; and each wired hook is installed and executable.',
   applies: (ctx) => ctx.adopted !== false,
   plan: planHook,
   async inspect(ctx) {
@@ -30,10 +30,11 @@ export const hooksCheck = {
     const state = await readHookState(root)
     const lefthook = await readLefthookCommands(root)
     let scripts = {}
+    let npm = true
     try {
       scripts = (await readManifest(root)).scripts ?? {}
     } catch {
-      /* not an npm root */
+      npm = false
     }
     const expected = {
       // The lint and format tools of every ecosystem the baseline covers,
@@ -42,7 +43,9 @@ export const hooksCheck = {
         /\b(?:eslint|oxlint|prettier|ruff|golangci-lint|gofmt|swift-format|swiftlint)\b|\bdart\s+(?:format|analyze)\b|\bcargo\s+(?:fmt|clippy|baseline\s+check)\b|\bcodeality-(?:py|dart|go|swift)\s+gate\b/,
         'lint or format',
       ],
-      'commit-msg': [/\bcommitlint\b/, 'commitlint'],
+      // commitlint is an npm tool; a repository without a package.json has
+      // nowhere to install it.
+      ...(npm ? { 'commit-msg': [/\bcommitlint\b/, 'commitlint'] } : {}),
       'pre-push': [/\bgitleaks\b/, 'gitleaks'],
     }
     const findings = []

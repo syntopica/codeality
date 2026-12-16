@@ -1,5 +1,12 @@
 # @syntopica/codeality
 
+## 0.3.2
+
+- `npm:libraries` compares with the newest release the project's
+  `minimumReleaseAge` lets in (24 hours unless pnpm-workspace.yaml says
+  otherwise). `install` no longer plans an update that pnpm refuses.
+- `hooks` asks for commitlint only in a repository with a `package.json`.
+
 ## 0.3.1
 
 - `install` creates its temporary files with an unpredictable name and never

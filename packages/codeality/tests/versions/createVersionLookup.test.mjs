@@ -40,6 +40,29 @@ describe('createVersionLookup', () => {
     ])
   })
 
+  it('leaves out npm releases younger than the minimum age', async () => {
+    const hoursAgo = (hours) =>
+      new Date(Date.now() - hours * 3_600_000).toISOString()
+    const { fetch } = fakeFetch(() =>
+      response(200, {
+        'dist-tags': { latest: '2.1.0' },
+        time: {
+          created: hoursAgo(900),
+          '2.0.9': hoursAgo(90),
+          '2.0.10': hoursAgo(30),
+          '2.1.0-beta.1': hoursAgo(40),
+          '2.1.0': hoursAgo(2),
+          '3.0.0': hoursAgo(50),
+        },
+      }),
+    )
+    const lookup = createVersionLookup({ offline: false, fetch, catalogs })
+    const version = async (age) => (await lookup('npm', 'knip', age)).version
+    expect(await version(1440)).toBe('2.0.10')
+    expect(await version(0)).toBe('2.1.0')
+    expect(await version(60 * 2000)).toBe('2.1.0')
+  })
+
   it('503 twice gives unknown with the catalog version', async () => {
     const { fetch, calls } = fakeFetch(() => response(503, {}))
     const lookup = createVersionLookup({ offline: false, fetch, catalogs })

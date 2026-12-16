@@ -5,6 +5,7 @@ import { applicableRecords } from '../../migrations/applicableRecords.mjs'
 import { rangeAdmits } from '../../npm/rangeAdmits.mjs'
 import { readImporters } from '../../npm/readImporters.mjs'
 import { readInstalledVersion } from '../../npm/readInstalledVersion.mjs'
+import { readMinimumReleaseAge } from '../../npm/readMinimumReleaseAge.mjs'
 import { readPnpmLock } from '../../npm/readPnpmLock.mjs'
 import { compareSemver } from '../../versions/compareSemver.mjs'
 
@@ -25,7 +26,7 @@ export const librariesCheck = {
   ecosystem: 'npm',
   scope: 'project',
   description:
-    'Baseline packages are locked and installed at the newest release their declared range admits; a newer release outside the range is reported, never applied.',
+    'Baseline packages are locked and installed at the newest release their declared range admits and minimumReleaseAge lets in; a newer release outside the range is reported, never applied.',
   applies: (ctx) => ctx.project.adopted,
   plan: planLibrary,
   async inspect(ctx) {
@@ -36,6 +37,7 @@ export const librariesCheck = {
     ]
     const importers = await readImporters(root)
     const lock = await readPnpmLock(root)
+    const minimumAge = await readMinimumReleaseAge(root)
     const findings = []
     const finding = (name, manifest, extra) =>
       findings.push({
@@ -66,7 +68,7 @@ export const librariesCheck = {
           })
         }
         if (rangeAdmits(specifier, '0.0.0') === null) continue
-        const latest = await ctx.lookup('npm', name)
+        const latest = await ctx.lookup('npm', name, minimumAge)
         if (latest.status !== 'ok') {
           finding(name, manifest, {
             level: 'warn',

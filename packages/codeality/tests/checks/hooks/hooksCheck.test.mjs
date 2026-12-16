@@ -149,6 +149,7 @@ commit-msg:
 describe('hooks', () => {
   it('a lefthook.yml with only pre-commit misses commit-msg and pre-push', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
       'lefthook.yml':
         'pre-commit:\n  commands:\n    lint:\n      run: pnpm exec eslint {staged_files}\n',
     })
@@ -161,6 +162,7 @@ describe('hooks', () => {
 
   it('a hook wired but not installed, or not executable, is a warning', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
       'lefthook.yml': FULL,
     })
     await installHook(join(repo, '.git/hooks'), 'pre-commit')
@@ -192,7 +194,9 @@ describe('hooks', () => {
   })
 
   it('a custom hook is judged by its own text', async () => {
-    const repo = await gitRepo(join(await base(), 'repo'))
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
+    })
     await mkdir(join(repo, '.git/hooks'), { recursive: true })
     await writeFile(
       join(repo, '.git/hooks/pre-commit'),
@@ -216,6 +220,7 @@ describe('hooks', () => {
       'swift-format lint -r .',
     ]) {
       const repo = await gitRepo(join(await base(), 'repo'), {
+        'package.json': '{}',
         'lefthook.yml': FULL.replace('pnpm lint:staged', run).replace(
           'prettier --check {staged_files}',
           'echo ok',
@@ -230,6 +235,7 @@ describe('hooks', () => {
 
   it('a pre-commit that only runs the affected tests does not lint', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
       'lefthook.yml': FULL.replace(
         'pnpm lint:staged',
         'uv run codeality-py affected',
@@ -239,5 +245,11 @@ describe('hooks', () => {
       'pre-commit',
       'error',
     ])
+  })
+
+  it('asks for no commitlint where there is no package.json', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'))
+    const findings = await hooksCheck.inspect(ctxFor(repo))
+    expect(findings.map((f) => f.subject)).toEqual(['pre-commit', 'pre-push'])
   })
 })
