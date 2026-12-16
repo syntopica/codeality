@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The generated CI job names the exact release of each pinned action. `# v7` is
+  a tag that moves, and zizmor reports the comment once it does.
+
 ## 0.2.0
 
 - `init --json` prints one JSON object per planned file: its path relative to

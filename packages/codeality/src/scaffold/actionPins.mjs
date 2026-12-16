@@ -13,11 +13,11 @@
 export const ACTION_PINS = {
   checkout: {
     uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-    tag: 'v7',
+    tag: 'v7.0.1',
   },
   setupNode: {
     uses: 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1',
-    tag: 'v7',
+    tag: 'v7.1.0',
   },
   setupPnpm: {
     uses: 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115',
@@ -25,7 +25,7 @@ export const ACTION_PINS = {
   },
   actionlint: {
     uses: 'raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7',
-    tag: 'v2',
+    tag: 'v2.2.0',
   },
   zizmor: {
     uses: 'zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3',

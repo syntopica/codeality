@@ -6,6 +6,8 @@
   `minimumReleaseAge` lets in (24 hours unless pnpm-workspace.yaml says
   otherwise). `install` no longer plans an update that pnpm refuses.
 - `hooks` asks for commitlint only in a repository with a `package.json`.
+- The scaffolded CI workflow names the exact release of each pinned action, so
+  zizmor does not fail when the major tag moves.
 
 ## 0.3.1
 
