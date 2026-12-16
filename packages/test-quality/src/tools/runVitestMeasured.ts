@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { env, execPath } from 'node:process'
 
 import type { VitestRun } from '@/model/VitestRun.js'
+import { measuredRunEnv } from '@/tools/measuredRunEnv.js'
 import { readJsonReport } from '@/tools/readJsonReport.js'
 import { readLoadAverage } from '@/tools/readLoadAverage.js'
 import { resolveVitestBin } from '@/tools/resolveVitestBin.js'
@@ -37,7 +38,7 @@ export const runVitestMeasured = async (
       `--outputFile.json=${reportPath}`,
       ...args,
     ],
-    { cwd: root, env: { ...env, NO_COLOR: '1', FORCE_COLOR: '0' } },
+    { cwd: root, env: measuredRunEnv(env) },
   )
   child.stderr.resume()
   const stopSampling = startRssSampler(child.pid)

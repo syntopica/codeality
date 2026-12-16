@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.3
+
+### Fixed
+
+- `affected` and `measure` no longer hand `GIT_DIR`, `GIT_WORK_TREE` and
+  `GIT_INDEX_FILE` to vitest. `git commit -- <path>` exports a temporary index
+  to its hooks, so a test that creates a repository failed there, or wrote into
+  the index of the running commit.
+
 ## 0.8.2
 
 ### Fixed

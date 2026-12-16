@@ -1,10 +1,12 @@
 """Run one stage and classify how it ended."""
 
+import os
 import shutil
 import subprocess
 import time
 from pathlib import Path
 
+from codeality_py.affected.repository_discovery_env import repository_discovery_env
 from codeality_py.gate.budget_note import budget_note
 from codeality_py.gate.build_stage_result import build_stage_result
 from codeality_py.gate.over_budget_detail import over_budget_detail
@@ -39,6 +41,7 @@ def run_stage(stage: Stage, project_root: Path) -> StageResult:
     completed = subprocess.run(
         (executable, *stage.command[1:]),
         cwd=project_root,
+        env=repository_discovery_env(os.environ),
         capture_output=True,
         text=True,
         check=False,

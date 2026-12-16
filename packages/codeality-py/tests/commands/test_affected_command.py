@@ -140,6 +140,16 @@ def test_a_hook_environment_does_not_hide_the_repository(
     assert "pytest tests/test_alpha.py" in _run(project, "--plan").output
 
 
+def test_the_tests_do_not_inherit_the_index_of_the_running_commit(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GIT_INDEX_FILE", str(project / ".git" / "next-index.lock"))
+    body = "import os\n\n\ndef test_a():\n    assert 'GIT_INDEX_FILE' not in os.environ\n"
+    _write(project, "tests/test_alpha.py", body)
+    result = _run(project, "--", "-q", "-p", "no:cacheprovider")
+    assert result.exit_code == 0, result.output
+
+
 def test_a_bad_base_is_a_configuration_error(project: Path) -> None:
     assert _run(project, "--base", "no-such-ref", "--plan").exit_code == 2
 

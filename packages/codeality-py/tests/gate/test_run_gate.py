@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from codeality_py.config.baseline_config import BaselineConfig
 from codeality_py.gate.gate_result import GateResult
 from codeality_py.gate.run_gate import run_gate
@@ -29,6 +31,14 @@ def test_a_missing_required_tool_is_failed_to_run(tmp_path: Path) -> None:
     result = run_stage(stage, tmp_path)
     assert result.status is StageStatus.FAILED_TO_RUN
     assert result.exit_code == 127
+
+
+def test_a_stage_does_not_inherit_the_index_of_the_running_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GIT_INDEX_FILE", "next-index.lock")
+    stage = Stage("env", StageKind.REQUIRED, ("printenv", "GIT_INDEX_FILE"))
+    assert run_stage(stage, tmp_path).status is StageStatus.FINDINGS
 
 
 def test_a_missing_required_tool_exits_3_not_0() -> None:

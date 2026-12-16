@@ -2,10 +2,11 @@ import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { execPath } from 'node:process'
+import { env, execPath } from 'node:process'
 
 import type { SelectedRun } from '@/model/SelectedRun.js'
 import { readJsonReport } from '@/tools/readJsonReport.js'
+import { repositoryDiscoveryEnv } from '@/tools/repositoryDiscoveryEnv.js'
 import { resolveVitestBin } from '@/tools/resolveVitestBin.js'
 import { waitForExit } from '@/tools/waitForExit.js'
 
@@ -28,7 +29,11 @@ export const runVitestSelected = async (
       '--reporter=json',
       `--outputFile.json=${reportPath}`,
     ],
-    { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] },
+    {
+      cwd: root,
+      env: repositoryDiscoveryEnv(env),
+      stdio: ['ignore', 'inherit', 'inherit'],
+    },
   )
   const exitCode = await waitForExit(child)
   const report = readJsonReport(reportPath)

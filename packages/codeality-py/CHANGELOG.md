@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-16
+
+### Fixed
+
+- `affected`, `gate` and `test-measure` no longer hand `GIT_DIR`,
+  `GIT_WORK_TREE` and `GIT_INDEX_FILE` to the tools they start.
+  `git commit -- <path>` exports a temporary index to its hooks, so a test that
+  creates a repository failed there, or wrote into the index of the running
+  commit.
+
 ## [0.4.2] - 2026-12-16
 
 ### Fixed

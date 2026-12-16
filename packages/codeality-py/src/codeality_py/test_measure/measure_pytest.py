@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from codeality_py.affected.repository_discovery_env import repository_discovery_env
 from codeality_py.test_audit.audit_report import AuditReport
 from codeality_py.test_measure.phase_report import phase_report
 
@@ -24,7 +25,11 @@ def measure_pytest(project: Path) -> tuple[int, AuditReport | None]:
         result = subprocess.run(
             [executable, "-p", "pytest_terminal_summary", "--durations=0"],
             cwd=project,
-            env={**os.environ, "PYTHONPATH": paths, "CODEALITY_DURATION_FILE": str(output)},
+            env={
+                **repository_discovery_env(os.environ),
+                "PYTHONPATH": paths,
+                "CODEALITY_DURATION_FILE": str(output),
+            },
             stdout=sys.stderr,
             check=False,
         )
