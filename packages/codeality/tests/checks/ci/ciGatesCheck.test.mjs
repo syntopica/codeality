@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -192,6 +192,29 @@ describe('ci:gates', () => {
     expect(states(await ciGatesCheck.inspect(noCi))).toEqual({
       'gate:audit': 'never invoked',
     })
+  })
+
+  it('follows the shell script a pre-push hook runs, but not its comments', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'cq-gates-'))
+    await mkdir(join(root, 'scripts'))
+    await writeFile(
+      join(root, 'lefthook.yml'),
+      'pre-push:\n  commands:\n    gate:\n      run: bash scripts/gate.sh\n',
+    )
+    const ctx = {
+      ...ctxFor({}),
+      repo: { root },
+      waivers: [{ id: 'ci:trigger', reason: 'pre-push runs check:ci' }],
+    }
+    const script = join(root, 'scripts', 'gate.sh')
+    await writeFile(script, '# pnpm check:ci is the full gate\npnpm audit\n')
+    const commented = states(await ciGatesCheck.inspect(ctx))
+    expect(commented['gate:lint']).toBe('never invoked')
+    expect(commented).not.toHaveProperty('gate:audit')
+    await writeFile(script, 'set -e\npnpm check:ci\npnpm audit\n')
+    expect(states(await ciGatesCheck.inspect(ctx))).not.toHaveProperty(
+      'gate:lint',
+    )
   })
 
   it('requires ci:trigger', () => {

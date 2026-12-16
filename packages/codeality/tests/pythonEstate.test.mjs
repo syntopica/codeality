@@ -90,6 +90,12 @@ describe('checkQualityGroup', () => {
     expect(checkQualityGroup({ pyproject: PYPROJECT })).toEqual([])
   })
 
+  it('reads past an extra such as tadu[github] listed before the tool', () => {
+    const pyproject =
+      '[dependency-groups]\nquality = [\n  # with sign-in\n  "tadu[github]",\n  "syntopica-codeality-py>=0.4",\n]\n'
+    expect(checkQualityGroup({ pyproject })).toEqual([])
+  })
+
   it('reports the tool declared outside the group', () => {
     const pyproject = '[project]\ndependencies = ["syntopica-codeality-py"]\n'
     expect(checkQualityGroup({ pyproject }).map((f) => f.id)).toEqual([

@@ -1,5 +1,13 @@
 # @syntopica/codeality
 
+## 0.3.6
+
+- With no automatic CI waived, the gate checks follow the shell script a
+  pre-push hook runs. A hook such as `bash scripts/pre-push-gate.sh` used to
+  report every gate as never invoked.
+- `py-quality-group` reads the group as TOML. An extra such as `tadu[github]`
+  listed before codeality-py made it look undeclared.
+
 ## 0.3.5
 
 - `install` adds the packages a config it creates imports when the project

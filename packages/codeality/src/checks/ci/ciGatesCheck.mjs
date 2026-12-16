@@ -4,6 +4,7 @@ import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
 import { expandScripts } from '../../conformance/expandScripts.mjs'
 import { GATES } from '../../conformance/gates.mjs'
 import { matchWaiver } from '../../doctor/matchWaiver.mjs'
+import { readHookCommand } from '../../hooks/readHookCommand.mjs'
 import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
 
 /**
@@ -18,8 +19,8 @@ import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
  *
  * When the owner waived ci:trigger (CI is manual on purpose and the gates
  * run locally from the pre-push hook), a manual step counts and each
- * lefthook pre-push command is an entrypoint, so only a gate nothing runs
- * is reported.
+ * lefthook pre-push command, with the shell script it names, is an
+ * entrypoint, so only a gate nothing runs is reported.
  */
 export const ciGatesCheck = {
   id: 'ci:gates',
@@ -44,15 +45,16 @@ export const ciGatesCheck = {
     if (manualAccepted) {
       const hooks = await readLefthookCommands(ctx.repo.root)
       for (const run of hooks?.['pre-push'] ?? []) {
+        const command = await readHookCommand(ctx.repo.root, run)
         const entries = ciEntrypoints(
-          [{ name: 'pre-push', text: run }],
+          [{ name: 'pre-push', text: command }],
           scripts,
         )
         const { names, text } = expandScripts(scripts, entries, runners)
         steps.push({
           command: { automatic: true, enforcing: true },
           names,
-          text: `${run}\n${text}`,
+          text: `${command}\n${text}`,
         })
       }
     }

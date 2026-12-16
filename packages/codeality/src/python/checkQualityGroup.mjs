@@ -1,5 +1,6 @@
+import { parse } from 'smol-toml'
+
 const TOOL = 'syntopica-codeality-py'
-const GROUP = /^\s*quality\s*=\s*\[[^\]]*syntopica-codeality-py/m
 
 /**
  * The gate's tools must be declared as a `quality` dependency group.
@@ -19,7 +20,12 @@ export function checkQualityGroup({ pyproject }) {
       },
     ]
   }
-  if (GROUP.test(pyproject)) return []
+  const document = parse(pyproject)
+  const declared = [
+    ...(document['dependency-groups']?.quality ?? []),
+    ...(document.project?.['optional-dependencies']?.quality ?? []),
+  ]
+  if (declared.some((entry) => String(entry).startsWith(TOOL))) return []
   return [
     {
       id: 'py-quality-group',
