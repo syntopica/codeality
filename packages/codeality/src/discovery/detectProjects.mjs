@@ -5,6 +5,7 @@ import { collectWorkspaceDeps } from '../legacy/collectWorkspaceDeps.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
 import { workspaceRoots } from '../scaffold/workspaceRoots.mjs'
+import { isModuleMarker } from './isModuleMarker.mjs'
 import { listIgnoredDirectories } from './listIgnoredDirectories.mjs'
 
 /**
@@ -13,7 +14,8 @@ import { listIgnoredDirectories } from './listIgnoredDirectories.mjs'
  * counts whether or not it adopted the baseline - `adopted` says which, read
  * with the markers the estate finders use - because the estate denominator
  * has to include what never adopted anything. Workspace members of an npm
- * root, and crates under a Cargo project, belong to that root. The baseline's
+ * root, and crates under a Cargo project, belong to that root. A package.json
+ * that only sets the module type is not a project. The baseline's
  * own tools are not consumers of themselves. Nested repositories (a `.git`
  * below the root) are their own repositories, and directories git ignores
  * are build output; neither is entered.
@@ -56,23 +58,28 @@ export async function detectProjects(repoRoot, { maxDepth = 3 } = {}) {
       const members = await workspaceRoots(dir)
       for (const member of members) npmMembers.add(member)
       let deps = {}
+      let marker = false
       try {
+        const manifest = await readManifest(dir)
+        marker = isModuleMarker(manifest)
         deps = {
           ...(await collectWorkspaceDeps(dir)),
-          ...collectDeps(await readManifest(dir)),
+          ...collectDeps(manifest),
         }
       } catch {
         /* an unreadable package.json is still a project, not adopted */
       }
-      add(
-        dir,
-        'npm',
-        Object.keys(deps).some(
-          (name) =>
-            name.startsWith('@syntopica/') ||
-            name === 'eslint-plugin-code-policy',
-        ),
-      )
+      if (!marker) {
+        add(
+          dir,
+          'npm',
+          Object.keys(deps).some(
+            (name) =>
+              name.startsWith('@syntopica/') ||
+              name === 'eslint-plugin-code-policy',
+          ),
+        )
+      }
     }
     const pyproject = await text(dir, 'pyproject.toml')
     if (

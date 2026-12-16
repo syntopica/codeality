@@ -103,7 +103,7 @@ describe('install planners', () => {
       ['.', 'hooks', undefined],
     ])
     expect(
-      await planHook(repo, finding({ id: 'hooks', subject: 'pre-push' })),
+      await planHook(repo, finding({ id: 'hooks', subject: 'pre-commit' })),
     ).toBeNull()
   })
 })

@@ -2,9 +2,14 @@
 
 ## 0.3.2
 
+- `install` adds the commit-msg and pre-push hooks that an existing lefthook.yml
+  does not have. It used to add commitlint and leave it unused, which fails
+  knip.
 - `npm:libraries` compares with the newest release the project's
   `minimumReleaseAge` lets in (24 hours unless pnpm-workspace.yaml says
   otherwise). `install` no longer plans an update that pnpm refuses.
+- A package.json that only sets the module type (`{ "type": "module" }`) is no
+  longer taken for an npm project.
 - `hooks` asks for commitlint only in a repository with a `package.json`.
 - The scaffolded CI workflow names the exact release of each pinned action, so
   zizmor does not fail when the major tag moves.

@@ -28,6 +28,7 @@ describe('detectProjects', () => {
       'node_modules/x/package.json': json({}),
       'nested/.git/HEAD': 'ref: refs/heads/main\n',
       'nested/package.json': json({}),
+      'worker/package.json': json({ type: 'module' }),
     })
 
     expect(await detectProjects(repo)).toEqual([

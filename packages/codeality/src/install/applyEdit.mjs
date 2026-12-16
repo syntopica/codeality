@@ -11,6 +11,7 @@ import { setJsonKey } from './setJsonKey.mjs'
  * - `json-set`: adds a key; replaces a different value only when `owned`.
  * - `insert-after`: inserts `content` after the first match of `pattern`,
  *   once.
+ * - `append`: adds `content` at the end, after a blank line, once.
  * - `merge`: the whole text an ecosystem's `init` planned, for a file that
  *   still hashes to `base`.
  * - `replace`: each `[from, to]` of `pairs`, everywhere it appears; the first
@@ -25,6 +26,11 @@ export function applyEdit(current, edit) {
       : { conflict: 'already exists' }
   }
   if (current == null) return { conflict: 'file is missing' }
+  if (edit.type === 'append') {
+    return current.includes(edit.content)
+      ? { text: current }
+      : { text: `${current.trimEnd()}\n\n${edit.content}` }
+  }
   if (edit.type === 'merge') {
     return current === edit.content || contentHash(current) === edit.base
       ? { text: edit.content }

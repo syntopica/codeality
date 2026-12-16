@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { hooksCheck } from '../../../src/checks/hooks/hooksCheck.mjs'
 import { readHookState } from '../../../src/hooks/readHookState.mjs'
 import { readLefthookCommands } from '../../../src/hooks/readLefthookCommands.mjs'
+import { planHook } from '../../../src/install/planHook.mjs'
 import { gitRepo } from '../../gitRepo.mjs'
 
 const FULL = `pre-commit:
@@ -251,5 +252,28 @@ describe('hooks', () => {
     const repo = await gitRepo(join(await base(), 'repo'))
     const findings = await hooksCheck.inspect(ctxFor(repo))
     expect(findings.map((f) => f.subject)).toEqual(['pre-commit', 'pre-push'])
+  })
+
+  it('install appends the hooks a lefthook.yml does not have', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{ "packageManager": "pnpm@12.28.0" }',
+      'lefthook.yml': 'pre-commit:\n  commands:\n    l:\n      run: eslint .\n',
+    })
+    const plan = async (subject) =>
+      planHook(ctxFor(repo), { id: 'hooks', subject, severity: 'error' })
+    const [edit, command] = await plan('commit-msg')
+    expect(edit.edit.content).toContain('pnpm exec commitlint --edit {1}')
+    expect(command.action).toBe('hooks')
+    expect((await plan('pre-push'))[0].edit.content).toContain('gitleaks')
+    expect(await plan('pre-commit')).toBe(null)
+  })
+
+  it('install leaves a hook the project wrote alone', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{ "packageManager": "pnpm@12.28.0" }',
+      'lefthook.yml': 'commit-msg:\n  skip: true\n',
+    })
+    const finding = { id: 'hooks', subject: 'commit-msg', severity: 'error' }
+    expect(await planHook(ctxFor(repo), finding)).toBe(null)
   })
 })
