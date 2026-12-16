@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fix: `text-clipped` finishes on a long list. It searched every element for
+  each cell of each row, so a page with a few thousand truncated cells kept the
+  check at full CPU until its timeout.
 - Fix: `sort-broken` leaves out a cell that spans several columns. A group or
   summary row at the end of a correctly sorted table was read as a value of its
   first column and reported as out of order.

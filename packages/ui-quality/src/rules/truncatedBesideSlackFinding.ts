@@ -14,6 +14,7 @@ import { TRUNCATION_SLACK_MARGIN } from '@/rules/TRUNCATION_SLACK_MARGIN.js'
 export const truncatedBesideSlackFinding = (
   element: ElementBox,
   elements: ElementBox[],
+  children: Map<number, ElementBox[]>,
 ): RawFinding | null => {
   const missing = element.scrollWidth - element.clientWidth
   if (
@@ -34,7 +35,7 @@ export const truncatedBesideSlackFinding = (
           other.y < element.y + element.height &&
           element.y < other.y + other.height,
       )
-      .map((other) => columnSlackOf(other, elements)),
+      .map((other) => columnSlackOf(other, elements, children)),
   )
   if (slack < missing + TRUNCATION_SLACK_MARGIN) return null
   return {

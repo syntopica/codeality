@@ -7,9 +7,9 @@ import type { ElementBox } from '@/model/ElementBox.js'
  */
 export const textSlackOf = (
   element: ElementBox,
-  elements: ElementBox[],
+  children: Map<number, ElementBox[]>,
 ): number => {
   if (element.text === '' || element.isControl) return 0
-  if (elements.some((other) => other.parent === element.id)) return 0
+  if (children.has(element.id)) return 0
   return Math.max(0, element.width - (element.textRight - element.textLeft))
 }

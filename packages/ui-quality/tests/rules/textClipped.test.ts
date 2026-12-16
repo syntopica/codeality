@@ -93,6 +93,39 @@ describe('textClipped', () => {
       textClipped(snapshotOf([row, label, neighbour(590)]), ruleContext()),
     ).toEqual([])
   })
+  it('reads a long list of truncated rows within the test timeout', () => {
+    const rows = Array.from({ length: 2000 }, (_, index) => {
+      const id = 1 + index * 3
+      return [
+        elementBox({ id, parent: 0, tag: 'li', width: 600 }),
+        elementBox({
+          id: id + 1,
+          parent: id,
+          text: 'Comisiones bancarias',
+          overflowX: 'hidden',
+          textOverflow: 'ellipsis',
+          width: 112,
+          scrollWidth: 160,
+          clientWidth: 112,
+        }),
+        elementBox({
+          id: id + 2,
+          parent: id,
+          text: 'Gasto fijo',
+          x: 112,
+          width: 488,
+          textLeft: 112,
+          textRight: 180,
+        }),
+      ]
+    }).flat()
+    expect(
+      textClipped(
+        snapshotOf([elementBox({ id: 0, tag: 'ul' }), ...rows]),
+        ruleContext(),
+      ).length,
+    ).toBeGreaterThan(0)
+  })
   it('leaves an ellipsis alone when its neighbour is full in another row', () => {
     const cells = (row: number, textRight: number) => [
       elementBox({ id: row, tag: 'li', width: 600 }),
