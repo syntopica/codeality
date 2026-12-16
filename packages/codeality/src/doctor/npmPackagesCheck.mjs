@@ -3,6 +3,7 @@ import { collectWorkspaceDeps } from '../legacy/collectWorkspaceDeps.mjs'
 import { extendsGeneratedTsConfig } from '../legacy/extendsGeneratedTsConfig.mjs'
 import { missingBaseline } from '../legacy/missingBaseline.mjs'
 import { TSCONFIG_PACKAGE } from '../legacy/tsconfigPackage.mjs'
+import { REPOSITORY_PACKAGES } from '../npm/repositoryPackages.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 
 /**
@@ -16,7 +17,7 @@ export const npmPackagesCheck = {
   ecosystem: 'npm',
   scope: 'project',
   description:
-    'Each package of the npm catalog is declared by the project root or one of its workspaces (`@syntopica/tsconfig` is not required where the tsconfig extends a framework-generated one).',
+    'Each package of the npm catalog is declared by the project root or one of its workspaces (`@syntopica/tsconfig` is not required where the tsconfig extends a framework-generated one; lefthook and commitlint are required at the repository root only).',
   applies: (ctx) => ctx.project.adopted,
   plan: planMissingPackage,
   async inspect(ctx) {
@@ -29,7 +30,9 @@ export const npmPackagesCheck = {
     }
     const generatedTsConfig = await extendsGeneratedTsConfig(root)
     const names = Object.keys(versions).filter(
-      (name) => name !== TSCONFIG_PACKAGE || !generatedTsConfig,
+      (name) =>
+        (name !== TSCONFIG_PACKAGE || !generatedTsConfig) &&
+        (ctx.project.path === '.' || !REPOSITORY_PACKAGES.has(name)),
     )
     return missingBaseline(deps, names).map((name) => ({
       id: 'npm:packages',

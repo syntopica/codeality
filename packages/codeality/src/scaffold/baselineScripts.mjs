@@ -13,7 +13,10 @@
 // gitleaks binary. Between them they must invoke every gate - the conformance
 // check asserts exactly that union, not this particular split, so a project
 // that moves `knip` from one to another stays conformant.
-export function baselineScripts() {
+//
+// `testAudit` adds the suite audit of @syntopica/test-quality, for a caller
+// that also adds that package.
+export function baselineScripts({ testAudit = false } = {}) {
   return {
     // Without this the generated lefthook.yml is inert: the hooks are only
     // written into .git/hooks when `lefthook install` runs. Three repos in a
@@ -40,8 +43,8 @@ export function baselineScripts() {
     // must be done about it, once. Always exits 0; it first so the notice is
     // at the top of the gate's output.
     changes: 'baseline-changes',
-    'check:ci':
-      'pnpm changes && pnpm lint:fast && pnpm type-check && pnpm lint && pnpm format:check && pnpm test && pnpm dupes && pnpm knip',
+    ...(testAudit ? { 'test:audit': 'codeality-test check' } : {}),
+    'check:ci': `pnpm changes && pnpm lint:fast && pnpm type-check && pnpm lint && pnpm format:check && pnpm test && ${testAudit ? 'pnpm test:audit && ' : ''}pnpm dupes && pnpm knip`,
     'check:quality': 'pnpm deps:graph && pnpm type-coverage',
     'check:security': 'pnpm secrets:check && pnpm audit:check',
   }

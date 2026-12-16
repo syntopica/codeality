@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { readWorkflows } from '../conformance/readWorkflows.mjs'
 import { extendsGeneratedTsConfig } from '../legacy/extendsGeneratedTsConfig.mjs'
 import { TSCONFIG_PACKAGE } from '../legacy/tsconfigPackage.mjs'
+import { REPOSITORY_PACKAGES } from '../npm/repositoryPackages.mjs'
 import { baselineScripts } from '../scaffold/baselineScripts.mjs'
 import { ciWorkflow } from '../scaffold/ciWorkflow.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
@@ -13,8 +14,10 @@ import { readManifest } from '../scaffold/readManifest.mjs'
 import { inProject } from './inProject.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
+import { REPOSITORY_FILES } from './repositoryFiles.mjs'
 
 const TEMPLATES = fileURLToPath(new URL('../../templates/', import.meta.url))
+const TEST_QUALITY = '@syntopica/test-quality'
 
 // A template config is created only when the project has no file matching
 // its pattern (and, for Prettier, no `prettier` key in package.json).
@@ -33,9 +36,12 @@ const CONFIGS = [
 /**
  * Everything a project that never adopted the baseline needs, from the
  * template of its framework: the catalog packages it does not declare, the
+ * tools that the configs and scripts created here need and it lacks, the
  * ESLint, Prettier, TypeScript and commitlint configs it lacks, the scripts
  * it does not define, the gate wiring files and, at the repository root
- * with no workflow yet, the CI workflow. Nothing that exists is replaced.
+ * with no workflow yet, the CI workflow. With a test runner it also gets the
+ * suite audit. What belongs to the repository (hooks, commitlint, Renovate)
+ * is planned for a project at its root only. Nothing that exists is replaced.
  * Throws when the framework has no single template: `--profile` decides.
  */
 export async function planAdoption(ctx, finding, { profile } = {}) {
@@ -53,17 +59,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
   const base = { check: finding.id, subject: finding.subject, project }
   const templates = resolve(TEMPLATES, chosen.template)
   const operations = []
-
-  const generated = await extendsGeneratedTsConfig(directory)
-  const packages = Object.entries(ctx.catalogs.npm)
-    .filter(
-      ([name]) =>
-        deps[name] == null && !(generated && name === TSCONFIG_PACKAGE),
-    )
-    .map(([name, range]) => `${name}@${range}`)
-  if (packages.length) {
-    operations.push({ ...base, kind: 'command', action: 'add', packages })
-  }
+  const nested = project !== '.'
 
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- the project directory
   const present = await readdir(directory)
@@ -76,9 +72,13 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
       throw error
     }
   }
+  // The configs and scripts planned below; each names its tools in tools.json.
+  const created = []
   for (const [name, pattern, companion] of CONFIGS) {
     if (present.some((file) => pattern.test(file))) continue
+    if (nested && REPOSITORY_FILES.has(name)) continue
     if (name === 'prettier.config.mjs' && manifest.prettier != null) continue
+    created.push(name)
     for (const file of companion ? [name, companion] : [name]) {
       const content = await template(file)
       if (content === null || present.includes(file)) continue
@@ -91,14 +91,18 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
     }
   }
 
+  const testAudit =
+    manifest.scripts?.test == null || Boolean(deps.vitest ?? deps.jest)
   const scripts = {
-    ...baselineScripts(),
+    ...baselineScripts({ testAudit }),
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file this package ships
     ...JSON.parse(await readFile(resolve(templates, 'scripts.json'), 'utf8')),
   }
   for (const [name, value] of Object.entries(scripts)) {
     // A script the project already defines is its own, whatever it runs.
     if (manifest.scripts?.[name] != null) continue
+    if (nested && name === 'prepare') continue
+    created.push(name)
     operations.push({
       ...base,
       kind: 'file',
@@ -112,13 +116,40 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
     })
   }
 
-  const tadu = await hasTaduBacklog(root)
-  operations.push(
-    ...(await planWiringFiles(
-      { root, project, framework: chosen.framework, tadu },
-      base,
-    )),
+  const generated = await extendsGeneratedTsConfig(directory)
+  const tools = JSON.parse(
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file this package ships
+    await readFile(resolve(templates, 'tools.json'), 'utf8'),
   )
+  const wanted = {
+    ...Object.assign({}, ...created.map((name) => tools[name])),
+    ...ctx.catalogs.npm,
+    ...(testAudit
+      ? { [TEST_QUALITY]: ctx.catalogs['npm-optional'][TEST_QUALITY] }
+      : {}),
+  }
+  const packages = Object.entries(wanted)
+    .filter(
+      ([name]) =>
+        deps[name] == null &&
+        !(generated && name === TSCONFIG_PACKAGE) &&
+        !(nested && REPOSITORY_PACKAGES.has(name)),
+    )
+    .map(([name, range]) => `${name}@${range}`)
+    .sort()
+  if (packages.length) {
+    operations.push({ ...base, kind: 'command', action: 'add', packages })
+  }
+
+  const tadu = await hasTaduBacklog(root)
+  const wiring = await planWiringFiles(
+    { root, project, framework: chosen.framework, tadu },
+    base,
+  )
+  operations.push(...wiring)
+  if (wiring.some(({ path }) => path === 'lefthook.yml')) {
+    operations.push({ ...base, kind: 'command', action: 'hooks' })
+  }
   // GitHub reads workflows at the repository root only, and a repository
   // that has any is wired by hand: a second pipeline would run beside it.
   if (project === '.' && !(await readWorkflows(root)).length) {

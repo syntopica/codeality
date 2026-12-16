@@ -3,7 +3,8 @@
 // `codeality install` adopts a project from the template of its framework,
 // and a published package cannot read `templates/` at the repository root.
 // This copies the files install creates (the ESLint, Prettier, TypeScript and
-// commitlint configs) and the scripts it adds from each template into
+// commitlint configs), the scripts it adds and the devDependencies each of
+// those needs (tools.json) from each template into
 // packages/codeality/templates/<name>/, so there is still one source of truth.
 //
 // Usage:
@@ -33,6 +34,23 @@ const FILES = [
 ]
 const SCRIPTS = ['lint', 'type-check', 'format', 'format:check', 'test']
 
+// The template devDependencies each created config or script needs to run.
+// Packages the version catalog already adds (workspace: here) are left out.
+const ESLINT =
+  /^(?:eslint$|eslint-|@eslint\/|globals$|typescript$|typescript-eslint$)|\/eslint(?:-plugin)?|-eslint-parser$/
+const PRETTIER = /^prettier(?:$|-)/
+const TYPES = /^(?:typescript$|@typescript\/native$|vue-tsc$|@astrojs\/check$)/
+const TOOLS = {
+  'eslint.config.ts': ESLINT,
+  'prettier.config.mjs': PRETTIER,
+  'tsconfig.json': /^@types\/(?:node|react|react-dom)$/,
+  lint: /^(?:eslint|typescript)$/,
+  'type-check': TYPES,
+  format: /^prettier$/,
+  'format:check': /^prettier$/,
+  test: /^(?:vitest|@vitest\/coverage-v8)$/,
+}
+
 async function readOptional(path) {
   try {
     return await readFile(path, 'utf8')
@@ -53,7 +71,24 @@ for (const entry of await readdir(from, { withFileTypes: true })) {
     // ESLint resolves the nearest eslint.config.* to the file it lints.
     if (text !== null) wanted.set(`${entry.name}/${file}.template`, text)
   }
-  const scripts = JSON.parse(manifest).scripts ?? {}
+  const { scripts = {}, devDependencies = {} } = JSON.parse(manifest)
+  const tools = Object.entries(TOOLS)
+    .filter(
+      ([name]) => scripts[name] || wanted.has(`${entry.name}/${name}.template`),
+    )
+    .map(([name, pattern]) => [
+      name,
+      Object.fromEntries(
+        Object.entries(devDependencies).filter(
+          ([dependency, range]) =>
+            pattern.test(dependency) && !range.startsWith('workspace:'),
+        ),
+      ),
+    ])
+  wanted.set(
+    `${entry.name}/tools.json`,
+    `${JSON.stringify(Object.fromEntries(tools), null, 2)}\n`,
+  )
   wanted.set(
     `${entry.name}/scripts.json`,
     `${JSON.stringify(

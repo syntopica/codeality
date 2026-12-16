@@ -56,9 +56,11 @@ key that does not exist), `run` (a package manager command), `conflict` and
   `packageManager` is `manual`.
 - **A project that never adopted the baseline** gets the catalog packages, the
   ESLint, Prettier, TypeScript and commitlint configs of its framework's
-  template, the scripts it lacks, the gate wiring files and, at the repository
-  root with no workflow yet, the CI workflow. A framework without a template of
-  its own asks for `--profile <template>`.
+  template, the scripts it lacks, the devDependencies those configs and scripts
+  need, the gate wiring files and, at the repository root with no workflow yet,
+  the CI workflow. Hooks, commitlint and Renovate are set up at the repository
+  root only. A framework without a template of its own asks for
+  `--profile <template>`.
 - **`--write`** refuses a dirty tree unless `--allow-dirty` is given, records
   every file it will touch in a journal under the git directory, writes
   atomically, and restores the journal if a command fails. It then plans again

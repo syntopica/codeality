@@ -1,0 +1,47 @@
+{
+  "eslint.config.ts": {
+    "@vitest/eslint-plugin": "^1.6.28",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-regexp": "^3.3.3",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-tailwindcss": "^4.4.0",
+    "eslint-plugin-testing-library": "^7.16.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  },
+  "prettier.config.mjs": {
+    "prettier": "^3.10.2",
+    "prettier-plugin-css-order": "^2.2.0",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "prettier-plugin-tailwindcss": "^0.8.1"
+  },
+  "tsconfig.json": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
+  },
+  "lint": {
+    "eslint": "^10.16.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  },
+  "type-check": {
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  },
+  "format": {
+    "prettier": "^3.10.2"
+  },
+  "format:check": {
+    "prettier": "^3.10.2"
+  },
+  "test": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

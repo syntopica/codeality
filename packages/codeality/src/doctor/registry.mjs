@@ -35,8 +35,9 @@ export function checksFor(ecosystem) {
   }
   // ci:gates supersedes the legacy gate coverage, which read workflow text
   // without triggers and could not see inline gates; create-baseline --check
-  // keeps the legacy one.
-  const replaced = new Set(['npm:gate-coverage'])
+  // keeps the legacy one. The repository-level `hooks` check supersedes the
+  // legacy installed-hook test, which reported the same gap a second time.
+  const replaced = new Set(['npm:gate-coverage', 'npm:hooks-installed'])
   return [
     ...legacyChecks(ecosystem).filter((check) => !replaced.has(check.id)),
     ...(added[ecosystem] ?? []),

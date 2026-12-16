@@ -1,5 +1,19 @@
 # @syntopica/codeality
 
+## 0.3.0
+
+- Adopting a project also adds the devDependencies that the configs and scripts
+  `install` creates need and the project lacks (ESLint and its plugins,
+  Prettier, TypeScript, Vitest), at the template's range, so those scripts run
+  right after `install --write`.
+- Adoption installs the hooks it wires and, where the tests run on Vitest or
+  Jest, adds `@syntopica/test-quality` with a `test:audit` step in `check:ci`.
+- A project nested below the repository root no longer owes lefthook, commitlint
+  or a Renovate config: the root owns them, and `install` does not create them
+  inside it.
+- A missing git hook is one finding, not two.
+- The `/vite-vue` ESLint preset is known to need `eslint-plugin-boundaries`.
+
 ## 0.2.0
 
 - New command `codeality install`: plans what closes `doctor`'s open npm and

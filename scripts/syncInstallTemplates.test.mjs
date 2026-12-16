@@ -25,7 +25,15 @@ test('copies the configs and the scripts, and --check catches drift', async () =
   await writeFile(join(from, 'ts-package', 'eslint.config.ts'), 'export {}\n')
   await writeFile(
     join(from, 'ts-package', 'package.json'),
-    JSON.stringify({ scripts: { lint: 'eslint src', build: 'tsup' } }),
+    JSON.stringify({
+      scripts: { lint: 'eslint src', build: 'tsup' },
+      devDependencies: {
+        '@syntopica/eslint-config': 'workspace:*',
+        eslint: '^10.0.0',
+        'eslint-plugin-unicorn': '^80.0.0',
+        tsup: '^9.0.0',
+      },
+    }),
   )
 
   assert.equal(run(from, to, '--check').status, 1)
@@ -37,6 +45,16 @@ test('copies the configs and the scripts, and --check catches drift', async () =
   assert.deepEqual(
     JSON.parse(await readFile(join(to, 'ts-package', 'scripts.json'), 'utf8')),
     { lint: 'eslint src' },
+  )
+  assert.deepEqual(
+    JSON.parse(await readFile(join(to, 'ts-package', 'tools.json'), 'utf8')),
+    {
+      'eslint.config.ts': {
+        eslint: '^10.0.0',
+        'eslint-plugin-unicorn': '^80.0.0',
+      },
+      lint: { eslint: '^10.0.0' },
+    },
   )
   assert.equal(run(from, to, '--check').status, 0)
 

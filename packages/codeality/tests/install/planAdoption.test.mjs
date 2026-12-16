@@ -17,14 +17,21 @@ const catalog = {
   '@syntopica/eslint-config': '^0.10.2',
   '@syntopica/tsconfig': '^0.3.2',
   knip: '^6.31.0',
+  lefthook: '^2.1.10',
 }
+// What a command installs, without the ranges the templates set.
+const names = (command) =>
+  command.packages.map((spec) => spec.slice(0, spec.indexOf('@', 1))).sort()
 const adopt = async (files, { project = '.', profile } = {}) => {
   const root = await gitRepo(join(await base(), 'plain'), files)
   const operations = await planAdoption(
     {
       repo: { root },
       project: { path: project, abs: join(root, project) },
-      catalogs: { npm: catalog },
+      catalogs: {
+        npm: catalog,
+        'npm-optional': { '@syntopica/test-quality': '^0.8.2' },
+      },
     },
     finding({ id: 'npm:adoption' }),
     { profile },
@@ -99,19 +106,33 @@ describe('planAdoption', () => {
       prepare: 'lefthook install',
     })
     expect(plan.scripts['type-check']).toBeDefined()
-    expect(plan.commands).toEqual([
-      {
-        check: 'npm:adoption',
-        subject: null,
-        project: '.',
-        kind: 'command',
-        action: 'add',
-        packages: [
-          '@syntopica/eslint-config@^0.10.2',
-          '@syntopica/tsconfig@^0.3.2',
-          'knip@^6.31.0',
-        ],
-      },
+    expect(plan.scripts['test:audit']).toBe('codeality-test check')
+    expect(plan.scripts['check:ci']).toContain('pnpm test:audit')
+    expect(plan.commands.map(({ action }) => action)).toEqual(['add', 'hooks'])
+    // Typescript is declared already; everything the created scripts and
+    // configs run is not.
+    expect(names(plan.commands[0])).toEqual([
+      '@syntopica/eslint-config',
+      '@syntopica/test-quality',
+      '@syntopica/tsconfig',
+      '@types/node',
+      '@typescript/native',
+      '@vitest/coverage-v8',
+      '@vitest/eslint-plugin',
+      'eslint',
+      'eslint-import-resolver-typescript',
+      'eslint-plugin-import',
+      'eslint-plugin-regexp',
+      'eslint-plugin-sonarjs',
+      'eslint-plugin-testing-library',
+      'eslint-plugin-unicorn',
+      'globals',
+      'knip',
+      'lefthook',
+      'prettier',
+      'prettier-plugin-css-order',
+      'prettier-plugin-organize-imports',
+      'vitest',
     ])
   })
 
@@ -137,9 +158,27 @@ describe('planAdoption', () => {
     ])
     expect(plan.scripts.lint).toBeUndefined()
     expect(plan.scripts.test).toBe('vitest run --coverage')
-    expect(plan.commands[0].packages).toEqual([
-      '@syntopica/eslint-config@^0.10.2',
+    // No ESLint, Prettier or tsconfig tools: those configs are its own.
+    expect(names(plan.commands[0])).toEqual([
+      '@syntopica/eslint-config',
+      '@syntopica/test-quality',
+      '@typescript/native',
+      '@vitest/coverage-v8',
+      'lefthook',
+      'prettier',
+      'typescript',
+      'vitest',
     ])
+  })
+
+  it('adds no suite audit where the tests run on something else', async () => {
+    const plan = await adopt({
+      'package.json': json({ name: 'x', scripts: { test: 'node --test' } }),
+    })
+    expect(plan.scripts['test:audit']).toBeUndefined()
+    expect(plan.scripts['check:ci']).not.toContain('test:audit')
+    expect(names(plan.commands[0])).not.toContain('@syntopica/test-quality')
+    expect(names(plan.commands[0])).not.toContain('vitest')
   })
 
   it('writes a nested project under its own directory, and no workflow', async () => {
@@ -149,6 +188,13 @@ describe('planAdoption', () => {
     )
     expect(plan.created).toContain('apps/web/eslint.config.ts')
     expect(plan.created).not.toContain('.github/workflows/ci.yml')
+    // Hooks, commitlint and Renovate belong to the repository root.
+    expect(plan.created).not.toContain('apps/web/lefthook.yml')
+    expect(plan.created).not.toContain('apps/web/commitlint.config.mjs')
+    expect(plan.created).not.toContain('apps/web/renovate.json')
+    expect(plan.scripts.prepare).toBeUndefined()
+    expect(plan.commands.map(({ action }) => action)).toEqual(['add'])
+    expect(names(plan.commands[0])).not.toContain('lefthook')
     expect(
       plan.operations.every((operation) => operation.project === 'apps/web'),
     ).toBe(true)
@@ -195,7 +241,8 @@ describe('codeality install on an unadopted project', () => {
     expect(await treeHash(repo)).toBe(before)
 
     const written = await runInstallInProcess([repo, '--offline', '--write'])
-    expect(written.ran).toHaveLength(1)
+    expect(written.ran).toHaveLength(2)
+    expect(written.ran[1][0]).toBe('pnpm exec lefthook install')
     expect(written.ran[0][0]).toMatch(/^pnpm add -D --ignore-scripts /)
     expect(await readFile(join(repo, 'eslint.config.ts'), 'utf8')).toContain(
       '@syntopica/eslint-config',
