@@ -4,10 +4,12 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
+import { applyEdit } from '../../src/install/applyEdit.mjs'
 import { planHook } from '../../src/install/planHook.mjs'
 import { planLibrary } from '../../src/install/planLibrary.mjs'
 import { planLockfile } from '../../src/install/planLockfile.mjs'
 import { planMissingPackage } from '../../src/install/planMissingPackage.mjs'
+import { planRenovate } from '../../src/install/planRenovate.mjs'
 import { finding } from '../doctor/finding.mjs'
 
 const ctx = { project: { path: 'apps/web' } }
@@ -105,5 +107,22 @@ describe('install planners', () => {
     expect(
       await planHook(repo, finding({ id: 'hooks', subject: 'pre-commit' })),
     ).toBeNull()
+  })
+
+  it('adds the release age to a renovate.json, and to no other format', async () => {
+    const plan = (path) =>
+      planRenovate(
+        {},
+        finding({
+          id: 'renovate',
+          subject: 'minimumReleaseAge',
+          evidence: [{ path, line: null }],
+        }),
+      )
+    const [operation] = plan('renovate.json')
+    expect(applyEdit('{ "extends": [] }\n', operation.edit).text).toContain(
+      '"minimumReleaseAge": "3 days"',
+    )
+    expect(plan('.github/renovate.json5')).toBeNull()
   })
 })

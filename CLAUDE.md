@@ -3,6 +3,19 @@
 Repo-specific instructions for `baseline`. General guidance lives in the
 user-level and `~/p` instruction files.
 
+## Checking and adopting a repository goes through the CLI
+
+`codeality doctor` reports what a repository lacks or has out of date, in every
+ecosystem, and `codeality install` plans the fix: a dry run until `--write`. Do
+not roll a release out by copying configuration between repositories.
+
+    pnpm dlx @syntopica/codeality doctor                  # this repository
+    pnpm dlx @syntopica/codeality doctor --workspace ~/p  # every repository
+    pnpm dlx @syntopica/codeality install --write         # apply, then re-check
+
+A false positive, a false negative or a wrong plan is a defect of
+`packages/codeality`: fix it here with a regression test, not in the consumer.
+
 ## Publishing is done through GitHub, never `npm login`
 
 The packages publish via **npm Trusted Publishing (OIDC)** from

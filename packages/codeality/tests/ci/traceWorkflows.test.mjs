@@ -24,6 +24,36 @@ describe('automaticTriggers', () => {
 })
 
 describe('traceWorkflows', () => {
+  it('follows pnpm --dir and the path the repository is checked out to', () => {
+    const workflow = parse(
+      'ci.yml',
+      `on: [push]
+jobs:
+  verify:
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: clips }
+      - uses: actions/checkout@v4
+        with: { repository: o/brain, path: brain }
+      - run: pnpm --dir clips run check:ci
+      - run: pnpm -C clips/web lint
+      - run: pnpm --dir brain test
+      - run: pnpm --dir clips lint && pnpm test
+`,
+    )
+    expect(
+      traceWorkflows([workflow]).commands.map(({ text, workingDirectory }) => [
+        text,
+        workingDirectory,
+      ]),
+    ).toEqual([
+      ['pnpm run check:ci', null],
+      ['pnpm lint', 'web'],
+      ['pnpm test', 'brain'],
+      ['pnpm --dir clips lint && pnpm test', null],
+    ])
+  })
+
   it('records each run step with its line, trigger and enforcement', () => {
     const workflow = parse(
       'ci.yml',

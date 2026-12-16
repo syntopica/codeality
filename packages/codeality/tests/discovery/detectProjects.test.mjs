@@ -41,6 +41,22 @@ describe('detectProjects', () => {
     ])
   })
 
+  it('a bare workspace root is a project, not a module marker', async () => {
+    const base = await realpath(await mkdtemp(join(tmpdir(), 'cq-proj-')))
+    const member = { 'apps/web/package.json': json({ name: 'web' }) }
+    const npm = [{ path: '.', ecosystem: 'npm', adopted: false }]
+    const pnpm = await gitRepo(join(base, 'pnpm'), {
+      ...member,
+      'package.json': json({ type: 'module', private: true }),
+      'pnpm-workspace.yaml': 'packages:\n  - apps/*\n',
+    })
+    expect(await detectProjects(pnpm)).toEqual(npm)
+    const bare = await gitRepo(join(base, 'bare'), {
+      'package.json': json({ private: true }),
+    })
+    expect(await detectProjects(bare)).toEqual(npm)
+  })
+
   it('a repository with only a pyproject.toml is one python project', async () => {
     const base = await realpath(await mkdtemp(join(tmpdir(), 'cq-proj-')))
     const repo = await gitRepo(join(base, 'repo'), {

@@ -162,6 +162,31 @@ import { createCodeQualityConfig } from '@syntopica/eslint-config/code-quality'
     expect(mapped).toMatchObject({ presets: [], dynamic: true })
   })
 
+  it('a comment at the top of the config object, or above rules, is too', async () => {
+    const root = await dirWith({
+      'eslint.config.ts': `export default [
+  {
+    // Fixtures only touch temporary directories.
+    files: ['tests/**'],
+    rules: { 'max-lines': 'off' },
+  },
+  {
+    files: ['scripts/**'],
+    // A script prints its result.
+    rules: { 'no-console': 'off' },
+  },
+  { files: ['src/**'], rules: { complexity: 'off' } },
+]
+`,
+    })
+    const config = await readEslintConfig(root)
+    expect(config.overrides.map(({ reason }) => reason)).toEqual([
+      'Fixtures only touch temporary directories.',
+      'A script prints its result.',
+      null,
+    ])
+  })
+
   it('a trailing comment of the previous entry or a lint pragma is no reason', async () => {
     const config = await readEslintConfig(
       await dirWith({

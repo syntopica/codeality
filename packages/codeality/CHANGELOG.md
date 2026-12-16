@@ -8,6 +8,10 @@
 - `npm:libraries` compares with the newest release the project's
   `minimumReleaseAge` lets in (24 hours unless pnpm-workspace.yaml says
   otherwise). `install` no longer plans an update that pnpm refuses.
+- `eslint:overrides` accepts the reason written at the top of the config object
+  or above its `rules`, not only above the entry or the object.
+- The CI checks follow `pnpm --dir <path>` and a checkout into a subdirectory.
+- `install` adds `minimumReleaseAge` to a renovate.json that sets none.
 - A package.json that only sets the module type (`{ "type": "module" }`) is no
   longer taken for an npm project.
 - `hooks` asks for commitlint only in a repository with a `package.json`.

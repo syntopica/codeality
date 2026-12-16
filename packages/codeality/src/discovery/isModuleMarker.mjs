@@ -6,6 +6,8 @@ const MARKER_KEYS = new Set(['type', 'sideEffects', 'private'])
  * not a project.
  */
 export function isModuleMarker(manifest) {
-  const keys = Object.keys(manifest)
-  return keys.length > 0 && keys.every((key) => MARKER_KEYS.has(key))
+  return (
+    manifest.type !== undefined &&
+    Object.keys(manifest).every((key) => MARKER_KEYS.has(key))
+  )
 }

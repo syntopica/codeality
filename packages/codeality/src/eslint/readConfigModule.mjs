@@ -122,6 +122,9 @@ export async function readConfigModule(root, path, text, depth = 0) {
         line: lineAt(text, entry.start),
         reason:
           commentAbove(text, comments, entry.start) ??
+          commentAbove(text, comments, rules.start) ??
+          // The first thing inside the object, or the line above it.
+          commentAbove(text, comments, element.properties[0].start) ??
           commentAbove(text, comments, element.start),
       })
     }

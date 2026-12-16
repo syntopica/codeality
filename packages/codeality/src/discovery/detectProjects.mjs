@@ -61,7 +61,8 @@ export async function detectProjects(repoRoot, { maxDepth = 3 } = {}) {
       let marker = false
       try {
         const manifest = await readManifest(dir)
-        marker = isModuleMarker(manifest)
+        // The root of a workspace is a project however little it declares.
+        marker = members.length === 0 && isModuleMarker(manifest)
         deps = {
           ...(await collectWorkspaceDeps(dir)),
           ...collectDeps(manifest),

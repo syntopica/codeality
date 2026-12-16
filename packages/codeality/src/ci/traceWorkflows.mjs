@@ -1,4 +1,5 @@
 import { automaticTriggers } from './automaticTriggers.mjs'
+import { resolveStepDirectory } from './resolveStepDirectory.mjs'
 
 /**
  * Every `run:` step of the parsed workflows, with whether an automatic
@@ -32,20 +33,28 @@ export function traceWorkflows(workflows) {
   const commands = []
   for (const workflow of workflows) {
     for (const [jobId, job] of Object.entries(workflow.jobs)) {
+      // A checkout that names no other repository is this one.
+      const checkout = (job?.steps ?? []).find(
+        (step) =>
+          step?.uses?.startsWith('actions/checkout@') && !step.with?.repository,
+      )?.with?.path
       for (const [index, step] of (job?.steps ?? []).entries()) {
         if (typeof step?.run !== 'string') continue
-        const text = step.run.trim()
+        const { text, workingDirectory } = resolveStepDirectory({
+          text: step.run.trim(),
+          directory:
+            step['working-directory'] ??
+            job.defaults?.run?.['working-directory'] ??
+            workflow.defaults?.run?.['working-directory'],
+          checkout,
+        })
         commands.push({
           text,
           workflow: workflow.name,
           job: jobId,
           step: index,
           line: workflow.lineOf(['jobs', jobId, 'steps', index, 'run']),
-          workingDirectory:
-            step['working-directory'] ??
-            job.defaults?.run?.['working-directory'] ??
-            workflow.defaults?.run?.['working-directory'] ??
-            null,
+          workingDirectory,
           automatic: automatic.has(workflow.name),
           enforcing:
             step['continue-on-error'] !== true &&
