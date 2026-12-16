@@ -32,6 +32,7 @@ export const ESLINT_SUBPATH_PEERS = {
     'eslint-plugin-vue',
     'eslint-plugin-vuejs-accessibility',
     'vue-eslint-parser',
+    'eslint-plugin-boundaries',
     'eslint-plugin-unused-imports',
     'typescript-eslint',
   ],
