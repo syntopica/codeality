@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-83c0e518-8172-4898-8e9b-7da6cc1d852e",
   "title": "Write and build the codeality doctor P1 and P2 checks plan (spec delivery step 4)",
-  "state": "pending",
+  "state": "in_progress",
   "category": "conformance",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-15",
+  "started": "2026-12-16",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "2026-12-15 (install dry run on pridefamilymedicine): doctor demands lefthook.yml, renovate.json and the lefthook and commitlint packages of every adopted npm project, so install plans visit/lefthook.yml, visit/renovate.json, visit/commitlint.config.mjs and a prepare script for a project nested under a repository root that already owns the hooks. Decide in this plan what a nested project owes (repository-level files belong to the root) and make install follow."
   ],

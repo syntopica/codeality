@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+
+import { rustConfigCheck } from '../../../src/checks/rust/rustConfigCheck.mjs'
+import { readReference } from '../../../src/config/readReference.mjs'
+import { briefFindings } from '../briefFindings.mjs'
+import { projectCtx } from '../projectCtx.mjs'
+
+const lints = await readReference('workspace-lints')
+const wired = {
+  'clippy.toml': await readReference('clippy'),
+  'rustfmt.toml': '',
+  'deny.toml': '',
+  'rust-toolchain.toml': '',
+  'Cargo.toml': `[workspace]\nmembers = ["crates/*"]\n${lints}`,
+  'crates/a/Cargo.toml': '[package]\nname = "a"\n[lints]\nworkspace = true\n',
+}
+const run = async (files) =>
+  rustConfigCheck.inspect(await projectCtx({ ...wired, ...files }))
+
+describe('rust:config', () => {
+  it('passes the files cargo-baseline ships', async () => {
+    expect(await run({})).toEqual([])
+  })
+
+  it('accepts the table of a single crate', async () => {
+    expect(
+      await run({
+        'Cargo.toml': `[package]\nname = "a"\n${lints.replaceAll('[workspace.lints', '[lints')}`,
+      }),
+    ).toEqual([])
+  })
+
+  it('reports weaker levels, raised thresholds and members left out', async () => {
+    const findings = await run({
+      'clippy.toml':
+        'too-many-lines-threshold = 80\n\n# IPC signatures.\ntoo-many-arguments-threshold = 7\n\ncognitive-complexity-threshold = 8\n',
+      'Cargo.toml': wired['Cargo.toml']
+        .replace('unwrap_used = "deny"\n', '')
+        .replace('todo = "deny"', '\ntodo = "warn"')
+        .replace(
+          'unsafe_code = "deny"',
+          'unsafe_code = "warn" # JNI entry point',
+        ),
+      'crates/b/Cargo.toml': '[package]\nname = "b"\n',
+    })
+    expect(briefFindings(findings)).toEqual([
+      'clippy::todo error',
+      'clippy::unwrap_used error',
+      'member:crates/b error',
+      'rust::unsafe_code info',
+      'too-many-arguments-threshold info',
+      'too-many-lines-threshold error',
+    ])
+  })
+
+  it('names a missing file', async () => {
+    const files = { ...wired }
+    delete files['deny.toml']
+    expect(
+      briefFindings(await rustConfigCheck.inspect(await projectCtx(files))),
+    ).toEqual(['deny.toml error'])
+  })
+})

@@ -49,12 +49,14 @@ describe('codeality install', () => {
       .split('\n')
       .map((line) => JSON.parse(line))
     expect(lines.length).toBeGreaterThan(1)
-    expect(lines.find((line) => line.kind === 'file')).toMatchObject({
+    expect(
+      lines.find((line) => line.path === '.github/workflows/ci.yml'),
+    ).toMatchObject({
       schemaVersion: 1,
       repo: 'web',
       project: '.',
       check: 'ci-workflow',
-      path: '.github/workflows/ci.yml',
+      kind: 'file',
       expect: null,
     })
     expect(

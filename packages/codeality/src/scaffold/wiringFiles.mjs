@@ -3,6 +3,7 @@ import { knipConfig } from './knipConfig.mjs'
 import { lefthookConfig } from './lefthookConfig.mjs'
 import { oxlintConfig } from './oxlintConfig.mjs'
 import { renovateConfig } from './renovateConfig.mjs'
+import { RENOVATE_FILES } from './renovateFiles.mjs'
 
 /**
  * The gate wiring files a project gets when it has none: `[name, render,
@@ -34,13 +35,7 @@ export function wiringFiles({ root, framework, tadu }) {
     [
       'renovate.json',
       renovateConfig,
-      [
-        'renovate.json5',
-        '.renovaterc',
-        '.renovaterc.json',
-        '.github/renovate.json',
-        '.github/renovate.json5',
-      ],
+      RENOVATE_FILES.filter((name) => name !== 'renovate.json'),
     ],
     [
       '.dependency-cruiser.cjs',

@@ -91,14 +91,25 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
   (present, tracked, one manager, no specifier drift), `ci:trigger` and
   `ci:gates` (each gate reached by an automatic, enforcing CI step, traced
   through package scripts), `eslint:presets` and `eslint:overrides` (read
-  statically from `eslint.config.*`) and `migration`.
+  statically from `eslint.config.*`), `npm:config` (the Prettier, knip,
+  dependency-cruiser, oxlint and commitlint configs build on the baseline's;
+  jscpd is not looser; advisory waivers have not expired), `tsconfig:strictness`
+  and `migration`.
 - **python, dart, go, swift**: the `baseline-estate` checks, plus
   `tool:freshness` for the baseline tool each pins.
 - **rust**: adoption (`baseline.toml`) and `tool:freshness` of the
   `cargo install` of cargo-baseline in CI.
+- **python, dart, go, swift, rust**: `<ecosystem>:config`, which compares the
+  project's Ruff, mypy, analyzer, golangci-lint, SwiftLint, clippy and Cargo
+  lint settings with the ones the native tool ships.
 - **repository**: `hooks` (pre-commit lints or formats, commit-msg runs
   commitlint, pre-push runs gitleaks; read from `lefthook.yml` or the installed
-  hook).
+  hook), `renovate`, `backlog:formatters` (Prettier leaves a tadu backlog alone)
+  and `instructions:commands` (`CLAUDE.md` and `AGENTS.md` name scripts that
+  exist).
+
+A setting weaker than the baseline is an error. With a comment beside it saying
+why, it is `info`. Where the file cannot hold a comment, waive the finding.
 
 A finding is `open`, `waived`, `blocked` (a check it requires failed) or
 `unknown` (it could not be decided: never a pass). A project is `fully wired`

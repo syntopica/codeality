@@ -11,6 +11,8 @@
 **/.dart_tool/**
 **/coverage/**
 packages/ui-quality/assets/generated/
+# Copies of configs formatted at their source (sync-config-references).
+packages/codeality/catalog/references/
 pnpm-lock.yaml
 **/.lighthouseci/
 **/next-env.d.ts

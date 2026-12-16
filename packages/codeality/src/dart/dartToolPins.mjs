@@ -14,11 +14,17 @@ export function dartToolPins({ pubspec, codealityWorkflow }) {
       pinned: /^\^?(\d+\.\d+\.\d+)$/.exec(lints.constraint)?.[1] ?? null,
     })
   }
-  const activate =
-    /dart pub global activate (?:--source git\b|codeality_dart\s+(\S+))/.exec(
-      codealityWorkflow ?? '',
-    )
-  if (activate)
-    pins.push({ tool: 'codeality_dart', pinned: activate[1] ?? null })
+  // One job per project, each with its own activation: an old pin in the
+  // second job is as stale as one in the first.
+  const activated = new Set(
+    [
+      ...(codealityWorkflow ?? '').matchAll(
+        /dart pub global activate (?:--source git\b|codeality_dart\s+(\S+))/g,
+      ),
+    ].map((match) => match[1] ?? null),
+  )
+  for (const pinned of activated) {
+    pins.push({ tool: 'codeality_dart', pinned })
+  }
   return pins
 }

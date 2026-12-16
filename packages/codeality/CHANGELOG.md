@@ -2,6 +2,21 @@
 
 ## 0.3.0
 
+- `doctor` reads the configuration behind each gate, not only whether the gate
+  runs. New checks: `npm:config`, `tsconfig:strictness`, `python:config`,
+  `dart:config`, `go:config`, `rust:config` and `swift:config`. Each compares
+  the project's file with the one the baseline ships. A weaker setting is an
+  error, or `info` when a comment beside it says why; a stricter one is never
+  reported.
+- New repository checks, all warnings: `renovate`, `backlog:formatters` and
+  `instructions:commands`.
+- `install` creates a missing Prettier, knip, dependency-cruiser, oxlint,
+  commitlint or Renovate config.
+- Adopting a project that does not have `@syntopica/quality-config` yet works.
+  In 0.2.0 the published package stopped with
+  `Cannot find module '@syntopica/quality-config/oxlint'`.
+- Every `codeality_dart` activation of a workflow is checked, not only the
+  first.
 - Adopting a project also adds the devDependencies that the configs and scripts
   `install` creates need and the project lacks (ESLint and its plugins,
   Prettier, TypeScript, Vitest), at the template's range, so those scripts run

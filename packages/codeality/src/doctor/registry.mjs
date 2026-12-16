@@ -1,11 +1,21 @@
 import { ciGatesCheck } from '../checks/ci/ciGatesCheck.mjs'
 import { ciTriggerCheck } from '../checks/ci/ciTriggerCheck.mjs'
+import { dartConfigCheck } from '../checks/dart/dartConfigCheck.mjs'
+import { goConfigCheck } from '../checks/go/goConfigCheck.mjs'
 import { hooksCheck } from '../checks/hooks/hooksCheck.mjs'
 import { migrationsCheck } from '../checks/migrationsCheck.mjs'
+import { configCheck } from '../checks/npm/configCheck.mjs'
 import { eslintOverridesCheck } from '../checks/npm/eslintOverridesCheck.mjs'
 import { eslintPresetsCheck } from '../checks/npm/eslintPresetsCheck.mjs'
 import { librariesCheck } from '../checks/npm/librariesCheck.mjs'
 import { lockfileCheck } from '../checks/npm/lockfileCheck.mjs'
+import { tsconfigStrictnessCheck } from '../checks/npm/tsconfigStrictnessCheck.mjs'
+import { pythonConfigCheck } from '../checks/python/pythonConfigCheck.mjs'
+import { backlogFormattersCheck } from '../checks/repository/backlogFormattersCheck.mjs'
+import { instructionCommandsCheck } from '../checks/repository/instructionCommandsCheck.mjs'
+import { renovateCheck } from '../checks/repository/renovateCheck.mjs'
+import { rustConfigCheck } from '../checks/rust/rustConfigCheck.mjs'
+import { swiftConfigCheck } from '../checks/swift/swiftConfigCheck.mjs'
 import { toolFreshnessCheck } from '../checks/toolFreshnessCheck.mjs'
 import { legacyChecks } from './legacyChecks.mjs'
 
@@ -16,7 +26,14 @@ import { legacyChecks } from './legacyChecks.mjs'
  * is imported here explicitly; there is no discovery by file name.
  */
 export function checksFor(ecosystem) {
-  if (ecosystem === 'repo') return [hooksCheck]
+  if (ecosystem === 'repo') {
+    return [
+      hooksCheck,
+      renovateCheck,
+      backlogFormattersCheck,
+      instructionCommandsCheck,
+    ]
+  }
   const added = {
     npm: [
       librariesCheck,
@@ -25,13 +42,15 @@ export function checksFor(ecosystem) {
       ciGatesCheck,
       eslintPresetsCheck,
       eslintOverridesCheck,
+      configCheck,
+      tsconfigStrictnessCheck,
       migrationsCheck,
     ],
-    python: [toolFreshnessCheck('python')],
-    dart: [toolFreshnessCheck('dart')],
-    go: [toolFreshnessCheck('go')],
-    swift: [toolFreshnessCheck('swift')],
-    rust: [toolFreshnessCheck('rust')],
+    python: [toolFreshnessCheck('python'), pythonConfigCheck],
+    dart: [toolFreshnessCheck('dart'), dartConfigCheck],
+    go: [toolFreshnessCheck('go'), goConfigCheck],
+    swift: [toolFreshnessCheck('swift'), swiftConfigCheck],
+    rust: [toolFreshnessCheck('rust'), rustConfigCheck],
   }
   // ci:gates supersedes the legacy gate coverage, which read workflow text
   // without triggers and could not see inline gates; create-baseline --check

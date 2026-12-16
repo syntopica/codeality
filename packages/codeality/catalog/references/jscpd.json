@@ -1,0 +1,35 @@
+{
+  "minTokens": 70,
+  "threshold": 1,
+  "format": [
+    "typescript",
+    "tsx",
+    "javascript",
+    "jsx",
+    "vue",
+    "astro",
+    "rust",
+    "dart",
+    "swift",
+    "go"
+  ],
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/.output/**",
+    "**/target/**",
+    "**/coverage/**",
+    "**/*.g.dart",
+    "**/*.freezed.dart",
+    "**/.build/**",
+    "**/build/**",
+    "**/.dart_tool/**",
+    "**/vendor/**",
+    "**/testdata/**",
+    "**/*.pb.go",
+    "**/*_gen.go"
+  ],
+  "reporters": ["console"]
+}

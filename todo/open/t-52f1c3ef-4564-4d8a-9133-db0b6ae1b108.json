@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-52f1c3ef-4564-4d8a-9133-db0b6ae1b108",
+  "title": "Install for Python, Dart, Go, Rust and Swift projects (spec delivery step 3, second half)",
+  "state": "blocked",
+  "category": "conformance",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-16",
+  "blocked_by": [
+    "t-83c0e518-8172-4898-8e9b-7da6cc1d852e"
+  ],
+  "notes": [
+    "2026-12-16: the npm half shipped in codeality 0.2.0; nothing in the backlog tracked the rest. Each native init (codeality-py, -dart, -go, -swift, cargo baseline) first gains init --check --json: one planned operation per line with path, disposition create/merge/conflict and content hash. cargo baseline init writes directly today and needs --check too. Then install applies creations and merges only."
+  ],
+  "done_when": [
+    "install --write on a mutated fixture of each ecosystem makes doctor pass and a second run plans nothing"
+  ],
+  "links": [
+    "https://github.com/syntopica/codeality/blob/main/docs/superpowers/specs/2026-12-15-codeality-cli-design.md"
+  ]
+}

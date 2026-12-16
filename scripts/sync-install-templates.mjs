@@ -12,17 +12,18 @@
 //   node scripts/sync-install-templates.mjs --check  fail (exit 1) if any is stale; used in CI
 //   --from <dir> --to <dir>                          other directories (tests)
 
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { argv, exit } from 'node:process'
+import { argv } from 'node:process'
 import { fileURLToPath } from 'node:url'
+
+import { syncFiles } from './syncFiles.mjs'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const option = (name, fallback) =>
   argv.includes(name) ? resolve(argv[argv.indexOf(name) + 1]) : fallback
 const from = option('--from', resolve(REPO_ROOT, 'templates'))
 const to = option('--to', resolve(REPO_ROOT, 'packages/codeality/templates'))
-const check = argv.includes('--check')
 
 const FILES = [
   'eslint.config.ts',
@@ -104,43 +105,4 @@ for (const entry of await readdir(from, { withFileTypes: true })) {
   )
 }
 
-const present = new Set()
-for (const entry of await readdir(to, {
-  recursive: true,
-  withFileTypes: true,
-}).catch(() => [])) {
-  if (!entry.isFile()) continue
-  present.add(
-    resolve(entry.parentPath, entry.name)
-      .slice(to.length + 1)
-      .replaceAll('\\', '/'),
-  )
-}
-
-const stale = []
-for (const [path, text] of wanted) {
-  if ((await readOptional(resolve(to, path))) !== text) stale.push(path)
-}
-const extra = [...present].filter((path) => !wanted.has(path))
-
-if (check) {
-  for (const path of [...stale, ...extra]) {
-    console.error(`sync-install-templates: ${path} is stale`)
-  }
-  if (stale.length + extra.length) {
-    console.error('Run `pnpm sync-install-templates` and commit the result.')
-    exit(1)
-  }
-  console.log('sync-install-templates: the install templates are current.')
-} else {
-  for (const path of stale) {
-    await mkdir(dirname(resolve(to, path)), { recursive: true })
-    await writeFile(resolve(to, path), wanted.get(path))
-    console.log(`sync-install-templates: wrote ${path}`)
-  }
-  for (const path of extra) {
-    await rm(resolve(to, path))
-    console.log(`sync-install-templates: removed ${path}`)
-  }
-  console.log('sync-install-templates: done.')
-}
+await syncFiles({ name: 'sync-install-templates', to, wanted })

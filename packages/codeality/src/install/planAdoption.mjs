@@ -14,6 +14,7 @@ import { readManifest } from '../scaffold/readManifest.mjs'
 import { inProject } from './inProject.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
+import { readTemplateFile } from './readTemplateFile.mjs'
 import { REPOSITORY_FILES } from './repositoryFiles.mjs'
 
 const TEMPLATES = fileURLToPath(new URL('../../templates/', import.meta.url))
@@ -63,15 +64,6 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
 
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- the project directory
   const present = await readdir(directory)
-  const template = async (name) => {
-    try {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file this package ships
-      return await readFile(resolve(templates, `${name}.template`), 'utf8')
-    } catch (error) {
-      if (error.code === 'ENOENT') return null
-      throw error
-    }
-  }
   // The configs and scripts planned below; each names its tools in tools.json.
   const created = []
   for (const [name, pattern, companion] of CONFIGS) {
@@ -80,7 +72,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
     if (name === 'prettier.config.mjs' && manifest.prettier != null) continue
     created.push(name)
     for (const file of companion ? [name, companion] : [name]) {
-      const content = await template(file)
+      const content = await readTemplateFile(chosen.template, file)
       if (content === null || present.includes(file)) continue
       operations.push({
         ...base,
