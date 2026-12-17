@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-f1b75895-80c4-43c0-b83d-d49d70d8e95a",
   "title": "Say in the install plan that adding coverage or tests makes the test audit gate required",
-  "state": "pending",
+  "state": "done",
   "category": "adoption-findings",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-17",
+  "started": "2026-12-17",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "2026-12-17: in vexa and intelifactu, doctor first listed gate:test-audit as never invoked only after the other errors were fixed or waived, so install had to be followed by a second round."
   ],
   "done_when": [
     "install plans the test:audit script in the first run."
+  ],
+  "closed": "2026-12-17",
+  "result": "Say in the install plan that adding coverage or tests makes the test audit gate required",
+  "evidence": [
+    "install plans test:audit with @syntopica/test-quality, or when it is declared and nothing runs its audit, and shows check:ci as a conflict. Replayed on vexa before 0fdb38ca8: the first dry run plans both. codeality 0.3.9. Full gate (check:ci, check:quality, check:security) exit 0 on 2026-12-17."
   ]
 }

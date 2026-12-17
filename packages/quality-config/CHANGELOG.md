@@ -1,5 +1,13 @@
 # @syntopica/quality-config
 
+## 0.17.1
+
+- fix: the shipped `oxlintrc.json` gives `no-unused-vars` the options the ESLint
+  base config has: names that start with `_` and omitted rest siblings
+  (`const { id, ...rest } = input`) pass. `lint:fast` rejected code that ESLint
+  allows. A project keeps its own copy of the file, so an existing
+  `.oxlintrc.json` needs the `rules` block added by hand.
+
 ## 0.17.0
 
 - feat: `baseline-changes` compares the installed `@syntopica/*` and

@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-6a689226-43a8-44fc-a687-079646c678c3",
   "title": "Give each push its own CI run in the generated workflow, so a backlog-only push cannot cancel the run of the code before it",
-  "state": "pending",
+  "state": "done",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-17",
+  "started": "2026-12-17",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "2026-12-17: backlog-only commit 84d9d0c7 cancelled the CI of f024118f and ended green with every gate skipped. This repository's ci.yml now groups pushes by sha. packages/codeality/src/scaffold/ciWorkflow.mjs and the eight template workflows still group by ref. Check the cost for private repositories, where each extra run is billed."
   ],
   "done_when": [
     "A generated workflow keeps the run of a code commit when a backlog-only push follows it."
+  ],
+  "closed": "2026-12-17",
+  "result": "Give each push its own CI run in the generated workflow, so a backlog-only push cannot cancel the run of the code before it",
+  "evidence": [
+    "ciWorkflow({ tadu: true }) groups a push by sha and a pull request by ref; taduScaffold.test.mjs asserts it. Without tadu, as in the eight templates, no job is skipped, so the shared group stays and private repositories pay no extra run. No other workflow under ~/p had the pattern. codeality 0.3.9. Full gate (check:ci, check:quality, check:security) exit 0 on 2026-12-17."
   ]
 }

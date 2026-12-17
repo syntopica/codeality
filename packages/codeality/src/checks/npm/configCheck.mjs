@@ -6,6 +6,7 @@ import { composedFindings } from './config/composedFindings.mjs'
 import { jscpdFindings } from './config/jscpdFindings.mjs'
 import { measureFindings } from './config/measureFindings.mjs'
 import { oxlintFindings } from './config/oxlintFindings.mjs'
+import { testAuditFindings } from './config/testAuditFindings.mjs'
 
 /**
  * The configuration of the npm gates, which a wired gate can still run
@@ -17,7 +18,7 @@ export const configCheck = {
   ecosystem: 'npm',
   scope: 'project',
   description:
-    'The Prettier, knip, dependency-cruiser, oxlint and commitlint configs exist and build on the baseline ones; jscpd is not looser than the shared config; the coverage provider is declared; no advisory waiver is expired or unexplained.',
+    'The Prettier, knip, dependency-cruiser, oxlint and commitlint configs exist and build on the baseline ones; jscpd is not looser than the shared config; the coverage provider is declared; a script runs the suite audit where @syntopica/test-quality is declared; no advisory waiver is expired or unexplained.',
   applies: (ctx) => ctx.project.adopted,
   plan: planConfigFile,
   async inspect(ctx) {
@@ -37,6 +38,7 @@ export const configCheck = {
       ...(await oxlintFindings(input)),
       ...(await jscpdFindings(input)),
       ...measureFindings(input),
+      ...testAuditFindings(ctx.npm),
       ...(await advisoryFindings(input)),
     ]
   },

@@ -21,6 +21,12 @@ const CODE_ONLY = `    needs: changes
     if: needs.changes.outputs.code == 'true'
 `
 
+// A push to main gets its own run. Sharing the group of the branch, a push that
+// touches only the backlog would cancel the run of the code before it and end
+// green with every gate skipped. Without tadu no job is skipped, so the last run
+// covers the code of a cancelled one and the shared group costs less.
+const PUSH_GROUP = "github.event_name == 'push' && github.sha || github.ref"
+
 const changesJob = () => `  changes:
     name: Classify the change
     runs-on: ubuntu-latest
@@ -100,7 +106,7 @@ ${setup(node)}
  * The CI workflow every baseline project runs.
  *
  * With `tadu`, a change that touches only the backlog skips the gates and runs
- * `tadu doctor` instead.
+ * `tadu doctor` instead, and each push to main keeps its own run.
  *
  * Four jobs rather than one script: `verify` and `quality` are independent, so
  * running them in parallel keeps both inside a sane timeout on a repo where
@@ -131,7 +137,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: \${{ github.workflow }}-\${{ github.ref }}
+  group: \${{ github.workflow }}-\${{ ${tadu ? PUSH_GROUP : 'github.ref'} }}
   cancel-in-progress: true
 
 permissions:

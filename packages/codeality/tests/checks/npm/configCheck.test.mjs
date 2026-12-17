@@ -150,6 +150,36 @@ describe('npm:config', () => {
     ).toEqual([])
   })
 
+  it('plans the script of a declared suite audit that nothing runs', async () => {
+    const devDependencies = { '@syntopica/test-quality': '^0.8.3' }
+    const project = async (scripts, files = {}) => {
+      const ctx = await projectCtx({
+        ...wired,
+        'package.json': pkg({ devDependencies, scripts }),
+        ...files,
+      })
+      return { ctx, findings: await configCheck.inspect(ctx) }
+    }
+    const { ctx, findings } = await project({ test: 'vitest run' })
+    expect(briefFindings(findings)).toEqual(['test-audit warn'])
+    const operations = await configCheck.plan(ctx, findings[0], {})
+    expect(operations.map(({ edit }) => [edit.pointer, edit.value])).toEqual([
+      [['scripts', 'test:audit'], 'codeality-test check'],
+    ])
+
+    const quiet = [
+      await project({ 'test:audit': 'codeality-test check' }),
+      await project(
+        {},
+        {
+          '.github/workflows/ci.yml':
+            'on: push\njobs:\n  a:\n    steps:\n      - run: pnpm exec codeality-test check\n',
+        },
+      ),
+    ]
+    for (const result of quiet) expect(result.findings).toEqual([])
+  })
+
   it('reports advisory waivers that expired or say nothing', async () => {
     expect(
       briefFindings(

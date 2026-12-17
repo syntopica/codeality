@@ -1,5 +1,22 @@
 # @syntopica/codeality
 
+## 0.3.9
+
+- `install` plans the `test:audit` script in the run that adds
+  `@syntopica/test-quality`, and shows the `check:ci` that would call it as a
+  conflict. Declaring the package makes the audit gate required, which came up
+  only on the next run.
+- `npm:config` warns when `@syntopica/test-quality` is declared and nothing runs
+  its audit. `ci:gates` reports it too, but not while no workflow runs
+  automatically.
+- The CI workflow written for a repository with a tadu backlog gives each push
+  to main its own run. A push that touched only the backlog cancelled the run of
+  the code before it and ended green with every gate skipped. In an existing
+  workflow, change the concurrency group by hand to
+  `${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}`.
+- The oxlint config `install` creates accepts `_` names and omitted rest
+  siblings, as the ESLint baseline does.
+
 ## 0.3.8
 
 - `install --write` tells pnpm to load no pnpmfile, so a setting the plan does

@@ -64,6 +64,14 @@ describe('ciWorkflow with tadu', () => {
     expect(yml).toContain('needs: [changes, verify]')
   })
 
+  it('gives each push its own run, and a pull request one for its branch', () => {
+    const group = (text) => /^ {2}group: (.*)$/m.exec(text)[1]
+    expect(group(yml)).toBe(
+      "${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}",
+    )
+    expect(group(ciWorkflow())).toBe('${{ github.workflow }}-${{ github.ref }}')
+  })
+
   it('is unchanged without tadu', () => {
     expect(ciWorkflow({ hasBuild: true })).not.toContain('changes')
     expect(ciWorkflow({ hasBuild: true, tadu: false })).toBe(

@@ -17,6 +17,10 @@ becomes the one people argue with rather than the one that catches real breaks
 early. Measured on this repository: `correctness` reported nothing, the two
 wider categories reported 19 findings, none of which ESLint considers a problem.
 
+One rule carries options: `no-unused-vars` ignores names that start with `_` and
+omitted rest siblings, as `@syntopica/eslint-config` does. With the oxlint
+defaults the pre-filter rejected code the authority allows.
+
 oxlint does not replace ESLint. The pass configured here runs without type
 information (oxlint's type-aware mode is a separate engine, `oxlint-tsgolint`,
 not enabled here), so it cannot see `no-floating-promises`,

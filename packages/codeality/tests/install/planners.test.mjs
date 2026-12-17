@@ -71,6 +71,35 @@ describe('install planners', () => {
     expect(planLibrary(ctx, finding({ id: 'npm:libraries' }))).toBeNull()
   })
 
+  it('plans the script its gate requires together with the suite audit', () => {
+    const add = (scripts) =>
+      planLibrary(
+        { ...ctx, npm: { manifest: { scripts } } },
+        Object.defineProperty(
+          finding({
+            id: 'npm:libraries',
+            subject: '@syntopica/test-quality',
+            severity: 'warn',
+            expected: '^0.8.3',
+          }),
+          'data',
+          { value: { state: 'optional-missing', importer: '.' } },
+        ),
+      )
+    const edits = (operations) =>
+      operations
+        .filter(({ kind }) => kind === 'file')
+        .map(({ path, edit }) => [path, edit.pointer[1], edit.value])
+    expect(edits(add({ test: 'vitest run', 'check:ci': 'pnpm test' }))).toEqual(
+      [
+        ['apps/web/package.json', 'test:audit', 'codeality-test check'],
+        ['apps/web/package.json', 'check:ci', 'pnpm test && pnpm test:audit'],
+      ],
+    )
+    expect(edits(add({ test: 'vitest run' }))).toHaveLength(1)
+    expect(edits(add({ quality: 'codeality-test check' }))).toEqual([])
+  })
+
   it('reinstalls for a missing or drifting lock only', () => {
     const lock = (subject) => finding({ id: 'npm:lockfile', subject })
     expect(shape(planLockfile(ctx, lock('missing')))).toEqual([
