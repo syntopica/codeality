@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The text report of `gate` ends with the output of each stage that did not
+  pass. It showed only `findings`, so a CI log could not tell a vulnerability
+  from a network error in `pip-audit`; the output was in `--json` alone.
+
 ## [0.4.3] - 2026-12-16
 
 ### Fixed
