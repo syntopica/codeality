@@ -3,6 +3,8 @@ import { resolve } from 'node:path'
 
 import { doctorRepository } from '../doctor/doctorRepository.mjs'
 import { buildPlan } from './buildPlan.mjs'
+import { findPnpmfile } from './findPnpmfile.mjs'
+import { leaveToPerson } from './leaveToPerson.mjs'
 import { operationsFromLegacyFix } from './operationsFromLegacyFix.mjs'
 import { resolveCommands } from './resolveCommands.mjs'
 
@@ -13,6 +15,7 @@ import { resolveCommands } from './resolveCommands.mjs'
  * makes its finding manual with the error as the text; so is a finding no
  * check produced (a problem in baseline.exceptions.json). Writes nothing to the
  * repository: `run` only asks an ecosystem's own `init --check` for its plan.
+ * A repository where pnpm loads a pnpmfile gets a plan with manual lines only.
  * Returns
  * `{ result, plan }`.
  */
@@ -65,5 +68,10 @@ export async function planRepository(repo, { profile, run, ...options }) {
     repo.root,
     await buildPlan({ collected, read }),
   )
+  for (const { path, ecosystem } of result.projects) {
+    if (ecosystem !== 'npm') continue
+    const pnpmfile = await findPnpmfile(repo.root, path)
+    if (pnpmfile) return { result, plan: leaveToPerson(plan, pnpmfile) }
+  }
   return { result, plan }
 }

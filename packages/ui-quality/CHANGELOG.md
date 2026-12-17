@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.2
 
 - Fix: `text-clipped` finishes on a long list. It searched every element for
   each cell of each row, so a page with a few thousand truncated cells kept the

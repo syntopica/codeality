@@ -79,8 +79,14 @@ and merges it prints. It downloads `codeality-py`, `codeality_dart` and
 
 **`install --write` runs the repository's package manager.** Lifecycle scripts
 are off, but the manager still loads the repository's own configuration
-(`.pnpmfile.cjs`, `yarnPath`, `bunfig.toml`). Use `--write` on repositories you
-trust, and read the dry run first.
+(`yarnPath`, `bunfig.toml`). Use `--write` on repositories you trust, and read
+the dry run first. A dry run never starts the package manager.
+
+**A repository with a pnpmfile is left to a person.** pnpm runs that code on
+every command, and skipping it would produce a different lockfile than the
+project's own installs. With a `.pnpmfile.cjs` or `.pnpmfile.mjs`, a `pnpmfile`
+setting or a pnpm plugin in `configDependencies`, every line of the plan is
+`manual` and `--write` changes nothing.
 
 ## What it checks
 

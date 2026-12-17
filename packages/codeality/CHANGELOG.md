@@ -1,5 +1,12 @@
 # @syntopica/codeality
 
+## 0.3.7
+
+- `install` writes nothing in a repository where pnpm loads a pnpmfile
+  (`.pnpmfile.cjs`, `.pnpmfile.mjs`, the `pnpmfile` setting or a pnpm plugin in
+  `configDependencies`): the whole plan is `manual`. `--ignore-scripts` does not
+  stop that code, and skipping it would change the lockfile.
+
 ## 0.3.6
 
 - With no automatic CI waived, the gate checks follow the shell script a

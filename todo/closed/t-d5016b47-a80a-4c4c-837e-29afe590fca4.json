@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d5016b47-a80a-4c4c-837e-29afe590fca4",
   "title": "Decide what codeality install does in a repository with a .pnpmfile.cjs",
-  "state": "pending",
+  "state": "cancelled",
   "category": "conformance",
   "type": "feature",
   "priority": "normal",
@@ -13,5 +13,8 @@
   ],
   "done_when": [
     "The owner picked one, and install follows it with a test."
-  ]
+  ],
+  "closed": "2026-12-17",
+  "resolution": "Duplicate of t-919384ab-a0e9-4d80-a6c9-6f341252b574.",
+  "duplicate_of": "t-919384ab-a0e9-4d80-a6c9-6f341252b574"
 }

@@ -70,6 +70,48 @@ describe('codeality install acceptance', () => {
     expect((await install(repo, ['--write', '--allow-dirty'])).ran).toEqual([])
   })
 
+  it.each([
+    ['.pnpmfile.cjs', 'module.exports = {}\n'],
+    ['.pnpmfile.mjs', 'export const hooks = {}\n'],
+    ['.npmrc', 'pnpmfile=tools/hooks.cjs\n'],
+    ['pnpm-workspace.yaml', 'pnpmfile: tools/hooks.cjs\n'],
+    [
+      'pnpm-workspace.yaml',
+      "configDependencies:\n  '@acme/pnpm-plugin-x': 1.0.0+sha512-x\n",
+    ],
+  ])('writes and runs nothing when %s loads a pnpmfile', async (name, text) => {
+    const repo = await fixture((files) => {
+      manifest((parsed) => {
+        delete parsed.devDependencies['@syntopica/prettier-config']
+      })(files)
+      files['.github/workflows/ci.yml'] = null
+      files[name] = `${files[name] ?? ''}${text}`
+    })
+    const before = await treeHash(repo)
+    const { code, stdout, ran } = await install(repo, ['--write'])
+    expect(stdout).toMatch(
+      /By hand: pnpm add -D --ignore-scripts (?:-w )?@syntopica\/prettier-config@/,
+    )
+    expect(stdout).toContain(
+      `manual   .: ${name} makes pnpm run the repository's own code, so install writes nothing here.`,
+    )
+    expect(stdout).toContain('By hand: change .github/workflows/ci.yml')
+    expect(code).toBe(1)
+    expect(ran).toEqual([])
+    expect(await treeHash(repo)).toBe(before)
+  })
+
+  it('still writes when a config dependency is not a pnpm plugin', async () => {
+    const repo = await fixture((files) => {
+      files['.github/workflows/ci.yml'] = null
+      files['pnpm-workspace.yaml'] =
+        `${files['pnpm-workspace.yaml'] ?? ''}configDependencies:\n  shared-patches: 1.0.0+sha512-x\n`
+    })
+    expect((await install(repo)).stdout).toContain(
+      'create   .github/workflows/ci.yml',
+    )
+  })
+
   it('creates a missing CI workflow, then plans nothing', async () => {
     const repo = await fixture((files) => {
       files['.github/workflows/ci.yml'] = null

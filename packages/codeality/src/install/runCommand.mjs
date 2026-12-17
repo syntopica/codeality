@@ -5,8 +5,9 @@ import { promisify } from 'node:util'
  * Runs one planned command without a shell and resolves to `{ code,
  * output }`. It never rejects: a non-zero exit, or a program that is not
  * installed, is a result the caller turns into a restore. The package manager
- * still loads the repository's own configuration (.pnpmfile.cjs, yarnPath):
- * install --write is for repositories the person trusts.
+ * still loads the repository's own configuration (yarnPath, bunfig.toml):
+ * install --write is for repositories the person trusts. A repository with a
+ * pnpmfile never gets here: planRepository leaves it to a person.
  */
 export async function runCommand(argv, { cwd, env }) {
   try {
