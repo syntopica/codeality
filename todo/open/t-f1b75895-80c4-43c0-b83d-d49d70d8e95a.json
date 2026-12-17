@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-f1b75895-80c4-43c0-b83d-d49d70d8e95a",
+  "title": "Say in the install plan that adding coverage or tests makes the test audit gate required",
+  "state": "pending",
+  "category": "codeality",
+  "type": "enhancement",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-17",
+  "notes": [
+    "2026-12-17: in vexa and intelifactu, doctor first listed gate:test-audit as never invoked only after the other errors were fixed or waived, so install had to be followed by a second round."
+  ],
+  "done_when": [
+    "install plans the test:audit script in the first run."
+  ]
+}

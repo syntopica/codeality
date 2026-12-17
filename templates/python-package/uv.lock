@@ -1008,15 +1008,15 @@ wheels = [
 
 [[package]]
 name = "syntopica-codeality-py"
-version = "0.4.3"
+version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
     { name = "tomlkit" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c4/9a/121eedd41de52d3156ffbabef97079cef0096eeff2bd1703936d3822a30f/syntopica_codeality_py-0.4.3.tar.gz", hash = "sha256:b04e99bcfb8a41cf16fe2476a18db24a1299adf905332d6c696d66de701c2322", size = 169110, upload-time = "2026-12-16T19:39:56.751Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/24/a7/6b01687605f137b3822511598ef42c00b2e8380d31ec07766a1dc20b805f/syntopica_codeality_py-0.4.4.tar.gz", hash = "sha256:d01759d928d83aff2cfa5acb068c76bd0c0192b981897c64d6c284ce3a0c7514", size = 169920, upload-time = "2026-12-17T10:19:34.803Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0d/7d/37391fbb4083086cb7a25d1bf5cd95ebeaba50a0ab765b916f788ee0e5fa/syntopica_codeality_py-0.4.3-py3-none-any.whl", hash = "sha256:806b81982afb6a6efca3ee074226c2a1bd5569485832b773e235c2f0ffac22a4", size = 150731, upload-time = "2026-12-16T19:39:55.392Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/c6/32a0096fb96efd480e7b284d0589ec3a3782b7c3c905e65cad032d32c397/syntopica_codeality_py-0.4.4-py3-none-any.whl", hash = "sha256:cf2952fcdc79204fe68a47a4ca2ab8f8c6b811de69a94123a3461c385eedf22b", size = 151817, upload-time = "2026-12-17T10:19:33.638Z" },
 ]
 
 [[package]]

@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-631ee198-e4b0-46df-9e98-e4f444039453",
+  "title": "Make the oxlint baseline accept the omitted rest siblings that the ESLint baseline allows",
+  "state": "pending",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-17",
+  "notes": [
+    "2026-12-17, intelifactu adoption: 14 of 60 oxlint findings were const { omitted, ...rest } or _ names. packages/eslint-config/src/base.ts sets argsIgnorePattern ^_, varsIgnorePattern ^_ and ignoreRestSiblings true; the oxlintrc.json shipped by quality-config keeps the oxlint defaults. intelifactu carries the rule in its own .oxlintrc.json. Smallest step: add the same no-unused-vars options to the shipped file, its copies in templates and packages/codeality/catalog/references, with a test."
+  ],
+  "done_when": [
+    "A project scaffolded with both configs reports nothing for an omitted rest sibling."
+  ]
+}
