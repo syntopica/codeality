@@ -74,7 +74,9 @@ describe('codeality install acceptance', () => {
     ['.pnpmfile.cjs', 'module.exports = {}\n'],
     ['.pnpmfile.mjs', 'export const hooks = {}\n'],
     ['.npmrc', 'pnpmfile=tools/hooks.cjs\n'],
+    ['.npmrc', '"global-pnpmfile" = tools/hooks.cjs\n'],
     ['pnpm-workspace.yaml', 'pnpmfile: tools/hooks.cjs\n'],
+    ['pnpm-workspace.yaml', 'globalPnpmfile: tools/hooks.cjs\n'],
     [
       'pnpm-workspace.yaml',
       "configDependencies:\n  '@acme/pnpm-plugin-x': 1.0.0+sha512-x\n",

@@ -1,3 +1,7 @@
+import { chmod, mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { delimiter, join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { runCommand } from '../../src/install/runCommand.mjs'
@@ -27,5 +31,18 @@ describe('runCommand', () => {
     expect(
       (await runCommand(['codeality-no-such-program'], { cwd })).code,
     ).toBe(1)
+  })
+  it('tells pnpm to load no pnpmfile', async () => {
+    const bin = await mkdtemp(join(tmpdir(), 'cq-pnpm-'))
+    await writeFile(
+      join(bin, 'pnpm'),
+      '#!/bin/sh\necho "$pnpm_config_ignore_pnpmfile $@"\n',
+    )
+    await chmod(join(bin, 'pnpm'), 0o755)
+    const { output } = await runCommand(['pnpm', 'exec', 'lefthook'], {
+      cwd: bin,
+      env: { PATH: `${bin}${delimiter}${process.env.PATH}` },
+    })
+    expect(output).toBe('true --config.ignore-pnpmfile=true exec lefthook\n')
   })
 })

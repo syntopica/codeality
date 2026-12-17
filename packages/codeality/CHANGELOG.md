@@ -1,5 +1,12 @@
 # @syntopica/codeality
 
+## 0.3.8
+
+- `install --write` tells pnpm to load no pnpmfile, so a setting the plan does
+  not recognise (`lockfileDir`, for one) cannot run the repository's code.
+- `globalPnpmfile` and the quoted or global form in `.npmrc` count as a pnpmfile
+  too.
+
 ## 0.3.7
 
 - `install` writes nothing in a repository where pnpm loads a pnpmfile
