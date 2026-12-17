@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-17
+
 ### Fixed
 
 - The text report of `gate` ends with the output of each stage that did not
