@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-6a689226-43a8-44fc-a687-079646c678c3",
+  "title": "Give each push its own CI run in the generated workflow, so a backlog-only push cannot cancel the run of the code before it",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-17",
+  "notes": [
+    "2026-12-17: backlog-only commit 84d9d0c7 cancelled the CI of f024118f and ended green with every gate skipped. This repository's ci.yml now groups pushes by sha. packages/codeality/src/scaffold/ciWorkflow.mjs and the eight template workflows still group by ref. Check the cost for private repositories, where each extra run is billed."
+  ],
+  "done_when": [
+    "A generated workflow keeps the run of a code commit when a backlog-only push follows it."
+  ]
+}

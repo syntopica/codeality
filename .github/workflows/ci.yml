@@ -8,8 +8,10 @@ on:
     branches:
       - main
 
+# Each push to main gets its own run. Sharing one group, a push that touches only
+# the backlog cancelled the run of the code before it and ended green (2026-12-17).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 # Least privilege by default. A job that needs more says so itself; nothing
