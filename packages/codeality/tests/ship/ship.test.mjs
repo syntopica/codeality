@@ -53,6 +53,18 @@ describe('codeality ship', { timeout: 30_000 }, () => {
     expect(await repo.pushes()).toContain('push ')
   })
 
+  it('a repository the pre-push hook creates is not the published one', async () => {
+    const repo = await shipFixture()
+    const last = await repo.commit('one')
+    await repo.hook(
+      'cd "$(mktemp -d)" && git init -q --bare && git config a.b c',
+    )
+    expect((await repo.ship()).code).toBe(0)
+    expect(repo.remote()).toBe(last)
+    expect(repo.git('config', 'core.bare')).toBe('false')
+    expect(repo.git('config', '--default', 'unset', 'a.b')).toBe('unset')
+  })
+
   it('publishes nothing when the pre-push hook refuses', async () => {
     const repo = await shipFixture()
     const before = repo.remote()

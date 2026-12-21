@@ -1,5 +1,13 @@
 # @syntopica/codeality
 
+## 0.4.1
+
+- `codeality ship` runs the pre-push hook without the `GIT_DIR` git sets when a
+  push leaves from a linked worktree. A test suite that ran `git init --bare` in
+  a temporary directory set `core.bare = true` in the project's own repository,
+  and its checkout stopped working. Repair one with
+  `git config --file .git/config core.bare false`.
+
 ## 0.4.0
 
 - `codeality ship` publishes every pending commit in one push, one process at a

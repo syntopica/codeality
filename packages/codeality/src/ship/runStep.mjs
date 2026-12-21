@@ -9,6 +9,8 @@ export async function runStep(command, args, options) {
   const child = spawn(command, args, { ...options, stdio: ['ignore', 2, 2] })
   const [code, signal] = await once(child, 'close')
   if (code !== 0) {
-    throw new Error(`${command} ${args[0]} failed (${signal ?? code})`)
+    throw new Error(
+      `${[command, ...args].join(' ')} failed (${signal ?? code})`,
+    )
   }
 }
