@@ -1,6 +1,7 @@
 import { access, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { repositoryRoot } from '../python/repositoryRoot.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
 import { workspaceRoots } from '../scaffold/workspaceRoots.mjs'
@@ -50,9 +51,11 @@ export async function loadContext(root, versions) {
   Object.assign(deps, collectDeps(manifest))
 
   const scripts = manifest.scripts ?? {}
+  const repository = await repositoryRoot(root)
 
   return {
     root,
+    nested: repository !== resolve(root),
     manifest,
     scripts,
     members,
@@ -60,7 +63,9 @@ export async function loadContext(root, versions) {
     versions,
     runners: await readRunners(root, scripts),
     tsconfigs: await readTsconfigs(root),
-    workflows: await readWorkflows(root),
+    // GitHub reads workflows only at the repository root, so a project nested
+    // in it is gated from there.
+    workflows: await readWorkflows(repository),
     testConfig: await findTestConfig(root),
     hooks: { installed: await hooksInstalled(root) },
   }

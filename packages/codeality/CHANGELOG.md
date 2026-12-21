@@ -7,6 +7,9 @@
   a temporary directory set `core.bare = true` in the project's own repository,
   and its checkout stopped working. Repair one with
   `git config --file .git/config core.bare false`.
+- `doctor` reads the workflows of a nested npm project at the repository root,
+  the only place GitHub runs them from. It reported `ci-workflow` for every
+  project below the root. The root's secret scan also counts for them.
 
 ## 0.4.0
 

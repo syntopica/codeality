@@ -1,5 +1,6 @@
 import { projectSteps } from '../../ci/projectSteps.mjs'
 import { recursivePnpmSteps } from '../../ci/recursivePnpmSteps.mjs'
+import { secretScanSteps } from '../../ci/secretScanSteps.mjs'
 import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
 import { expandScripts } from '../../conformance/expandScripts.mjs'
 import { GATES } from '../../conformance/gates.mjs'
@@ -63,7 +64,10 @@ export const ciGatesCheck = {
     for (const gate of GATES) {
       if (gate.when && !gate.when(deps)) continue
       let best = null
-      for (const step of steps) {
+      // A secret scan above the project reads the project too.
+      const candidates =
+        gate.id === 'secrets' ? [...steps, ...secretScanSteps(ctx)] : steps
+      for (const step of candidates) {
         if (!step.names.has(gate.script) && !gate.tool.test(step.text)) continue
         const { enforcing } = step.command
         const automatic = step.command.automatic || manualAccepted

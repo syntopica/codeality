@@ -53,6 +53,20 @@ describe('ci:gates', () => {
     })
   })
 
+  it('the secret scan of another directory covers a nested project', async () => {
+    const inspect = (...runs) => {
+      const ctx = ctxFor({ 'ci.yml': job('push', ...runs) })
+      ctx.project.path = 'apps/crm'
+      return ciGatesCheck.inspect(ctx)
+    }
+    expect(states(await inspect('bun run secrets:check'))).not.toHaveProperty(
+      'gate:secrets',
+    )
+    expect(states(await inspect('gitleaks version'))).toHaveProperty(
+      'gate:secrets',
+    )
+  })
+
   it('follows a recursive script into the workspace members', async () => {
     const member = { ...WIRED, 'gate:pkg': 'pnpm check:ci' }
     const scripts = {
@@ -144,8 +158,8 @@ describe('ci:gates', () => {
       'open',
       'never invoked',
     ])
-    // gitleaks runs at the root, not in packages/web.
-    expect(filtered['gate:secrets']).toEqual(['error', 'open', 'never invoked'])
+    // gitleaks at the root reads packages/web as well.
+    expect(filtered['gate:secrets']).toBeUndefined()
     // The project's own check:ci is expanded to the gates it runs.
     const recursive = await brief(nested('pnpm -r check:ci'))
     expect(recursive['gate:type-check']).toEqual(unknown('pnpm -r check:ci'))

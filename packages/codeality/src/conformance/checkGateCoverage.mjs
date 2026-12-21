@@ -1,3 +1,4 @@
+import { SECRET_SCAN } from '../ci/secretScanPattern.mjs'
 import { ciEntrypoints } from './ciEntrypoints.mjs'
 import { expandScripts } from './expandScripts.mjs'
 import { GATES } from './gates.mjs'
@@ -32,6 +33,7 @@ export function checkGateCoverage({
   workflows = [],
   runners = {},
   deps = {},
+  nested = false,
 }) {
   const fromCi = ciEntrypoints(workflows, scripts)
   const entries = fromCi.length ? fromCi : ENTRIES
@@ -55,6 +57,8 @@ export function checkGateCoverage({
   for (const gate of GATES) {
     if (gate.when && !gate.when(deps)) continue
     if (names.has(gate.script) || gate.tool.test(text)) continue
+    // One scan reads the whole repository, nested projects included.
+    if (nested && gate.id === 'secrets' && scansSecrets(workflows)) continue
     findings.push({
       id: `gate:${gate.id}`,
       level: 'error',
@@ -99,4 +103,8 @@ function entryFor(id, present) {
       name === 'check:ci' || name === 'check' || name.startsWith('check:'),
   )
   return aggregate ?? preferred
+}
+
+function scansSecrets(workflows) {
+  return workflows.some(({ text }) => SECRET_SCAN.test(text))
 }

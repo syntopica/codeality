@@ -149,4 +149,15 @@ describe('checkGateCoverage audit gates match commands, not words', () => {
     }
     expect(ids(checkGateCoverage({ scripts, deps }))).toEqual([])
   })
+
+  it('the secret scan of the repository covers a nested project', () => {
+    const scripts = { ...WIRED, 'check:security': 'pnpm audit:check' }
+    delete scripts['secrets:check']
+    const scan = [{ name: 'ci.yml', text: 'run: bun run secrets:check' }]
+    const run = (nested, workflows) =>
+      ids(checkGateCoverage({ scripts, nested, workflows }))
+    expect(run(true, scan)).not.toContain('gate:secrets')
+    expect(run(false, scan)).toContain('gate:secrets')
+    expect(run(true, [])).toContain('gate:secrets')
+  })
 })
