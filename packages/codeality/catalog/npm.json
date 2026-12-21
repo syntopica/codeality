@@ -2,7 +2,7 @@
   "@syntopica/eslint-config": "^0.10.2",
   "@syntopica/prettier-config": "^0.3.1",
   "@syntopica/tsconfig": "^0.3.2",
-  "@syntopica/quality-config": "^0.17.2",
+  "@syntopica/quality-config": "^0.17.3",
   "eslint-plugin-code-policy": "^0.9.2",
   "dependency-cruiser": "^18.1.1",
   "jiti": "^2.7.0",
