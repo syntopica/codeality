@@ -148,7 +148,13 @@ export const createDepCruiserConfig = (
       // ships an Emscripten fetch worker, and cruising a repository that holds
       // a uv project reported four of those as orphan modules - errors about
       // files the repository does not own and cannot remove.
-      path: '(^|/)(dist|coverage|\\.next|\\.nuxt|\\.output|\\.astro|\\.venv|target)/',
+      path: [
+        '(^|/)(dist|\\.next|\\.nuxt|\\.output|\\.astro|\\.venv|target)/',
+        // The scripts of an HTML report, not the folder name: skipping a
+        // feature folder called `coverage` also hid its imports, and what only
+        // it used was reported as an orphan.
+        '(^|/)coverage/.*(sorter|prettify|block-navigation|theme)\\.js$',
+      ],
     },
     tsPreCompilationDeps: true,
     tsConfig: options.tsConfigPath

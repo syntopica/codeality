@@ -1,5 +1,12 @@
 # @syntopica/quality-config
 
+## 0.17.3
+
+- fix: the dependency-cruiser config excludes the scripts of an HTML coverage
+  report instead of every folder named `coverage`. A feature folder with that
+  name was skipped along with its imports, and the modules only it used were
+  reported as orphans.
+
 ## 0.17.2
 
 - `createLefthookConfig()` limits the pre-push secret scan to the commits
