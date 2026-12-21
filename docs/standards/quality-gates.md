@@ -426,7 +426,8 @@ high-entropy strings but cannot hold a live credential).
 **Runs:** in CI (`security` job, `gitleaks/gitleaks-action@v2`, full git history
 via `fetch-depth: 0` - a shallow clone cannot see a secret committed three
 commits ago), and locally in the `lefthook` `pre-push` hook
-(`gitleaks detect --no-banner --redact`, working-tree scan).
+(`gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"`,
+only the commits `origin` does not have yet).
 
 **Threshold:** any finding fails. There is no severity tiering.
 
@@ -734,7 +735,8 @@ subset of the other gates locally, before a commit or push leaves the machine.
 
 **Runs:** `pre-commit` (parallel, staged files only) - ESLint
 (`--max-warnings 0 --no-warn-ignored`) and `prettier --check`. `pre-push` -
-`gitleaks detect --no-banner --redact` over the full working tree.
+`gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"`,
+over the commits `origin` does not have yet.
 
 **Threshold:** whatever the underlying tool's threshold is (see the ESLint and
 gitleaks sections above).

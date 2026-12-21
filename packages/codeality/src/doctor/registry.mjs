@@ -15,6 +15,7 @@ import { pythonConfigCheck } from '../checks/python/pythonConfigCheck.mjs'
 import { backlogFormattersCheck } from '../checks/repository/backlogFormattersCheck.mjs'
 import { instructionCommandsCheck } from '../checks/repository/instructionCommandsCheck.mjs'
 import { renovateCheck } from '../checks/repository/renovateCheck.mjs'
+import { shipCheck } from '../checks/repository/shipCheck.mjs'
 import { rustConfigCheck } from '../checks/rust/rustConfigCheck.mjs'
 import { swiftConfigCheck } from '../checks/swift/swiftConfigCheck.mjs'
 import { toolFreshnessCheck } from '../checks/toolFreshnessCheck.mjs'
@@ -33,6 +34,7 @@ export function checksFor(ecosystem) {
       renovateCheck,
       backlogFormattersCheck,
       instructionCommandsCheck,
+      shipCheck,
     ]
   }
   const added = {

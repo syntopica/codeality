@@ -13,6 +13,7 @@
     "format:check": "prettier --check .",
     "test:scripts": "node --test scripts/*.test.mjs",
     "release:check": "node scripts/check-migrations.mjs && node scripts/release-check.mjs",
+    "ship": "node packages/codeality/bin/codeality.mjs ship",
     "type-coverage": "baseline-type-coverage packages templates",
     "sync-versions": "node scripts/sync-versions.mjs",
     "sync-versions:check": "node scripts/sync-versions.mjs --check",

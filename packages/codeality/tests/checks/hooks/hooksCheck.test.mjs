@@ -1,13 +1,22 @@
 import { execFileSync } from 'node:child_process'
-import { chmod, mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
+import {
+  chmod,
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { hooksCheck } from '../../../src/checks/hooks/hooksCheck.mjs'
+import { PRE_PUSH_SECRET_SCAN } from '../../../src/hooks/prePushSecretScan.mjs'
 import { readHookState } from '../../../src/hooks/readHookState.mjs'
 import { readLefthookCommands } from '../../../src/hooks/readLefthookCommands.mjs'
+import { applyEdit } from '../../../src/install/applyEdit.mjs'
 import { planHook } from '../../../src/install/planHook.mjs'
 import { gitRepo } from '../../gitRepo.mjs'
 
@@ -23,7 +32,7 @@ commit-msg:
 pre-push:
   commands:
     secrets:
-      run: gitleaks git --redact
+      run: gitleaks git --redact --log-opts=origin/main..HEAD
 `
 const base = async () => realpath(await mkdtemp(join(tmpdir(), 'cq-hooks-')))
 const installHook = async (hooksDir, name, mode = 0o755) => {
@@ -139,7 +148,7 @@ commit-msg:
     expect(await readLefthookCommands(repo)).toEqual({
       'pre-commit': ['pnpm lint:staged', 'prettier --check {staged_files}'],
       'commit-msg': ['pnpm exec commitlint --edit {1}'],
-      'pre-push': ['gitleaks git --redact'],
+      'pre-push': ['gitleaks git --redact --log-opts=origin/main..HEAD'],
     })
     expect(
       await readLefthookCommands(await gitRepo(join(await base(), 'x'))),
@@ -266,6 +275,41 @@ describe('hooks', () => {
     expect(command.action).toBe('hooks')
     expect((await plan('pre-push'))[0].edit.content).toContain('gitleaks')
     expect(await plan('pre-commit')).toBe(null)
+  })
+
+  it('a pre-push scan of the whole history is a warning install can close', async () => {
+    const lefthook = (run) => FULL.replace(/gitleaks .*/, run)
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': JSON.stringify({
+        scripts: { 'secrets:check': 'gitleaks detect --redact' },
+      }),
+      'lefthook.yml': lefthook('gitleaks detect --no-banner --redact'),
+    })
+    for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
+      await installHook(join(repo, '.git/hooks'), hook)
+    }
+    const [finding] = await hooksCheck.inspect(ctxFor(repo))
+    expect(brief([finding])).toEqual([['pre-push:range', 'warn']])
+    const [{ edit }] = await planHook(ctxFor(repo), finding)
+    const { text } = applyEdit(
+      await readFile(join(repo, 'lefthook.yml'), 'utf8'),
+      edit,
+    )
+    await writeFile(join(repo, 'lefthook.yml'), text)
+    expect((await readLefthookCommands(repo))['pre-push']).toEqual([
+      PRE_PUSH_SECRET_SCAN,
+    ])
+    expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+
+    // Through a package script, and not the baseline's line: reported only.
+    await writeFile(
+      join(repo, 'lefthook.yml'),
+      lefthook('pnpm run secrets:check'),
+    )
+    expect(brief(await hooksCheck.inspect(ctxFor(repo)))).toEqual([
+      ['pre-push:range', 'warn'],
+    ])
+    expect(await planHook(ctxFor(repo), finding)).toBe(null)
   })
 
   it('install leaves a hook the project wrote alone', async () => {

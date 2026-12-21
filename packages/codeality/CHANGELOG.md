@@ -1,5 +1,21 @@
 # @syntopica/codeality
 
+## 0.4.0
+
+- `codeality ship` publishes every pending commit in one push, one process at a
+  time per clone. A second one waits, finds its commits published and only
+  confirms them, instead of cancelling the first one's deploy. The pre-push hook
+  runs in a clean checkout under `~/.cache/codeality/ship`, whose install leaves
+  the repository's shared git hooks alone. With `--live "<command>"` it waits
+  until production runs the commit.
+- `doctor` warns (`ship`) when a repository with an `origin` has no script that
+  runs `codeality ship`; `install` adds it. Waive `ship` where nobody pushes to
+  the default branch.
+- `hooks` warns when the pre-push hook has gitleaks read the whole history on
+  every push. `install` replaces the line earlier versions wrote with one that
+  scans the commits `origin` does not have yet, and new `lefthook.yml` files get
+  that one.
+
 ## 0.3.9
 
 - `install` plans the `test:audit` script in the run that adds

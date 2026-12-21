@@ -69,7 +69,7 @@ export const createLefthookConfig = ({
     'pre-push': {
       commands: {
         secrets: {
-          run: 'gitleaks detect --no-banner --redact',
+          run: 'gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"',
         },
       },
     },

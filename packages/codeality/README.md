@@ -19,6 +19,7 @@ pnpm dlx @syntopica/codeality doctor apps/web        # one project of it
 pnpm dlx @syntopica/codeality doctor --workspace ~/p # every repository below a root
 pnpm dlx @syntopica/codeality explain gate:knip      # what a check verifies
 pnpm dlx @syntopica/codeality install                # plan the fixes (dry run)
+pnpm dlx @syntopica/codeality ship                   # publish the pending commits
 ```
 
 | Flag                             | Effect                                                                                              |
@@ -88,6 +89,36 @@ project's own installs. With a `.pnpmfile.cjs` or `.pnpmfile.mjs`, a `pnpmfile`
 setting or a pnpm plugin in `configDependencies`, every line of the plan is
 `manual` and `--write` changes nothing.
 
+## Ship
+
+`ship` publishes what is committed at `HEAD` to the default branch of `origin`.
+Use it instead of `git push` where several people or agents share a clone, or
+where each push deploys and the next one cancels it.
+
+```json
+"ship": "pnpm dlx @syntopica/codeality ship --live \"bash scripts/live-commit.sh\""
+```
+
+- **One push at a time.** Runs in the same clone (worktrees included) queue on a
+  kernel lock. The first pushes everything committed so far in one push; the
+  next finds its commits there and only confirms them. A killed run leaves no
+  stale lock.
+- **A clean checkout.** The push, and so the pre-push hook, runs in a worktree
+  under `~/.cache/codeality/ship` with dependencies installed from the lockfile.
+  Uncommitted edits do not reach it, and neither do ignored files such as
+  `.env`.
+- **`--live <command>`** is a shell command, run at the repository root, that
+  prints the commit production runs. `ship` then waits up to 4 minutes for the
+  release before it, and up to 15 for its own. Without it, `ship` ends at the
+  push.
+
+It refuses a checkout that lacks commits of `origin`, and any branch but the
+default one. The queue covers one clone: pushes from another machine do not wait
+in it. It needs `lockf` (macOS, FreeBSD) or `flock` (Linux). Exit codes: `0`
+published (and live), `1` not, `2` invalid invocation.
+`CODEALITY_SHIP_PREVIOUS_WAIT`, `CODEALITY_SHIP_DEPLOY_WAIT` and
+`CODEALITY_SHIP_POLL` set the waits, in seconds.
+
 ## What it checks
 
 Projects are found by manifest (`package.json`, `pyproject.toml`,
@@ -112,10 +143,11 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
   project's Ruff, mypy, analyzer, golangci-lint, SwiftLint, clippy and Cargo
   lint settings with the ones the native tool ships.
 - **repository**: `hooks` (pre-commit lints or formats, commit-msg runs
-  commitlint, pre-push runs gitleaks; read from `lefthook.yml` or the installed
-  hook), `renovate`, `backlog:formatters` (Prettier leaves a tadu backlog alone)
-  and `instructions:commands` (`CLAUDE.md` and `AGENTS.md` name scripts that
-  exist).
+  commitlint, pre-push runs gitleaks on unpushed commits; read from
+  `lefthook.yml` or the installed hook), `ship` (a script runs
+  `codeality ship`), `renovate`, `backlog:formatters` (Prettier leaves a tadu
+  backlog alone) and `instructions:commands` (`CLAUDE.md` and `AGENTS.md` name
+  scripts that exist).
 
 A setting weaker than the baseline is an error. With a comment beside it saying
 why, it is `info`. Where the file cannot hold a comment, waive the finding.

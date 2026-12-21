@@ -4,8 +4,10 @@ import { planHook } from '../../install/planHook.mjs'
 
 import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
 import { expandScripts } from '../../conformance/expandScripts.mjs'
+import { PRE_PUSH_SECRET_SCAN } from '../../hooks/prePushSecretScan.mjs'
 import { readHookState } from '../../hooks/readHookState.mjs'
 import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
+import { scansWholeHistory } from '../../hooks/scansWholeHistory.mjs'
 import { readManifest } from '../../scaffold/readManifest.mjs'
 
 /**
@@ -22,7 +24,7 @@ export const hooksCheck = {
   ecosystem: 'repo',
   scope: 'repository',
   description:
-    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint where there is a package.json; pre-push runs gitleaks; and each wired hook is installed and executable.',
+    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint where there is a package.json; pre-push runs gitleaks, on the commits origin does not have yet; and each wired hook is installed and executable.',
   applies: (ctx) => ctx.adopted !== false,
   plan: planHook,
   async inspect(ctx) {
@@ -77,6 +79,17 @@ export const hooksCheck = {
           detail: `Add ${tool} to the ${hook} hook${lefthook ? ' in lefthook.yml' : ''}.`,
         })
         continue
+      }
+      if (hook === 'pre-push' && scansWholeHistory(text)) {
+        findings.push({
+          id: 'hooks',
+          subject: 'pre-push:range',
+          level: 'warn',
+          actual: 'pre-push scans the whole git history on every push',
+          expected: PRE_PUSH_SECRET_SCAN,
+          evidence: lefthook ? [{ path: 'lefthook.yml', line: null }] : [],
+          detail: 'Scan only the commits origin does not have yet.',
+        })
       }
       if (!installed.exists || !installed.executable) {
         findings.push({

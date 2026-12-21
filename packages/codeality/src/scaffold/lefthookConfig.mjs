@@ -1,3 +1,5 @@
+import { PRE_PUSH_SECRET_SCAN } from '../hooks/prePushSecretScan.mjs'
+
 // The git hooks every baseline project runs: lint and format on the staged
 // files at commit, secret scan before push. Mirrors createLefthookConfig() in
 // @syntopica/quality-config/lefthook.
@@ -53,6 +55,6 @@ commit-msg:
 pre-push:
   commands:
     secrets:
-      run: gitleaks detect --no-banner --redact
+      run: ${PRE_PUSH_SECRET_SCAN}
 `
 }

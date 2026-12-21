@@ -1,5 +1,11 @@
 # @syntopica/quality-config
 
+## 0.17.2
+
+- `createLefthookConfig()` limits the pre-push secret scan to the commits
+  `origin` does not have yet. It used to read the whole history on every push;
+  `secrets:check` still does.
+
 ## 0.17.1
 
 - fix: the shipped `oxlintrc.json` gives `no-unused-vars` the options the ESLint
