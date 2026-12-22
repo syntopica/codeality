@@ -5,16 +5,15 @@ import { planRenovate } from '../../install/planRenovate.mjs'
 import { RENOVATE_FILES } from '../../scaffold/renovateFiles.mjs'
 
 /**
- * Renovate updates this repository, baseline packages included, and waits
- * before it offers a fresh release. Whether the app is installed on the
- * repository is not visible from its files.
+ * Renovate is optional. A repository that configures it waits before it takes
+ * a fresh release and keeps the baseline packages updated.
  */
 export const renovateCheck = {
   id: 'renovate',
   ecosystem: 'repo',
   scope: 'repository',
   description:
-    'A Renovate config exists, sets minimumReleaseAge and does not ignore or disable the baseline packages.',
+    'A Renovate config, where there is one, sets minimumReleaseAge and does not ignore or disable the baseline packages.',
   applies: (ctx) => ctx.adopted !== false,
   plan: planRenovate,
   async inspect(ctx) {
@@ -31,17 +30,7 @@ export const renovateCheck = {
       path = name
       if (text !== null) break
     }
-    if (text === null) {
-      return [
-        finding('config', {
-          data: { create: true },
-          actual: 'no Renovate config',
-          expected: 'renovate.json',
-          evidence: [],
-          detail: 'Create renovate.json; `codeality install --write` does it.',
-        }),
-      ]
-    }
+    if (text === null) return []
     const errors = []
     const config = parse(text, errors, { allowTrailingComma: true })
     const evidence = [{ path, line: null }]

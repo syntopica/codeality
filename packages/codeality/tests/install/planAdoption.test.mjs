@@ -95,7 +95,6 @@ describe('planAdoption', () => {
       'knip.config.ts',
       'lefthook.yml',
       'prettier.config.mjs',
-      'renovate.json',
       'tsconfig.json',
     ])
     expect(plan.scripts).toMatchObject({
@@ -154,7 +153,6 @@ describe('planAdoption', () => {
       '.dependency-cruiser.cjs',
       '.oxlintrc.json',
       'lefthook.yml',
-      'renovate.json',
     ])
     expect(plan.scripts.lint).toBeUndefined()
     expect(plan.scripts.test).toBe('vitest run --coverage')
@@ -188,10 +186,9 @@ describe('planAdoption', () => {
     )
     expect(plan.created).toContain('apps/web/eslint.config.ts')
     expect(plan.created).not.toContain('.github/workflows/ci.yml')
-    // Hooks, commitlint and Renovate belong to the repository root.
+    // Hooks and commitlint belong to the repository root.
     expect(plan.created).not.toContain('apps/web/lefthook.yml')
     expect(plan.created).not.toContain('apps/web/commitlint.config.mjs')
-    expect(plan.created).not.toContain('apps/web/renovate.json')
     expect(plan.scripts.prepare).toBeUndefined()
     expect(plan.commands.map(({ action }) => action)).toEqual(['add'])
     expect(names(plan.commands[0])).not.toContain('lefthook')

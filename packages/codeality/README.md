@@ -59,9 +59,8 @@ key that does not exist), `run` (a package manager command), `conflict` and
   ESLint, Prettier, TypeScript and commitlint configs of its framework's
   template, the scripts it lacks, the devDependencies those configs and scripts
   need, the gate wiring files and, at the repository root with no workflow yet,
-  the CI workflow. Hooks, commitlint and Renovate are set up at the repository
-  root only. A framework without a template of its own asks for
-  `--profile <template>`.
+  the CI workflow. Hooks and commitlint are set up at the repository root only.
+  A framework without a template of its own asks for `--profile <template>`.
 - **`--write`** refuses a dirty tree unless `--allow-dirty` is given, records
   every file it will touch in a journal under the git directory, writes
   atomically, and restores the journal if a command fails. It then plans again
@@ -145,9 +144,10 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
 - **repository**: `hooks` (pre-commit lints or formats, commit-msg runs
   commitlint, pre-push runs gitleaks on unpushed commits; read from
   `lefthook.yml` or the installed hook), `ship` (a script runs
-  `codeality ship`), `renovate`, `backlog:formatters` (Prettier leaves a tadu
-  backlog alone) and `instructions:commands` (`CLAUDE.md` and `AGENTS.md` name
-  scripts that exist).
+  `codeality ship`), `renovate` (a config, where there is one, waits before a
+  fresh release), `backlog:formatters` (Prettier leaves a tadu backlog alone)
+  and `instructions:commands` (`CLAUDE.md` and `AGENTS.md` name scripts that
+  exist).
 
 A setting weaker than the baseline is an error. With a comment beside it saying
 why, it is `info`. Where the file cannot hold a comment, waive the finding.

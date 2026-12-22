@@ -1,5 +1,13 @@
 # @syntopica/codeality
 
+## 0.4.4
+
+- Renovate is optional. `doctor` no longer reports a repository without a
+  Renovate config, `install` no longer writes `renovate.json`, and
+  `create-baseline --hard` no longer requires it. A config that exists is still
+  checked for `minimumReleaseAge` and for turned-off baseline packages. Where
+  the Renovate app is not installed, the file does nothing and can be deleted.
+
 ## 0.4.3
 
 - `codeality ship` deletes its clean checkout when the push ends, published or

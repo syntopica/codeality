@@ -11,7 +11,7 @@ import { treeHash } from '../install/treeHash.mjs'
 const repoWith = async (files) =>
   gitRepo(
     join(await realpath(await mkdtemp(join(tmpdir(), 'cq-native-'))), 'app'),
-    { 'renovate.json': '{ "extends": ["config:best-practices"] }', ...files },
+    files,
   )
 const lines = (entries) =>
   `Installed 5 packages\n${entries.map((entry) => JSON.stringify({ detail: 'd', content: null, ...entry })).join('\n')}\n`

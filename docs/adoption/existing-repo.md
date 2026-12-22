@@ -145,14 +145,14 @@ with a `reason` and an optional, enforced `expires`.
 Yarn is not a supported target for documentation or CI in this baseline. Prefer
 pnpm or npm.
 
-## 8. Quality gates (knip, dependency-cruiser, lefthook, Renovate, gitleaks)
+## 8. Quality gates (knip, dependency-cruiser, lefthook, gitleaks)
 
 Add these after ESLint/Prettier/TypeScript are stable. `create-baseline --write`
 generates the wiring - `knip.config.ts`, `.dependency-cruiser.cjs`,
-`lefthook.yml`, `renovate.json`, `.oxlintrc.json`, the CI workflow, and the
-`check:*` scripts. Each gate, its threshold, and how to handle a false positive
-are documented in [quality-gates.md](../standards/quality-gates.md) - read that
-before tuning any of them.
+`lefthook.yml`, `.oxlintrc.json`, the CI workflow, and the `check:*` scripts.
+Each gate, its threshold, and how to handle a false positive are documented in
+[quality-gates.md](../standards/quality-gates.md) - read that before tuning any
+of them.
 
 **The gates that get dropped are the ones worth most.** Of seventeen adopters,
 knip ran in seven, jscpd in six, dependency-cruiser in two and type-coverage in

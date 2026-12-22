@@ -684,11 +684,11 @@ the `security` job.
 controls the action repository can move `v6` to any commit at any time, and
 every workflow referencing it runs the new code on the next push with no diff
 anywhere in this repo to review. This is the shape of the tj-actions compromise.
-The tag name stays as a trailing comment so Renovate can still offer the upgrade
-and a reader can still tell the version. `create-baseline --check` enforces it;
-resolve a SHA with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`,
-dereferencing a second time through `git/tags/<sha>` when it reports an
-annotated tag.
+The tag name stays as a trailing comment so an update tool can still offer the
+upgrade and a reader can still tell the version. `create-baseline --check`
+enforces it; resolve a SHA with
+`gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, dereferencing a second time
+through `git/tags/<sha>` when it reports an annotated tag.
 
 ## publint / attw
 
@@ -752,38 +752,13 @@ hook command itself misbehaves (wrong glob, wrong working directory), fix
 `lefthook.yml`/`createLefthookConfig` - never `git commit --no-verify` as a
 standing habit.
 
-## Renovate
+## Dependency updates
 
-**Detects:** nothing directly - it's the mechanism that keeps every other gate's
-inputs (ESLint, TypeScript, third-party tool versions) from silently drifting
-out of date, which is a precondition for every gate above staying meaningful.
-
-**Runs:** as a scheduled GitHub App job (`before 6am on monday`,
-`Europe/Madrid`), configured by `renovate.json` at the repo root and copied into
-every template.
-
-**Threshold / policy, not a pass/fail gate:**
-
-- Patch and minor `devDependencies` bumps are grouped and auto-merged - noise a
-  human doesn't need to review one PR at a time.
-- ESLint, `@typescript-eslint`, and `typescript` bumps are grouped together
-  (`lint and type tooling`) so a rule-set change lands as one coherent update,
-  not a partial one.
-- Major bumps are never auto-merged, security or not - `automerge: false` on
-  `matchUpdateTypes: ["major"]` applies regardless of whether the update also
-  closes a vulnerability alert, deliberately: a vulnerability fix that requires
-  a major bump still needs a human to read the breaking-change notes.
-- Vulnerability alerts get the `security` label; they still route through the
-  same rules above rather than an unconditional automerge.
-
-**Why:** a gate is only as good as the tool versions and rule sets running it;
-Renovate is what keeps that current without turning into a manual chore that
-falls behind.
-
-**False positive:** a bump that legitimately breaks something is not a Renovate
-defect - tighten the relevant `packageRules` matcher (for example, excluding a
-specific package from the auto-merge group) rather than disabling Renovate for
-the repo.
+The baseline neither installs nor requires Renovate. Update dependencies with
+`ncu -u` followed by the gate, or run a bot of your choice. A repository that
+does have a Renovate config is checked by `codeality doctor` (`renovate`): it
+must set `minimumReleaseAge`, so that a compromised release has time to be
+caught, and must not turn off updates for the baseline packages.
 
 ## Performance budget (Lighthouse, `perf:check`)
 

@@ -2,8 +2,6 @@ import { depCruiserConfig } from './depCruiserConfig.mjs'
 import { knipConfig } from './knipConfig.mjs'
 import { lefthookConfig } from './lefthookConfig.mjs'
 import { oxlintConfig } from './oxlintConfig.mjs'
-import { renovateConfig } from './renovateConfig.mjs'
-import { RENOVATE_FILES } from './renovateFiles.mjs'
 
 /**
  * The gate wiring files a project gets when it has none: `[name, render,
@@ -32,11 +30,6 @@ export function wiringFiles({ root, framework, tadu }) {
       ['lefthook.yaml', '.lefthook.yml'],
     ],
     ['.oxlintrc.json', () => oxlintConfig(root), ['oxlint.json', '.oxlintrc']],
-    [
-      'renovate.json',
-      renovateConfig,
-      RENOVATE_FILES.filter((name) => name !== 'renovate.json'),
-    ],
     [
       '.dependency-cruiser.cjs',
       depCruiserConfig,

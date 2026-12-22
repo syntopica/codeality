@@ -143,11 +143,10 @@ import { createKnipConfig } from '@syntopica/quality-config/knip'
 export default createKnipConfig({ framework: 'nextjs' }) // or astro, nestjs, nuxt, tauri, ts-package, vite-react, vite-vue
 ```
 
-`lefthook.yml` and `renovate.json` are plain YAML/JSON, not TypeScript factories
-loaded at runtime - copy them from the closest matching template under
-`templates/*/lefthook.yml` and `templates/*/renovate.json` (or from
+`lefthook.yml` is plain YAML, not a TypeScript factory loaded at runtime - copy
+it from the closest matching template under `templates/*/lefthook.yml` (or from
 `createLefthookConfig()` in `@syntopica/quality-config/lefthook` if generating
-them programmatically), then run `pnpm exec lefthook install`.
+it programmatically), then run `pnpm exec lefthook install`.
 
 `dependency-cruiser` only pays off once there is more than one package to graph;
 a single-package repo can skip `deps:graph` until it becomes a monorepo. Every

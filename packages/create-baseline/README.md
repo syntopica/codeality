@@ -33,7 +33,7 @@ pnpm dlx @syntopica/create-baseline --soft
 | `--soft`  | Print recommended `pnpm` / `npm` install lines (default if no other flag); also advises on missing config files                                                                                                                                     |
 | `--check` | Exit non-zero if baseline packages are missing, or if the gates are not wired: `--max-warnings 0`, every gate reachable from CI, a workflow on push, SHA-pinned actions, coverage thresholds, installed hooks, dependency ranges, tsconfig coverage |
 | `--fix`   | `--check`, then repair the mechanical findings it can                                                                                                                                                                                               |
-| `--hard`  | Like `--check`, and require `eslint.config.*` plus `knip.config.ts`/`.js`, `lefthook.yml`, and `renovate.json` to exist                                                                                                                             |
+| `--hard`  | Like `--check`, and require `eslint.config.*` plus `knip.config.ts`/`.js`, and `lefthook.yml` to exist                                                                                                                                              |
 | `--write` | Scaffold the quality-gate wiring this project is missing, then print what is still to install                                                                                                                                                       |
 
 A `--check` finding can be waived by id in `baseline.exceptions.json` with a
@@ -42,7 +42,7 @@ A `--check` finding can be waived by id in `baseline.exceptions.json` with a
 
 ### `--write`
 
-Writes `knip.config.ts`, `lefthook.yml`, `.oxlintrc.json`, `renovate.json`,
+Writes `knip.config.ts`, `lefthook.yml`, `.oxlintrc.json`,
 `.dependency-cruiser.cjs` and `.github/workflows/ci.yml` (running `check:ci`,
 `check:quality` and `check:security`) when they are absent, and adds the
 baseline scripts `package.json` does not already define. The workflow is not

@@ -53,9 +53,9 @@ is documented in
   does not prove the CI job would also pass.
 
 The ESLint suppressions ratchet (`lint:suppress` / `lint:prune`), the
-`vitest`/`testing-library` ESLint rules, `lefthook` git hooks, and Renovate run
-alongside these but aren't their own CI job - see the reference doc for where
-each one runs.
+`vitest`/`testing-library` ESLint rules, and `lefthook` git hooks run alongside
+these but aren't their own CI job - see the reference doc for where each one
+runs.
 
 ## Workarounds & Patches
 

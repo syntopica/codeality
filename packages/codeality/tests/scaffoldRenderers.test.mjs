@@ -8,7 +8,6 @@ import { depCruiserConfig } from '../src/scaffold/depCruiserConfig.mjs'
 import { detectFramework } from '../src/scaffold/detectFramework.mjs'
 import { knipConfig } from '../src/scaffold/knipConfig.mjs'
 import { lefthookConfig } from '../src/scaffold/lefthookConfig.mjs'
-import { renovateConfig } from '../src/scaffold/renovateConfig.mjs'
 
 describe('detectFramework', () => {
   // Order matters: a Tauri app also carries vite and react, a Nuxt app also
@@ -125,12 +124,6 @@ describe('static config renderers', () => {
 
   it('writes hooks that fail on warnings', () => {
     expect(lefthookConfig()).toContain('--max-warnings 0')
-  })
-
-  // A release-age cooldown is what gives a compromised package time to be
-  // caught before a bot opens the PR that installs it.
-  it('writes a renovate config with a cooldown', () => {
-    expect(JSON.parse(renovateConfig()).minimumReleaseAge).toBe('3 days')
   })
 
   it('writes a dependency-cruiser config that resolves path aliases', () => {

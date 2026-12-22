@@ -11,7 +11,7 @@ const run = async (check, files) => check.inspect(await projectCtx(files))
 
 describe('renovate', () => {
   it.each([
-    ['nothing', {}, ['config warn']],
+    ['no config, since Renovate is optional', {}, []],
     [
       'no cooldown',
       { '.github/renovate.json': '{ "extends": ["config:recommended"] }' },

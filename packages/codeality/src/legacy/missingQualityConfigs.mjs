@@ -6,7 +6,6 @@ export async function missingQualityConfigs(root) {
     'knip.config.ts',
     'knip.config.js',
     'lefthook.yml',
-    'renovate.json',
   ]
   const missing = []
   for (const name of qualityConfigFiles) {
