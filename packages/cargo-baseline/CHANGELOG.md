@@ -3,6 +3,14 @@
 All notable changes to `cargo-baseline` are documented here. A release that
 needs the person upgrading to do something says so under `### Action required`.
 
+## 0.4.0
+
+- `cargo baseline test` runs the tests of `cargo test --workspace` with several
+  test binaries at once and prints the added-up totals.
+- `audit` reports a compiled-in SQLite that keeps its memory statistics on
+  (`sqlite-memstatus`): every allocation then takes a global mutex, and parallel
+  tests queue for it.
+
 ## 0.3.0
 
 - `init --check` prints what init would do and writes nothing; `--json` prints

@@ -23,6 +23,23 @@ pub enum BaselineCommand {
         #[arg(last = true)]
         extra: Vec<String>,
     },
+    /// Run every workspace test like `cargo test --workspace`, several test binaries at once
+    Test {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Test binaries running at once (default: half the cores)
+        #[arg(long)]
+        jobs: Option<usize>,
+        /// Build flags for `cargo test`, after `--`
+        #[arg(last = true)]
+        extra: Vec<String>,
+    },
+    /// The runner `test` gives Cargo; it writes the call down and runs nothing
+    #[command(hide = true)]
+    RecordTestBinary {
+        #[arg(last = true)]
+        argv: Vec<String>,
+    },
     /// Print test-cost observations (advice only, never fails)
     Audit {
         #[arg(default_value = ".")]

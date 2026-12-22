@@ -812,6 +812,33 @@ the specific `.lighthouserc.json` budget in the same PR as the change that
 caused it, with the reason in the commit message - not by dropping `perf:check`
 from CI.
 
+## Running the gate's steps at the same time
+
+A gate written as `a && b && c` takes the sum of its steps. Give each group that
+does not depend on the others a `gate:` script and let pnpm run them together:
+
+```json
+{
+  "check:all": "pnpm lint:fast && pnpm type-check && pnpm run --no-bail --aggregate-output \"/^gate:/\"",
+  "gate:quality": "pnpm check:quality",
+  "gate:rust": "cd src-tauri && cargo clippy --workspace --all-targets -- -D warnings && cargo baseline test",
+  "gate:static": "pnpm lint && pnpm format:check",
+  "gate:unit": "pnpm test"
+}
+```
+
+- Keep the checks that take a second and catch most mistakes in front.
+- Keep the groups to four or fewer, about as long as each other. The longest one
+  is the gate's time, so split that one first.
+- Cargo commands stay in one group: they wait for the same build directory.
+- `--no-bail` reports every group that fails and still exits non-zero. Without
+  it pnpm kills the other groups half-way, which can leave a compiler or a test
+  database running.
+- `--aggregate-output` prints each group as one block, so a failure can be read.
+
+This belongs to one package. In a monorepo, Turborepo already does it per
+package and caches the result.
+
 ## `check:quality` names the step that fails
 
 `pnpm check:quality` runs `scripts/check-quality.mjs`, which drives its six

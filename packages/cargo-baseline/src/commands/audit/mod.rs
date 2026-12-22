@@ -10,3 +10,4 @@ mod pre_commit_suites;
 mod runs_workspace_tests;
 mod script_runs_suite;
 mod shell_node_runs_suite;
+mod sqlite_memstatus;

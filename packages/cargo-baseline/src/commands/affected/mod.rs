@@ -18,3 +18,5 @@ mod with_dependents;
 pub use run::run;
 mod run_selected_tests;
 mod shared_build_args;
+pub use run_cargo_test::run_cargo_test;
+pub use shared_build_args::shared_build_args;

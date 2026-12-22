@@ -174,6 +174,33 @@ Work in this order. Each step is measured before the next starts.
    complaint arrived within 20 ms of the load marker and the log stopped 0.2 s
    after it, so a 2 s wait became 1 s with a fivefold margin.
 
+### Rust workspaces
+
+Measured on a Tauri workspace with 55 test binaries and 3,883 tests on
+2026-12-22, at a load of 40-75 on 16 cores. In order of gain:
+
+| Change                                                                                                       | Before | After | Verdict                                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ------ | ----- | --------------------------------------------------------------------------- |
+| `LIBSQLITE3_FLAGS = "-DSQLITE_DEFAULT_MEMSTATUS=0"` in `.cargo/config.toml` when SQLite is compiled in       | 104 s  | 11 s  | keep; one crate of 1,243 tests. `cargo baseline audit` reports it           |
+| `cargo baseline test` instead of `cargo test --workspace`: half as many test binaries at once as cores       | 87 s   | 41 s  | keep; the totals must equal the serial run's                                |
+| Wait for the event, not for a fixed time, and seed rows with one statement, in the two longest test binaries | 34 s   | 10 s  | keep; the longest binary is the floor of a parallel run                     |
+| `opt-level = 3` in `[profile.dev.package.<crate>]` for a crate that only does arithmetic (`rsa`)             | 5 s    | 1 s   | keep per crate, after a profile names it; the whole workspace builds slower |
+
+A mutex that every test takes does not show as CPU: the suite is slow and the
+cores are idle. Sample the test binary (`sample <pid>` on macOS, `perf` on
+Linux) before splitting anything. And running binaries at once finds tests that
+share process-wide state: give them one lock in the code, as in step 6.
+
+### Vitest: a DOM only where a test uses it
+
+Building a jsdom for every file was 60% of one suite of 503 files, most of which
+never touch the DOM. Two projects fix it: `node` for `*.test.ts` and `jsdom` for
+`*.test.tsx`, both with `extends: true` so they share the root configuration. A
+`.test.ts` file that needs a DOM says so in its first line,
+`// @vitest-environment jsdom`. The suite went from 60 s to 37 s with the same
+1,804 tests. Run it once with everything in `node` to get the list of files that
+need the line, and check that the coverage thresholds still hold.
+
 ### Vitest suites against a real database
 
 Measured on a Next.js + MySQL monorepo on 2026-09-24: the full check went from

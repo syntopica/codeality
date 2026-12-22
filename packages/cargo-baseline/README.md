@@ -11,7 +11,7 @@ Rust/Tauri crates.
 
 ```bash
 cargo install --locked --git https://github.com/syntopica/codeality \
-  --tag cargo-baseline-v0.3.0 cargo-baseline
+  --tag cargo-baseline-v0.4.0 cargo-baseline
 ```
 
 ## Usage
@@ -30,6 +30,10 @@ cargo baseline check [PATH]  # run structural rules + tips over a crate or
 ```bash
 cargo baseline affected [PATH] [--base REF] [--plan] [-- CARGO_TEST_ARGS]
                               # run only the tests the changes reach
+
+cargo baseline test [PATH] [--jobs N] [-- BUILD_FLAGS]
+                              # the tests of `cargo test --workspace`, with
+                              # several test binaries running at once
 
 cargo baseline audit [PATH]   # inspect the configuration for test costs
 cargo baseline measure [PATH] # run and time all workspace tests and doctests
@@ -68,16 +72,39 @@ shared build flags such as `--features`, `--release` and `--locked`. When
 nextest is absent or the arguments select test targets or change harness
 behavior, the command uses `cargo test`.
 
+## `test`: the whole suite, binaries in parallel
+
+`cargo test` runs the tests inside a binary on several threads but starts the
+binaries one after another, so a workspace with many of them leaves most cores
+idle. `cargo baseline test` builds the same binaries and runs half as many as
+there are cores at once (`--jobs` changes it), largest first, then the
+workspace's doctests. Each binary gets the directory and the environment Cargo
+gives it, because Cargo itself is asked for them. A binary prints one line when
+it ends and its whole output when it fails, a failure does not stop the others,
+and the last line adds up passed, failed and ignored tests: compare it with
+`cargo test --workspace` once when you adopt it. A project with 55 binaries and
+3,883 tests went from 87 s to 41 s with the same totals.
+
+- Build flags go after `--`. Test filters are refused: use `cargo test`.
+- Tests in different binaries now run at the same time. A fixed port, file or
+  database shared between two of them has to stop being shared.
+- nextest runs one process per test. Prefer this command when a binary keeps an
+  expensive fixture in memory for all its tests, and nextest when tests need
+  isolation or retries.
+- A custom `runner` for the target is not supported; the command stops and says
+  so.
+
 ## `audit`: test-cost observations
 
 Observations are advice with documented backing, printed as `observation[rule]`;
 `audit` always exits 0.
 
-| Observation       | Fires when                                                                  | Why                                                                                   |
-| ----------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `test-binaries`   | A package has more than `test_binaries_max` (default 5) `tests/*.rs` files. | Cargo builds and links each as its own binary; the Cargo book suggests one `main.rs`. |
-| `dev-debug-info`  | The root manifest leaves `[profile.dev] debug` unset.                       | Full debug info is the default; `line-tables-only` builds faster (Cargo profiles).    |
-| `hook-runs-suite` | A hook runs an unfiltered workspace test command.                           | Try `cargo baseline affected` in the hook and keep the full suite in CI.              |
+| Observation        | Fires when                                                                               | Why                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `test-binaries`    | A package has more than `test_binaries_max` (default 5) `tests/*.rs` files.              | Cargo builds and links each as its own binary; the Cargo book suggests one `main.rs`.              |
+| `dev-debug-info`   | The root manifest leaves `[profile.dev] debug` unset.                                    | Full debug info is the default; `line-tables-only` builds faster (Cargo profiles).                 |
+| `hook-runs-suite`  | A hook runs an unfiltered workspace test command.                                        | Try `cargo baseline affected` in the hook and keep the full suite in CI.                           |
+| `sqlite-memstatus` | SQLite is compiled in and `SQLITE_DEFAULT_MEMSTATUS` is not set in `.cargo/config.toml`. | Each allocation takes a global mutex; one suite of 1,243 tests went from 104 s to 11 s without it. |
 
 The hook check reads Lefthook commands and jobs, Husky pre-commit and pre-push
 scripts, and pre-commit entries that disable filename arguments. It recognizes
