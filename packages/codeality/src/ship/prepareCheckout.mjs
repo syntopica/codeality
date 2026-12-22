@@ -1,7 +1,5 @@
-import { createHash } from 'node:crypto'
 import { access, mkdir } from 'node:fs/promises'
-import { homedir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 import { runGit } from '../git/runGit.mjs'
 import { detectPackageManager } from '../npm/detectPackageManager.mjs'
@@ -10,16 +8,11 @@ import { ownHooksEnv } from './ownHooksEnv.mjs'
 import { runStep } from './runStep.mjs'
 
 /**
- * A clean checkout of `commit` with its dependencies installed, reused by
- * every later run. The push leaves from it, so uncommitted edits in the
- * working checkout never reach the pre-push hook. It lives in the user's
- * cache: inside the repository, its own linters and tests would scan it.
+ * Makes `tree` a clean checkout of `commit` with its dependencies installed,
+ * reusing what a killed run left there. The push leaves from it, so
+ * uncommitted edits in the working checkout never reach the pre-push hook.
  */
-export async function prepareCheckout({ root, commonDir, commit, env }) {
-  const name = basename(dirname(commonDir))
-  const id = createHash('sha256').update(commonDir).digest('hex').slice(0, 8)
-  const cache = env.XDG_CACHE_HOME || join(env.HOME || homedir(), '.cache')
-  const tree = join(cache, 'codeality', 'ship', `${name}-${id}`)
+export async function prepareCheckout({ root, tree, commit, env }) {
   await runGit(['worktree', 'prune'], { cwd: root })
   const exists = await access(join(tree, '.git')).then(
     () => true,
@@ -47,5 +40,4 @@ export async function prepareCheckout({ root, commonDir, commit, env }) {
       env: ownHooksEnv({ ...env, CI: 'true' }, hooks),
     })
   }
-  return tree
 }

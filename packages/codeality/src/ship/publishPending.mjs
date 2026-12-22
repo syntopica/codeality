@@ -1,8 +1,10 @@
 import { runGit } from '../git/runGit.mjs'
+import { checkoutPath } from './checkoutPath.mjs'
 import { isAncestor } from './isAncestor.mjs'
 import { prepareCheckout } from './prepareCheckout.mjs'
 import { publishBranch } from './publishBranch.mjs'
 import { pushCommit } from './pushCommit.mjs'
+import { removeCheckout } from './removeCheckout.mjs'
 import { waitLive } from './waitLive.mjs'
 
 /**
@@ -49,8 +51,13 @@ export async function publishPending({ root, commonDir, live, env, say }) {
         `warning: the previous release ${remote.slice(0, 9)} is not live; publishing anyway`,
       )
     }
-    const tree = await prepareCheckout({ root, commonDir, commit, env })
-    await pushCommit({ root, tree, commit, branch, env })
+    const tree = checkoutPath({ commonDir, env })
+    try {
+      await prepareCheckout({ root, tree, commit, env })
+      await pushCommit({ root, tree, commit, branch, env })
+    } finally {
+      await removeCheckout({ root, tree, say })
+    }
     say(`published ${short} to origin/${branch}`)
   }
   if (!live) return

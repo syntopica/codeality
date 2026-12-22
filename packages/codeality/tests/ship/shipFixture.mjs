@@ -1,6 +1,12 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtemp, readFile, realpath, writeFile } from 'node:fs/promises'
+import {
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,6 +42,7 @@ export async function shipFixture() {
     hook,
     live: `git --git-dir=${origin} rev-parse main`,
     remote: () => git('ls-remote', 'origin', 'refs/heads/main').split('\t')[0],
+    checkouts: () => readdir(join(base, 'cache/codeality/ship')),
     pushes: async () => (await readFile(pushes, 'utf8').catch(() => '')).trim(),
     async commit(name, text = name) {
       await writeFile(join(root, name), text)

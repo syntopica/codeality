@@ -18,6 +18,7 @@ describe('codeality ship', { timeout: 30_000 }, () => {
     expect(repo.remote()).toBe(last)
     // One line: one push, and `git status` was empty where the hook ran.
     expect(await repo.pushes()).toMatch(/^push .*\/codeality\/ship\/repo-\w+$/)
+    expect(await repo.checkouts()).toEqual([])
     const next = await repo.commit('three')
     expect((await repo.ship()).code).toBe(0)
     expect(repo.remote()).toBe(next)
@@ -72,6 +73,8 @@ describe('codeality ship', { timeout: 30_000 }, () => {
     await repo.hook('exit 1')
     expect((await repo.ship()).code).toBe(1)
     expect(repo.remote()).toBe(before)
+    expect(await repo.checkouts()).toEqual([])
+    expect(repo.git('worktree', 'list').split('\n')).toHaveLength(1)
   })
 
   it('refuses a diverged checkout and a feature branch', async () => {

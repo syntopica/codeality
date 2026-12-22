@@ -106,7 +106,7 @@ where each push deploys and the next one cancels it.
 - **A clean checkout.** The push, and so the pre-push hook, runs in a worktree
   under `~/.cache/codeality/ship` with dependencies installed from the lockfile.
   Uncommitted edits do not reach it, and neither do ignored files such as
-  `.env`.
+  `.env`. `ship` deletes it when the push ends, published or not.
 - **`--live <command>`** is a shell command, run at the repository root, that
   prints the commit production runs. `ship` then waits up to 4 minutes for the
   release before it, and up to 15 for its own. Without it, `ship` ends at the
