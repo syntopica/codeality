@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+@AGENTS.md
+
 Repo-specific instructions for `baseline`. General guidance lives in the
 user-level and `~/p` instruction files.
 
