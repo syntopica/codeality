@@ -1,0 +1,13 @@
+{
+  "tadu": 2,
+  "id": "t-6ed0985f-869c-4502-851c-d7226bcc391e",
+  "title": "Limit the disk space ship checkouts keep",
+  "state": "pending",
+  "category": "general",
+  "type": "perf",
+  "priority": "normal",
+  "created": "2026-12-22",
+  "notes": [
+    "On 2026-12-22, one day after the rollout, ~/.cache/codeality/ship held 57 checkouts and 61 GiB by du: 23 GiB of Rust target in dj-rocket and vexa, 30 GiB of node_modules (mostly shared with the pnpm store). prepareCheckout.mjs reuses each checkout and nothing removes it. Smallest next step: drop build output after a successful push, or remove checkouts unused for N days."
+  ]
+}
