@@ -1,6 +1,6 @@
 {
   "name": "@syntopica/codeality",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": false,
   "packageManager": "pnpm@12.28.0",
   "license": "MIT",

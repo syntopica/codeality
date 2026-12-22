@@ -1,5 +1,11 @@
 # @syntopica/codeality
 
+## 0.4.2
+
+- `install` pins `cargo-baseline` 0.4.0. It adds `cargo baseline test`, which
+  runs several Rust test binaries at once, and reports a compiled-in SQLite that
+  keeps its memory statistics on.
+
 ## 0.4.1
 
 - `codeality ship` runs the pre-push hook without the `GIT_DIR` git sets when a
