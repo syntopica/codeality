@@ -1,5 +1,12 @@
 # @syntopica/codeality
 
+## 0.4.3
+
+- `codeality ship` deletes its clean checkout when the push ends, published or
+  not. It used to keep one per repository with its install and build output: 57
+  of them took 61 GiB in a day. Checkouts left by 0.4.0 to 0.4.2 go away the
+  next time their repository publishes, or with `git worktree remove`.
+
 ## 0.4.2
 
 - `install` pins `cargo-baseline` 0.4.0. It adds `cargo baseline test`, which
