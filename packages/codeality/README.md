@@ -117,7 +117,12 @@ where each push deploys and the next one cancels it.
 - **`--live <command>`** is a shell command, run at the repository root, that
   prints the commit production runs. `ship` then waits up to 4 minutes for the
   release before it, and up to 15 for its own. Without it, `ship` ends at the
-  push.
+  push. The command has to ask the running processes: a `current` link already
+  points at the new release while the old process still serves. On a Linux host
+  with one directory per release, copy
+  [`running-commit.sh`](./src/ship/running-commit.sh). For an app that answers
+  its commit over HTTP, see
+  [Deploys](https://github.com/syntopica/codeality/blob/main/docs/standards/deploys.md).
 
 It refuses a checkout that lacks commits of `origin`, and any branch but the
 default one. The queue covers one clone: pushes from another machine do not wait
@@ -135,13 +140,13 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
 
 - **npm**: today's `create-baseline --check` tests, plus `npm:libraries`
   (declared range, lock, installed and registry versions), `npm:lockfile`
-  (present, tracked, one manager, no specifier drift), `ci:trigger` and
-  `ci:gates` (each gate reached by an automatic, enforcing CI step, traced
-  through package scripts), `eslint:presets` and `eslint:overrides` (read
-  statically from `eslint.config.*`), `npm:config` (the Prettier, knip,
-  dependency-cruiser, oxlint and commitlint configs build on the baseline's;
-  jscpd is not looser; advisory waivers have not expired), `tsconfig:strictness`
-  and `migration`.
+  (present, tracked, one manager, no specifier drift), `npm:overrides`
+  (overrides the installed packages no longer need), `ci:trigger` and `ci:gates`
+  (each gate reached by an automatic, enforcing CI step, traced through package
+  scripts), `eslint:presets` and `eslint:overrides` (read statically from
+  `eslint.config.*`), `npm:config` (the Prettier, knip, dependency-cruiser,
+  oxlint and commitlint configs build on the baseline's; jscpd is not looser;
+  advisory waivers have not expired), `tsconfig:strictness` and `migration`.
 - **python, dart, go, swift**: the `baseline-estate` checks, plus
   `tool:freshness` for the baseline tool each pins.
 - **rust**: adoption (`baseline.toml`) and `tool:freshness` of the

@@ -15,6 +15,12 @@
   `.github/dependabot.yml`, also beside a CI workflow it creates.
 - `doctor --workspace --only workflow:zizmor` lists the high-severity zizmor
   findings of every repository and fails while one remains.
+- `npm:overrides` lists the overrides in `pnpm-workspace.yaml` that no longer
+  change anything, because every parent already admits the patched version. It
+  is information, not a failure.
+- `src/ship/running-commit.sh`, to copy into a project, prints the commit its
+  running processes were started from, for `ship --live`. It fails while a
+  process of an older release is alive, which a `current` link does not show.
 - The CI workflow uses setup-node v7.2.0, actionlint v2.3.0 and zizmor-action
   v0.9.2.
 

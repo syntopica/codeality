@@ -323,6 +323,9 @@ code.
 - [Engineering guide](./docs/engineering-guide.md) - the full standard
 - [Quality gates](./docs/standards/quality-gates.md) - every gate, its
   threshold, how to handle a false positive
+- [Deploys](./docs/standards/deploys.md) - dump before a migration, rehearsed
+  restore, proof of the commit that runs
+- [Vulnerable transitive dependencies](./docs/standards/vulnerable-dependencies.md)
 - Adoption: [new repo](./docs/adoption/new-repo.md),
   [existing repo](./docs/adoption/existing-repo.md),
   [migration](./docs/migration.md)

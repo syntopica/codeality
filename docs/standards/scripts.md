@@ -60,9 +60,8 @@ workspace.
 ## Templates vs published packages
 
 Templates depend on **`@syntopica/*` packages** using **semver** ranges (for
-example `^0.1.0`) from npm. The monorepo root may use **`pnpm.overrides`** to
-resolve those packages from GitHub until the first npm publish; see the root
-README.
+example `^0.1.0`) from npm. For `overrides`, see
+[Vulnerable transitive dependencies](./vulnerable-dependencies.md).
 
 ## `.npmrc`
 

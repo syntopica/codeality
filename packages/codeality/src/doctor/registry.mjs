@@ -10,6 +10,7 @@ import { eslintOverridesCheck } from '../checks/npm/eslintOverridesCheck.mjs'
 import { eslintPresetsCheck } from '../checks/npm/eslintPresetsCheck.mjs'
 import { librariesCheck } from '../checks/npm/librariesCheck.mjs'
 import { lockfileCheck } from '../checks/npm/lockfileCheck.mjs'
+import { overridesCheck } from '../checks/npm/overridesCheck.mjs'
 import { tsconfigStrictnessCheck } from '../checks/npm/tsconfigStrictnessCheck.mjs'
 import { pythonConfigCheck } from '../checks/python/pythonConfigCheck.mjs'
 import { backlogFormattersCheck } from '../checks/repository/backlogFormattersCheck.mjs'
@@ -51,6 +52,7 @@ export function checksFor(ecosystem) {
     npm: [
       librariesCheck,
       lockfileCheck,
+      overridesCheck,
       ciTriggerCheck,
       ciGatesCheck,
       eslintPresetsCheck,

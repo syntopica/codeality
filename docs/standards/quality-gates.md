@@ -473,10 +473,10 @@ judged finding has somewhere to live, moderate findings stop being noise and the
 gate can sit lower.
 
 **False positive:** there is no such thing here - only a decision. Either the
-finding is reachable, in which case pin the range forward with a scoped
-`pnpm-workspace.yaml` `overrides` entry, or it is not, in which case write the
-argument into `.baseline-advisories.json` with a date on it. Never raise
-`--level` to silence one finding.
+finding is reachable, in which case move the dependency forward as
+[Vulnerable transitive dependencies](./vulnerable-dependencies.md) describes, or
+it is not, in which case write the argument into `.baseline-advisories.json`
+with a date on it. Never raise `--level` to silence one finding.
 
 ## `baseline-licenses`
 
