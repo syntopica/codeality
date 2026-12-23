@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { createVersionLookup } from '../../src/versions/createVersionLookup.mjs'
-import { fetchActionLatest } from '../../src/versions/fetchActionLatest.mjs'
 
 const line = (letter, tag) => `${letter.repeat(40)}\trefs/tags/${tag}`
 const execWith =
@@ -18,20 +17,6 @@ const TAGS = [
   line('e', 'v11.0.0-beta.1'),
   line('f', 'nightly'),
 ]
-
-describe('the latest release of an action', () => {
-  it('is the highest stable tag, at the commit an annotated tag points to', async () => {
-    expect(
-      await fetchActionLatest('owner/repo', { exec: execWith(TAGS) }),
-    ).toEqual({ version: 'v10.0.0', commit: 'c'.repeat(40) })
-  })
-
-  it('is an error without a release tag', async () => {
-    await expect(
-      fetchActionLatest('o/r', { exec: execWith([line('a', 'nightly')]) }),
-    ).rejects.toThrow('no release tag')
-  })
-})
 
 describe('the tag an action is used at', () => {
   const calls = []

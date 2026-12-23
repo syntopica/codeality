@@ -16,7 +16,7 @@ import { exit } from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-import { fetchActionLatest } from '../packages/codeality/src/versions/fetchActionLatest.mjs'
+import { readActionTags } from '../packages/codeality/src/versions/readActionTags.mjs'
 import { listStalePins } from './listStalePins.mjs'
 import { releaseAgeDays } from './releaseAgeDays.mjs'
 
@@ -45,14 +45,14 @@ const files = await Promise.all(
 )
 const stale = await listStalePins(files, {
   skip: WITHOUT_RELEASES,
-  latest: (name) => fetchActionLatest(name, { exec, timeoutMs: 30_000 }),
+  tags: (name) => readActionTags(name, { exec, timeoutMs: 30_000 }),
 })
 let behind = 0
 for (const { name, version, commit, paths, moved } of stale) {
   if (moved.length) {
     behind += 1
     console.error(
-      `${name}: the tag ${version} no longer points at the commit pinned as ${version}. Do not update before finding out why:\n  ${moved.join('\n  ')}`,
+      `${name}: the tag noted beside a pin is now at another commit, or gone. Do not update before finding out why:\n  ${moved.join('\n  ')}`,
     )
     continue
   }
@@ -70,7 +70,7 @@ for (const { name, version, commit, paths, moved } of stale) {
   }
   behind += 1
   console.error(
-    `${name} is behind ${version} (${commit}) in:\n  ${paths.join('\n  ')}`,
+    `${name} is behind ${version} (${commit}). GitHub dates the release, not the commit its tag points at now: read the changes before pinning it. In:\n  ${paths.join('\n  ')}`,
   )
 }
 if (behind) exit(1)
