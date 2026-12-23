@@ -7,6 +7,7 @@ import { domCandidates } from '@/observations/domCandidates.js'
 import { hookCoverageHtml } from '@/observations/hookCoverageHtml.js'
 import { realSleeps } from '@/observations/realSleeps.js'
 import { duplicateRuns } from '@/rules/duplicateRuns.js'
+import { floatingProperties } from '@/rules/floatingProperties.js'
 import { inventoryUnavailable } from '@/rules/inventoryUnavailable.js'
 import { nodeProjectDomSetup } from '@/rules/nodeProjectDomSetup.js'
 import { InventoryError } from '@/tools/InventoryError.js'
@@ -31,6 +32,7 @@ export const inventoryReport = (
     findings: [
       ...duplicateRuns(files),
       ...nodeProjectDomSetup(files, io.readText),
+      ...floatingProperties(files, io.readText),
     ],
     observations: [
       ...domCandidates(candidates, domFileCount),

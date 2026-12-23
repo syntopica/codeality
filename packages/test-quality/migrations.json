@@ -17,7 +17,9 @@
             "pattern": "\\bcodeality-test(?:\\s+--project\\s+\\S+)?\\s+check\\b"
           }
         },
-        { "manualReceipt": "test-quality-0.8.0-run-check" }
+        {
+          "manualReceipt": "test-quality-0.8.0-run-check"
+        }
       ]
     },
     "manual": "Run `codeality-test check` once after upgrading, fix what it reports, and run it from check:ci."
@@ -35,7 +37,11 @@
             "version": "0.8.1"
           }
         },
-        { "not": { "dependencyDeclared": "vitest" } }
+        {
+          "not": {
+            "dependencyDeclared": "vitest"
+          }
+        }
       ]
     },
     "verify": {
@@ -45,9 +51,43 @@
             "pattern": "\\bcodeality-test\\s+--project\\s+\\S+\\s+check\\b"
           }
         },
-        { "manualReceipt": "test-quality-0.8.1-per-project" }
+        {
+          "manualReceipt": "test-quality-0.8.1-per-project"
+        }
       ]
     },
     "manual": "Replace `codeality-test check` with one `codeality-test --project <dir> check` per package that has a vitest suite."
+  },
+  {
+    "id": "test-quality-0.9.0-floating-property",
+    "package": "@syntopica/test-quality",
+    "version": "0.9.0",
+    "summary": "CI runs `codeality-test check` (0.9.0 fails on an asynchronous `fc.assert` that is neither awaited nor returned)",
+    "applies": {
+      "all": [
+        {
+          "dependencyAtLeast": {
+            "name": "@syntopica/test-quality",
+            "version": "0.9.0"
+          }
+        },
+        {
+          "dependencyDeclared": "fast-check"
+        }
+      ]
+    },
+    "verify": {
+      "any": [
+        {
+          "scriptInvokes": {
+            "pattern": "\\bcodeality-test(?:\\s+--project\\s+\\S+)?\\s+check\\b"
+          }
+        },
+        {
+          "manualReceipt": "test-quality-0.9.0-floating-property"
+        }
+      ]
+    },
+    "manual": "Run `codeality-test check` once after upgrading and put `await` before each `fc.assert` it names."
   }
 ]

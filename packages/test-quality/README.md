@@ -108,6 +108,7 @@ which project and environment, and reads `package.json` with `lefthook.yml` or
 | `duplicate-file-run`     | a file two projects both run; with `extends: true` a project's `include` is added to the root's    |
 | `uncached-hook-lint`     | ESLint or Prettier reached from a git hook without `--cache`                                       |
 | `node-project-dom-setup` | a node project's setup file imports a DOM-only module (`@testing-library/*`, `jsdom`, `happy-dom`) |
+| `floating-property`      | an async `fc.assert` that is neither awaited nor returned: the test ends before the property runs  |
 | `inventory-unavailable`  | vitest could not list the suite: not installed at the root (pass `--project <dir>`), or it failed  |
 
 | observation                  | meaning                                                                                          |

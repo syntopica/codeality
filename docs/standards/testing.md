@@ -201,6 +201,38 @@ never touch the DOM. Two projects fix it: `node` for `*.test.ts` and `jsdom` for
 1,804 tests. Run it once with everything in `node` to get the list of files that
 need the line, and check that the coverage thresholds still hold.
 
+### Property tests, only where a rule holds for every input
+
+An example test checks the inputs its author thought of. A property test
+(`fast-check`) states a rule and searches for an input that breaks it. It pays
+off where the input space is large and the rule is short:
+
+| Code                              | Rules worth stating                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------- |
+| Money: splits, taxes, rounding    | The parts add up to the total in cents. No part differs from its exact share by over 1 cent |
+| Dates and periods                 | Each day falls in exactly one period. Adding and removing a period returns the first date   |
+| Document numbering                | No duplicates and no gaps, in any order of creation, cancellation and retry                 |
+| Parsers, fixed-width files        | `parse(format(x))` equals `x`. A record always has the declared length                      |
+| Anything that reads outside input | It returns a value or its own error for every string, and never hangs                       |
+
+Leave it out of UI, wiring, CRUD and calls to other services, and of any test
+whose rule would repeat the implementation. When the only rule you can write is
+the function again, write examples.
+
+- Generate integer cents (`fc.integer`, `fc.bigInt`), never floats, unless the
+  code takes floats.
+- Keep the examples. A counterexample fast-check finds becomes an ordinary test
+  with its values, so it still runs when the generator changes.
+- Leave the seed random. fast-check prints the seed and path of a failure;
+  replay them locally, then remove them.
+- Import it as `import * as fc from 'fast-check'`. Version 5 has no default
+  export.
+- Always write `await fc.assert(...)` when the predicate is asynchronous.
+  Without it the test ends first and passes. `codeality-test check` reports it
+  as `floating-property`.
+- Properties over a real database are slow: each run is a round trip. Extract
+  the calculation and test that, or lower `numRuns`.
+
 ### Vitest suites against a real database
 
 Measured on a Next.js + MySQL monorepo on 2026-09-24: the full check went from

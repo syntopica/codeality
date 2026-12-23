@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.0
+
+### Action required
+
+- `check` now fails with `floating-property` when a test runs an asynchronous
+  fast-check property without waiting for it. Run it once after upgrading and
+  put `await` before each `fc.assert` it names.
+
+### Added
+
+- `floating-property`: an `fc.assert` over `fc.asyncProperty`, or over
+  `fc.property` with an `async` predicate (fast-check 5), that is neither
+  awaited nor returned. The test passes before the property has run. A property
+  kept in a variable first is not seen.
+
 ## 0.8.3
 
 ### Fixed
