@@ -1,6 +1,6 @@
 {
   "GHSA-mrhx-c7xc-m3w5": {
     "reason": "zod <4.6.6 (high) is patched only on the 4.x line. Reached only through db-quality > prisma-lint 0.13.1, the latest, which declares zod ^3.21.4, so no resolution inside its range can reach the fix and forcing 4.x crosses a major prisma-lint has not adopted. prisma-lint uses zod to validate the project's own lint configuration, never oversized untrusted collections. Unblock: a prisma-lint release on zod 4.",
-    "expires": "2026-12-31"
+    "expires": "2027-03-31"
   }
 }

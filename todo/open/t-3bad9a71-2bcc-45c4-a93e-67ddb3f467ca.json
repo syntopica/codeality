@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-3bad9a71-2bcc-45c4-a93e-67ddb3f467ca",
+  "title": "Drop the zod advisory waiver, or renew it before 2027-03-31",
+  "state": "pending",
+  "category": "security",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "waiting",
+  "created": "2026-12-23",
+  "due": "2027-03-31",
+  "check_on": "2027-03-15",
+  "notes": [
+    "Waits on a prisma-lint release that accepts zod 4; 0.13.1 asks for ^3.21.4."
+  ],
+  "done_when": [
+    "pnpm audit:check passes on 2027-04-01."
+  ]
+}

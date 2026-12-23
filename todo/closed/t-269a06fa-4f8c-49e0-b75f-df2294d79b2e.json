@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-269a06fa-4f8c-49e0-b75f-df2294d79b2e",
   "title": "Renew or remove the zod advisory waiver before it expires on 2026-12-31",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "chore",
   "priority": "high",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "pnpm audit:check passes on 2027-01-01 without an expired waiver."
+  ],
+  "closed": "2026-12-23",
+  "result": "Renew or remove the zod advisory waiver before it expires on 2026-12-31",
+  "evidence": [
+    "Owner approved the renewal on 2026-12-23. prisma-lint 0.13.1 is still the latest and asks for zod ^3.21.4; the waiver now expires 2027-03-31 and pnpm audit:check reports 0 expired."
   ]
 }
