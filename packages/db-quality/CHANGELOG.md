@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1
+
+### Patch Changes
+
+- fix: `init` upgrades the workflow that 0.6.1 to 0.9.0 wrote. It took an
+  untouched one for a local edit and asked for `--force`.
+- The workflow uses setup-node v7.2.0.
+
 ## 0.9.0
 
 ### Minor Changes

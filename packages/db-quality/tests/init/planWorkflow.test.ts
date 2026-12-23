@@ -14,10 +14,6 @@ const fixturePath = fileURLToPath(
   new URL('../fixtures/init/db-quality-0.1.0.yml', import.meta.url),
 )
 
-const fixture021Path = fileURLToPath(
-  new URL('../fixtures/init/db-quality-0.2.1.yml', import.meta.url),
-)
-
 const withWorkflow = (content: string): string => {
   const root = mkdtempSync(join(tmpdir(), 'dbq-'))
   mkdirSync(join(root, '.github/workflows'), { recursive: true })
@@ -46,13 +42,23 @@ describe('planWorkflow', () => {
     expect(plan.content).toBe(readFileSync(assetPath('db-quality.yml'), 'utf8'))
   })
 
-  it('upgrades a workflow it shipped as 0.2.1 without --force', () => {
-    const root = withWorkflow(readFileSync(fixture021Path, 'utf8'))
-    const plan = planWorkflow(root, false)
-    expect(plan.disposition).toBe('merge')
-    expect(plan.detail).toBe('upgraded from the 0.2.1 workflow')
-    expect(plan.content).toBe(readFileSync(assetPath('db-quality.yml'), 'utf8'))
-  })
+  it.each(['0.2.1', '0.6.1', '0.8.0'])(
+    'upgrades a workflow it shipped as %s without --force',
+    (version) => {
+      const fixture = fileURLToPath(
+        new URL(`../fixtures/init/db-quality-${version}.yml`, import.meta.url),
+      )
+      const plan = planWorkflow(
+        withWorkflow(readFileSync(fixture, 'utf8')),
+        false,
+      )
+      expect(plan.disposition).toBe('merge')
+      expect(plan.detail).toBe(`upgraded from the ${version} workflow`)
+      expect(plan.content).toBe(
+        readFileSync(assetPath('db-quality.yml'), 'utf8'),
+      )
+    },
+  )
 
   it('still conflicts on a locally edited workflow', () => {
     const root = withWorkflow('name: edited\n')
