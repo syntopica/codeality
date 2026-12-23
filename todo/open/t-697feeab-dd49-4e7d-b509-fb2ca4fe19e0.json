@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-697feeab-dd49-4e7d-b509-fb2ca4fe19e0",
+  "title": "Remove the css-select>domutils override when svgo depends on css-select 7",
+  "state": "pending",
+  "category": "general",
+  "type": "chore",
+  "priority": "low",
+  "kind": "waiting",
+  "created": "2026-12-23",
+  "check_on": "2027-03-23",
+  "notes": [
+    "pnpm-workspace.yaml overrides domutils under css-select 6 for GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr; svgo 4.1.0 still needs css-select 6."
+  ],
+  "done_when": [
+    "The override is gone, the lock resolves domutils 4.1.2 or later without it and pnpm audit:check passes."
+  ]
+}

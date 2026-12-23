@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-92ab90ef-dfba-4e95-8b07-e38171e47927",
   "title": "Provide a reduced failure reporter for servers, queues and browsers",
-  "state": "pending",
+  "state": "done",
   "category": "templates",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-23",
+  "assignees": [
+    "agent:codeality-workflows"
+  ],
   "notes": [
     "2026-12-23: a consumer app built its own sender instead of @sentry/node, because SDK events carry messages, requests, users and SQL. It sends the error type and code, the stack positions in own files, the route template and the release commit to a Sentry-compatible endpoint, never throws, and drops repeats for 10 minutes. The browser half listens to error and unhandledrejection from Next's instrumentation-client.ts, keeps only frames under the site's own /_next/static/, and posts to a public same-origin route with a strict schema, 5 reports per page load, 10 an hour per IP and 100 a day per process."
   ],
   "done_when": [
     "A package or template file set gives a new Next.js app the server and browser halves with tests that prove no message, token, query string or user leaves the process; or the decision not to share it is recorded with its reason."
+  ],
+  "closed": "2026-12-23",
+  "result": "Provide a reduced failure reporter for servers, queues and browsers",
+  "evidence": [
+    "fd205f88: templates/nextjs-app/src/failureReports with server and browser halves and tests; proved with next start, a fake receiver and a real browser: no message, token, query or user in the three envelopes. A template and not a package, as templates/README.md explains."
   ]
 }

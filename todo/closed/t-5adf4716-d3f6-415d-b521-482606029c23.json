@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-5adf4716-d3f6-415d-b521-482606029c23",
   "title": "Refresh the scaffold's action pins and test that they are current",
-  "state": "pending",
+  "state": "done",
   "category": "baselines",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-23",
+  "assignees": [
+    "agent:codeality-workflows"
+  ],
   "notes": [
     "2026-12-23: actionPins.mjs has actions/setup-node v7.1.0 while v7.2.0 is out. Renovate reads workflow files, not this module, so these pins age unseen."
   ],
   "done_when": [
     "The pins match the latest releases, and a scheduled or pre-release check fails or warns when one falls behind."
+  ],
+  "closed": "2026-12-23",
+  "result": "Refresh the scaffold's action pins and test that they are current",
+  "evidence": [
+    "d22df9a9, 8cd90090, c1775cc6: pins refreshed; check-action-pins runs in release:check and compares each pin with the commit of its tag."
   ]
 }

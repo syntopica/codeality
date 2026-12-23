@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-70b6dce7-db62-409b-8312-a3d73e49d869",
   "title": "doctor --workspace: count high-severity zizmor findings across the estate",
-  "state": "pending",
+  "state": "done",
   "category": "estate",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-23",
+  "assignees": [
+    "agent:codeality-workflows"
+  ],
   "notes": [
     "2026-12-23: the recount was a shell loop over: uvx --from 'zizmor==1.33.1' zizmor --offline --min-severity high --min-confidence medium .github/workflows. The high/medium filter kept the output actionable. The scaffolded CI runs zizmor without a filter; decide whether both should share one threshold."
   ],
   "done_when": [
     "One command prints the findings per repository, skips archived and third-party checkouts through codeality-workspace.json, and exits non-zero when any remain."
+  ],
+  "closed": "2026-12-23",
+  "result": "doctor --workspace: count high-severity zizmor findings across the estate",
+  "evidence": [
+    "a1479376: workflow:zizmor counts findings per repository in --workspace, honours codeality-workspace.json and exits 1 while any remain; the two thresholds are documented."
   ]
 }

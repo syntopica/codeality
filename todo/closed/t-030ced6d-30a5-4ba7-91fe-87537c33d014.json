@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-030ced6d-30a5-4ba7-91fe-87537c33d014",
   "title": "install: pin existing workflow actions by commit and add a monthly grouped updater",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-23",
+  "assignees": [
+    "agent:codeality-workflows"
+  ],
   "notes": [
     "2026-12-23: the sweep was fixed with a one-off script. What it did: resolve the latest release tag to its commit (dereferencing annotated tags), keep the tag as a trailing comment, add permissions: contents: read where the job needs no more, and write a .github/dependabot.yml for github-actions with a monthly schedule, one group and open-pull-requests-limit: 1, so updates cost at most one pull request a month. Repositories that use Renovate need no Dependabot file."
   ],
   "done_when": [
     "install plans and, with --write, applies the pins and the updater on a hand-written workflow, leaves other lines unchanged, and actionlint and zizmor pass on the result in a fixture."
+  ],
+  "closed": "2026-12-23",
+  "result": "install: pin existing workflow actions by commit and add a monthly grouped updater",
+  "evidence": [
+    "a1479376, 7fdb1fbf: install --write on a hand-written workflow changed only pins and permissions and created dependabot.yml; actionlint and zizmor 1.33.1 clean, second run had nothing to do (2026-12-23)."
   ]
 }

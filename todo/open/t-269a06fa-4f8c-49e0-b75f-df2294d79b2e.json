@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-269a06fa-4f8c-49e0-b75f-df2294d79b2e",
+  "title": "Renew or remove the zod advisory waiver before it expires on 2026-12-31",
+  "state": "pending",
+  "category": "general",
+  "type": "chore",
+  "priority": "high",
+  "created": "2026-12-23",
+  "due": "2026-12-31",
+  "notes": [
+    "baseline-audit fails the gate from that day; see .baseline-advisories.json for the reason of the waiver."
+  ],
+  "done_when": [
+    "pnpm audit:check passes on 2027-01-01 without an expired waiver."
+  ]
+}

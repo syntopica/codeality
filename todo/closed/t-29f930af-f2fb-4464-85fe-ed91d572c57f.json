@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-29f930af-f2fb-4464-85fe-ed91d572c57f",
   "title": "Adopt fast-check guidance for money, dates, numbering and parsers",
-  "state": "pending",
+  "state": "done",
   "category": "quality",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-23",
+  "assignees": [
+    "agent:codeality-workflows"
+  ],
   "notes": [
     "2026-12-23: a pilot on a consumer app kept fast-check for pure functions with an invariant (totals, rounding, date periods, sequence numbers, parsers and fixed-width files). Two traps: an fc.assert over an asyncProperty that is not awaited passes without running, and the package needs import * as fc."
   ],
   "done_when": [
     "docs/standards/testing.md says where property tests pay off and where they do not, and test-quality reports an fc.assert over an asyncProperty that is neither awaited nor returned."
+  ],
+  "closed": "2026-12-23",
+  "result": "Adopt fast-check guidance for money, dates, numbering and parsers",
+  "evidence": [
+    "efd2241d: fast-check guidance in the standards, and test-quality 0.9.0 reports an asynchronous property nobody awaits."
   ]
 }

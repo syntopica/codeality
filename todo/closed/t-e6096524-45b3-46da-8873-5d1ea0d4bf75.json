@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-e6096524-45b3-46da-8873-5d1ea0d4bf75",
   "title": "Document how to override a vulnerable transitive dependency and when to remove the override",
-  "state": "pending",
+  "state": "done",
   "category": "javascript-dependency-security",
   "type": "chore",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-23",
+  "assignees": [
+    "agent:codeality-workflows"
+  ],
   "notes": [
     "2026-12-23: two advisories reached consumers only through a parent that had not updated (es-toolkit through commitlint, starlette through a Python web framework). First update the parent, then override with a floor, and record a task to remove it."
   ],
   "done_when": [
     "A standard gives the order for pnpm and uv, and the audit check or doctor names overrides that the parent's current range already satisfies."
+  ],
+  "closed": "2026-12-23",
+  "result": "Document how to override a vulnerable transitive dependency and when to remove the override",
+  "evidence": [
+    "f90c34ea: docs/standards/vulnerable-dependencies.md for pnpm and uv; npm:overrides names redundant overrides, and removed 18 here with an identical lock."
   ]
 }

@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-1d2b0f8f-1ed7-43c4-b719-0cfde7f09220",
   "title": "ship --live: verify the commit in the running processes, not only the release link",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-23",
+  "assignees": [
+    "agent:codeality-workflows"
+  ],
   "notes": [
     "2026-12-23: ship --live trusts what the repository's command prints. A command that reads only the release symlink reports success when a process manager kept the old processes. On Linux the release each process runs from is its working directory in /proc/<pid>/cwd; one consumer already compares it. A /health response with the commit is the portable alternative."
   ],
   "done_when": [
     "The ship guide documents both ways with a copyable script, and its test covers a new link with an old process still running."
+  ],
+  "closed": "2026-12-23",
+  "result": "ship --live: verify the commit in the running processes, not only the release link",
+  "evidence": [
+    "f90c34ea: running-commit.sh and docs/standards/deploys.md (/proc and /health); 8 tests, and against a real /proc in Alpine and Debian a new link with the old process still reported the old commit."
   ]
 }
