@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import type { BrowserFailure } from './BrowserFailure'
 import { browserFailureLimits } from './browserFailureLimits'
+import { routeTemplateOf } from './routeTemplateOf'
 
 /**
  * Body of `POST /api/browser-error`. Anyone can post here, so every text must
@@ -12,7 +13,8 @@ export const browserFailureSchema: z.ZodType<BrowserFailure> = z.strictObject({
   route: z
     .string()
     .max(255)
-    .regex(/^\/(?:(?:\*|[a-z][a-z-]{0,30})?\/)*(?:\*|[a-z][a-z-]{0,30})?$/),
+    .startsWith('/')
+    .refine((route) => route === routeTemplateOf(route)),
   frames: z
     .array(
       z.strictObject({

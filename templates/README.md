@@ -38,7 +38,8 @@ needs no SDK, and sends nothing until `SENTRY_DSN` is set on the server.
 - **Browser:** `instrumentation-client.ts` sends uncaught errors and rejections
   to `/api/browser-error`, and the server forwards them. The DSN stays on the
   server. The endpoint is public, takes only that exact shape from the same
-  origin, and has limits per page, address and day.
+  origin, and has limits per page, per address and in total. List the fixed
+  words of your routes in `routeWords.ts`: any other segment is sent as `*`.
 - **Proxy:** the limit per address reads the last entry of `x-forwarded-for`.
   With two proxies in front that is the inner one, so change it in
   `allowBrowserFailure.ts`.

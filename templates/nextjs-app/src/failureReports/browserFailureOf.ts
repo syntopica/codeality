@@ -13,7 +13,8 @@ export function browserFailureOf(
   pageUrl: string,
 ): BrowserFailure | null {
   if (!(error instanceof Error)) return null
-  const ours = `${new URL(pageUrl).origin}/_next/static/`
+  const page = new URL(pageUrl)
+  const ours = `${page.origin}/_next/static/`
   const frames = (error.stack ?? '').split('\n').flatMap((line) => {
     // The stack may repeat the message, so only a line that is a frame counts.
     const [, url, row, column] =
@@ -29,7 +30,7 @@ export function browserFailureOf(
   if (frames.length === 0) return null
   return {
     type: /^[a-z][a-z0-9]{0,59}$/i.test(error.name) ? error.name : 'Error',
-    route: routeTemplateOf(pageUrl),
+    route: routeTemplateOf(page.pathname),
     frames: frames.slice(0, browserFailureLimits.frames),
   }
 }

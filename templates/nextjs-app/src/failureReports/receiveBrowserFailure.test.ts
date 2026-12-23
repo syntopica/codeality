@@ -8,7 +8,7 @@ import { reportFailure } from './reportFailure'
 vi.mock('./reportFailure', () => ({ reportFailure: vi.fn() }))
 
 const frame = { file: '_next/static/chunks/0a~b_c.js', line: 1, column: 20 }
-const valid = { type: 'TypeError', route: '/c/*', frames: [frame] }
+const valid = { type: 'TypeError', route: '/api/*', frames: [frame] }
 
 const post = async (
   body: unknown,
@@ -44,7 +44,7 @@ it('passes the reduced error on', async () => {
   expect(reportFailure).toHaveBeenCalledExactlyOnceWith({
     surface: 'browser',
     operation: 'browser-error',
-    route: '/c/*',
+    route: '/api/*',
     error: expect.objectContaining({
       name: 'TypeError',
       message: '',
@@ -56,8 +56,10 @@ it('passes the reduced error on', async () => {
 it.each([
   ['a message', { ...valid, message: 'Ana Perez' }],
   ['a type that is not a name', { ...valid, type: 'Ana Perez' }],
-  ['a token in the route', { ...valid, route: '/c/Zx81-secretTOKEN_9' }],
-  ['a query', { ...valid, route: '/c?email=ana@example.com' }],
+  ['a token in the route', { ...valid, route: '/api/Zx81-secretTOKEN_9' }],
+  ['a name in the route', { ...valid, route: '/users/ana' }],
+  ['a relative route', { ...valid, route: '*' }],
+  ['a query', { ...valid, route: '/api?email=ana@example.com' }],
   ['no frames', { ...valid, frames: [] }],
   ['too many frames', { ...valid, frames: Array(21).fill(frame) }],
   [
@@ -89,16 +91,16 @@ it('answers 204 to a request without a body', async () => {
   expect(reportFailure).not.toHaveBeenCalled()
 })
 
-it('takes 10 reports an hour from one address and 100 a day from everyone', async () => {
+it('takes 10 reports an hour from one address and 30 from everyone', async () => {
   for (let sent = 0; sent < 12; sent += 1)
     await post(valid, { 'x-forwarded-for': `${String(sent)}, 203.0.113.9` })
   expect(reportFailure).toHaveBeenCalledTimes(10)
-  for (let sent = 0; sent < 120; sent += 1)
+  for (let sent = 0; sent < 40; sent += 1)
     await post(valid, { 'x-forwarded-for': `198.51.100.${String(sent)}` })
-  expect(reportFailure).toHaveBeenCalledTimes(100)
-  vi.advanceTimersByTime(86_400_000)
+  expect(reportFailure).toHaveBeenCalledTimes(30)
+  vi.advanceTimersByTime(3_600_000)
   await post(valid)
-  expect(reportFailure).toHaveBeenCalledTimes(101)
+  expect(reportFailure).toHaveBeenCalledTimes(31)
 })
 
 it('forgets ended windows once there are many', async () => {
@@ -107,4 +109,21 @@ it('forgets ended windows once there are many', async () => {
   await post(valid)
   expect([...browserFailureWindows.keys()]).toContain('address:203.0.113.9')
   expect(browserFailureWindows.size).toBeLessThan(10)
+})
+
+it('counts what is not an address as one sender', async () => {
+  for (let sent = 0; sent < 12; sent += 1)
+    await post(valid, { 'x-forwarded-for': `made-up-${String(sent)}` })
+  expect(reportFailure).toHaveBeenCalledTimes(10)
+})
+
+it('takes no new address while the map is full of running windows', async () => {
+  for (let index = 0; index < 10_000; index += 1)
+    browserFailureWindows.set(`live${String(index)}`, {
+      count: 1,
+      resetAt: Date.now() + 1000,
+    })
+  await post(valid)
+  expect(reportFailure).not.toHaveBeenCalled()
+  expect(browserFailureWindows.size).toBe(10_000)
 })

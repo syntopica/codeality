@@ -14,10 +14,12 @@ export function takeRateToken(
     current.count += 1
     return true
   }
-  // Ended windows go once the map is large, so many addresses cannot grow it.
-  if (windows.size >= 10_000)
+  // A full map drops its ended windows, and takes no new key if none ended.
+  if (windows.size >= 10_000) {
     for (const [ended, { resetAt }] of windows)
       if (resetAt <= now) windows.delete(ended)
+    if (windows.size >= 10_000) return false
+  }
   windows.set(key, { count: 1, resetAt: now + windowMs })
   return true
 }

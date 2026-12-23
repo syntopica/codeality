@@ -2,7 +2,8 @@ import { expect, it } from 'vitest'
 
 import { browserFailureOf } from './browserFailureOf'
 
-const page = 'https://app.example/c/Zx81-secretTOKEN_9?email=ana@example.com#x'
+const page =
+  'https://app.example/api/ana/Zx81-secretTOKEN_9?email=ana@example.com#x'
 const chunk = 'https://app.example/_next/static/chunks/0a~b_c.js'
 
 const failed = (stack: string, name = 'TypeError'): Error =>
@@ -18,7 +19,7 @@ it('reads a Chrome stack and sends no message, token or query', () => {
     ),
   ).toEqual({
     type: 'TypeError',
-    route: '/c/*',
+    route: '/api/*/*',
     frames: [
       { file: '_next/static/chunks/0a~b_c.js', line: 1, column: 20 },
       { file: '_next/static/chunks/0a~b_c.js', line: 3, column: 4 },

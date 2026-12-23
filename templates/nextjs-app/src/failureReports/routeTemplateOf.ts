@@ -1,10 +1,9 @@
-/**
- * The path with every segment that is not a plain route word replaced, so ids
- * and link tokens never leave the browser.
- */
-export function routeTemplateOf(url: string): string {
-  return new URL(url).pathname
+import { routeWords } from './routeWords'
+
+/** The path with every segment that is not a known route word replaced. */
+export function routeTemplateOf(pathname: string): string {
+  return pathname
     .split('/')
-    .map((part) => (/^(?:[a-z][a-z-]{0,30})?$/.test(part) ? part : '*'))
+    .map((part) => (part === '' || routeWords.has(part) ? part : '*'))
     .join('/')
 }
