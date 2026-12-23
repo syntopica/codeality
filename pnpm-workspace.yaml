@@ -85,9 +85,6 @@ overrides:
   # through these consumers stay where they are.
   'minimatch@>=10.0.0 <11.0.1': ^11.0.1 # via type-coverage-core, eslint-plugin-import-x, @stryker-mutator/core, glob
   'glob@>=11.0.0 <14.0.2': ^14.0.2 # via prisma-lint, @vue/test-utils>js-beautify, nitropack>@vercel/nft
-  # LHCI reads only the CommonJS Launcher.getInstallations() API. Launcher 0.14
-  # retained it and removed rimraf 3, the last consumer of vulnerable glob 7.
-  '@lhci/cli@0.16.1>chrome-launcher': 0.14.2
   # Pair with the upstream runtime patch above. Tar 7 has no release fixing
   # the archive advisories. Upstream adopted tar ^8.1.2 in #1037.
   '@mapbox/node-pre-gyp@2.0.3>tar': ^8.1.2

@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-ec82be0a-f869-4979-8140-1ea0ea0dcec9",
   "title": "Remove or renew the advisory waivers of the eight templates before 2026-12-31",
-  "state": "pending",
+  "state": "done",
   "category": "security",
   "type": "chore",
   "priority": "high",
   "created": "2026-12-23",
+  "started": "2026-12-23",
   "due": "2026-12-31",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "templates/*/.baseline-advisories.json all expire that day, so audit:check fails in a fresh copy afterwards. On 2026-12-23 npm had node-forge 1.4.5, @lhci/cli 0.18.0 and @nuxt/devtools 4.4.0, newer than the versions the reasons name, so those waivers may no longer be needed. braces 3.0.3 and sprintf-js 1.1.3 are still the latest."
   ],
   "done_when": [
     "Every template passes pnpm audit:check in a fresh copy and no waiver names a fix that is already released."
+  ],
+  "closed": "2026-12-23",
+  "result": "Remove or renew the advisory waivers of the eight templates before 2026-12-31",
+  "evidence": [
+    "All eight waiver files removed. Fresh resolutions of the eight templates with @lhci/cli 0.18.0 and the overrides now in docs/adoption/new-repo.md report 0 advisories; the root audit reports 0 unwaived and only the zod waiver. lhci 0.18.0 collected and asserted on the built vite-react-app."
   ]
 }

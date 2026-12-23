@@ -46,7 +46,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@lhci/cli": "^0.17.0",
+    "@lhci/cli": "^0.18.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/test-utils": "^4.5.0",
     "@size-limit/file": "^14.3.0",

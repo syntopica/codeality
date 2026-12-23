@@ -38,22 +38,32 @@ un-decided build scripts under `--frozen-lockfile`.
 
 ### Start the security gate green
 
-A copied template brings its `.baseline-advisories.json`: expiring waivers for
-the advisories that have no patched release anywhere in its dependency tree. The
-ones that do have a fix but sit under `@lhci/cli`, which has no newer release,
-need overrides in the same `pnpm-workspace.yaml`, or `check:security` fails on
-day one (measured 2026-10-07 on a fresh resolution of every template):
+No template needs an advisory waiver. Some advisories do have a fix that sits
+outside the range a parent declares, so a new repository needs these overrides
+in the same `pnpm-workspace.yaml`, or `check:security` fails on day one
+(measured 2026-12-23 on a fresh resolution of every template):
 
 ```yaml
 # pnpm-workspace.yaml
 overrides:
-  'tmp@<0.2.6': ^0.2.6 # GHSA-ph9p-34f9-6g65, via @lhci/cli>inquirer
-  'basic-ftp@<6.2.1': ^6.2.1 # GHSA-c475-qrg2-pj4r, via @lhci/cli>lighthouse
-  # extract-zip has no patched release; @puppeteer/browsers 3 dropped it.
-  '@puppeteer/browsers@<3.2.1': ^3.2.1 # via @lhci/cli>lighthouse
+  # Every template, via type-coverage>type-coverage-core.
+  'minimatch@>=7.0.0 <11.0.8': ^11.0.8
+  # vue-app and nuxt-app, via @vue/test-utils>js-beautify.
+  'glob@>=11.0.0 <14.0.6': ^14.0.6
+  # astro-site, via astro>svgo>css-select.
+  'css-select@6>domutils': ^4.1.2
+  'css-what@>=2.0.0 <8.1.0': ^8.1.0
+  # nuxt-app, via nitropack>@vercel/nft. Only together with the patch below.
+  '@mapbox/node-pre-gyp@2.0.3>tar': ^8.1.2
+patchedDependencies:
+  # nuxt-app: copy the file from `patches/` in this repository.
+  '@mapbox/node-pre-gyp@2.0.3': patches/node-pre-gyp-2.0.3-tar8.patch
 ```
 
-`ts-package` and `nestjs-app` do not run Lighthouse and need none of them.
+Keep only the lines your template names: pnpm rejects a patch that no installed
+package uses. [Vulnerable dependencies](../standards/vulnerable-dependencies.md)
+says when to remove each one, and when a waiver in `.baseline-advisories.json`
+is right.
 
 `check:ci` does not run the audit, on purpose: advisories are published daily,
 so an audit inside `check:ci` would turn an unchanged commit red overnight.
