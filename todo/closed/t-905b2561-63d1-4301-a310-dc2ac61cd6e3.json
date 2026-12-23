@@ -2,16 +2,25 @@
   "tadu": 2,
   "id": "t-905b2561-63d1-4301-a310-dc2ac61cd6e3",
   "title": "ui-quality: report a text line squeezed below its line height by its flex column",
-  "state": "pending",
+  "state": "done",
   "category": "ui-quality",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-23",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "text-clipped only measures horizontal overflow (src/rules/textClipped.ts). In Vexa's phone reader (2026-12-23) a card in an overflowing flex column shrank to its min-height and cut a truncated preview line from 19.5 to 9 px. Found on a screenshot; the check was not run there. Reproduce with a flex column whose child has min-height below its content and an overflow-hidden text line."
   ],
   "done_when": [
     "A fixture with that column yields text-clipped, and a deliberate line clamp does not"
+  ],
+  "closed": "2026-12-23",
+  "result": "ui-quality: report a text line squeezed below its line height by its flex column",
+  "evidence": [
+    "74b6f751: text-clipped reports a line in a clipped box lower than its glyphs; fixture layout-fit.html fires, its clean twin does not; repository gate passed"
   ]
 }
