@@ -27,6 +27,9 @@ describe('explain', () => {
     expect(explainCheck('ci:gates')).toMatch(/requires: ci:trigger/)
     expect(explainCheck('lint-flag')).toMatch(/^npm:lint-flag /)
     expect(explainCheck('gate:knip')).toMatch(/^ci:gates /)
+    expect(explainCheck('action-pin:actions/checkout@v4')).toMatch(
+      /^workflow:pins /,
+    )
     expect(explainCheck('tool:freshness')).toMatch(
       /python, dart, go, swift, rust/,
     )

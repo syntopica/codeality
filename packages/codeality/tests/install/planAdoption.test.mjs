@@ -88,6 +88,7 @@ describe('planAdoption', () => {
     })
     expect(plan.created).toEqual([
       '.dependency-cruiser.cjs',
+      '.github/dependabot.yml',
       '.github/workflows/ci.yml',
       '.oxlintrc.json',
       'commitlint.config.mjs',

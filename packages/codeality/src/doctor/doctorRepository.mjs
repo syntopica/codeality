@@ -32,7 +32,8 @@ export async function doctorRepository(
   }
   const projects = all.filter((project) => inFocus(project.path))
   const selected = (check) =>
-    !only || check.id === only || check.ecosystem === only
+    check.id === only ||
+    (!check.onDemand && (!only || check.ecosystem === only))
   const { waivers, findings: exceptionFindings } = await loadWaivers(
     repo.root,
     projects.map((project) => project.path),

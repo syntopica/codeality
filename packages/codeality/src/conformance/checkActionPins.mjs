@@ -1,7 +1,4 @@
-// `uses: owner/repo@ref` in a workflow. Local (`./.github/actions/x`) and
-// container (`docker://`) references have no tag to move and are skipped.
-const USES = /^\s*(?:-\s*)?uses:\s*['"]?([^'"\s#]+)['"]?/gm
-const SHA_PINNED = /@[0-9a-f]{40}$/
+import { listActionRefs } from './listActionRefs.mjs'
 
 /**
  * Every third-party action must be pinned to a commit SHA.
@@ -18,10 +15,8 @@ export function checkActionPins({ workflows }) {
   const unpinned = new Map()
 
   for (const workflow of workflows) {
-    for (const match of workflow.text.matchAll(USES)) {
-      const ref = match[1]
-      if (ref.startsWith('./') || ref.startsWith('docker://')) continue
-      if (SHA_PINNED.test(ref)) continue
+    for (const { ref, pinned } of listActionRefs(workflow.text)) {
+      if (pinned) continue
       if (!unpinned.has(ref)) unpinned.set(ref, new Set())
       unpinned.get(ref).add(workflow.name)
     }

@@ -51,7 +51,7 @@ export function legacyChecks(ecosystem) {
             id: `${ecosystem}:conformance`,
             ecosystem,
             scope: 'project',
-            description: `The ${ecosystem} checks of baseline-estate: tool declared and locked at the catalog version, gate job in CI, pinned actions.`,
+            description: `The ${ecosystem} checks of baseline-estate: tool declared and locked at the catalog version, gate job in CI.`,
             applies: adopted,
             plan: planNativeFinding,
             async inspect(ctx) {
@@ -59,7 +59,8 @@ export function legacyChecks(ecosystem) {
                 ctx.project.abs,
                 ctx.catalogs[ecosystem],
               )
-              return findings
+              // The repository-level `workflow:pins` reports these.
+              return findings.filter(({ id }) => !id.startsWith('action-pin:'))
             },
           },
         ]

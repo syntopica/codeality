@@ -20,7 +20,9 @@ export function renderPlan(repoName, plan) {
                   ? edit.detail
                   : edit.type === 'replace'
                     ? `${edit.pairs[0][0]} to ${edit.pairs[0][1]}`
-                    : `insert ${edit.content.trim().split('\n')[0]}`
+                    : edit.type === 'pin-action'
+                      ? `${edit.from} to ${edit.commit} (${edit.version})`
+                      : `insert ${edit.content.trim().split('\n')[0]}`
               }`
       lines.push(`  ${what}  ${tag(operation)}`)
     }

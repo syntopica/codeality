@@ -4,6 +4,7 @@ import { COVERAGE_THRESHOLDS_BLOCK } from '../conformance/coverageThresholdsBloc
 import { ciWorkflow } from '../scaffold/ciWorkflow.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { inProject } from './inProject.mjs'
+import { planActionUpdater } from './planActionUpdater.mjs'
 
 /**
  * The operations for a finding of a legacy conformance check, from the `fix`
@@ -45,13 +46,16 @@ export async function operationsFromLegacyFix(finding, ctx) {
   }
   if (fix.kind === 'write-workflow') {
     if (project !== '.') return null
-    return file('.github/workflows/ci.yml', {
-      type: 'create',
-      content: ciWorkflow({
-        hasBuild: Boolean(manifest.scripts?.build),
-        tadu: await hasTaduBacklog(ctx.repo.root),
+    return [
+      ...file('.github/workflows/ci.yml', {
+        type: 'create',
+        content: ciWorkflow({
+          hasBuild: Boolean(manifest.scripts?.build),
+          tadu: await hasTaduBacklog(ctx.repo.root),
+        }),
       }),
-    })
+      ...((await planActionUpdater(ctx, finding)) ?? []),
+    ]
   }
   if (fix.kind === 'insert-coverage-thresholds') {
     return file(relative(ctx.repo.root, fix.path).replaceAll('\\', '/'), {

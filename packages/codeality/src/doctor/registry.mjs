@@ -19,6 +19,11 @@ import { shipCheck } from '../checks/repository/shipCheck.mjs'
 import { rustConfigCheck } from '../checks/rust/rustConfigCheck.mjs'
 import { swiftConfigCheck } from '../checks/swift/swiftConfigCheck.mjs'
 import { toolFreshnessCheck } from '../checks/toolFreshnessCheck.mjs'
+import { actionPinsCheck } from '../checks/workflows/actionPinsCheck.mjs'
+import { actionUpdaterCheck } from '../checks/workflows/actionUpdaterCheck.mjs'
+import { pnpmVersionCheck } from '../checks/workflows/pnpmVersionCheck.mjs'
+import { workflowPermissionsCheck } from '../checks/workflows/workflowPermissionsCheck.mjs'
+import { zizmorCheck } from '../checks/workflows/zizmorCheck.mjs'
 import { legacyChecks } from './legacyChecks.mjs'
 
 /**
@@ -35,6 +40,11 @@ export function checksFor(ecosystem) {
       backlogFormattersCheck,
       instructionCommandsCheck,
       shipCheck,
+      actionPinsCheck,
+      workflowPermissionsCheck,
+      actionUpdaterCheck,
+      pnpmVersionCheck,
+      zizmorCheck(),
     ]
   }
   const added = {
@@ -66,8 +76,13 @@ export function checksFor(ecosystem) {
   // ci:gates supersedes the legacy gate coverage, which read workflow text
   // without triggers and could not see inline gates; create-baseline --check
   // keeps the legacy one. The repository-level `hooks` check supersedes the
-  // legacy installed-hook test, which reported the same gap a second time.
-  const replaced = new Set(['npm:gate-coverage', 'npm:hooks-installed'])
+  // legacy installed-hook test, which reported the same gap a second time, and
+  // `workflow:pins` the action pins, which only an adopted project had.
+  const replaced = new Set([
+    'npm:gate-coverage',
+    'npm:hooks-installed',
+    'npm:action-pins',
+  ])
   return [
     ...legacyChecks(ecosystem).filter((check) => !replaced.has(check.id)),
     ...(added[ecosystem] ?? []),

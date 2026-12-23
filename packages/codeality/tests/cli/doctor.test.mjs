@@ -79,6 +79,20 @@ describe('codeality doctor', () => {
     )
   })
 
+  it('--workspace audits the workflows of a repository with no project', async () => {
+    const root = await base()
+    await gitRepo(join(root, 'scripts'), {
+      '.github/workflows/ci.yml':
+        'on: push\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@v7\n',
+    })
+    const args = ['--workspace', root, '--offline']
+    const { code, stdout } = await runInProcess(args)
+    expect(code).toBe(1)
+    expect(stdout).toContain('action-pin:actions/checkout@v7')
+    expect(stdout).toContain('workflow:permissions')
+    expect(stdout).toContain('1 unsupported')
+  })
+
   it('--json prints only JSON lines on stdout and the counts on stderr', async () => {
     const repo = await gitRepo(join(await base(), 'web'), {
       'package.json': json({ name: 'x' }),

@@ -1,7 +1,9 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { findActionUpdater } from '../ci/findActionUpdater.mjs'
 import { ciWorkflow } from './ciWorkflow.mjs'
+import { DEPENDABOT_CONFIG } from './dependabotConfig.mjs'
 import { hasTaduBacklog } from './hasTaduBacklog.mjs'
 
 const WORKFLOW_DIR = '.github/workflows'
@@ -22,6 +24,9 @@ const RUNS_BASELINE_GATES = /pnpm\s+(?:run\s+)?check:ci\b/
  * repository with workflows that do not run the gates gets neither - the
  * caller reports that as a partial wiring rather than writing a file that
  * would duplicate an existing pipeline.
+ *
+ * The workflow pins its actions to commits, so a repository with no updater
+ * also gets `.github/dependabot.yml`; an existing one is never changed.
  */
 export async function writeCiWorkflow(root, { hasBuild }) {
   const dir = resolve(root, WORKFLOW_DIR)
@@ -55,5 +60,14 @@ export async function writeCiWorkflow(root, { hasBuild }) {
     ciWorkflow({ hasBuild, tadu: await hasTaduBacklog(root) }),
     'utf8',
   )
+  const { active, config } = await findActionUpdater(root)
+  if (!active && !config) {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
+    await writeFile(
+      resolve(root, '.github/dependabot.yml'),
+      DEPENDABOT_CONFIG,
+      'utf8',
+    )
+  }
   return { written: `${WORKFLOW_DIR}/${WORKFLOW_NAME}`, existing: null }
 }

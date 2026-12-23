@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { ciWorkflow } from '../src/scaffold/ciWorkflow.mjs'
+import { DEPENDABOT_CONFIG } from '../src/scaffold/dependabotConfig.mjs'
 import { readManifest } from '../src/scaffold/readManifest.mjs'
 
 const TEMPLATES = fileURLToPath(new URL('../../../templates', import.meta.url))
@@ -32,6 +33,9 @@ describe('templates ship the rendered CI workflow', () => {
     const shipped = await readFile(`${dir}/.github/workflows/ci.yml`, 'utf8')
     expect(shipped).toBe(
       ciWorkflow({ hasBuild: Boolean(manifest.scripts?.build) }),
+    )
+    expect(await readFile(`${dir}/.github/dependabot.yml`, 'utf8')).toBe(
+      DEPENDABOT_CONFIG,
     )
   })
 })

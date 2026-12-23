@@ -117,6 +117,7 @@ describe('codeality install acceptance', () => {
   it('creates a missing CI workflow, then plans nothing', async () => {
     const repo = await fixture((files) => {
       files['.github/workflows/ci.yml'] = null
+      files['.github/dependabot.yml'] = null
     })
     const dry = await install(repo)
     expect(dry.stdout).toContain(

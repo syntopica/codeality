@@ -8,6 +8,7 @@ import { loadContext } from '../src/conformance/loadContext.mjs'
 import { runConformance } from '../src/conformance/runConformance.mjs'
 import { checkPeers } from '../src/scaffold/checkPeers.mjs'
 import { composedSubpaths } from '../src/scaffold/composedSubpaths.mjs'
+import { DEPENDABOT_CONFIG } from '../src/scaffold/dependabotConfig.mjs'
 import { workspaceRoots } from '../src/scaffold/workspaceRoots.mjs'
 import { writeCiWorkflow } from '../src/scaffold/writeCiWorkflow.mjs'
 import { writeMissing } from '../src/scaffold/writeMissing.mjs'
@@ -95,6 +96,18 @@ describe('writeCiWorkflow', () => {
   it('writes a workflow when the repository has none', async () => {
     const result = await writeCiWorkflow(root, { hasBuild: false })
     expect(result.written).toBe('.github/workflows/ci.yml')
+    expect(await readFile(join(root, '.github/dependabot.yml'), 'utf8')).toBe(
+      DEPENDABOT_CONFIG,
+    )
+  })
+
+  it('leaves an existing Dependabot file as it is', async () => {
+    await mkdir(join(root, '.github'))
+    await writeFile(join(root, '.github/dependabot.yml'), 'version: 2\n')
+    await writeCiWorkflow(root, { hasBuild: false })
+    expect(await readFile(join(root, '.github/dependabot.yml'), 'utf8')).toBe(
+      'version: 2\n',
+    )
   })
 
   // Matching on the command rather than the filename: a gate job in

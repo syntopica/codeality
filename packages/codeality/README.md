@@ -6,7 +6,8 @@ whole workspace and says, per check, what is missing and how to fix it.
 
 `doctor` reads files and asks registries for versions. It writes nothing and
 executes no project code: ESLint configs are parsed, not loaded; hooks and
-workflows are read, not run.
+workflows are read, not run. One check, `workflow:zizmor`, runs an external tool
+and only when `--only` names it.
 
 `create-baseline` and `baseline-estate` (in `@syntopica/create-baseline`) run on
 this package's engine and keep their flags and output.
@@ -17,6 +18,7 @@ this package's engine and keep their flags and output.
 pnpm dlx @syntopica/codeality doctor                 # the repository you are in
 pnpm dlx @syntopica/codeality doctor apps/web        # one project of it
 pnpm dlx @syntopica/codeality doctor --workspace ~/p # every repository below a root
+pnpm dlx @syntopica/codeality doctor --workspace ~/p --only workflow:zizmor
 pnpm dlx @syntopica/codeality explain gate:knip      # what a check verifies
 pnpm dlx @syntopica/codeality install                # plan the fixes (dry run)
 pnpm dlx @syntopica/codeality ship                   # publish the pending commits
@@ -61,6 +63,12 @@ key that does not exist), `run` (a package manager command), `conflict` and
   need, the gate wiring files and, at the repository root with no workflow yet,
   the CI workflow. Hooks and commitlint are set up at the repository root only.
   A framework without a template of its own asks for `--profile <template>`.
+- **Workflows that exist**, in any repository: each action pinned to a tag moves
+  to the commit of its latest release (the dry run shows the version, which can
+  be a major jump), a workflow that only reads gets
+  `permissions: contents: read`, and `.github/dependabot.yml` gets one grouped
+  pull request a month. No other line changes. An action on a branch, a workflow
+  that may write with its token and an existing Dependabot file are `manual`.
 - **`--write`** refuses a dirty tree unless `--allow-dirty` is given, records
   every file it will touch in a journal under the git directory, writes
   atomically, and restores the journal if a command fails. It then plans again
@@ -148,6 +156,15 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
   fresh release), `backlog:formatters` (Prettier leaves a tadu backlog alone)
   and `instructions:commands` (`CLAUDE.md` and `AGENTS.md` name scripts that
   exist).
+- **workflows**, in every repository that has any, adopted or not:
+  `workflow:pins` (each action at a commit), `workflow:permissions` (a top-level
+  block), `workflow:updater` (Renovate, or Dependabot with `github-actions`) and
+  `workflow:pnpm-version` (`pnpm/action-setup` stops the job when its `version`
+  differs from `packageManager`).
+- **on demand**: `workflow:zizmor` counts the high-severity findings of
+  [zizmor](https://docs.zizmor.sh) through `uvx`. A normal run skips it. The CI
+  `install` writes runs zizmor with no severity filter, on purpose: a new
+  repository starts clean, while an estate first has to reach zero at `high`.
 
 A setting weaker than the baseline is an error. With a comment beside it saying
 why, it is `info`. Where the file cannot hold a comment, waive the finding.

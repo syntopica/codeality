@@ -17,6 +17,8 @@ export function parseWorkflow({ name, text }) {
     on: data.on ?? null,
     jobs: data.jobs ?? {},
     defaults: data.defaults ?? null,
+    env: data.env ?? null,
+    permissions: data.permissions ?? null,
     lineOf(path) {
       const node = document.getIn(path, true)
       const offset = node?.range?.[0]

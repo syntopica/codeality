@@ -12,6 +12,7 @@ import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
 import { inProject } from './inProject.mjs'
+import { planActionUpdater } from './planActionUpdater.mjs'
 import { planAllowedBuild } from './planAllowedBuild.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
@@ -161,6 +162,8 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
         }),
       },
     })
+    const updater = { id: base.check, subject: base.subject }
+    operations.push(...((await planActionUpdater(ctx, updater)) ?? []))
   }
   return operations
 }

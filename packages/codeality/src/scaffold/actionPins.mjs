@@ -16,19 +16,19 @@ export const ACTION_PINS = {
     tag: 'v7.0.1',
   },
   setupNode: {
-    uses: 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1',
-    tag: 'v7.1.0',
+    uses: 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
+    tag: 'v7.2.0',
   },
   setupPnpm: {
     uses: 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115',
     tag: 'v6.1.1',
   },
   actionlint: {
-    uses: 'raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7',
-    tag: 'v2.2.0',
+    uses: 'raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816',
+    tag: 'v2.3.0',
   },
   zizmor: {
-    uses: 'zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3',
-    tag: 'v0.9.0',
+    uses: 'zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1',
+    tag: 'v0.9.2',
   },
 }
