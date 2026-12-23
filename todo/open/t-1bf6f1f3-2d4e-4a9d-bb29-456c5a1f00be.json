@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-1bf6f1f3-2d4e-4a9d-bb29-456c5a1f00be",
+  "title": "doctor: audit every existing GitHub workflow for pins, permissions and an action updater",
+  "state": "pending",
+  "category": "security",
+  "type": "feature",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-23",
+  "notes": [
+    "2026-12-23: a zizmor 1.33.1 sweep of 53 owned repositories (79 workflows) found 48 high-severity findings: 44 actions not pinned to a commit and 4 write permissions in a job that installs dependencies. The scaffolded ci.yml is already right and checkActionPins covers pins where conformance runs, but nothing reads top-level permissions, nothing asks for an updater, and repositories without the baseline or without an npm, Python, Go, Dart or Swift project are never looked at."
+  ],
+  "done_when": [
+    "doctor reports, for any repository with .github/workflows, tag-pinned actions, a workflow without a top-level permissions block and pinned actions without Renovate or a github-actions entry in .github/dependabot.yml, with tests for each; doctor --workspace covers repositories that have not adopted the baseline."
+  ]
+}

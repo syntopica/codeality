@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-3144727c-b6b7-45a7-b4b0-94e8adac9c12",
+  "title": "doctor: report pnpm/action-setup with a version that conflicts with packageManager",
+  "state": "pending",
+  "category": "conformance",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-23",
+  "notes": [
+    "2026-12-23: a workflow set version: 11.7.0 while package.json declared packageManager pnpm@12.28.0. pnpm/action-setup refuses two different versions, so the workflow fails before it installs. It went unseen because the workflow is rarely dispatched."
+  ],
+  "done_when": [
+    "doctor reports the conflict with the workflow line and the fix (remove version), and stays silent when either one is absent."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-46e16256-8d73-490b-b940-9878e7fedb61",
+  "title": "db-quality: check that deploys dump the database before a migration, and document a rehearsed restore",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-23",
+  "notes": [
+    "2026-12-23: a consumer dumps before the first pending migration, keeps five dumps, and rehearsed the restore into a temporary instance: tables, row counts, checksums, foreign keys and triggers compared with the source, and the triggers that block UPDATE and DELETE tried on the copy. The dump alone had been tested; the restore had not."
+  ],
+  "done_when": [
+    "A standard describes the dump, its retention and the restore rehearsal with its comparison list; doctor reports a production migrate step without a preceding dump, or the decision not to check it is recorded."
+  ]
+}
