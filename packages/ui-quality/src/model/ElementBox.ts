@@ -118,6 +118,8 @@ export type ElementBox = {
   hasTitle: boolean
   /** A `<time>` element with a `datetime` attribute. */
   datetime: boolean
+  /** Whether a `backdrop-filter` blurs what is behind it; absent in older snapshots. */
+  blursBackdrop?: boolean
   /** Computed `z-index`; null for `auto`. */
   zIndex: number | null
   /** A live region: `role="log"`, or an `aria-live` other than `off`. */

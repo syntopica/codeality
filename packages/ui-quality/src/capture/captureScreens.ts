@@ -6,6 +6,7 @@ import { initScriptsOf } from '@/capture/initScriptsOf.js'
 import { loadPlaywright } from '@/capture/loadPlaywright.js'
 import { openScreenPage } from '@/capture/openScreenPage.js'
 import { probeSource } from '@/capture/probeSource.js'
+import { scaleDefaultFont } from '@/capture/scaleDefaultFont.js'
 import { screenContextOptions } from '@/capture/screenContextOptions.js'
 import { statePathOf } from '@/capture/statePathOf.js'
 import type { UiQualityConfig } from '@/config/UiQualityConfig.js'
@@ -40,6 +41,7 @@ export const captureScreens = async (
           screenContextOptions(viewport, colorScheme, session, devices),
           initScripts,
         )
+        if (viewport.textScale) await scaleDefaultFont(page, viewport.textScale)
         // Sort and search once per route: they behave the same at every size
         // and in both schemes, and each costs several reloads.
         const exercise = schemeIndex === 0 && viewportIndex === 0

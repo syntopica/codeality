@@ -706,6 +706,7 @@ export default (mainSelector) => {
         hasVisibleLabel(element),
       hasTitle: (element.getAttribute('title') ?? '').trim() !== '',
       datetime: element.tagName === 'TIME' && element.hasAttribute('datetime'),
+      blursBackdrop: style.backdropFilter.includes('blur('),
       zIndex: style.zIndex === 'auto' ? null : parseInt(style.zIndex, 10),
       live:
         element.getAttribute('role') === 'log' ||

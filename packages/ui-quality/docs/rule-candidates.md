@@ -231,6 +231,26 @@ tells" section of the rubric (§10), which was judged by eye. As built:
   260: Tailwind's blue-600 and blue-700 sit at 263 and 264 and are a product
   blue, not the template violet.
 
+## Layout guides batch, 2026-12-23
+
+From a review of six public layout guides. As built: `icon-text-gap`,
+`see-through-layer`, `text-scale-ignored` with `viewports[].textScale`, and the
+vertical half of `text-clipped`. The first two and the vertical half reported
+nothing on 16 public pages and 4 local projects, so only their fixtures show
+that they fire. `textScale` found real clipping and overflow at 200% on one of
+those projects.
+
+Built and dropped:
+
+- `uneven-gap` (one gap in a stack of like siblings that differs from the rest):
+  its only two hits, on an MDN page and a Wikipedia page, were sections of prose
+  whose spacing follows their content. No true finding.
+
+Not built, because a rule cannot tell the defect from a choice: heading space
+that does not shrink with the level, holes left by `opacity: 0` elements in the
+flow, controls missing at another width, pane count, density, hierarchy, and
+outer margins set by a child component.
+
 ## Suggested order
 
 1. Done on 2026-10-07: the probe extension and `numeric-alignment`,

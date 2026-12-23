@@ -8,9 +8,11 @@ export const viewportFrom = (value: unknown, index: number): Viewport => {
   expectConfig(isRecord(value), `${where} must be an object`)
   const mobile = value['mobile'] ?? false
   expectConfig(typeof mobile === 'boolean', `${where}.mobile must be a boolean`)
+  const textScale = numberField(value, 'textScale', 1, where)
   return {
     width: numberField(value, 'width', 0, where),
     height: numberField(value, 'height', 0, where),
     ...(mobile ? { mobile } : {}),
+    ...(textScale === 1 ? {} : { textScale }),
   }
 }

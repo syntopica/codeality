@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.12.0
+
+- New: `viewports[].textScale` measures a page with the reader's larger default
+  text, such as 2 for 200%. Every rule then runs on the enlarged page.
+- New: `text-scale-ignored` reports a run whose enlarged screens are identical
+  to the normal ones, because the page sizes its text in px.
+- New: `icon-text-gap` reports a control whose leading icon sits more than 16px
+  from its label.
+- New: `see-through-layer` reports page text showing through a pinned bar behind
+  the bar's own text, when nothing blurs it.
+- `text-clipped` also reports a line cut from above or below: a clipped box
+  lower than one line of its text, as when a flex column squeezes a preview. A
+  project may see new findings from it after the upgrade.
+
 ## 0.11.2
 
 - Fix: `text-clipped` finishes on a long list. It searched every element for

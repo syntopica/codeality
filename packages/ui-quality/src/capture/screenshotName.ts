@@ -7,7 +7,7 @@ export const screenshotName = (screen: Screen): string => {
   const route =
     screen.route.replaceAll(/[^\w-]+/g, '_').replaceAll(/^_+|_+$/g, '') ||
     'root'
-  const size = viewportLabel(screen.viewport).replace(' ', '-')
+  const size = viewportLabel(screen.viewport).replaceAll(' ', '-')
   const state = screen.disclosure
     ? '.disclosure-' +
       createHash('sha256').update(screen.disclosure).digest('hex').slice(0, 16)
