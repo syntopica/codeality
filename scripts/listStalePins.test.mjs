@@ -23,8 +23,26 @@ test('names each file whose pin is behind, and asks once per action', async () =
   })
   assert.deepEqual(asked, ['o/one', 'o/two'])
   assert.deepEqual(stale, [
-    { name: 'o/one', version: 'v2.0.0', commit: NEW, paths: ['ci.yml'] },
+    {
+      name: 'o/one',
+      version: 'v2.0.0',
+      commit: NEW,
+      paths: ['ci.yml'],
+      moved: [],
+    },
   ])
+})
+
+test('tells a tag that moved from a pin that is behind', async () => {
+  const [{ paths, moved }] = await listStalePins(
+    [...files, { path: 'old.yml', text: `uses: 'o/one@${OLD}' # v0.9.0` }],
+    {
+      skip: ['o/two'],
+      latest: async () => ({ version: 'v1.0.0', commit: NEW }),
+    },
+  )
+  assert.deepEqual(paths, ['ci.yml', 'old.yml'])
+  assert.deepEqual(moved, ['ci.yml'])
 })
 
 test('a release it cannot read is an error, not a current pin', async () => {

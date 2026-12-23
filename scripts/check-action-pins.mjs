@@ -48,9 +48,23 @@ const stale = await listStalePins(files, {
   latest: (name) => fetchActionLatest(name, { exec, timeoutMs: 30_000 }),
 })
 let behind = 0
-for (const { name, version, commit, paths } of stale) {
+for (const { name, version, commit, paths, moved } of stale) {
+  if (moved.length) {
+    behind += 1
+    console.error(
+      `${name}: the tag ${version} no longer points at the commit pinned as ${version}. Do not update before finding out why:\n  ${moved.join('\n  ')}`,
+    )
+    continue
+  }
   const age = await releaseAgeDays(name, version)
-  if (age !== null && age < MINIMUM_AGE_DAYS) {
+  if (age === null) {
+    behind += 1
+    console.error(
+      `${name} ${version} has no GitHub release, so its age is unknown. Review it by hand:\n  ${paths.join('\n  ')}`,
+    )
+    continue
+  }
+  if (age < MINIMUM_AGE_DAYS) {
     console.log(`${name} ${version} is ${age.toFixed(1)} days old: not yet`)
     continue
   }
