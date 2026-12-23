@@ -1,0 +1,22 @@
+import { browserFailureLimits } from './browserFailureLimits'
+import { browserFailureWindows } from './browserFailureWindows'
+import { takeRateToken } from './takeRateToken'
+
+/**
+ * Whether the sender may report once more. The address is the last entry of
+ * `x-forwarded-for`, the one the proxy in front of the app adds; the entries
+ * before it are whatever the client sent. The limit for everyone holds without
+ * a proxy too.
+ */
+export function allowBrowserFailure(headers: Headers, now: number): boolean {
+  const address = headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
+  const { perAddress, everyone } = browserFailureLimits
+  return (
+    takeRateToken(
+      browserFailureWindows,
+      `address:${address ?? 'unknown'}`,
+      perAddress,
+      now,
+    ) && takeRateToken(browserFailureWindows, 'everyone', everyone, now)
+  )
+}

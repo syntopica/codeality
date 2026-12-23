@@ -22,6 +22,32 @@ for example:
 Then run `pnpm install` or `npm install`. See
 [docs/migration.md](../docs/migration.md).
 
+## nextjs-app: failure reports
+
+`src/failureReports` sends one small event to Sentry, or to a service that reads
+its envelopes, for each failure of the server, a queue worker or the browser. It
+needs no SDK, and sends nothing until `SENTRY_DSN` is set on the server.
+
+- **What leaves:** the error type, a machine code such as `ECONNREFUSED`, stack
+  positions, the route template, a fixed operation name and the release. Never
+  the message, the request, the query, the user or a real path segment.
+- **Server:** `instrumentation.ts` reports what no handler caught. Where a queue
+  or a `catch` handles the error, call
+  `reportFailure({ surface: 'worker', operation: 'send-invoices', error })` with
+  a fixed name.
+- **Browser:** `instrumentation-client.ts` sends uncaught errors and rejections
+  to `/api/browser-error`, and the server forwards them. The DSN stays on the
+  server. The endpoint is public, takes only that exact shape from the same
+  origin, and has limits per page, address and day.
+- **Proxy:** the limit per address reads the last entry of `x-forwarded-for`.
+  With two proxies in front that is the inner one, so change it in
+  `allowBrowserFailure.ts`.
+
+To leave it out, delete the folder, `app/api/browser-error`,
+`instrumentation.ts` and `instrumentation-client.ts`. To use it elsewhere, copy
+the folder with its tests. It is a template and not a package because it is
+small, and each application decides what is safe to send.
+
 ## python-package
 
 `python-package` is the odd one out: it is a **uv** project, not a pnpm one, and

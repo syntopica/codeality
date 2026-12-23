@@ -13,5 +13,7 @@ declare namespace NodeJS {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface ProcessEnv {
     NEXT_PUBLIC_SITE_URL?: string
+    SENTRY_DSN?: string
+    SENTRY_RELEASE?: string
   }
 }
