@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           package-manager-cache: false
@@ -60,14 +60,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: 3.47.6
           # No cache in a release workflow: a poisoned cache would ship.
           cache: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           package-manager-cache: false
@@ -103,7 +103,7 @@ jobs:
       contents: read
       # Trusted publishing: no token, no credentials file, no local login.
       id-token: write
-    uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
     with:
       environment: pub.dev
       working-directory: ${{ needs.resolve.outputs.directory }}

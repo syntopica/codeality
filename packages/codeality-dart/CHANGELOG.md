@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The generated CI job uses setup-node v7.2.0, flutter-action v2.24.0 and
+  setup-dart v1.9.0.
 - The generated CI job names the exact release of each pinned action. `# v7` is
   a tag that moves, and zizmor reports the comment once it does.
 

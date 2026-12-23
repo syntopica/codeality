@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+// Compares every GitHub action this repository pins, in its own workflows, the
+// templates and the files that render a workflow, with the action's latest
+// release. A pin that falls behind reaches each repository `install` writes.
+//
+// Needs the network, so it runs in `release:check` and not in `check:ci`.
+// Dependabot reads `.github/workflows` only: it never sees the rendered pins.
+//
+// Usage:
+//   node scripts/check-action-pins.mjs
+
+import { execFile } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { exit } from 'node:process'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+
+import { fetchActionLatest } from '../packages/codeality/src/versions/fetchActionLatest.mjs'
+import { listStalePins } from './listStalePins.mjs'
+
+// Publishes a moving branch per toolchain and no release to compare with.
+const WITHOUT_RELEASES = ['dtolnay/rust-toolchain']
+
+const exec = promisify(execFile)
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const { stdout } = await exec(
+  'git',
+  ['grep', '-lE', '@[0-9a-f]{40}', '--', ':!todo', ':!docs', ':!*/tests/*'],
+  { cwd: root },
+)
+const files = await Promise.all(
+  stdout
+    .trim()
+    .split('\n')
+    .map(async (path) => ({
+      path,
+      // The paths come from git, inside this repository.
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      text: await readFile(resolve(root, path), 'utf8'),
+    })),
+)
+const stale = await listStalePins(files, {
+  skip: WITHOUT_RELEASES,
+  latest: (name) => fetchActionLatest(name, { exec, timeoutMs: 30_000 }),
+})
+for (const { name, version, commit, paths } of stale) {
+  console.error(
+    `${name} is behind ${version} (${commit}) in:\n  ${paths.join('\n  ')}`,
+  )
+}
+if (stale.length) exit(1)
+console.log(
+  `check-action-pins: every pinned action is at its latest release (not checked: ${WITHOUT_RELEASES.join(', ')})`,
+)

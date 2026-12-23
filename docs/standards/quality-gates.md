@@ -685,10 +685,18 @@ controls the action repository can move `v6` to any commit at any time, and
 every workflow referencing it runs the new code on the next push with no diff
 anywhere in this repo to review. This is the shape of the tj-actions compromise.
 The tag name stays as a trailing comment so an update tool can still offer the
-upgrade and a reader can still tell the version. `create-baseline --check`
-enforces it; resolve a SHA with
+upgrade and a reader can still tell the version. `codeality doctor` reports a
+tag in any repository and `codeality install` pins it. The pins this repository
+renders for others are compared with the latest releases by `release:check`
+(`scripts/check-action-pins.mjs`), because Dependabot reads `.github/workflows`
+only. By hand, resolve a SHA with
 `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, dereferencing a second time
 through `git/tags/<sha>` when it reports an annotated tag.
+
+**Two zizmor thresholds, on purpose.** The scaffolded CI runs it unfiltered,
+because a new repository starts with no finding to excuse. Across an estate,
+`codeality doctor --workspace --only workflow:zizmor` counts severity `high`
+with confidence `medium` or more: that is the number to bring to zero first.
 
 ## publint / attw
 

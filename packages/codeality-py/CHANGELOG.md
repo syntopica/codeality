@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The generated CI workflow uses setup-uv v10.4.2.
+
 ## [0.4.4] - 2026-12-17
 
 ### Fixed
