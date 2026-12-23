@@ -31,7 +31,7 @@ export const actionPinsCheck = {
       expected: 'a 40-character commit, with the release in a comment',
       evidence,
       detail:
-        'Pin the commit of its latest release and keep the tag as a trailing comment, so the updater can still offer the next one.',
+        'Pin the commit the tag points at and keep the release as a trailing comment, so the updater can offer the next one.',
       data: { ref },
     }))
   },

@@ -1,18 +1,34 @@
-// `uses: owner/repo@ref` in a workflow. Local (`./.github/actions/x`) and
-// container (`docker://`) references have no tag to move and are skipped.
-const USES = /^[^\S\n]*(?:-[^\S\n]*)?uses:[^\S\n]*['"]?([^'"\s#]+)['"]?/gm
+import { parseWorkflow } from '../ci/parseWorkflow.mjs'
+import { matchActionRefs } from './matchActionRefs.mjs'
 
 /**
- * Every remote action a workflow's text uses, as `{ ref, line, pinned }`,
- * `pinned` when the reference is a full commit. Read as text, so a workflow
- * that is not valid YAML is still checked.
+ * Every remote action a workflow uses, as `{ ref, line, pinned }`, `pinned`
+ * when the reference is a full commit. Read from the parsed YAML, so a flow
+ * mapping or a quoted key counts too; a workflow that does not parse is read
+ * as text. Local (`./.github/actions/x`) and container (`docker://`)
+ * references have no tag to move and are skipped.
  */
 export function listActionRefs(text) {
-  return [...text.matchAll(USES)]
-    .map((match) => ({
-      ref: match[1],
-      line: text.slice(0, match.index).split('\n').length,
-      pinned: /@[0-9a-f]{40}$/.test(match[1]),
+  let refs
+  try {
+    const { jobs, lineOf } = parseWorkflow({ name: 'workflow', text })
+    refs = Object.entries(jobs).flatMap(([id, job]) => [
+      { ref: job?.uses, line: lineOf(['jobs', id, 'uses']) },
+      ...(Array.isArray(job?.steps) ? job.steps : []).map((step, index) => ({
+        ref: step?.uses,
+        line: lineOf(['jobs', id, 'steps', index, 'uses']),
+      })),
+    ])
+  } catch {
+    refs = matchActionRefs(text)
+  }
+  return refs
+    .filter(
+      ({ ref }) => typeof ref === 'string' && !/^(?:\.\/|docker:)/.test(ref),
+    )
+    .map(({ ref, line }) => ({
+      ref,
+      line,
+      pinned: /@[0-9a-f]{40}$/.test(ref),
     }))
-    .filter(({ ref }) => !ref.startsWith('./') && !ref.startsWith('docker://'))
 }

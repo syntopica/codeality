@@ -42,6 +42,28 @@ describe('workflow:pins', () => {
     ])
   })
 
+  it('reads flow mappings, quoted keys and reusable workflows', async () => {
+    const findings = await run(actionPinsCheck, {
+      [CI]: `jobs:\n  a:\n    steps:\n      - { name: x, uses: a/flow@v1 }\n      - "uses": a/quoted@v1\n      - run: |\n          uses: a/text@v1\n  b:\n    uses: a/b/.github/workflows/x.yml@v1\n`,
+    })
+    expect(
+      findings.map(({ data, evidence }) => [data.ref, evidence[0].line]),
+    ).toEqual([
+      ['a/flow@v1', 4],
+      ['a/quoted@v1', 5],
+      ['a/b/.github/workflows/x.yml@v1', 9],
+    ])
+  })
+
+  it('reads a workflow that is not valid YAML as text', async () => {
+    const findings = await run(actionPinsCheck, {
+      [CI]: `${uses('a/b@v1')}  broken: [\n`,
+    })
+    expect(findings).toMatchObject([
+      { id: 'action-pin:a/b@v1', evidence: [{ line: 5 }] },
+    ])
+  })
+
   it('is silent without workflows', async () => {
     expect(await run(actionPinsCheck, { 'README.md': '' })).toEqual([])
   })
@@ -57,6 +79,17 @@ describe('workflow:permissions', () => {
     ],
     ['a block', `permissions:\n  contents: read\n${uses('a/b@v1')}`, []],
     ['an empty block', `permissions: {}\n${uses('a/b@v1')}`, []],
+    ['write-all', `permissions: write-all\n${uses('a/b@v1')}`, ['ci.yml warn']],
+    [
+      'a write scope that a second job inherits',
+      'permissions: { contents: write }\njobs:\n  a: { steps: [] }\n  b: { permissions: {}, steps: [] }\n',
+      ['ci.yml warn'],
+    ],
+    [
+      'a write scope with one job',
+      `permissions: { contents: write }\n${uses('a/b@v1')}`,
+      [],
+    ],
     ['invalid YAML', 'jobs: [\n', ['ci.yml warn:unknown']],
   ])('%s', async (_name, text, expected) => {
     expect(

@@ -1,4 +1,5 @@
 import { needsOnlyReadToken } from '../ci/needsOnlyReadToken.mjs'
+import { parseWorkflow } from '../ci/parseWorkflow.mjs'
 import { readProjectFile } from '../config/readProjectFile.mjs'
 
 /**
@@ -8,7 +9,12 @@ import { readProjectFile } from '../config/readProjectFile.mjs'
 export async function planWorkflowPermissions(ctx, finding) {
   const { path } = finding.evidence[0]
   const text = await readProjectFile(ctx.repo.root, path)
-  if (text.includes('\r') || !needsOnlyReadToken({ name: path, text })) {
+  const workflow = { name: path, text }
+  if (
+    text.includes('\r') ||
+    parseWorkflow(workflow).permissions !== null ||
+    !needsOnlyReadToken(workflow)
+  ) {
     return null
   }
   return [

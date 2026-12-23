@@ -18,7 +18,10 @@ import { promisify } from 'node:util'
 
 import { fetchActionLatest } from '../packages/codeality/src/versions/fetchActionLatest.mjs'
 import { listStalePins } from './listStalePins.mjs'
+import { releaseAgeDays } from './releaseAgeDays.mjs'
 
+// A malicious release is usually found within days, so a new one waits.
+const MINIMUM_AGE_DAYS = 7
 // Publishes a moving branch per toolchain and no release to compare with.
 const WITHOUT_RELEASES = ['dtolnay/rust-toolchain']
 
@@ -44,12 +47,19 @@ const stale = await listStalePins(files, {
   skip: WITHOUT_RELEASES,
   latest: (name) => fetchActionLatest(name, { exec, timeoutMs: 30_000 }),
 })
+let behind = 0
 for (const { name, version, commit, paths } of stale) {
+  const age = await releaseAgeDays(name, version)
+  if (age !== null && age < MINIMUM_AGE_DAYS) {
+    console.log(`${name} ${version} is ${age.toFixed(1)} days old: not yet`)
+    continue
+  }
+  behind += 1
   console.error(
     `${name} is behind ${version} (${commit}) in:\n  ${paths.join('\n  ')}`,
   )
 }
-if (stale.length) exit(1)
+if (behind) exit(1)
 console.log(
-  `check-action-pins: every pinned action is at its latest release (not checked: ${WITHOUT_RELEASES.join(', ')})`,
+  `check-action-pins: every pinned action is at its latest settled release (not checked: ${WITHOUT_RELEASES.join(', ')})`,
 )

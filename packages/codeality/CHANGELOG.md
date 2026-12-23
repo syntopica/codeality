@@ -3,15 +3,16 @@
 ## 0.5.0
 
 - `doctor` audits the GitHub workflows of every repository, adopted or not:
-  actions pinned to a tag (`workflow:pins`), no top-level `permissions`
-  (`workflow:permissions`), pinned actions that nothing updates
-  (`workflow:updater`) and a `pnpm/action-setup` `version` that differs from
-  `packageManager` (`workflow:pnpm-version`), which stops the job. The pins are
-  now a finding of the repository, not of a project: `--only npm:action-pins`
-  becomes `--only workflow:pins`, and `action-pin:<ref>` waivers still apply.
-- `install` closes them. It pins each action to the commit of its latest
-  release, limits the token of a workflow that only reads and adds a monthly
-  grouped `.github/dependabot.yml`, also beside a CI workflow it creates.
+  actions pinned to a tag (`workflow:pins`), no top-level `permissions` or one
+  that lets every job write (`workflow:permissions`), pinned actions that
+  nothing updates (`workflow:updater`) and a `pnpm/action-setup` `version` that
+  differs from `packageManager` (`workflow:pnpm-version`), which stops the job.
+  The pins are now a finding of the repository, not of a project:
+  `--only npm:action-pins` becomes `--only workflow:pins`, and
+  `action-pin:<ref>` waivers still apply.
+- `install` closes them. It pins each action to the commit its tag points at
+  now, limits the token of a workflow that only reads and adds a monthly grouped
+  `.github/dependabot.yml`, also beside a CI workflow it creates.
 - `doctor --workspace --only workflow:zizmor` lists the high-severity zizmor
   findings of every repository and fails while one remains.
 - The CI workflow uses setup-node v7.2.0, actionlint v2.3.0 and zizmor-action

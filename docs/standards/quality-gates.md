@@ -688,8 +688,8 @@ The tag name stays as a trailing comment so an update tool can still offer the
 upgrade and a reader can still tell the version. `codeality doctor` reports a
 tag in any repository and `codeality install` pins it. The pins this repository
 renders for others are compared with the latest releases by `release:check`
-(`scripts/check-action-pins.mjs`), because Dependabot reads `.github/workflows`
-only. By hand, resolve a SHA with
+(`scripts/check-action-pins.mjs`, which ignores one younger than seven days),
+because Dependabot reads `.github/workflows` only. By hand, resolve a SHA with
 `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, dereferencing a second time
 through `git/tags/<sha>` when it reports an annotated tag.
 

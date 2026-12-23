@@ -13,8 +13,8 @@ import { gitRepo } from '../gitRepo.mjs'
 
 const CI = '.github/workflows/ci.yml'
 const COMMITS = {
-  'actions/checkout': ['v7.0.1', 'a'.repeat(40)],
-  'actions/cache': ['v6.1.0', 'b'.repeat(40)],
+  'actions/checkout@v4': ['v4.3.1', 'a'.repeat(40)],
+  'actions/cache@v4': ['v4.2.0', 'b'.repeat(40)],
 }
 const lookup = async (_ecosystem, name) => {
   const [version, commit] = COMMITS[name] ?? []
@@ -47,9 +47,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@${'a'.repeat(40)} # v7.0.1
+      - uses: actions/checkout@${'a'.repeat(40)} # v4.3.1
       - name: Cache
-        uses: 'actions/cache/restore@${'b'.repeat(40)}' # v6.1.0 keep warm
+        uses: 'actions/cache/restore@${'b'.repeat(40)}' # v4.2.0 keep warm
         with: { path: .cache, key: "k" }
       - run: make test
 `
@@ -88,6 +88,19 @@ describe('install on hand-written workflows', () => {
       'action-pin:other/action@v1',
       'workflow:permissions',
       'workflow:updater',
+    ])
+  })
+
+  it('leaves a reference it cannot rewrite and an existing block', async () => {
+    const repo = await repository({
+      [CI]: `permissions: write-all\njobs:\n  a:\n    steps:\n      - { uses: actions/checkout@v4 }\n`,
+      'renovate.json': '{ "minimumReleaseAge": "3 days" }',
+    })
+    const { plan } = await planRepository(repo, settings)
+    expect(plan.files).toEqual([])
+    expect(manualOf(plan)).toEqual([
+      'action-pin:actions/checkout@v4',
+      'workflow:permissions',
     ])
   })
 

@@ -1,10 +1,12 @@
+import { inheritedWriteScopes } from '../../ci/inheritedWriteScopes.mjs'
 import { parseWorkflow } from '../../ci/parseWorkflow.mjs'
 import { readWorkflows } from '../../conformance/readWorkflows.mjs'
 import { planWorkflowPermissions } from '../../install/planWorkflowPermissions.mjs'
 
 /**
  * Without a top-level `permissions` block, a job that sets none gets the
- * repository's default token, which may write to it.
+ * repository's default token, which may write to it. A write scope at the top
+ * reaches every job that sets none, so it belongs to the job that uses it.
  */
 export const workflowPermissionsCheck = {
   id: 'workflow:permissions',
@@ -40,6 +42,16 @@ export const workflowPermissionsCheck = {
           actual: 'no top-level `permissions`',
           detail:
             'Add `permissions: { contents: read }` before `jobs:` and give a job that needs more its own block.',
+        })
+        continue
+      }
+      const scopes = inheritedWriteScopes(parsed)
+      if (scopes.length) {
+        finding({
+          actual: `every job without its own block can write: ${scopes.join(', ')}`,
+          expected: 'a top-level `permissions` block that only reads',
+          detail:
+            'Set `permissions: { contents: read }` at the top and move each write scope to the job that needs it.',
         })
       }
     }

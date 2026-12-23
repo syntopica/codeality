@@ -64,8 +64,8 @@ key that does not exist), `run` (a package manager command), `conflict` and
   the CI workflow. Hooks and commitlint are set up at the repository root only.
   A framework without a template of its own asks for `--profile <template>`.
 - **Workflows that exist**, in any repository: each action pinned to a tag moves
-  to the commit of its latest release (the dry run shows the version, which can
-  be a major jump), a workflow that only reads gets
+  to the commit that tag points at now, so the same code keeps running and the
+  updater offers later releases, a workflow that only reads gets
   `permissions: contents: read`, and `.github/dependabot.yml` gets one grouped
   pull request a month. No other line changes. An action on a branch, a workflow
   that may write with its token and an existing Dependabot file are `manual`.

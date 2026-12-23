@@ -3,7 +3,7 @@ import { basename } from 'node:path'
 import { promisify } from 'node:util'
 
 import { compareSemver } from './compareSemver.mjs'
-import { fetchActionLatest } from './fetchActionLatest.mjs'
+import { fetchActionTag } from './fetchActionTag.mjs'
 import { fetchGoLatest } from './fetchGoLatest.mjs'
 import { fetchNpmLatest } from './fetchNpmLatest.mjs'
 import { fetchPubLatest } from './fetchPubLatest.mjs'
@@ -18,8 +18,8 @@ import { listCodealityTags } from './listCodealityTags.mjs'
  * or fails is skipped for the rest of the run, so an outage costs one
  * timeout per registry, not one per package. Tags for cargo-baseline
  * and codeality-swift come from one `git ls-remote` shared by both. A GitHub
- * action (`action`, `owner/repo`) also answers with its `commit`. The third
- * argument leaves out npm releases younger than that many minutes.
+ * action (`action`, `owner/repo@tag`) answers with the release and `commit`
+ * of that tag. The third argument leaves out npm releases younger than that many minutes.
  */
 export function createVersionLookup({
   offline,
@@ -60,7 +60,7 @@ export function createVersionLookup({
     go: (name) => () => fetchGoLatest(name, options),
     rust: (name) => fromTags(`${name}-v`),
     swift: (name) => fromTags(`${name}-v`),
-    action: (name) => () => fetchActionLatest(name, { exec, timeoutMs }),
+    action: (name) => () => fetchActionTag(name, { exec, timeoutMs }),
   }
   const catalogVersion = (ecosystem, name) => {
     const catalog = catalogs?.[ecosystem] ?? {}
