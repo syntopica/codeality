@@ -1,9 +1,12 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
+use quote::ToTokens;
+
 use crate::engine::cfg_test_line_ranges::cfg_test_line_ranges;
 use crate::engine::file_context::FileContext;
 use crate::engine::is_test_scope_file::is_test_scope_file;
+use crate::engine::unwrap_call_lines::unwrap_call_lines;
 
 /// Line numbers of every `.unwrap()` / `.expect(` call that is *not* test code,
 /// one entry per call.
@@ -12,8 +15,7 @@ use crate::engine::is_test_scope_file::is_test_scope_file;
 /// made the crate's own `unwrap-density` tip report a number it could not act
 /// on. Whole test-scope files drop out, and inside a production file the
 /// inline `#[cfg(test)] mod` ranges do too - the same asymmetry
-/// `max-file-lines` already corrects. Comment lines are skipped as well: the
-/// scan is textual, so prose naming the calls it counts would count itself.
+/// `max-file-lines` already corrects.
 pub fn production_unwrap_lines(
     ctx: &FileContext,
     declared_test_scope: &HashSet<PathBuf>,
@@ -22,16 +24,9 @@ pub fn production_unwrap_lines(
         return Vec::new();
     }
     let test_ranges = cfg_test_line_ranges(&ctx.ast);
-    ctx.source
-        .lines()
-        .enumerate()
-        .map(|(index, text)| (index + 1, text))
-        .filter(|(line, _)| !test_ranges.iter().any(|&(a, b)| *line >= a && *line <= b))
-        .filter(|(_, text)| !text.trim_start().starts_with("//"))
-        .flat_map(|(line, text)| {
-            let calls = text.matches(".unwrap()").count() + text.matches(".expect(").count();
-            std::iter::repeat_n(line, calls)
-        })
+    unwrap_call_lines(ctx.ast.to_token_stream())
+        .into_iter()
+        .filter(|line| !test_ranges.iter().any(|(a, b)| line >= a && line <= b))
         .collect()
 }
 
@@ -82,5 +77,34 @@ mod tests {
     fn skips_whole_test_scope_files() {
         let ctx = parse_file_ctx("src/db/tests/mod.rs", "fn t() { x.unwrap(); }\n");
         assert!(production_unwrap_lines(&ctx).is_empty());
+    }
+
+    #[test]
+    fn skips_comments_and_strings_of_every_form() {
+        let ctx = parse_file_ctx(
+            "src/a.rs",
+            "/*! Docs\n/* nested */ x.unwrap();\n*/\n/** y.unwrap() */\nfn a() {\n    \
+             b(); // z.unwrap()\n    c(\".unwrap()\"); /* z.expect(\"z\") */\n}\n",
+        );
+        assert!(production_unwrap_lines(&ctx).is_empty());
+    }
+
+    #[test]
+    fn counts_code_that_shares_a_line_with_a_comment() {
+        let ctx = parse_file_ctx(
+            "src/a.rs",
+            "fn a() {\n    /* why */ x.unwrap();\n    b(\"/*\");\n    y.unwrap();\n}\n",
+        );
+        assert_eq!(production_unwrap_lines(&ctx), vec![2, 4]);
+    }
+
+    #[test]
+    fn counts_calls_inside_macros_and_across_lines() {
+        let ctx = parse_file_ctx(
+            "src/a.rs",
+            "fn a() {\n    println!(\"{}\", x.unwrap());\n    y\n        .expect(\n            \
+             \"y\",\n        );\n    z.unwrap_or(1);\n}\n",
+        );
+        assert_eq!(production_unwrap_lines(&ctx), vec![2, 4]);
     }
 }
