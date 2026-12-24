@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-c9182201-dd6a-4dda-b4e1-6f92ed197d64",
+  "title": "Find the tests pytest collects outside tests/ in codeality-py affected and test-audit",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/config/discover_test_roots.py:8-17, packages/codeality-py/src/codeality_py/affected/related_tests.py:15, packages/codeality-py/src/codeality_py/test_audit/run_test_audit.py:16, packages/codeality-py/src/codeality_py/pytest_config/read_pytest_config.py",
+    "Input: commit a project, then break the tested function and run affected. (a) blog/tests/test_x.py inside the package, no testpaths; (b) testpaths = [\"packages/*/tests\"]; (c) testpaths = checks in pytest.ini; (d) blog/test_x.py beside an unrelated tests/ folder.",
+    "Result: \"no test reaches blog/x.py; these changes are untested\", exit 0, in the four cases, while plain pytest fails on that test. In (a) an edited, failing test file is itself called untested. With (b), check names a tests root that does not exist and does not read the real test files.",
+    "Evidence: the four cases reproduced with the CLI and pytest 9.2. pytest 9 also reads pytest.toml, which read_pytest_config does not know. When no testpaths entry matches, pytest searches from the project root.",
+    "Smallest next step: take testpaths from read_pytest_config, expand globs, and walk the project root when none is set or none matches, as pytest does; keep configured test-roots as an addition.",
+    "Risk: do not change what check scans to the whole project root; only affected and test-audit follow pytest here. A changed file that truly has no test keeps the untested message and exit 0, which the README documents.",
+    "Release note: needs ### Action required, because a green project can turn red. Commit hooks that run affected start to run these tests."
+  ],
+  "done_when": [
+    "affected runs the failing test and exits 1 in the four cases, with tests",
+    "pytest.toml and .pytest.toml are read before pyproject.toml, with a test",
+    "With testpaths set and matching, tests outside it are not selected, with a test"
+  ]
+}

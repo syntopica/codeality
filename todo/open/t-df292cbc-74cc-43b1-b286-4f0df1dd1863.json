@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-df292cbc-74cc-43b1-b286-4f0df1dd1863",
+  "title": "Keep the codeality-py gate running when the version stamp cannot be written",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/changes/upgrade_notice.py:28, packages/codeality-py/src/codeality_py/changes/write_version_stamp.py:23",
+    "Input: codeality-py gate in a repository mounted read-only, without CI set.",
+    "Result: a traceback (OSError: Read-only file system) and exit 1; no stage runs. With CI=1 the stages run.",
+    "Evidence: reproduced with a read-only bind mount. By reading, cargo-baseline returns the write error too.",
+    "Smallest next step: catch OSError around the write, print one line to stderr and go on.",
+    "Do it together with the open task \"Do not overwrite a .baseline-versions.json that cannot be parsed\": both edit these files."
+  ],
+  "done_when": [
+    "The gate runs its stages and prints one warning, with a test"
+  ]
+}

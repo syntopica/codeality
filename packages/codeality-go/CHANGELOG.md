@@ -33,14 +33,25 @@
   it.
 - BGO004 counts every line of code in a file with `//line` directives. Such a
   file could stay under the limit whatever its size.
+- `BGO006` misses fewer statements: `INSERT OR IGNORE INTO`,
+  `INSERT OR REPLACE INTO`, `INSERT IGNORE INTO`, `REPLACE INTO`,
+  `CREATE UNIQUE INDEX`, `CREATE TEMP TABLE`, `CREATE OR REPLACE VIEW`,
+  `CREATE MATERIALIZED VIEW`, `UPDATE users AS u SET`, `UPDATE ONLY`,
+  `TRUNCATE TABLE`, and an uppercase query cut off where a table name is
+  appended. Move what it now reports to a `.sql` file.
 
 ### Changes
+
+- The `lint` stage waits when another golangci-lint runs on the machine. It
+  failed to run after five seconds, for example in two gates started together.
+- The `format` stage leaves out the files of a nested module, which its own gate
+  checks.
+- `check --format json` with paths counts only the files of those paths in
+  `scanned_files`.
 
 - A value built from typed constants of the same file has their type:
   `const All = Read | Write` beside `type Flag` is no longer a BGO001 finding.
 - A finding below a `//line` directive is reported at its real line.
-
-### Changes
 
 - The `format`, `lint` and `duplicates` stages leave out the files under
   `exclude` and the `generated` globs, as `check` does. `duplicates` also leaves
@@ -70,6 +81,11 @@
   line, so `acquire_unix.go` and `acquire_other.go` may both declare `Acquire`.
   BGO001, BGO008 and BGO009 find the unit of such a file the same way.
 - BGO007 no longer reports a `main` package or a folder with only tests.
+
+- `BGO006` no longer reports English such as "Delete from favorites", "Select
+  photo from gallery" or "create index: %w". A statement without uppercase
+  keywords needs a second sign of SQL: a clause, a placeholder, a column type, a
+  `snake_case` name or a closing semicolon.
 
 ## 0.2.0
 

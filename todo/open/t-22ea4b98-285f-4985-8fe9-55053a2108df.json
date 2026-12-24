@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-22ea4b98-285f-4985-8fe9-55053a2108df",
+  "title": "Respect the upper bound of requires-python in the CI matrix codeality-py init writes",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/render_asset.py:48-52, packages/codeality-py/src/codeality_py/init/python_floor_minor.py",
+    "Input: requires-python = \">=3.11,<3.13\", \">=3.11,<=3.12\", \"==3.12.*\" or \"~=3.12.0\"; init --ci --apply.",
+    "Result: python-version is ['3.11', '3.13'] or ['3.12', '3.13']. In the 3.13 cell uv sync stops: the interpreter is incompatible with the project's Python requirement.",
+    "Evidence: reproduced for the four specifiers; UV_PYTHON=3.13 uv sync exits 2 on the first.",
+    "Smallest next step: read <3.N, <=3.N, ==3.N and ~=3.N.x as a ceiling and use the lower of it and 3.13 as the newest cell.",
+    "Risk: ~=3.12 allows 3.13 and ~=3.12.0 does not; <3.13.2 still allows 3.13. A ceiling below 3.11 must not give an empty matrix."
+  ],
+  "done_when": [
+    "The four specifiers give a matrix the project accepts, with a test each",
+    "~=3.12, <4 and >=3.11 keep 3.13, with a test"
+  ]
+}

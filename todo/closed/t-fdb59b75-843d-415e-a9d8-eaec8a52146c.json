@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-fdb59b75-843d-415e-a9d8-eaec8a52146c",
   "title": "Stop the inline-SQL rules flagging ordinary English such as \"Delete from favorites\"",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The same table of prose and SQL strings passes in the tests of the five tools"
+  ],
+  "closed": "2026-12-24",
+  "result": "Stop the inline-SQL rules flagging ordinary English such as \"Delete from favorites\"",
+  "evidence": [
+    "The same table rejects Delete from favorites and create index prose in Python, Go, Dart and Rust; the Swift half has its own task"
   ]
 }

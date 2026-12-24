@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-1ecca72b-b5ed-4417-9c39-801b1b4f7521",
+  "title": "Exit 3 from the codeality-py gate when a stage could not run its check",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/gate/run_stage.py:54, packages/codeality-py/src/codeality_py/gate/gate_stages.py",
+    "Input: a source file that is not valid UTF-8, or a ruff.toml that is not valid TOML; codeality-py gate.",
+    "Result: the codeality-py stage ends with exit code 3 and the ruff stage with 2, but both are listed as findings and the gate exits 1.",
+    "Evidence: reproduced with gate --json. The README reserves 3 for a tool that is missing or unusable; codeality-go and codeality-dart report such exit codes as failed to run.",
+    "Smallest next step: treat exit codes 2 and 3 of the codeality-py stage and 2 of ruff check as failed-to-run, and leave the other stages as they are.",
+    "Risk: a syntax error in a source file makes ruff format --check exit 2 and mypy exit 2, so a rule such as \"any code above 1\" would turn that finding into an outage.",
+    "Release note: say it under Changed; a red gate stays red, only its exit code changes."
+  ],
+  "done_when": [
+    "Both inputs give failed-to-run and exit 3, with tests",
+    "A source file with a syntax error still exits 1, with a test"
+  ]
+}

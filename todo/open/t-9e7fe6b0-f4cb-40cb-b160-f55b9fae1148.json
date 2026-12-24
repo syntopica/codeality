@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-9e7fe6b0-f4cb-40cb-b160-f55b9fae1148",
+  "title": "Reject values of the wrong type in codeality-py.toml and the baseline file",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/config/load_config.py:62-88, packages/codeality-py/src/codeality_py/config/reject_unknown_keys.py, packages/codeality-py/src/codeality_py/baseline/read_baseline.py:20",
+    "Input: coverage-threshold = 79.9 or true, test-budget-seconds = -5 or \"fast\", respect-gitignore = \"false\", limits = 5, roles = 5, affected = 3, overrides = 5; a .codeality-py-baseline.json that holds [].",
+    "Result: 79.9 is read as 79, true as 1, -5 switches the budget off and \"false\" means true, all without a message. The rest end in a traceback with exit 1, the code for policy findings.",
+    "Evidence: each one reproduced. The README promises exit 2 for invalid configuration; codeality-dart rejects a wrong type with a message naming the key.",
+    "Smallest next step: one helper for a whole number that is not negative and one for a boolean, a table check in reject_unknown_keys, and an object check in read_baseline, all raising ConfigError with the key.",
+    "Risk: bool is an int in Python, so test for it first. A quoted number such as \"80\" works today and would be rejected.",
+    "Release note: needs ### Action required, because a green project can turn red."
+  ],
+  "done_when": [
+    "Every input exits 2 and names the key or the file, with a parametrised test",
+    "test-budget-seconds = 0 and coverage-threshold = 0 are still accepted"
+  ]
+}

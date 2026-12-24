@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-38902cfb-a3e8-4f89-a76c-67dd959b36cb",
+  "title": "Reject malformed codeality-py settings and suppressions instead of crashing or passing",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/config/load_config.py:54-57, packages/codeality-py/src/codeality_py/config/parse_roles.py:24, packages/codeality-py/src/codeality_py/baseline/read_baseline.py:29, packages/codeality-py/src/codeality_py/roles/compile_glob.py:11-17, packages/codeality-py/src/codeality_py/suppression/parse_suppressions.py, packages/codeality-py/src/codeality_py/suppression/covering_suppression.py:20-24",
+    "Input, configuration: `limits=50`; `roles=[\"x\"]`; a baseline with `\"entries\": null`, `5` or `{\"a\":1}`; the role globs `src/[z-a]` and `src/[`.",
+    "Input, suppressions: `A = '# codeality-py: ignore-file[BPY001] reason: doc'` above two classes; `# codeality-py: ignore[BPY001]` on line 1 above two classes.",
+    "Result, configuration: a traceback with exit 1, which a caller reads as findings, for the scalar settings, the entries null and 5, and `[z-a]`. An object as entries is accepted, and `src/[` matches nothing without a word.",
+    "Result, suppressions: both files give 0 findings, exit 0. The string silences the rule, and the inline form avoids the reason that ignore-file requires.",
+    "Evidence: ran every input with the CLI. The Python design spec allows an inline ignore for the same statement only and asks for a reason on the file scope.",
+    "Decision, configuration: exit 2 naming the key. Compile the globs when the configuration is read. Entries must be a list of strings.",
+    "Decision, suppressions: read comments with tokenize and match the marker at the start of a comment. An inline ignore does not cover the rules reported once per file at line 1 (BPY001, BPY003, BPY004); print a warning that names the ignore-file form. Keep the forms in line with codeality-dart.",
+    "Needs ### Action required for the inline ignore of file-level rules.",
+    "Smallest next step: check that limits, audit and roles are tables before reading their keys; the suppression half can be a second commit."
+  ],
+  "done_when": [
+    "Each configuration input exits 2 without a traceback, with tests",
+    "A marker inside a string silences nothing, and an inline ignore of BPY001, BPY003 or BPY004 leaves the finding with a warning, with tests"
+  ]
+}

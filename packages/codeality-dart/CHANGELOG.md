@@ -19,6 +19,12 @@
   the project has a source it should have read, such as tracked files that
   `.gitignore` also matches. It follows `respect-gitignore: false`, so it scans
   the ignored sources of such a project too.
+- `BDT006` misses fewer statements: `INSERT OR IGNORE INTO`,
+  `INSERT OR REPLACE INTO`, `INSERT IGNORE INTO`, `REPLACE INTO`,
+  `CREATE UNIQUE INDEX`, `CREATE TEMP TABLE`, `CREATE OR REPLACE VIEW`,
+  `CREATE MATERIALIZED VIEW`, `UPDATE users AS u SET`, `UPDATE ONLY`,
+  `TRUNCATE TABLE`, and an uppercase query cut off where a table name is
+  appended. Move what it now reports to a `.drift` or `.sql` file.
 
 ### Changes
 
@@ -39,8 +45,6 @@
   `apps/my app` or `example.app` got an id with a space or a dot, which makes
   GitHub reject the whole workflow.
 
-### Changes
-
 - `check` skips an existing `.dart` file outside the configured roots, or
   excluded, with a warning on stderr that names it, so a hook can pass every
   staged file.
@@ -58,6 +62,11 @@
   requires them in one library, so `BDT001` could only be suppressed.
 - A widget whose superclass is another stateful widget class, such as Riverpod's
   `ConsumerStatefulWidget`, counts as one unit with its state class.
+
+- `BDT006` no longer reports English such as "Delete from favorites", "Select
+  photo from gallery" or "create index: %w". A statement without uppercase
+  keywords needs a second sign of SQL: a clause, a placeholder, a column type, a
+  `snake_case` name or a closing semicolon.
 
 ## 0.2.0
 

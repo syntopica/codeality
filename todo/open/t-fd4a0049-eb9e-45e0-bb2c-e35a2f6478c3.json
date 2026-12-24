@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-fd4a0049-eb9e-45e0-bb2c-e35a2f6478c3",
+  "title": "Do not let a declared pythonpath or wheel package hide src and root packages from codeality-py",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/config/discover_source_roots.py:20-29, packages/codeality-py/src/codeality_py/config/pyproject_layout_hints.py:32-38",
+    "Input: no source-roots in codeality-py.toml. A: src/app/x.py with two functions, tools/go.py, and pytest pythonpath = [\"tools\"]. B: app/x.py with two functions, plugins/ext/__init__.py, and hatch wheel packages = [\"app\", \"plugins/ext\"].",
+    "Result: A scans only tools and tests, B only plugins; both print 0 findings and exit 0. ruff, mypy and --cov get the same roots. init --apply writes source-roots = [\"tools\"] into the project.",
+    "Evidence: both reproduced with the CLI. With pythonpath = [\"src\", \"tools\"], where tools does not exist, src is scanned, so the declaration replaces the default instead of adding to it. A hatch entry without a slash is dropped by the \"/\" filter.",
+    "Smallest next step: return the declared roots plus the default (src, else the root packages), and use a hatch entry without a slash as its own root.",
+    "Risk: a firmware project keeps C++ in src and declares host/src. Adding that src makes mypy exit 2 (\"There are no .py[i] files\"), so add src only when it holds a Python file. Overlapping roots make mypy see one file under two module names.",
+    "Release note: needs ### Action required, because a green project can turn red. Tell projects that ran init to check the source-roots it wrote."
+  ],
+  "done_when": [
+    "Both inputs report BPY001, with tests",
+    "pythonpath = [\"host/src\"] beside a src folder that holds only C++ still gives host/src alone, with a test",
+    "A root that contains, or lies inside, a declared root is not added twice, with a test"
+  ]
+}

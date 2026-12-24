@@ -19,6 +19,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `typing.NamedTuple`, `namedtuple` and dotted `TypeAlias` declarations, and
   source roots hidden behind a `pythonpath` of test folders are checked now. Run
   `codeality-py baseline update` to record what they add.
+- `BPY006` misses fewer statements: `INSERT OR IGNORE INTO`,
+  `INSERT OR REPLACE INTO`, `INSERT IGNORE INTO`, `REPLACE INTO`,
+  `CREATE UNIQUE INDEX`, `CREATE TEMP TABLE`, `CREATE OR REPLACE VIEW`,
+  `CREATE MATERIALIZED VIEW`, `UPDATE users AS u SET`, `UPDATE ONLY`,
+  `TRUNCATE TABLE`, and an uppercase query cut off where a table name is
+  appended. Move what it now reports to a resource file, or run
+  `codeality-py baseline update`.
 
 ### Added
 
@@ -51,6 +58,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `[tool.pytest]` is read as well as `[tool.pytest.ini_options]`.
 - Files with a byte order mark are read, and tool output that is not UTF-8 no
   longer stops the gate.
+- `BPY006` no longer reports English such as "Delete from favorites", "Select
+  photo from gallery" or "create index: %w". A statement without uppercase
+  keywords needs a second sign of SQL: a clause, a placeholder, a column type, a
+  `snake_case` name or a closing semicolon.
+- `gate` leaves a `.baseline-versions.json` that it cannot parse, for example
+  one with git conflict markers, as it is and prints a warning that names it.
+  Before, it replaced the file and dropped the entries of the other tools.
 
 ### Changed
 

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-32a58a50-3022-43e8-9d73-ccba11478af4",
+  "title": "Report a codeality-py ignore comment that cannot be read",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/suppression/parse_suppression_line.py:7-10",
+    "Input: c.execute(\"SELECT a, b FROM t WHERE a = 1\")  # codeality-py: ignore[BPY006,BPY001]",
+    "Result: the finding stays and nothing says that the comment was not understood.",
+    "Evidence: reproduced: one finding, no warning. The design document says that malformed suppressions are reported; an unknown code and a missing reason already are.",
+    "Smallest next step: warn for a `# codeality-py: ignore` comment that matches neither form, naming the line.",
+    "Risk: a warning must not change the exit code, and the text inside a string or in prose that only mentions the form must be considered."
+  ],
+  "done_when": [
+    "The input prints a warning with its line, with a test",
+    "The two valid forms print none"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-bab0fce6-f811-4179-9c9f-8f258de87d60",
+  "title": "Report a pyproject.toml that cannot be parsed as a conflict in codeality-py init",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/plan_pyproject.py:28",
+    "Input: a pyproject.toml with `[project` or one that starts with a byte order mark; init --check.",
+    "Result: a tomllib traceback and exit 1. Nothing is written.",
+    "Evidence: both reproduced. A layout that the merge cannot edit is already reported as a conflict.",
+    "Smallest next step: catch the decode errors and return a conflict entry with the parser's message.",
+    "Risk: init --force must not write over the file, so the entry has no content."
+  ],
+  "done_when": [
+    "Both files give a conflict line and exit 2 under --check, with tests"
+  ]
+}

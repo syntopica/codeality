@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-6d55c08c-5bd8-49ce-a89c-b24bcf803905",
+  "title": "Keep a .baseline-versions.json that baseline-changes cannot parse",
+  "state": "pending",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/bin/readVersionStamp.mjs and packages/quality-config/bin/baseline-changes.mjs",
+    "Input: a `.baseline-versions.json` with merge conflict markers, or empty.",
+    "Result: it is read as no stamp at all, the release notes are not printed and the file is overwritten, with the versions of the Python and Rust tools in it.",
+    "Evidence: by reading; codeality-py and cargo-baseline had the same defect and now keep the file and name it in a warning.",
+    "Smallest next step: treat only a missing file as no stamp, and for any other read or parse failure warn with the file name and skip the write."
+  ],
+  "done_when": [
+    "A test with conflict markers leaves the file byte-identical and prints a warning that names it"
+  ]
+}

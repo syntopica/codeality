@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-a11d0af9-8cf6-4594-adf5-62d107a866df",
+  "title": "Keep CRLF line endings in the pyproject.toml codeality-py init merges",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/plan_pyproject.py:27, packages/codeality-py/src/codeality_py/init/apply_init.py:17",
+    "Input: a pyproject.toml with CRLF line endings; init --apply.",
+    "Result: every line ending becomes LF, so the diff shows the whole file as changed.",
+    "Evidence: reproduced: no CR is left. By reading, on Windows write_text turns an LF file into CRLF.",
+    "Smallest next step: read and write without newline translation, and give the added tables the line ending of the file."
+  ],
+  "done_when": [
+    "A CRLF file stays CRLF in every line, the added tables included, with a test",
+    "An LF file stays LF, and a second run is unchanged"
+  ]
+}

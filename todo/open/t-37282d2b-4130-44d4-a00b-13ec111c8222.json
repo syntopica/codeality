@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-37282d2b-4130-44d4-a00b-13ec111c8222",
+  "title": "Give codeality-swift the shared inline SQL detector",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Rules/SqlPatterns.swift and IsColumnList.swift",
+    "Input: `INSERT OR IGNORE INTO t`, `REPLACE INTO t` or `CREATE UNIQUE INDEX i ON t (a)`, and on the other side ordinary English such as `Delete from favorites`.",
+    "Result: the SQL forms are missed and the English is reported. Python, Go, Dart and Rust now read one table of examples, sql_strings.json, and agree; Swift does not.",
+    "Evidence: by reading; the Swift patterns are the old ones the other four replaced.",
+    "Smallest next step: copy sql_strings.json into the Swift tests and assert both lists, port packages/codeality-dart/lib/src/rules/sql_patterns.dart and looks_like_sql.dart (case-preserved text, comments replaced by a newline, whitespace collapsed after the layout test), delete IsColumnList.swift, and add the copy to COPIES in packages/codeality-py/tests/rules/test_no_inline_sql.py. Needs ### Action required in the changelog."
+  ],
+  "done_when": [
+    "The Swift tests assert every string of sql_strings.json and the Python test that compares the copies includes the Swift one"
+  ]
+}

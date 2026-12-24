@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-988f5d64-e6dc-42d4-a10c-acfbf0fb470f",
+  "title": "Read git file names that are not UTF-8 in codeality-py affected",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/affected/git_output.py:16",
+    "Input: an untracked src/caf\\xe9.txt with a Latin-1 name; codeality-py affected.",
+    "Result: a UnicodeDecodeError traceback and exit 1; no test runs.",
+    "Evidence: reproduced, also with --plan. The same name in UTF-8 works.",
+    "Smallest next step: decode with os.fsdecode rules (utf-8 with surrogateescape) and escape the name when it is printed.",
+    "Risk: a name with surrogates fails again when it is printed to a UTF-8 stream, so test the printed line too."
+  ],
+  "done_when": [
+    "affected runs and names the file in escaped form, with a test"
+  ]
+}

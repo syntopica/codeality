@@ -16,8 +16,27 @@ needs the person upgrading to do something says so under `### Action required`.
   production. Fix what it reports there.
 - `affected` reads `baseline.toml` at the workspace root only. Move
   `affected_widen` and `affected_map` there from a member's file.
+- `max-file-lines` counts lines from the tokens of the file. A line starting
+  with `/*` inside a string no longer hides the rest of the file, and a code
+  line that starts with a closed comment now counts. A file that was over the
+  cap this way is reported: split it, or raise `max_file_lines` for now.
+- `no-inline-sql` misses fewer statements: `INSERT OR IGNORE INTO`,
+  `INSERT OR REPLACE INTO`, `INSERT IGNORE INTO`, `REPLACE INTO`,
+  `CREATE UNIQUE INDEX`, `CREATE TEMP TABLE`, `CREATE OR REPLACE VIEW`,
+  `CREATE MATERIALIZED VIEW`, `UPDATE users AS u SET`, `UPDATE ONLY`,
+  `TRUNCATE TABLE`, and an uppercase query cut off where a table name is
+  appended. Move what it now reports to `sql/*.sql`.
 
 ### Changes
+
+- `one-primary-unit` treats the crate root of any binary (`src/bin/migrate.rs`)
+  like `main.rs`: its argument struct may stay beside `fn main`.
+
+- A `#[cfg(test)] mod name;` in the crate root of a binary (`src/bin/x.rs`)
+  makes `src/bin/name.rs` test scope. It was looked for in `src/bin/x/`.
+- `audit` reports the same observations from every directory of the workspace.
+- `init` repairs a workspace whose members inherit a lint table the root does
+  not have, which older versions could leave behind.
 
 - `file-matches-item` accepts the crate root of a binary under its own name
   (`src/bin/migrate.rs` with `fn main`). Cargo names the binary after the file.
@@ -47,6 +66,15 @@ needs the person upgrading to do something says so under `### Action required`.
 - `affected` gives the same plan from every directory of the workspace. From a
   member, a changed `Cargo.lock` reached no package and no test ran.
 - `disabled_rules = ["lints-inheritance"]` now takes effect.
+
+- `no-inline-sql` no longer reports English such as "Delete from favorites",
+  "Select photo from gallery" or "create index: %w". A statement without
+  uppercase keywords needs a second sign of SQL: a clause, a placeholder, a
+  column type, a `snake_case` name or a closing semicolon.
+- `no-inline-sql` skips doc comments, including those inside a macro call.
+- `check` leaves a `.baseline-versions.json` that it cannot parse, for example
+  one with git conflict markers, as it is and prints a warning that names it.
+  Before, it replaced the file and dropped the entries of the other tools.
 
 ## 0.4.0
 

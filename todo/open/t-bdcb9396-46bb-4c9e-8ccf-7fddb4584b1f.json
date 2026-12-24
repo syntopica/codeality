@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-bdcb9396-46bb-4c9e-8ccf-7fddb4584b1f",
+  "title": "Number lines as Python does when codeality-py reads suppressions and baseline context",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/suppression/parse_suppressions.py:12, packages/codeality-py/src/codeality_py/baseline/finding_context.py:16",
+    "Input: a module with a form feed on line 2 and `Q = \"SELECT a, b FROM t\"  # codeality-py: ignore[BPY006]` below it.",
+    "Result: BPY006 stays and the comment is called unused, because splitlines counts the form feed as one more line. The fingerprint of a recorded finding uses the wrong line: after changing `B = 1` to `B = 2` above it, baseline check says 1 new, 1 resolved, exit 1.",
+    "Evidence: both reproduced; without the form feed both are correct. codeality-dart splits on the newline only.",
+    "Smallest next step: split the text on \"\\n\" in both places.",
+    "Release note: needs ### Action required, because a green project can turn red. Only for a file that has such characters and recorded findings below them: its fingerprints change once, and `codeality-py baseline update` records them again."
+  ],
+  "done_when": [
+    "The suppression works below a form feed, with a test",
+    "An edit of another line keeps the recorded finding known, with a test"
+  ]
+}

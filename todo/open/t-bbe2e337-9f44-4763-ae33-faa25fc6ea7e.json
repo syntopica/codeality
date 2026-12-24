@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-bbe2e337-9f44-4763-ae33-faa25fc6ea7e",
+  "title": "Give every file under the codeality-py test roots the test role",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/roles/test_file_patterns.py, packages/codeality-py/src/codeality_py/roles/assign_module_role.py:29",
+    "Input: test/factories.py with two functions and no configuration, or test-roots = [\"spec\"] with spec/factories.py.",
+    "Result: BPY001 and exit 1, and the 150-line cap instead of the test cap of 300. The same file in tests/ is clean.",
+    "Evidence: both reproduced. codeality-dart gives the test role to every path under a test root (is_test_path.dart). An override or the registry role silences BPY001, but nothing gives the test cap.",
+    "Smallest next step: in assign_module_role also return the test role for a path under one of config.test_roots.",
+    "Risk: with test-roots = [\".\"] every module would lose the structural rules. Generated and excluded roles keep their precedence, and an __init__.py under a test root becomes a test file, as in tests/ today."
+  ],
+  "done_when": [
+    "Both inputs report nothing, with tests",
+    "A test root of \".\" or one that contains a source root does not turn source files into tests, with a test"
+  ]
+}

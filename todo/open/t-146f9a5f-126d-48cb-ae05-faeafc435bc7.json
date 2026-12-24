@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-146f9a5f-126d-48cb-ae05-faeafc435bc7",
+  "title": "Do not measure coverage of the tests alone in the configuration codeality-py init writes",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/first_party_packages.py:10-24, packages/codeality-py/src/codeality_py/init/render_asset.py:38-47, packages/codeality-py/src/codeality_py/init/owned_tables.py",
+    "Input: A: app.py, db.py, tests/__init__.py and tests/test_a.py with `assert True`; init --apply. B: src/app/__init__.py, a namespace package src/ns/sub/y.py and a module src/cli.py.",
+    "Result: A gets import-package = \"tests\" and known_first_party = [\"tests\"]: `pytest --cov=tests --cov-fail-under=80` reports 100% and passes with app.py and db.py untested. B gets import-package = \"app\", so ns and cli.py are not measured.",
+    "Evidence: both reproduced; with --cov=. A reports 33% and fails, with --cov=src B reports 0% and fails.",
+    "Smallest next step: leave tests, test, docs, scripts and examples out of first_party_packages, and write import-package only when the packages cover every Python file under the source roots.",
+    "Decision to respect: 0.1.6 records import-package on purpose and test_render_asset.py pins it, so do not drop the key for every project. Without the key the gate measures every source root.",
+    "Release note: needs ### Action required, because a green project can turn red. An existing codeality-py.toml is not rewritten: tell projects to remove an import-package that names tests."
+  ],
+  "done_when": [
+    "init on A writes no import-package and does not name tests as first party, with a test",
+    "init on B writes no import-package, with a test",
+    "A src layout with only regular packages still gets its import-package"
+  ]
+}

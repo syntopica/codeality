@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-ccd328dd-efd0-4bd2-8603-bee9324ad69a",
+  "title": "Do not demand vector2_d.py for a class named Vector2D in codeality-py",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/units/snake_case_word.py:8, packages/codeality-py/src/codeality_py/units/merge_stray_letters.py",
+    "Input: Vector2D in vector2d.py or vector_2d.py, Point3D in point3d.py, B2BOrder in b2b_order.py, UUIDv4 in uuidv4.py.",
+    "Result: BPY002 asks for vector2_d.py, point3_d.py, b2_border.py and uui_dv4.py.",
+    "Evidence: each one reproduced. codeality-dart and codeality-go split a digit and a capital in the same way (by reading), so they ask for vector2_d and point3_d too.",
+    "Smallest next step: keep a digit and a single capital after it together, and accept the earlier spelling as well so that no project has to rename a file.",
+    "Risk: comparing names without any underscore would accept userrepository.py; limit the tolerance to the boundary beside a digit or a mixed acronym. HTTP2Client must stay http2_client."
+  ],
+  "done_when": [
+    "The natural names pass and the message suggests them, with tests",
+    "vector2_d.py still passes",
+    "userrepository.py for UserRepository is still a finding, with a test"
+  ]
+}

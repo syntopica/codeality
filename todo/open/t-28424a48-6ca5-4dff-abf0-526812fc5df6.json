@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-28424a48-6ca5-4dff-abf0-526812fc5df6",
+  "title": "Count declarations inside try, with, for and elif blocks in codeality-py",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/units/top_level_statements.py:17-26",
+    "Input: `def x()` followed by `try:` with two classes and `finally: pass`; the same in `with contextlib.suppress(ImportError):`, in a for loop, and in an elif branch.",
+    "Result: 0 findings, exit 0. Under a plain if the classes count.",
+    "Evidence: the four forms reproduced. The docstring of the function says that the scan must not be evadable by indenting a declaration one level.",
+    "Smallest next step: unwrap the body, orelse and finalbody of try, with, for and match, and nested if and elif, recursively.",
+    "Risk: the import fallback is common and must not count: leave out handler names already bound or imported in the body.",
+    "Release note: needs ### Action required, because a green project can turn red."
+  ],
+  "done_when": [
+    "The four forms report BPY001, with tests",
+    "`try: from fast import loads` with `except ImportError: def loads(s)` beside one unit stays clean, with a test",
+    "A class defined in try and again in except counts once, with a test"
+  ]
+}

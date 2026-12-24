@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8408bf1b-8778-4c4d-956f-57ca05b2c770",
   "title": "Skip doc comments in the cargo-baseline no-inline-sql rule",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test with a doc comment holding \"select ... from\" reports nothing"
+  ],
+  "closed": "2026-12-24",
+  "result": "Skip doc comments in the cargo-baseline no-inline-sql rule",
+  "evidence": [
+    "a_doc_comment_is_not_a_sql_literal: doc comments are skipped, SQL beside one is still reported"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d336df78-8e2a-46f8-8275-59e620af4909",
   "title": "Recognise INSERT OR IGNORE, REPLACE INTO and CREATE UNIQUE INDEX as SQL in the inline SQL rules",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The eleven forms are reported by the five tools, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Recognise INSERT OR IGNORE, REPLACE INTO and CREATE UNIQUE INDEX as SQL in the inline SQL rules",
+  "evidence": [
+    "sql_strings.json (72 SQL, 47 prose strings) passes in the Python, Go, Dart and Rust tests; the Swift half has its own task"
   ]
 }

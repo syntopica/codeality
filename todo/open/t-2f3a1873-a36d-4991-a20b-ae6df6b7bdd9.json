@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-2f3a1873-a36d-4991-a20b-ae6df6b7bdd9",
+  "title": "Fail codeality-py check when the source roots hold no Python file",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/engine/check_project.py:22-25, packages/codeality-py/src/codeality_py/config/load_config.py:63-65, packages/codeality-py/src/codeality_py/config/discover_source_roots.py:30",
+    "Input: A: src/index.js only, the code in app/x.py with two functions, tests/test_a.py. B: [roles] excluded = [\"src/*.py\"] matches every file. C: test-roots = [\"nope\"].",
+    "Result: A prints \"0 findings in 1 files under src, tests\", B \"0 findings in 0 files\", both exit 0. C scans src only and says nothing about the missing root.",
+    "Evidence: reproduced with the CLI. The README says that roots with no Python file are a configuration error, but one test file is enough to pass. codeality-dart exits 2 when no source root exists and warns for a single missing root.",
+    "Smallest next step: count the files of the source roots apart from the tests and exit 2 when there are none or all are excluded; skip a discovered src without Python; warn on stderr for one empty source root and for a missing test root.",
+    "Risk: init writes test-roots = [\"tests\"] also where that folder does not exist, so an error for a missing test root would break a freshly initialised project. A warning agrees with codeality-dart.",
+    "Do it together with the discovery of source roots hidden by a declared pythonpath: both edit the same function.",
+    "Release note: needs ### Action required, because a green project can turn red."
+  ],
+  "done_when": [
+    "A finds the code in app or exits 2, and B exits 2, with tests",
+    "C prints a warning naming the root and keeps its exit code, with a test",
+    "A project fresh from init without a tests folder still passes check, with a test"
+  ]
+}

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-fbc9481f-b689-41ec-bb26-9b175e0a3847",
   "title": "Do not overwrite a .baseline-versions.json that cannot be parsed",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "In the three tools a stamp with conflict markers is left byte-identical and a warning is printed"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not overwrite a .baseline-versions.json that cannot be parsed",
+  "evidence": [
+    "a_stamp_that_cannot_be_read_is_kept_and_named in codeality-py and cargo-baseline; the quality-config half has its own task"
   ]
 }

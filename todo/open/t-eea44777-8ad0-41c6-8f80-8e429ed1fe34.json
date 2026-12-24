@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-eea44777-8ad0-41c6-8f80-8e429ed1fe34",
+  "title": "Accept the codeality-py ignore comment on the closing line of a multi-line SQL string",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/suppression/covering_suppression.py:21, packages/codeality-py/src/codeality_py/rules/no_inline_sql.py:47",
+    "Input: c.execute( with a triple-quoted SELECT over three lines, closed by `\"\"\",  # codeality-py: ignore[BPY006]`.",
+    "Result: BPY006 stays and the comment is called an unused suppression, exit 1. The finding is on the opening line, where a comment would be part of the SQL.",
+    "Evidence: reproduced. The design document defines the inline form as \"on the same statement\". On a single-line string the comment works.",
+    "Smallest next step: set end_line in the BPY006 location and accept an inline suppression on the first or the last line of the finding.",
+    "Risk: do not accept the last line for BPY001 or BPY002, whose end_line is the end of the whole class. Check that a baseline recorded before still matches: the fingerprint must not use end_line. check --format json shows the new end_line value.",
+    "The same rule in codeality-dart compares the first line only (by reading)."
+  ],
+  "done_when": [
+    "The input exits 0 without a warning, with a test",
+    "A comment on the line after the string does not suppress, with a test"
+  ]
+}
