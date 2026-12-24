@@ -83,4 +83,19 @@ void main() {
       isEmpty,
     );
   });
+
+  test('it is reported at the declaration, not at its comment', () {
+    for (final (text, line) in [
+      ('/// Docs.\nclass Baz {}', 2),
+      ("@Deprecated('x')\nclass Baz {}", 2),
+      ('/// Docs.\n/// More.\n@immutable\nabstract class Baz {}', 4),
+      ('class Baz {}', 1),
+    ]) {
+      final location = FileMatchesUnit()
+          .check(project.file('lib/foo.dart', text), project.loaded)
+          .single
+          .location;
+      expect((location.line, location.column), (line, 1), reason: text);
+    }
+  });
 }

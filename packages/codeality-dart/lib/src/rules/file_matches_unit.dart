@@ -23,7 +23,9 @@ final class FileMatchesUnit implements Rule {
     final name = units.single.name;
     final expected = '${snakeCase(name)}.dart';
     if (p.posix.basename(file.path) == expected) return;
-    final location = file.lineInfo.getLocation(units.single.node.offset);
+    final location = file.lineInfo.getLocation(
+      units.single.node.firstTokenAfterCommentAndMetadata.offset,
+    );
     yield Finding(
       code: code,
       message: 'the file declares $name; name it $expected',

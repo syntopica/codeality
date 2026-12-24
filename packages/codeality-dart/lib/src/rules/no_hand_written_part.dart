@@ -18,7 +18,9 @@ final class NoHandWrittenPart implements Rule {
   @override
   Iterable<Finding> check(SourceFile file, DartConfig config) sync* {
     for (final directive in file.unit.directives) {
-      final location = file.lineInfo.getLocation(directive.offset);
+      final location = file.lineInfo.getLocation(
+        directive.firstTokenAfterCommentAndMetadata.offset,
+      );
       final at = Location(
         file.path,
         location.lineNumber,

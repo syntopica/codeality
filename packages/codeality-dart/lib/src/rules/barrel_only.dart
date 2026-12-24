@@ -17,7 +17,7 @@ final class BarrelOnly implements Rule {
     final exports = file.unit.directives.whereType<ExportDirective>();
     if (exports.isEmpty || file.unit.declarations.isEmpty) return;
     final location = file.lineInfo.getLocation(
-      file.unit.declarations.first.offset,
+      file.unit.declarations.first.firstTokenAfterCommentAndMetadata.offset,
     );
     yield Finding(
       code: code,
