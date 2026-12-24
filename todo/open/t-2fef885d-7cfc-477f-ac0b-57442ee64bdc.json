@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-2fef885d-7cfc-477f-ac0b-57442ee64bdc",
+  "title": "Use the default branch of the repository in the generated CI workflow",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/scaffold/ciWorkflow.mjs:135,137, packages/codeality/src/install/planAdoption.mjs:159",
+    "Input: `codeality install --write` in a repository whose default branch is master (or develop).",
+    "Result: the new ci.yml has `branches: [main]` for push and pull_request, so GitHub never runs it. Every gate looks installed and none runs.",
+    "Evidence: reproduced with a fixture on master whose origin/HEAD is origin/master: the generated workflow names main, and `codeality doctor` afterwards has no finding about the branch. `codeality ship` already reads the default branch from origin/HEAD (src/ship/publishBranch.mjs).",
+    "Smallest next step: read origin/HEAD, or the checked-out branch when origin has none, and pass it to ciWorkflow. Report a workflow whose branch filter does not include the default branch."
+  ],
+  "done_when": [
+    "The generated workflow of a master repository names master, with a test"
+  ]
+}

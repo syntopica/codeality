@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-52a70465-13c5-4650-b9c3-f2040f0ee0c1",
+  "title": "Add the Tailwind block to an adopted ESLint config only when the project uses Tailwind",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/templates/vite-react-app/eslint.config.ts.template:17, vue-app/eslint.config.ts.template:13, tauri-app/eslint.config.ts.template:17, nuxt-app/eslint.config.ts.template:27 (same folder), packages/codeality/src/install/planAdoption.mjs:71-86",
+    "Input: `codeality install --write` in a Vue, React, Tauri or Nuxt project that has no ESLint config and either does not use Tailwind CSS or keeps its CSS in a file other than src/styles.css (app/assets/css/main.css for Nuxt).",
+    "Result: install creates the config of the template, with createTailwindConfig({ cssConfigPath: \"./src/styles.css\" }). Every ESLint run, so also check:ci and the pre-commit hook, stops with \"ENOENT: no such file or directory, open .../src/styles.css\".",
+    "Evidence: the plan was read from a dry run on a plain Vue and Vite fixture: it writes that config and adds eslint-plugin-tailwindcss, but not tailwindcss. ESLint 10.16.0 with the vite-react config in a project without that file gave the ENOENT error. packages/eslint-config/src/tailwind.ts:32 says to add the preset only to projects that use Tailwind CSS.",
+    "Smallest next step: leave the block and the plugin out when tailwindcss is not declared; when it is, point cssConfigPath at the CSS file that imports it. The templates are copies made by scripts/sync-install-templates.mjs."
+  ],
+  "done_when": [
+    "ESLint starts with the adopted config in a project without Tailwind and in one with its CSS in another path, with a test for both"
+  ]
+}

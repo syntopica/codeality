@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-562d762c-fd15-4ff8-8b15-9fed22ce6d6d",
+  "title": "Match the adopted Next.js lint script to the folders the project has",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/templates/nextjs-app/scripts.json:2, packages/codeality/src/install/planAdoption.mjs",
+    "Input: `codeality install --write` in a Next.js project with the src/app layout, or with app/ and no src/.",
+    "Result: install adds `eslint app src --max-warnings 0`. ESLint exits 2 with \"No files matching the pattern \"app\" were found.\" (or \"src\" in the other layout), so lint and check:ci always fail.",
+    "Evidence: the script was read from a dry run on a src/app fixture, and ESLint 10.16.0 gave that error. Next.js supports both layouts. The `eslint src` script of the other templates fails the same way in a project without src/.",
+    "Smallest next step: write only the source folders that exist, or `eslint .` when none of the expected ones does."
+  ],
+  "done_when": [
+    "The planned lint script names only existing folders, with a test for the three layouts"
+  ]
+}

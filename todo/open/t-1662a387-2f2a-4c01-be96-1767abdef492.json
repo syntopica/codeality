@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-1662a387-2f2a-4c01-be96-1767abdef492",
+  "title": "Give deps:graph the source folders of the project instead of a fixed src",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/scaffold/baselineScripts.mjs:33",
+    "Input: adoption of a Nuxt 4 project (app/ and server/), or of a Next.js project with app/ at the root.",
+    "Result: the script is always `depcruise src`. Without src/ it fails with \"ERROR: Can't open 'src' for reading. Does it exist?\" and exit 1, and so does check:quality in CI. In a Next.js project with both folders it passes and never checks app/.",
+    "Evidence: reproduced in a fixture without src/. The templates of this repository use `depcruise app src` for Next.js and `baseline-deps-graph --cwd-only app` for Nuxt.",
+    "Smallest next step: choose the folders by framework and by what exists, as for the lint script."
+  ],
+  "done_when": [
+    "deps:graph checks every source folder of a Next.js and a Nuxt project, with a test"
+  ]
+}
