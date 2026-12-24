@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f42931bb-e01e-4526-964f-9a4deb14361e",
   "title": "End cargo baseline test when a test leaves a helper process running",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "A test whose child outlives it finishes at once, with the right counts and the output of a failing binary, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "End cargo baseline test when a test leaves a helper process running",
+  "evidence": [
+    "a_helper_that_outlives_its_test_does_not_hold_up_the_run: the old code waited 62 s"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-05a0724a-351d-46f2-9912-20973344716f",
   "title": "Inherit the workspace lints when cargo baseline init runs in a member directory",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -23,5 +23,10 @@
   "done_when": [
     "init in a member writes `[lints] workspace = true`, and check at the root has no lints-inheritance error, with a test",
     "A crate outside any workspace gets the same plan as before, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Inherit the workspace lints when cargo baseline init runs in a member directory",
+  "evidence": [
+    "init_in_a_member_inherits_the_lints_of_the_workspace"
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-9a2b32f4-2300-41f8-a3e6-ee457d515989",
+  "title": "Show the clippy command that works with the shipped lint table in quality-gates.md",
+  "state": "pending",
+  "category": "docs",
+  "type": "docs",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: docs/standards/quality-gates.md:811 (the gate:rust example)",
+    "Input: the example `cargo clippy ... -- -D warnings` on a crate with the baseline lint table and an integration test that uses fewer dependencies than the library.",
+    "Result: clippy fails on unused_crate_dependencies in a correct crate. The generated workflow and the adoption guide now add `--force-warn unused_crate_dependencies`.",
+    "Evidence: the_clippy_step_accepts_a_target_that_leaves_a_dependency_unused in cargo-baseline.",
+    "Smallest next step: add the flag to the example."
+  ],
+  "done_when": [
+    "The example is the command of the generated workflow"
+  ]
+}

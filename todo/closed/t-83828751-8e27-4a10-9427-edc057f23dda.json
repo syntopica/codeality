@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-83828751-8e27-4a10-9427-edc057f23dda",
   "title": "Never leave a broken or half-written project behind cargo baseline init",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -23,5 +23,10 @@
   "done_when": [
     "Each of the four inputs has a test, and (a) to (c) leave the project byte-identical or readable by Cargo",
     "The dotted form still gets the table, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Never leave a broken or half-written project behind cargo baseline init",
+  "evidence": [
+    "Six init_integration tests: unreadable or inline-table manifests, blocked targets and CRLF leave nothing broken or half written"
   ]
 }

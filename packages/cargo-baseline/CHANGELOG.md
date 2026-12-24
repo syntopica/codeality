@@ -26,6 +26,22 @@ needs the person upgrading to do something says so under `### Action required`.
   `CREATE MATERIALIZED VIEW`, `UPDATE users AS u SET`, `UPDATE ONLY`,
   `TRUNCATE TABLE`, and an uppercase query cut off where a table name is
   appended. Move what it now reports to `sql/*.sql`.
+- The clippy step `init --ci` writes stays green when a dependency is not used
+  by every target. The baseline's `unused_crate_dependencies` looks at one
+  target at a time, so `-D warnings` failed any crate with a dependency that a
+  file under `tests/`, or the binary beside a library, does not use. `init`
+  never changes an existing workflow: add
+  `--force-warn unused_crate_dependencies` after `-D warnings` in yours. The
+  finding is still printed.
+- `sync-tauri-command`, `tauri-command-placement` and `max-trait-methods` read
+  the items of inline modules (`mod commands { .. }`) too, except those of a
+  `#[cfg(test)]` module. A command in an inline `mod commands` still belongs in
+  a file under `commands/`.
+- `tauri-command-placement` looks for `commands/` below the `src` of the crate.
+  A crate that lives in a directory of that name passed or failed depending on
+  where `check` was started. Move what is now reported to `src/commands/`.
+- `no-inline-sql` reads `concat!`, as the one string it makes, so a statement
+  cut between two literals is reported once. Move it to `sql/*.sql`.
 
 ### Changes
 
@@ -72,6 +88,37 @@ needs the person upgrading to do something says so under `### Action required`.
 - `check` leaves a `.baseline-versions.json` that it cannot parse, for example
   one with git conflict markers, as it is and prints a warning that names it.
   Before, it replaced the file and dropped the entries of the other tools.
+- The `deny.toml` `init` writes accepts a crate with `publish = false` and no
+  `license`. cargo-deny stopped with `error[unlicensed]`. An existing file is
+  not changed: add `private = { ignore = true }` under `[licenses]`.
+- `init --ci` gives every crate of a repository a job. After the first crate the
+  next ones were told that a workflow "already runs cargo baseline check",
+  although it checks another directory. They now get `baseline-<directory>.yml`.
+  A workflow counts only when it runs the check on this crate, on the workspace
+  it is a member of, or on a directory taken from an expression such as a
+  matrix; a comment does not count. Run `cargo baseline init --ci --check` in
+  each crate of a repository with several.
+- `init --ci` writes the directory as a quoted string, so a name such as `@app`
+  no longer makes the workflow invalid YAML.
+- `init` started in a workspace member adds `[lints] workspace = true` when the
+  root has a lint table, and creates no `baseline.toml` beside the one of the
+  root. Before, it copied the whole table into the member, and `check` then
+  reported that file under `lints-inheritance`. When the root has no table, the
+  member gets one and `init` says that it belongs at the root.
+- `init` writes nothing when it cannot carry out the whole plan: a `Cargo.toml`
+  it cannot read, a target outside the repository, a file in the place of a
+  directory, a read-only file. Some of the files were written before the error,
+  and an unreadable `Cargo.toml` was not mentioned at all.
+- `init` leaves a manifest with an inline `workspace = { .. }` as it is and
+  writes `workspace-lints.toml` to merge by hand. The table it added made Cargo
+  reject the manifest.
+- `init` keeps the CRLF line endings of a `Cargo.toml`.
+- `test` ends when the test binaries end. A test that leaves a helper process
+  running, such as a server, held it up until that process ended too.
+- `baseline:allow sync-tauri-command` is accepted below the doc comment of the
+  command, on a `//` line of its own before the `fn`.
+- `no-inline-sql` no longer reads the path of an `include_str!` that is an
+  argument of another macro.
 
 ## 0.4.0
 

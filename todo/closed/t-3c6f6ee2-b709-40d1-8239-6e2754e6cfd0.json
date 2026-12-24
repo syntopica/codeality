@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-3c6f6ee2-b709-40d1-8239-6e2754e6cfd0",
   "title": "Check Tauri commands and traits inside inline modules and honour the allow comment below a doc comment",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -25,5 +25,10 @@
     "The sync command, the misplaced command and the 20-method trait of an inline module are reported, and those of a cfg(test) module are not, with tests",
     "The verdict is the same for `check <dir>/commands/app` and `check .`, with a test",
     "The comment below a doc comment is accepted for its own command only, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Check Tauri commands and traits inside inline modules and honour the allow comment below a doc comment",
+  "evidence": [
+    "Five unit tests: inline and cfg(test) modules, a crate below a commands folder and the marker below a doc comment"
   ]
 }

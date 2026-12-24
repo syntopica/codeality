@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-16b5a5ac-1131-4656-ac69-f66b806ba8dc",
   "title": "Give every crate of a repository its own job in cargo baseline init --ci",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
@@ -24,5 +24,10 @@
     "The second crate gets its own workflow, a second run plans nothing, and a matrix workflow is left alone, with tests",
     "A comment does not count as a check, with a test",
     "The workflow of a directory named @app parses as YAML with the right directory, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Give every crate of a repository its own job in cargo baseline init --ci",
+  "evidence": [
+    "init_gives_every_crate_of_a_repository_its_own_workflow, and a second run creates nothing"
   ]
 }

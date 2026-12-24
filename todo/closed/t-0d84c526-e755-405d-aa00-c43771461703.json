@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0d84c526-e755-405d-aa00-c43771461703",
   "title": "Keep the clippy step cargo baseline init --ci writes green when a target does not use every dependency",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
@@ -24,5 +24,10 @@
     "A test holds the clippy line of the generated workflow, and the run on a crate with a tests/ file that leaves a dependency unused exits 0",
     "An unused variable still fails the same command",
     "The adoption guide shows the same command"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep the clippy step cargo baseline init --ci writes green when a target does not use every dependency",
+  "evidence": [
+    "the_clippy_step_accepts_a_target_that_leaves_a_dependency_unused: exit 0 with the finding printed, an unused variable still fails"
   ]
 }

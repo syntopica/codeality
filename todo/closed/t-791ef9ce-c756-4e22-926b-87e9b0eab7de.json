@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-791ef9ce-c756-4e22-926b-87e9b0eab7de",
   "title": "Report SQL inside concat! in the cargo-baseline no-inline-sql rule",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -24,5 +24,10 @@
   "done_when": [
     "SQL in concat!, whole or cut between literals, gives one error, with tests",
     "A path built with concat! inside include_str! gives none, alone and inside another macro, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report SQL inside concat! in the cargo-baseline no-inline-sql rule",
+  "evidence": [
+    "sql_inside_concat_is_one_literal and a_path_built_with_concat_is_not_sql"
   ]
 }

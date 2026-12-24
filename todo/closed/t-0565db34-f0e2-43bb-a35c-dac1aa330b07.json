@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0565db34-f0e2-43bb-a35c-dac1aa330b07",
   "title": "Accept a private crate without a license in the deny.toml cargo baseline init writes",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -23,5 +23,10 @@
   "done_when": [
     "The asset sets licenses.private.ignore, with a test that reads it",
     "The agent runbook says that a private crate needs `publish = false`"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept a private crate without a license in the deny.toml cargo baseline init writes",
+  "evidence": [
+    "the_deny_config_exempts_a_private_crate_from_the_license_field, asset and Tauri template identical"
   ]
 }
