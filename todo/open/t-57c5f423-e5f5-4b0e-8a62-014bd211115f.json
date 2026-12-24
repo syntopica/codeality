@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-57c5f423-e5f5-4b0e-8a62-014bd211115f",
   "title": "Keep the workspace lint table when cargo baseline init finds the root among its members",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/commands/init/plan_manifests.rs:59-75, packages/cargo-baseline/src/commands/init/workspace_members.rs:12-49",
     "Input: a workspace whose root is also a package and that lists itself: `members = [\".\", \"crates/a\"]`.",

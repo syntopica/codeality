@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2b489f52-78b9-490f-b9e2-7eab1729039b",
   "title": "Stop the duplicates stage passing with nothing scanned when a parent directory is called build, vendor or dist",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/stage/duplicates.go:75-76; packages/codeality-dart/lib/src/gate/jscpd_config.dart:13-18 with jscpd_defaults.dart:18-22; packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:10-11 with JscpdDefaults.swift:18-22",
     "Input: a checkout whose absolute path has a directory named like one of the ignore globs (`build`, `dist`, `target`, `coverage`, `vendor`, `testdata`...): a module at `tools/build/`, or a CI path such as `/home/runner/work/build/build`.",
