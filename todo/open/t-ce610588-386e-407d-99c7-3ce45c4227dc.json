@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ce610588-386e-407d-99c7-3ce45c4227dc",
   "title": "Suggest a valid hook name in the view-logic-separation message",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/view-logic-separation.ts:82-87",
     "Input: useState in a component in billing-form.tsx, editor.tsx or index.tsx.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7f269b2c-77d8-4aa5-95ef-60175e74a611",
   "title": "Do not treat server functions in .tsx files as views in view-logic-separation",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/utils/is-component-node.ts:14-21, packages/eslint-plugin-code-policy/src/rules/view-logic-separation.ts:45-68",
     "Input: getStaticProps in pages/blog.tsx with const toSlug = (v: string) => v.toLowerCase() inside, or an app/page.tsx Server Component with async function createPost(formData) { \"use server\"; ... } inside.",

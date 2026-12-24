@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-87aeceb5-8a42-4940-8c7b-c6649719a686",
   "title": "Recognise memo(forwardRef(...)) as a component in view-logic-separation",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/utils/is-component-node.ts:17",
     "Input: `export const X = memo(forwardRef(function X() { useState(0) ... }))`.",

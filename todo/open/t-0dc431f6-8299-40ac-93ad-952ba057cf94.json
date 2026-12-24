@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0dc431f6-8299-40ac-93ad-952ba057cf94",
   "title": "Exempt only proxy.ts itself in no-inline-types-in-runtime-files",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/no-inline-types-in-runtime-files.ts:39",
     "Input: `src/http-proxy.ts` with an inline type beside a function.",

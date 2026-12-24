@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-4d2264b3-7df8-4f00-bb54-3f2152c3a980",
   "title": "Count a unit exported by name and as default once",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/one-primary-unit.ts:119-121",
     "Input: `export function Foo() {}` followed by `export default Foo` or `export default memo(Foo)`, a common shape for React components.",

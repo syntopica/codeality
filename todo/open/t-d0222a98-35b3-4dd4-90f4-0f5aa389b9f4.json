@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d0222a98-35b3-4dd4-90f4-0f5aa389b9f4",
   "title": "Treat names such as use2FA as hooks in the code-policy rules",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/utils/starts-with-camel-prefix.ts:7-11, packages/eslint-plugin-code-policy/src/utils/is-component-node.ts:20, packages/eslint-plugin-code-policy/src/utils/detect-file-kind.ts:24",
     "Input: a custom hook whose name has a digit after `use`: `export function use2FA() { const [on] = useState(false) ... }` in src/hooks/use2FA.tsx, and the same name in src/lib/use2FA.ts.",

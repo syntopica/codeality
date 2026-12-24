@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-311bbf73-c483-4774-bc83-a2d1db984353",
   "title": "Honour the documented types/ exemption in no-inline-types-in-runtime-files",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/no-inline-types-in-runtime-files.ts:32-42; README.md:145; docs/rules/no-inline-types-in-runtime-files.md:20",
     "Input: `src/types/shape.ts` with a type and a constant of that type.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f622e88e-d24f-45d9-86d2-e5cec85a1087",
   "title": "Exempt every export that Next.js and Astro read from the same file in one-primary-unit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/utils/next-reserved-exports.ts:1-20, utils/is-next-router-filename.ts:8-12, rules/one-primary-unit.ts:41",
     "Input: a page with `export const maxDuration = 60` or `dynamicParams = false`; opengraph-image.tsx with alt, size and contentType; instrumentation.ts with register and onRequestError; app/sitemap.ts with generateSitemaps; pages/about.tsx with getStaticProps; an Astro endpoint src/pages/api/items.ts with prerender, GET and POST.",

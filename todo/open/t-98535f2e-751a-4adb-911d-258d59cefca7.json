@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-98535f2e-751a-4adb-911d-258d59cefca7",
   "title": "Allow a barrel to default-export a binding it imported",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/no-mixed-barrel.ts:70-72",
     "Input: an index.ts with `import { Button } from \"./Button\"`, `export * from \"./types\"` and `export default Button`.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-95611126-4c76-4b2e-841d-4a6879524e7d",
   "title": "See export = and satisfies as exports in no-hidden-top-level-declarations",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/no-hidden-top-level-declarations.ts:56-90",
     "Input: `const meta = {...}; export default meta satisfies Meta` (the Storybook form), or `export = thing`.",

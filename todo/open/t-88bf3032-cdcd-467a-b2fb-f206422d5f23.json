@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-88bf3032-cdcd-467a-b2fb-f206422d5f23",
   "title": "Read the first argument of memo(Foo, areEqual) as the exported unit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/no-hidden-top-level-declarations.ts:66-79",
     "Input: `function Foo() {}; export default memo(Foo, areEqual)`, or `withAuth(Foo, { role: 'admin' })`.",

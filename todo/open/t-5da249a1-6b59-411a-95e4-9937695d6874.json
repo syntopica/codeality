@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-5da249a1-6b59-411a-95e4-9937695d6874",
   "title": "Ignore the folders above the project in file-kind-placement",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/file-kind-placement.ts:64,76-83,117, utils/is-test-filename.ts:10-16",
     "Input: src/components/useThing.ts in a repository cloned to ~/store/app, ~/hooks/app or ~/tests/app.",

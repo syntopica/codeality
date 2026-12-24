@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-df91f9d2-7348-442a-b5bf-05660606bcae",
   "title": "Report local declarations that a barrel exports by name in a list",
-  "state": "pending",
+  "state": "in_progress",
   "category": "code-policy",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-plugin-code-policy/src/rules/no-mixed-barrel.ts:43-73",
     "Input: index.ts with `export * from './a'; const one = 1; function two() {}; export { one, two }`.",
