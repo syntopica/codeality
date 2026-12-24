@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-da38fb9c-954b-463d-a1ec-e6e630c8fa49",
+  "title": "Run Yarn classic projects with v1 commands, or refuse them, in codeality install",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/install/managerCommand.mjs:17-22, packages/codeality/src/install/runCommand.mjs:30, packages/codeality/src/install/findPackageManager.mjs",
+    "Input: a project with a Yarn v1 lockfile (`# yarn lockfile v1`), possibly a workspace root.",
+    "Result: `yarn up` does not exist in v1, `yarn add` at a workspace root needs `-W`, and lifecycle scripts are only switched off through YARN_ENABLE_SCRIPTS, which v1 ignores: dependency install scripts run although the README says they do not.",
+    "Evidence: by reading; Yarn 1 was not run here.",
+    "Smallest next step: tell v1 from Berry by the lockfile header or the packageManager field, use `yarn upgrade`, `-W` and `--ignore-scripts` for v1, or refuse with a message."
+  ],
+  "done_when": [
+    "A test covers the command planned for a v1 lockfile, including --ignore-scripts"
+  ]
+}

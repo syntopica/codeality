@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-11c08a39-0a9f-4f2d-a17f-f9eec16f5e91",
+  "title": "Do not report a released Kysely migration as edited when it inserts generated values",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/compilationHash.ts:7-13, packages/db-quality/src/adapters/kysely/recordQuery.ts:10-13",
+    "Input: a migration that inserts `new Date()` or `randomUUID()` as a parameter.",
+    "Result: the hash covers the parameter values, so it differs on every run and the untouched migration is reported as edited after release.",
+    "Evidence: by reading: recordQuery keeps the parameters and jsonSafeParameter turns a Date into its ISO string; not run.",
+    "Smallest next step: compile twice and leave out of the hash the parameters that differ, or hash the SQL and the parameter types only."
+  ],
+  "done_when": [
+    "A fixture inserting new Date() gives the same hash on two runs"
+  ]
+}

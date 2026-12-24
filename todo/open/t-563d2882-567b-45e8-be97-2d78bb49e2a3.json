@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-563d2882-567b-45e8-be97-2d78bb49e2a3",
+  "title": "Read inline keys on columns whose type has a comma, such as numeric(10,2)",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/rules/inlineKeyColumns.ts:4,20",
+    "Input: `amount numeric(10,2) primary key` or `code numeric(10, 2) not null unique` in a create table.",
+    "Result: the column is not counted as indexed, because the pattern does not allow a comma before `primary key`, so filters on it are reported as unindexed.",
+    "Evidence: ran the helper on both columns.",
+    "Smallest next step: remove parenthesised groups from the column definition before matching."
+  ],
+  "done_when": [
+    "A test covers numeric(10,2) primary key"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-d01aa1d2-c101-42f4-b9d8-c76676bfd0c1",
+  "title": "Compare camelCase Kysely types correctly in the type-drift check",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/drift/runKyselyCodegen.ts:25-45, packages/db-quality/src/adapters/kysely/drift/columnPresenceForTable.ts:13-20",
+    "Input: a project that uses Kysely's CamelCasePlugin: `createdAt` in the Database type, `created_at` in the database.",
+    "Result: codegen runs without `--camel-case` and names are compared as written, so every such column is reported twice in BDB330, missing in the type and missing in the database.",
+    "Evidence: by reading; not run against a database. Neither the README nor the CHANGELOG mentions camelCase.",
+    "Smallest next step: add a `kysely` configuration flag that passes `--camel-case` to kysely-codegen, and document it."
+  ],
+  "done_when": [
+    "A drift test with camelCase types and snake_case columns reports nothing"
+  ]
+}

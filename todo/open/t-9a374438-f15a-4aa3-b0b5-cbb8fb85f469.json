@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-9a374438-f15a-4aa3-b0b5-cbb8fb85f469",
+  "title": "Report files ESLint could not parse in the database lint adapters",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/adapters/eslint/parseEslintReport.ts:26",
+    "Input: a source file with a syntax error, or one the parser rejects: ESLint reports it as `fatal: true` with `ruleId: null`.",
+    "Result: the message is dropped because it has no rule id, so a file that was never checked counts as clean for the Kysely and Drizzle rules.",
+    "Evidence: the parser returned [] for such a report.",
+    "Smallest next step: throw, naming the file and line, when a message is fatal."
+  ],
+  "done_when": [
+    "A test with a fatal message makes the stage fail"
+  ]
+}

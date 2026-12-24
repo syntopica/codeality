@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-ead9a6b0-af5c-41f3-8ef7-65455970f9ee",
+  "title": "Make install adoption write commands for the package manager the project uses, or refuse",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/install/planAdoption.mjs:90-111, packages/codeality/src/scaffold/ciWorkflow.mjs, packages/codeality/src/scaffold/lefthookConfig.mjs:38-53, packages/codeality/src/install/planTestAudit.mjs:37, packages/codeality/src/conformance/checkGateCoverage.mjs:73",
+    "Input: `codeality install --write` in a repository with a package-lock.json, yarn.lock or bun.lock and no baseline yet.",
+    "Result: dependencies are installed with the project's own manager (managerCommand.mjs), but the written scripts call `pnpm changes && pnpm lint:fast && ...`, the hooks call `pnpm exec`, and the workflow uses pnpm/action-setup, `cache: pnpm` and `pnpm install --frozen-lockfile`. With no pnpm-lock.yaml the CI job fails at the install step.",
+    "Evidence: by reading; no adoption was run on an npm fixture. The README does not say adoption is pnpm-only. Related to the open task about baseline-audit in a bun repository.",
+    "Smallest next step: either render scripts, hook and workflow from the detected manager, or stop the adoption with a clear message when the manager is not pnpm."
+  ],
+  "done_when": [
+    "Adoption of an npm fixture produces commands that exist there, or is refused with the reason"
+  ]
+}

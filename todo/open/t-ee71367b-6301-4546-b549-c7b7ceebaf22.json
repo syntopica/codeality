@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-ee71367b-6301-4546-b549-c7b7ceebaf22",
+  "title": "Flag raw SQL built from a literal object or array that is changed later",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/eslint/kysely/isLiteralCollection.ts:7-26",
+    "Input: `const o = { dir: 'asc' }; o.dir = input; sql.raw(o.dir)`, or `const cols = []; cols.push(input); for (const c of cols) sql.ref(c)`.",
+    "Result: both are accepted as literal, so a possible SQL injection is not reported. A direct `sql.raw(input)` is.",
+    "Evidence: linted both snippets and the control with the built plugin.",
+    "Smallest next step: do not trust a binding whose members are assigned or that receives a mutating call, nor an empty array."
+  ],
+  "done_when": [
+    "Rule tests cover both snippets as invalid"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f75e1df3-8500-4a4a-ba25-84989ccbc5d5",
+  "title": "Read the quoted search_path and index method that supabase db dump writes",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/rules/definerWithoutSearchPath.ts:21, packages/db-quality/src/rules/CREATE_INDEX_PATTERN.ts:3",
+    "Input: `SECURITY DEFINER SET \"search_path\" TO ''`, and `create index ... using \"btree\" (col)`, the forms `supabase db dump` and `db pull` write. Also a later `alter function f() set search_path = ''`.",
+    "Result: a false BDB005 for the first and the last; for the second the index is not read, which gives false BDB802 and BDB803 findings.",
+    "Evidence: ran the rules on those statements; no limit is documented.",
+    "Smallest next step: accept `\"?search_path\"?` and `using \"?\\w+\"?`, and fold `alter function ... set search_path` in migration order."
+  ],
+  "done_when": [
+    "Tests cover both quoted forms and the later alter function"
+  ]
+}

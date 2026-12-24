@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7ff29737-2e73-4ed4-9eea-8020b717058e",
+  "title": "Write pnpm-workspace allowBuilds entries with the indentation the file already uses",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/install/allowBuild.mjs:9,23",
+    "Input: a `pnpm-workspace.yaml` indented by four spaces: `allowBuilds:` then `    esbuild: true`, and an install that allows one more build script.",
+    "Result: a two-space entry is inserted above the four-space one, which is invalid YAML (\"Nested mappings are not allowed in compact mappings\"); pnpm then fails and the whole install is rolled back.",
+    "Evidence: ran allowBuild on that text and parsed the output with the yaml package.",
+    "Smallest next step: reuse the indentation of the first entry under the key, two spaces only when the block is empty."
+  ],
+  "done_when": [
+    "A unit test adds an entry to a four-space block and the result parses with both entries"
+  ]
+}
