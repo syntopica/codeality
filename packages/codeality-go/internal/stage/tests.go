@@ -53,11 +53,20 @@ func runTests(ctx context.Context, env *Env) Result {
 	elapsed := time.Since(started)
 
 	output := string(run.Stdout) + string(run.Stderr)
-	if run.Missing || strings.Contains(output, "-race requires cgo") || strings.Contains(output, "-race is not supported") {
+	if run.Unfinished() || strings.Contains(output, "-race requires cgo") || strings.Contains(output, "-race is not supported") {
 		return failedToRun(testsName, &run)
 	}
 
+	// Without the profile nothing is known about the coverage. A run that
+	// failed has its own finding and need not have written one.
 	raw, _ := fs.ReadFile(os.DirFS(work), "cover.out")
+	if run.ExitCode == 0 && len(raw) == 0 {
+		return Result{
+			Name: testsName, Command: run.Command, Status: StatusFailedToRun,
+			Detail: "go test passed and left no coverage profile",
+		}
+	}
+
 	modulePath, _ := source.ModulePath(os.DirFS(env.Dir))
 
 	uncounted := slices.Concat(env.Config.CoverageExclude, env.Config.Exclude)

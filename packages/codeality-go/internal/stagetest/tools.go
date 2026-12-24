@@ -24,6 +24,8 @@ type Tools struct {
 	Report string
 	// Profile is the cover profile go test writes; empty means none.
 	Profile string
+	// NoProfile makes go test write no cover profile at all.
+	NoProfile bool
 }
 
 // Run answers as the tool named by name and args would.
@@ -34,7 +36,7 @@ func (t *Tools) Run(_ context.Context, _, name string, args ...string) stage.Too
 		switch {
 		case arg == "--config" && name == "npx":
 			write(filepath.Join(filepath.Dir(args[index+1]), "jscpd-report.json"), t.Report, cleanReport)
-		case strings.HasPrefix(arg, "-coverprofile="):
+		case strings.HasPrefix(arg, "-coverprofile=") && !t.NoProfile:
 			write(strings.TrimPrefix(arg, "-coverprofile="), t.Profile, "mode: atomic\n")
 		}
 	}

@@ -12,6 +12,7 @@ import (
 )
 
 const (
+	modified  = "example.com/x v1.0.0: dir has been modified (/cache/example.com/x@v1.0.0)"
 	lintIssue = `{"Issues":[{"FromLinter":"errcheck","Text":"unchecked error","SourceLines":["  call()"],` +
 		`"Pos":{"Filename":"greet.go","Line":4,"Column":2}}]}`
 	clone = `{"duplicates":[{"lines":12,"fragment":"a  b","firstFile":{"name":"b.go","startLoc":{"line":1,"column":1}},` +
@@ -42,7 +43,14 @@ func TestGate(t *testing.T) {
 		"no linter":   {tools: only("golangci-lint", &stage.ToolRun{Missing: true}), code: exitcode.Infrastructure, stdout: "failed    "},
 		"untidy":      {tools: only("go mod tidy", &stage.ToolRun{ExitCode: 1, Stdout: []byte("diff")}), code: exitcode.Findings, stdout: "mod-tidy"},
 		"tidy broke":  {tools: only("go mod tidy", &stage.ToolRun{ExitCode: 1}), code: exitcode.Infrastructure, stdout: "failed    "},
-		"unverified":  {tools: only("go mod verify", &stage.ToolRun{ExitCode: 1}), code: exitcode.Findings, stdout: "mod-verify"},
+		"unverified": {
+			tools: only("go mod verify", &stage.ToolRun{ExitCode: 1, Stderr: []byte(modified + "\n")}),
+			code:  exitcode.Findings, stdout: "mod-verify: " + modified,
+		},
+		"verify broke": {
+			tools: only("go mod verify", &stage.ToolRun{ExitCode: 1, Stderr: []byte("example.com/x v1.0.0: missing ziphash: no such file")}),
+			code:  exitcode.Infrastructure, stdout: "missing ziphash",
+		},
 		"lint issue":  {tools: only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: []byte(lintIssue)}), code: exitcode.Findings, stdout: "greet.go:4:2: errcheck"},
 		"lint broke":  {tools: only("golangci-lint run", &stage.ToolRun{ExitCode: 3, Stderr: []byte("bad config")}), code: exitcode.Infrastructure, stdout: "bad config"},
 		"clones":      {tools: &stagetest.Tools{Report: clone}, code: exitcode.Findings, stdout: "12 lines duplicated with a.go:5"},
@@ -154,5 +162,40 @@ func TestGateFailFastJSON(t *testing.T) {
 
 	if code != exitcode.Infrastructure || len(report.Stages) != 1 {
 		t.Errorf("exit %d with %d stages", code, len(report.Stages))
+	}
+}
+
+// What a tool leaves behind when it is stopped half way can look like a clean
+// answer. The gate fails to run then, and no baseline is written.
+func TestGateDoesNotTakeABrokenAnswer(t *testing.T) {
+	t.Parallel()
+
+	const cleanDiff = "--- a/third.go\n+++ b/third.go\n"
+
+	dir := module(t, map[string]string{"codeality-go.yaml": "exclude: ['third.go']\n", "third.go": "package fixture\n"})
+
+	for _, test := range []struct {
+		name  string
+		tools *stagetest.Tools
+	}{
+		{"format killed", only("golangci-lint fmt", &stage.ToolRun{ExitCode: -1, Stdout: []byte(cleanDiff)})},
+		{"format crashed", only("golangci-lint fmt", &stage.ToolRun{ExitCode: 3, Stdout: []byte(cleanDiff)})},
+		{"tidy killed", only("go mod tidy", &stage.ToolRun{ExitCode: -1, Stdout: []byte("diff")})},
+		{"verify killed", only("go mod verify", &stage.ToolRun{ExitCode: -1, Stderr: []byte(modified)})},
+		{"lint killed", only("golangci-lint run", &stage.ToolRun{ExitCode: -1, Stdout: []byte(`{"Issues":[]}`)})},
+		{"lint cut short", only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: []byte(lintIssue[:60])})},
+		{"lint silent", only("golangci-lint run", &stage.ToolRun{})},
+		{"lint without a list", only("golangci-lint run", &stage.ToolRun{Stdout: []byte(`{"Report":{}}`)})},
+		{"lint with a list it lost", only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: []byte(`{"Issues":[]}`)})},
+		{"jscpd killed", only("npx", &stage.ToolRun{ExitCode: -1})},
+		{"jscpd cut short", &stagetest.Tools{Report: clone[:40]}},
+		{"tests killed", only("go test", &stage.ToolRun{ExitCode: -1, Stdout: []byte("ok")})},
+		{"tests without a profile", &stagetest.Tools{NoProfile: true}},
+		{"audit killed", only("govulncheck", &stage.ToolRun{ExitCode: -1})},
+		{"audit found no packages", only("govulncheck", &stage.ToolRun{ExitCode: 2})},
+	} {
+		if code, stdout, _ := run(t, dir, test.tools, "gate"); code != exitcode.Infrastructure || !strings.Contains(stdout, "\nfailed ") && !strings.HasPrefix(stdout, "failed ") {
+			t.Errorf("%s: exit %d\n%s", test.name, code, stdout)
+		}
 	}
 }

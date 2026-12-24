@@ -23,3 +23,12 @@ func TestExecute(t *testing.T) {
 		t.Errorf("a missing tool = %+v", missing)
 	}
 }
+
+func TestExecuteSaysThatAToolWasKilled(t *testing.T) {
+	t.Parallel()
+
+	killed := stage.Execute(t.Context(), ".", "sh", "-c", "echo half; kill -9 $$")
+	if !killed.Unfinished() || killed.Missing || string(killed.Stdout) != "half\n" || !strings.Contains(string(killed.Stderr), "signal: killed") {
+		t.Errorf("a killed tool = %+v", killed)
+	}
+}

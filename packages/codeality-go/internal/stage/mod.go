@@ -3,6 +3,7 @@ package stage
 import (
 	"bytes"
 	"context"
+	"strings"
 )
 
 // Mod checks that go.mod and go.sum are what the code needs, no more and
@@ -15,7 +16,7 @@ func runMod(ctx context.Context, env *Env) Result {
 	const name = "mod"
 
 	tidy := env.Run(ctx, env.Dir, "go", "mod", "tidy", "-diff")
-	if tidy.Missing {
+	if tidy.Unfinished() {
 		return failedToRun(name, &tidy)
 	}
 
@@ -30,8 +31,16 @@ func runMod(ctx context.Context, env *Env) Result {
 	}
 
 	verify := env.Run(ctx, env.Dir, "go", "mod", "verify")
-	if verify.ExitCode != 0 {
-		result.Items = append(result.Items, moduleItem("mod-verify", "go mod verify failed: a dependency differs from go.sum"))
+	if verify.Unfinished() || verify.ExitCode != 0 {
+		modified := modifiedModules(&verify)
+		if verify.Unfinished() || len(modified) == 0 {
+			failed := failedToRun(name, &verify)
+			failed.Items = result.Items
+
+			return failed
+		}
+
+		result.Items = append(result.Items, modified...)
 	}
 
 	if len(result.Items) > 0 {
@@ -39,4 +48,19 @@ func runMod(ctx context.Context, env *Env) Result {
 	}
 
 	return result
+}
+
+// modifiedModules returns an item for every module that "go mod verify" says
+// differs from the one go.sum names. Its other errors, such as a cache it cannot
+// read, say nothing about a module.
+func modifiedModules(verify *ToolRun) []Item {
+	var items []Item
+
+	for line := range strings.Lines(string(verify.Stderr)) {
+		if strings.Contains(line, " has been modified") {
+			items = append(items, moduleItem("mod-verify", strings.TrimSpace(line)))
+		}
+	}
+
+	return items
 }

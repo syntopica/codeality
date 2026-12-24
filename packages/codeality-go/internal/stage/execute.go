@@ -25,6 +25,11 @@ func Execute(ctx context.Context, dir, name string, args ...string) ToolRun {
 	if exit, ok := errors.AsType[*exec.ExitError](err); ok {
 		run.ExitCode = exit.ExitCode()
 
+		// Killed for lack of memory, for example. The tool had no time to say so.
+		if run.Unfinished() {
+			run.Stderr = append(run.Stderr, "\n"+exit.Error()...)
+		}
+
 		return run
 	}
 

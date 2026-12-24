@@ -37,11 +37,8 @@ func runLint(ctx context.Context, env *Env) Result {
 	run := env.Run(ctx, env.Dir, "golangci-lint", "run", "--allow-serial-runners",
 		"--output.json.path", "stdout", "--output.text.path", "stderr", "--show-stats=false")
 
-	var report lintReport
-
-	// golangci-lint exits 1 when it has issues to report; anything else,
-	// or output that is not its report, means it did not lint.
-	if run.Missing || run.ExitCode > 1 || json.Unmarshal(run.Stdout, &report) != nil {
+	report, linted := readLintReport(&run)
+	if !linted {
 		return failedToRun(name, &run)
 	}
 
@@ -72,4 +69,15 @@ func runLint(ctx context.Context, env *Env) Result {
 	againstBaseline(&result, env.Baseline)
 
 	return result
+}
+
+// readLintReport returns the report golangci-lint printed, and whether it can
+// be believed: it exits 0 with an empty list and 1 with the issues in it.
+// Anything else means that it did not lint.
+func readLintReport(run *ToolRun) (report lintReport, linted bool) {
+	if run.Unfinished() || json.Unmarshal(run.Stdout, &report) != nil || report.Issues == nil {
+		return report, false
+	}
+
+	return report, run.ExitCode == 0 || (run.ExitCode == 1 && len(report.Issues) > 0)
 }

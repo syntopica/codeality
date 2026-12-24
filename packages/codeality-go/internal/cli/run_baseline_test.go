@@ -122,3 +122,67 @@ func TestBaselineRecordsNothingWhenAToolIsMissing(t *testing.T) {
 		t.Errorf("a baseline was written: check exits %d", code)
 	}
 }
+
+// Whatever stops an update, the debt recorded before it is still there.
+func TestBaselineUpdateKeepsTheFileItCannotReplace(t *testing.T) {
+	t.Parallel()
+
+	indebted := only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: []byte(lintIssue)})
+	dir := module(t, map[string]string{"two.go": two})
+
+	if code, _, stderr := run(t, dir, indebted, "baseline", "create"); code != exitcode.Clean {
+		t.Fatalf("create = exit %d: %s", code, stderr)
+	}
+
+	recorded := readBaseline(t, dir)
+
+	for _, test := range []struct {
+		name, content string
+		tools         *stagetest.Tools
+		code          exitcode.Code
+	}{
+		{"lint killed", recorded, only("golangci-lint run", &stage.ToolRun{ExitCode: -1, Stdout: []byte(`{"Issues":[]}`)}), exitcode.Infrastructure},
+		{"lint cut short", recorded, only("golangci-lint run", &stage.ToolRun{Stdout: []byte(`{"Issues":[`)}), exitcode.Infrastructure},
+		{"jscpd cut short", recorded, &stagetest.Tools{Report: "{"}, exitcode.Infrastructure},
+		{"merge conflict", "<<<<<<< ours\n" + recorded, indebted, exitcode.Config},
+		{"empty file", "", indebted, exitcode.Config},
+		{"newer layout", strings.Replace(recorded, `"schemaVersion": 1`, `"schemaVersion": 2`, 1), indebted, exitcode.Config},
+	} {
+		if err := os.WriteFile(filepath.Join(dir, baseline.FileName), []byte(test.content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		for _, action := range []string{"update", "check"} {
+			if code, stdout, stderr := run(t, dir, test.tools, "baseline", action); code != test.code {
+				t.Errorf("%s: %s = exit %d\n%s%s", test.name, action, code, stdout, stderr)
+			}
+		}
+
+		if left := readBaseline(t, dir); left != test.content {
+			t.Errorf("%s: the baseline is now %q", test.name, left)
+		}
+	}
+}
+
+func TestBaselineUpdateDropsWhatIsPaid(t *testing.T) {
+	t.Parallel()
+
+	dir := module(t, map[string]string{"two.go": two})
+	indebted := only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: []byte(lintIssue)})
+
+	for _, step := range []struct {
+		tools  *stagetest.Tools
+		action string
+		code   exitcode.Code
+		stdout string
+	}{
+		{indebted, "create", exitcode.Clean, "lint       1 recorded"},
+		{&stagetest.Tools{}, "check", exitcode.Clean, "0 new, 0 known, 1 resolved"},
+		{&stagetest.Tools{}, "update", exitcode.Clean, "lint       0 recorded"},
+		{indebted, "check", exitcode.Findings, "greet.go:4:2: errcheck"},
+	} {
+		if code, stdout, stderr := run(t, dir, step.tools, "baseline", step.action); code != step.code || !strings.Contains(stdout, step.stdout) {
+			t.Fatalf("%s = exit %d\n%s%s", step.action, code, stdout, stderr)
+		}
+	}
+}

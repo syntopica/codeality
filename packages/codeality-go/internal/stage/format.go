@@ -19,10 +19,10 @@ func Format() Stage {
 func runFormat(ctx context.Context, env *Env) Result {
 	run := env.Run(ctx, env.Dir, "golangci-lint", "fmt", "--diff")
 
-	// A diff is a finding whatever the exit code; no diff and a failure is
-	// a tool that did not run.
+	// It exits 1 when it prints a diff. No diff and a failure is a tool that did
+	// not run, and one that crashed may have left files out of its diff.
 	items := diffItems(string(run.Stdout))
-	if len(items) == 0 && (run.Missing || run.ExitCode != 0) {
+	if run.Unfinished() || run.ExitCode > 1 || (run.ExitCode != 0 && len(items) == 0) {
 		return failedToRun(formatName, &run)
 	}
 
