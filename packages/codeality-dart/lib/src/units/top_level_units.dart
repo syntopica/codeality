@@ -2,19 +2,27 @@ import 'package:analyzer/dart/ast/ast.dart';
 
 import 'counted_names.dart';
 import 'extension_target.dart';
+import 'is_stateful_widget.dart';
 import 'member_names.dart';
-import 'state_target.dart';
-import 'superclass_name.dart';
+import 'state_targets.dart';
+import 'supertype_names.dart';
 import 'unit.dart';
 
 /// The counted units of [unit]. A `State<W>` class joins the unit of the
-/// `StatefulWidget` `W` declared beside it, and an extension joins the unit of
-/// the type it extends; everything else is a unit of its own.
+/// stateful widget `W` declared beside it, a direct subtype joins the unit of
+/// its sealed class, which Dart keeps in the same library, and an extension
+/// joins the unit of the type it extends; everything else is a unit of its
+/// own.
 List<Unit> topLevelUnits(CompilationUnit unit) {
   final members = unit.declarations;
   final statefulWidgets = {
     for (final member in members)
-      if (superclassName(member) == 'StatefulWidget') ...memberNames(member),
+      if (isStatefulWidget(member)) ...memberNames(member),
+  };
+  final sealedClasses = {
+    for (final member in members)
+      if (member is ClassDeclaration && member.sealedKeyword != null)
+        ...memberNames(member),
   };
   final declaredTypes = {
     for (final member in members)
@@ -25,7 +33,8 @@ List<Unit> topLevelUnits(CompilationUnit unit) {
   };
   return [
     for (final member in members)
-      if (!statefulWidgets.contains(stateTarget(member)) &&
+      if (!stateTargets(member).any(statefulWidgets.contains) &&
+          !supertypeNames(member).any(sealedClasses.contains) &&
           !declaredTypes.contains(extensionTarget(member)))
         for (final name in countedNames(member)) Unit(name, member),
   ];

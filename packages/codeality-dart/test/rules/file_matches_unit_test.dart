@@ -38,6 +38,24 @@ void main() {
     );
   });
 
+  test('a sealed hierarchy is named after the sealed class', () {
+    const text =
+        'class Circle extends Shape {}\nsealed class Shape {}\n'
+        'class Square extends Shape {}\n';
+    final rule = FileMatchesUnit();
+    expect(
+      rule.check(project.file('lib/shape.dart', text), project.loaded),
+      isEmpty,
+    );
+    expect(
+      rule
+          .check(project.file('lib/shapes.dart', text), project.loaded)
+          .single
+          .subject,
+      'Shape',
+    );
+  });
+
   test('a private unit matches without its underscore', () {
     expect(
       FileMatchesUnit().check(
