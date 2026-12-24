@@ -1,17 +1,16 @@
-import 'package:analyzer/dart/ast/ast.dart';
-
 import '../config/dart_config.dart';
 import '../model/finding.dart';
 import '../model/location.dart';
 import '../model/module_role.dart';
 import '../model/rule_code.dart';
 import '../parsing/source_file.dart';
+import '../units/is_constant_declaration.dart';
 import '../units/top_level_units.dart';
 import '../units/unit.dart';
 import 'rule.dart';
 
-/// BDT001: one unit per ordinary file; a data file holds only variables; an
-/// entrypoint holds only `main`.
+/// BDT001: one unit per ordinary file; a data file holds only variables that
+/// cannot be reassigned; an entrypoint holds only `main`.
 final class OnePrimaryUnit implements Rule {
   @override
   RuleCode get code => RuleCode.bdt001;
@@ -23,7 +22,7 @@ final class OnePrimaryUnit implements Rule {
       ModuleRole.ordinary => units.length > 1 ? units : const <Unit>[],
       ModuleRole.data => [
         for (final unit in units)
-          if (unit.node is! TopLevelVariableDeclaration) unit,
+          if (!isConstantDeclaration(unit.node)) unit,
       ],
       ModuleRole.entrypoint =>
         units.length == 1 && units.single.name == 'main'
@@ -37,7 +36,7 @@ final class OnePrimaryUnit implements Rule {
       code: code,
       message: switch (file.role) {
         ModuleRole.data =>
-          'a data file holds only constants; move ${offenders.map((u) => u.name).join(', ')} out',
+          'a data file holds only const and final variables; change or move ${offenders.map((u) => u.name).join(', ')}',
         ModuleRole.entrypoint =>
           'an entrypoint holds only main; move ${offenders.map((u) => u.name).join(', ')} out',
         _ =>

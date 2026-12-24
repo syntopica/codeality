@@ -141,6 +141,35 @@ extension on Circle {}
     );
   });
 
+  test('a data file may not hold a mutable variable', () {
+    project.config('roles:\n  data: [lib/consts.dart]\n');
+    for (final mutable in [
+      'var total = 0;',
+      'int total = 0;',
+      'late int total;',
+      'int? total, other;',
+    ]) {
+      expect(
+        messages('lib/consts.dart', 'const a = 1;\n$mutable\n').single,
+        allOf(startsWith('BDT001'), contains('change or move total')),
+        reason: mutable,
+      );
+    }
+    for (final constant in [
+      'const a = 1, b = 2;',
+      'final Map<String, int> a = {};',
+      'final a = compute();',
+      'late final int a = compute();',
+      'final routes = {"/": () => home()};',
+    ]) {
+      expect(
+        messages('lib/consts.dart', '$constant\nconst z = 1;\n'),
+        isEmpty,
+        reason: constant,
+      );
+    }
+  });
+
   test('an entrypoint holds only main', () {
     expect(messages('lib/main.dart', 'void main() {}\n'), isEmpty);
     expect(
