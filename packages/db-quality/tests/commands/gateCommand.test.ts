@@ -40,10 +40,31 @@ describe('gateCommand', () => {
     }
     expect(report.diagnostics).toEqual([])
     expect(report.stages.map((s) => [s.name, s.status])).toEqual([
-      ['check', 'passed'],
+      ['check', 'skipped-not-applicable'],
       ['audit', 'skipped-not-applicable'],
       ['perf', 'skipped-not-applicable'],
     ])
+  })
+  it('says that an empty check ran nothing, and still judges a recorded baseline', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dbq-'))
+    writeFileSync(join(root, 'codeality-db.json'), '{"schemaVersion":2}')
+    const io = commandIoFor(root, () => ({
+      status: 0,
+      stdout: '',
+      stderr: '',
+      missing: false,
+    }))
+    expect(gateCommand([], io)).toBe(0)
+    expect(io.out.join('')).toMatch(
+      /skipped-not-applicable\s+check[^\n]*\n[^\n]*no stack is configured/,
+    )
+    io.out.length = 0
+    writeFileSync(
+      join(root, '.codeality-db-baseline.json'),
+      '{"schemaVersion":1,"toolVersion":"0","entries":[]}',
+    )
+    expect(gateCommand([], io)).toBe(0)
+    expect(io.out.join('')).toMatch(/passed\s+baseline-check/)
   })
   it('returns 2 without a configuration', () => {
     const io = commandIoFor(mkdtempSync(join(tmpdir(), 'dbq-')), () => ({

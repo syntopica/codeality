@@ -2,23 +2,20 @@ import { runDrizzleLint } from '@/adapters/drizzle/runDrizzleLint.js'
 import { runKyselyChecks } from '@/adapters/kysely/runKyselyChecks.js'
 import { runPrismaLint } from '@/adapters/prisma/runPrismaLint.js'
 import { runSqliteChecks } from '@/adapters/sqlite/runSqliteChecks.js'
-import { runSqliteQueryChecks } from '@/adapters/sqlite/runSqliteQueryChecks.js'
 import { runSquawkAfter } from '@/adapters/squawk/runSquawkAfter.js'
 import type { CheckContext } from '@/check/CheckContext.js'
+import { migrationSetOf } from '@/check/migrationSetOf.js'
+import { runQueryFileChecks } from '@/check/runQueryFileChecks.js'
 import { compareFindings } from '@/model/compareFindings.js'
 import type { Finding } from '@/model/Finding.js'
 import { runPostgrestRules } from '@/postgrest/runPostgrestRules.js'
 import { indexedColumns } from '@/rules/indexedColumns.js'
 import { runSqlRules } from '@/rules/runSqlRules.js'
-import type { MigrationFile } from '@/sql/MigrationFile.js'
-import { readMigrationSet } from '@/sql/readMigrationSet.js'
 
 /** Every static adapter the configuration enables, in one sorted list. Errors propagate. */
 export const runCheck = ({ root, config, runner }: CheckContext): Finding[] => {
   const findings: Finding[] = []
-  const set: MigrationFile[] = config.supabase
-    ? readMigrationSet(root, config.supabase.migrations)
-    : []
+  const set = migrationSetOf(root, config.supabase)
   if (config.supabase) {
     findings.push(
       ...runSqlRules(set, config.disable),
@@ -41,16 +38,8 @@ export const runCheck = ({ root, config, runner }: CheckContext): Finding[] => {
   if (config.sqlite) {
     findings.push(
       ...runSqliteChecks(runner, root, config.sqlite.files, config.disable),
+      ...runQueryFileChecks({ root, config, runner }),
     )
-    if (config.sqlite.queries)
-      findings.push(
-        ...runSqliteQueryChecks(
-          runner,
-          root,
-          config.sqlite.queries,
-          config.disable,
-        ),
-      )
   }
   if (config.postgrest) {
     findings.push(

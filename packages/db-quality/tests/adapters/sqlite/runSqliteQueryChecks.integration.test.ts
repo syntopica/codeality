@@ -173,7 +173,7 @@ describe.skipIf(!installed)(
         )
       expect(notice('dev.db')).toBeUndefined()
       expect(notice('missing.db')).toBe(
-        `sqlite.queries.database ${join(root, 'missing.db')} does not exist; the query-plan check BDB406 was skipped`,
+        `sqlite.queries.database ${join(root, 'missing.db')} does not exist; BDB404 and BDB406 need its query plans and were not judged`,
       )
       expect(notice('bad.db')).toMatch(/is not a readable SQLite database/)
     })

@@ -76,13 +76,14 @@ describe('checkCommand', () => {
       findings: [],
       diagnostics: [],
     })
+    expect(io.err.join('')).toMatch(/no stack is configured/)
   })
-  it('says the plan check was skipped and still reports the static query rules', () => {
+  it('leaves BDB404 and BDB406 out without the query database, says so, and still reports BDB405', () => {
     const root = mkdtempSync(join(tmpdir(), 'dbq-'))
     mkdirSync(join(root, 'sql'))
     writeFileSync(
       join(root, 'sql/q.sql'),
-      'SELECT * FROM t WHERE ?1 IS NULL OR a = ?1;',
+      "SELECT * FROM t WHERE ?1 IS NULL OR a = ?1;\nSELECT * FROM t WHERE instr(',' || ?1 || ',', ',' || a || ',');",
     )
     writeFileSync(
       join(root, 'codeality-db.json'),
@@ -94,8 +95,9 @@ describe('checkCommand', () => {
     const io = commandIoFor(root, ok)
     expect(checkCommand([], io)).toBe(1)
     expect(io.err.join('')).toMatch(
-      /sqlite\.queries\.database .*dev\.db does not exist; the query-plan check BDB406 was skipped/,
+      /sqlite\.queries\.database .*dev\.db does not exist; BDB404 and BDB406 need its query plans and were not judged/,
     )
-    expect(io.out.join('')).toMatch(/sql\/q\.sql:1: BDB404 /)
+    expect(io.out.join('')).toMatch(/sql\/q\.sql:2: BDB405 /)
+    expect(io.out.join('')).not.toMatch(/BDB404/)
   })
 })

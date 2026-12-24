@@ -1,5 +1,8 @@
+import { noStackNotice } from '@/check/noStackNotice.js'
 import type { CommandIo } from '@/commands/CommandIo.js'
+import { CONFIG_FILENAME } from '@/config/CONFIG_FILENAME.js'
 import type { DbQualityConfig } from '@/config/DbQualityConfig.js'
+import { detectStacks } from '@/config/detectStacks.js'
 import { readConfig } from '@/config/readConfig.js'
 import { adoptionStanding } from '@/init/adoptionStanding.js'
 import { applyInit } from '@/init/applyInit.js'
@@ -42,6 +45,11 @@ export const initCommand = (argv: string[], io: CommandIo): number => {
         return undefined
       }
     })()
+    const empty = noStackNotice(config ?? detectStacks(io.root))
+    if (empty)
+      io.stdout(
+        `no database stack was detected: ${empty}; add the section of your stack to ${CONFIG_FILENAME}\n`,
+      )
     const standing = config
       ? adoptionStanding({ root: io.root, config, runner: io.runner })
       : { phase: 0 as const }

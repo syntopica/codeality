@@ -7,6 +7,7 @@ import type { CommandIo } from '@/commands/CommandIo.js'
 import type { DbQualityConfig } from '@/config/DbQualityConfig.js'
 import type { Finding } from '@/model/Finding.js'
 import { PACKAGE_VERSION } from '@/packageVersion.js'
+import { runProjectPrettier } from '@/tools/runProjectPrettier.js'
 import { classifyFindings } from '@syntopica/gate-kit/classifyFindings'
 import { readBaseline } from '@syntopica/gate-kit/readBaseline'
 import { writeBaseline } from '@syntopica/gate-kit/writeBaseline'
@@ -34,9 +35,10 @@ export const recordBaseline = (
     toolVersion: PACKAGE_VERSION,
     entries: [...findings.map((finding) => finding.fingerprint), ...kept],
   })
+  runProjectPrettier(io.runner, io.root, [BASELINE_FILENAME])
   const carried =
     kept.length > 0
-      ? ` and kept ${String(kept.length)} of the skipped query-plan check`
+      ? ` and kept ${String(kept.length)} that need the query database`
       : ''
   io.stdout(
     `recorded ${String(findings.length)} findings${carried} in ${BASELINE_FILENAME}\n`,
