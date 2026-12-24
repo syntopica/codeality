@@ -110,3 +110,27 @@ fn a_test_filter_is_refused() {
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("build flags only"));
 }
+
+/// The helper runs while `b/stay` exists, for a minute at most, and leaves
+/// `b/late` when nobody stopped it.
+#[cfg(unix)]
+#[test]
+fn a_helper_that_outlives_its_test_does_not_hold_up_the_run() {
+    let helper = "i=0; while [ -e stay ] && [ $i -lt 60 ]; do sleep 1; i=$((i+1)); done; \
+                  if [ -e stay ]; then touch late; fi";
+    let dir = workspace(&format!(
+        "fn helper() {{ std::process::Command::new(\"sh\").args([\"-c\", {helper:?}]).spawn().unwrap(); }}\n\
+         #[test]\nfn passes() {{ helper(); }}\n\
+         #[test]\nfn fails() {{ helper(); panic!(\"told you\") }}\n"
+    ));
+    let stay = dir.path().join("b/stay");
+    std::fs::write(&stay, "").unwrap();
+    let out = run_test(dir.path(), &[]);
+    let late = dir.path().join("b/late").exists();
+    std::fs::remove_file(&stay).unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(!late, "waited for the helper: {stdout}");
+    assert!(!out.status.success(), "{stdout}");
+    assert!(stdout.contains("told you"), "{stdout}");
+    assert!(stdout.contains("2 passed; 1 failed; 1 ignored"), "{stdout}");
+}
