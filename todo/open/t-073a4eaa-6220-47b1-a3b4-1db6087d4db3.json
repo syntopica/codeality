@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-073a4eaa-6220-47b1-a3b4-1db6087d4db3",
+  "title": "Read the primary key of a SQLite table from the schema instead of searching its text",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/adapters/sqlite/hasPrimaryKey.ts:1-4",
+    "Input: a table without a key whose definition has the comment `-- no primary key yet`, and a table that writes PRIMARY and KEY with two spaces or a line break between them.",
+    "Result: BDB403 is silent for the first table and reports the second. SQLite keeps the comment and the line breaks in sqlite_master.",
+    "Evidence: by reading: the test is text.includes(\"primary key\") over the stored statement.",
+    "Smallest next step: use `pragma_table_info` and look for a column with pk > 0."
+  ],
+  "done_when": [
+    "Both tables are judged right, with a test"
+  ]
+}
