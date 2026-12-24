@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { domSetupImports } from '@/inventory/domSetupImports.js'
 
 describe('domSetupImports', () => {
-  // verticagtm src/test/setup.ts, 2026-12-15: the import that every node
-  // file loaded.
   it.each([
     [
       "import '@testing-library/jest-dom/vitest'",
@@ -17,7 +15,7 @@ describe('domSetupImports', () => {
     ["const { JSDOM } = require('jsdom')", 'jsdom'],
     ['import { Window } from "happy-dom"', 'happy-dom'],
   ])('finds the module %s loads', (source, module) => {
-    expect(domSetupImports(source)).toEqual([module])
+    expect(domSetupImports('setup.ts', source)).toEqual([module])
   })
   // False positives: a lazy vi.mock factory and a dynamic import load nothing
   // until used, a type-only import is erased, and a node module is not DOM.
@@ -27,7 +25,11 @@ describe('domSetupImports', () => {
     "import type * as TestingLibrary from '@testing-library/react'",
     "import { afterEach, vi } from 'vitest'",
     "// see '@testing-library/react' for why",
+    "// import '@testing-library/jest-dom/vitest'",
+    "/*\nimport '@testing-library/jest-dom/vitest'\n*/",
+    "import { type RenderResult } from '@testing-library/react'",
+    "vi.mock('./x', () => require('@testing-library/react'))",
   ])('ignores %s', (source) => {
-    expect(domSetupImports(source)).toEqual([])
+    expect(domSetupImports('setup.ts', source)).toEqual([])
   })
 })

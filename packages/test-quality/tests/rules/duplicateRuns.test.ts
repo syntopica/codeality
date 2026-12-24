@@ -5,7 +5,7 @@ import { duplicateRuns } from '@/rules/duplicateRuns.js'
 const A_TEST = '/r/a.test.ts'
 
 describe('duplicateRuns', () => {
-  // The verticagtm trap, 2026-10-04: `extends: true` concatenated the root
+  // One project's trap, 2026-10-04: `extends: true` concatenated the root
   // include into the dom project, so every file also ran under jsdom.
   it('flags a file two projects both run', () => {
     const findings = duplicateRuns([
@@ -27,6 +27,25 @@ describe('duplicateRuns', () => {
       { file: A_TEST, project: 'dom', environment: 'jsdom' },
     ])
     expect(finding?.evidence).toEqual(['/r/a.test.ts (dom, node)'])
+  })
+  it('counts the browser instances of one project once', () => {
+    const run = (project: string, browserParent: string) => ({
+      file: A_TEST,
+      project,
+      environment: 'browser',
+      browserParent,
+    })
+    const instances = [run('chromium', ''), run('firefox', '')]
+    expect(duplicateRuns(instances)).toEqual([])
+    expect(
+      duplicateRuns([
+        ...instances,
+        { file: A_TEST, project: 'node', environment: 'node' },
+      ])[0]?.evidence,
+    ).toEqual(['/r/a.test.ts (chromium, node)'])
+    expect(
+      duplicateRuns([run('ui (chromium)', 'ui'), run('e2e (chromium)', 'e2e')]),
+    ).toHaveLength(1)
   })
   it('passes a suite where each file runs once', () => {
     expect(

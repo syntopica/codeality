@@ -6,6 +6,7 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['tests/**/*.test.ts'],
+    globalSetup: ['tests/prepareCli.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

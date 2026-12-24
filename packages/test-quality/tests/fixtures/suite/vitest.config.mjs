@@ -1,4 +1,4 @@
-// The trap from verticagtm, 2026-10-04: with `extends: true` each project's
+// The trap from one project, 2026-10-04: with `extends: true` each project's
 // include is added to the root's, so both files also run in the dom project.
 export default {
   test: {

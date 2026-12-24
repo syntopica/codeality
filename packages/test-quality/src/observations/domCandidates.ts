@@ -4,7 +4,7 @@ import type { Observation } from '@/model/Observation.js'
 /**
  * Files that build a DOM environment yet name nothing that needs one: the
  * candidates for node. Building a window per file was 61-72% of one suite's
- * time while two thirds of its files never touched it (verticagtm,
+ * time while two thirds of its files never touched it (one project,
  * 2026-10-04). A source scan is a guess, so `check` only reports it; the
  * finding comes from `measure --node-candidates`, once a node run has
  * confirmed which candidates pass.

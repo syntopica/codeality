@@ -7,11 +7,16 @@ import type { TestFile } from '@/model/TestFile.js'
  * replacing it, so every file can run in two projects and the run stays
  * green while doing the work twice. Project names are sorted: vitest reports
  * its projects in whichever order they finish collecting, so the evidence
- * would otherwise change from one run to the next.
+ * would otherwise change from one run to the next. The instances of one
+ * browser project are one run: covering several browsers is their purpose.
  */
 export const duplicateRuns = (files: TestFile[]): Finding[] => {
   const projects = new Map<string, string[]>()
-  for (const { file, project } of files) {
+  const seen = new Set<string>()
+  for (const { file, project, browserParent } of files) {
+    const instance = JSON.stringify([file, browserParent])
+    if (browserParent !== undefined && seen.has(instance)) continue
+    seen.add(instance)
     projects.set(file, [...(projects.get(file) ?? []), project])
   }
   const repeated = [...projects].filter(([, names]) => names.length > 1)

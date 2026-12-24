@@ -1,2 +1,9 @@
-/** The obsolete-snapshot block of a vitest summary: the count and the file and name lines under it. */
-export type ObsoleteSnapshots = { count: number; lines: string[] }
+/**
+ * The obsolete part of a vitest summary's snapshot block: single snapshots,
+ * whole snapshot files, and the file and name lines listed under them.
+ */
+export type ObsoleteSnapshots = {
+  count: number
+  files: number
+  lines: string[]
+}

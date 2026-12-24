@@ -5,6 +5,8 @@ import { commandIoFor } from '@tests/commands/commandIoFor.js'
 import { vitestRun } from '@tests/commands/vitestRun.js'
 
 const A = '/r/a.test.ts'
+const B = '/r/b.test.ts'
+const PASSED = 'passed'
 const LEFTHOOK = `pre-push:
   commands:
     verify:
@@ -33,7 +35,7 @@ describe('runCli', () => {
       {
         '/elsewhere/package.json': MANIFEST,
         '/elsewhere/lefthook.yml': LEFTHOOK,
-        A: 'expect(1).toBe(1)',
+        [A]: 'expect(1).toBe(1)',
       },
       [
         { file: A, project: 'dom', environment: 'jsdom' },
@@ -76,12 +78,12 @@ describe('runCli', () => {
   it('measure reports cost, memory and the files that pass under node', async () => {
     const io = commandIoFor(
       {
-        A: 'expect(1).toBe(1)',
-        '/r/b.test.ts': 'expect(2).toBe(2)',
+        [A]: 'expect(1).toBe(1)',
+        [B]: 'expect(2).toBe(2)',
       },
       [
         { file: A, project: 'dom', environment: 'jsdom' },
-        { file: '/r/b.test.ts', project: 'dom', environment: 'jsdom' },
+        { file: B, project: 'dom', environment: 'jsdom' },
       ],
       [
         vitestRun({
@@ -92,7 +94,7 @@ describe('runCli', () => {
                 name: A,
                 startTime: 0,
                 endTime: 1500,
-                status: 'passed',
+                status: PASSED,
               },
             ],
           },
@@ -107,10 +109,10 @@ describe('runCli', () => {
                 name: A,
                 startTime: 0,
                 endTime: 1,
-                status: 'passed',
+                status: PASSED,
               },
               {
-                name: '/r/b.test.ts',
+                name: B,
                 startTime: 0,
                 endTime: 1,
                 status: 'failed',
@@ -119,6 +121,13 @@ describe('runCli', () => {
           },
         }),
       ],
+      {
+        underNode: [A, B].map((file) => ({
+          file,
+          project: '',
+          environment: 'node',
+        })),
+      },
     )
     expect(
       await runCli(
@@ -128,7 +137,7 @@ describe('runCli', () => {
     ).toBe(1)
     expect(io.vitestArgs).toEqual([
       ['--bail=1'],
-      ['--environment', 'node', A, '/r/b.test.ts'],
+      ['--environment', 'node', A, B],
     ])
     const text = io.out.join('')
     expect(text).toContain('error environment-dominates')

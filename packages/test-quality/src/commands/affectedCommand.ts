@@ -22,11 +22,13 @@ export const affectedCommand = async (
     base: { type: 'string' },
     plan: { type: 'boolean' },
   })
+  // git reports real paths, so a root through a symlink would match none.
+  const root = io.realPath(io.root)
   const base = typeof values['base'] === 'string' ? values['base'] : 'HEAD'
-  const changed = io.changedFiles(io.root, base)
-  const plan = planAffected(changed, readAffectedConfig(io), io.root)
+  const changed = io.changedFiles(root, base)
+  const plan = planAffected(changed, readAffectedConfig(io), root)
   if (plan.kind !== 'full' && plan.ignored.length > 0) {
-    const ignored = plan.ignored.map((path) => relative(io.root, path))
+    const ignored = plan.ignored.map((path) => relative(root, path))
     io.stdout(`not traced by the module graph: ${ignored.join(', ')}\n`)
   }
   if (plan.kind === 'none') {
@@ -39,8 +41,8 @@ export const affectedCommand = async (
     io.stdout(`vitest ${args.join(' ')}\n`)
     return ExitCode.OK
   }
-  const run = await io.runVitestSelected(io.root, args)
+  const run = await io.runVitestSelected(root, args)
   if (run.exitCode !== 0) return ExitCode.FINDINGS
-  io.stdout(affectedOutcome(plan, run, io.root))
+  io.stdout(affectedOutcome(plan, run, root))
   return ExitCode.OK
 }

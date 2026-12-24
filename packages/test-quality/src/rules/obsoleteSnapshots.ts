@@ -7,14 +7,22 @@ import type { Finding } from '@/model/Finding.js'
  * `vitest run -u` removes them.
  */
 export const obsoleteSnapshots = (stdout: string): Finding[] => {
-  const obsolete = parseObsoleteSnapshots(stdout)
-  if (obsolete === null || obsolete.count === 0) return []
+  const { count, files, lines } = parseObsoleteSnapshots(stdout)
+  if (count + files === 0) return []
+  const parts = [
+    ...(files > 0
+      ? [`${String(files)} snapshot file${files === 1 ? '' : 's'}`]
+      : []),
+    ...(count > 0
+      ? [`${String(count)} snapshot${count === 1 ? '' : 's'}`]
+      : []),
+  ]
   return [
     {
       rule: 'obsolete-snapshots',
       severity: 'error',
-      message: `${String(obsolete.count)} snapshot${obsolete.count === 1 ? ' is' : 's are'} obsolete: no test asserts them`,
-      evidence: obsolete.lines,
+      message: `${parts.join(' and ')} ${count + files === 1 ? 'is' : 'are'} obsolete: no test asserts them`,
+      evidence: lines,
     },
   ]
 }

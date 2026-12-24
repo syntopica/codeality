@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { setupDominates } from '@/rules/setupDominates.js'
 
 describe('setupDominates', () => {
-  // verticagtm, 2026-12-15: the whole suite, and its node project alone.
+  // One project, 2026-12-15: the whole suite, and its node project alone.
   it('flags a run where setup outweighs the tests', () => {
     expect(
       setupDominates({
@@ -15,7 +15,7 @@ describe('setupDominates', () => {
       setupDominates({ seconds: 38, phases: { setup: 58, tests: 5 } }),
     ).toEqual([expect.objectContaining({ rule: 'setup-dominates' })])
   })
-  // False positives: verticagtm's node project after the fix (setup 17%),
+  // False positives: one node project after the fix (setup 17%),
   // a suite whose tests are the real cost, and no Duration line.
   it('passes when setup is light or tests are the cost', () => {
     expect(

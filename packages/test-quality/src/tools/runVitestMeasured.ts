@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { env, execPath } from 'node:process'
 
 import type { VitestRun } from '@/model/VitestRun.js'
+import { collectText } from '@/tools/collectText.js'
 import { measuredRunEnv } from '@/tools/measuredRunEnv.js'
 import { readJsonReport } from '@/tools/readJsonReport.js'
 import { readLoadAverage } from '@/tools/readLoadAverage.js'
@@ -40,12 +41,9 @@ export const runVitestMeasured = async (
     ],
     { cwd: root, env: measuredRunEnv(env) },
   )
-  child.stderr.resume()
   const stopSampling = startRssSampler(child.pid)
-  let stdout = ''
-  child.stdout.on('data', (chunk: Buffer) => {
-    stdout += chunk.toString()
-  })
+  const stdout = collectText(child.stdout)
+  const stderr = collectText(child.stderr)
   const exitCode = await waitForExit(child)
   const samples = stopSampling()
   const report = readJsonReport(reportPath)
@@ -53,7 +51,8 @@ export const runVitestMeasured = async (
   const wallSeconds = (Date.now() - started) / 1000
   return {
     exitCode,
-    stdout,
+    stdout: stdout(),
+    stderr: stderr(),
     report,
     wallSeconds,
     rssSamplesMb: samples.rssMb,

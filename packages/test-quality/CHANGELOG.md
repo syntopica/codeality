@@ -1,5 +1,47 @@
 # Changelog
 
+## Unreleased
+
+### Action required
+
+- `measure` now exits 1 with `suite-failed` when the suite it runs fails. It
+  used to print the timings of a failed run and exit 0. Fix the suite before
+  reading its measurements.
+- `uncached-hook-lint` reads more hook forms: lefthook `jobs` and nested groups,
+  package managers and `npx` in front of the tool, and `--cache-location`
+  without `--cache`, which caches nothing. Add `--cache` to the commands it
+  names.
+- `check` and `measure` exit 2 when `lefthook.yml` is not valid YAML, and
+  `measure --top` accepts only a positive whole number.
+- `obsolete-snapshots` now also counts obsolete snapshot files. Remove them with
+  `vitest run -u`.
+
+### Added
+
+- `node-rerun-failed`: with `--node-candidates`, the rerun under node left no
+  report. It used to look like no candidate could move.
+- `node-candidates-unverified`: an observation naming the candidates
+  `--environment node` cannot check, because their project's configuration sets
+  the environment. They used to be reported as passing under node.
+
+### Fixed
+
+- `affected` works in a project reached through a symbolic link. Every changed
+  file looked like it was outside the project, so no test was selected.
+- `affected` runs the files a `map` entry names when a matching file was
+  deleted, and leaves out mapped files that no longer exist.
+- `affected` widens to the whole suite when a `package.json` changes more than
+  its `exports`, or changes an existing `exports` entry. Only new entries keep
+  the narrow run.
+- `uncached-hook-lint` no longer reports ESLint or Prettier on the hook's own
+  files (`{staged_files}`, `{push_files}`, `{files}`).
+- `duplicate-file-run` no longer reports the browsers of one browser project,
+  and `node-project-dom-setup` no longer reads a browser project as node.
+- `node-project-dom-setup` reads setup files with a parser: an import in a
+  comment or a string is not an import, and a multi-line one is.
+- Package scripts are followed when flags come between the package manager and
+  the script name.
+
 ## 0.9.0
 
 ### Action required

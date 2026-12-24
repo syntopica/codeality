@@ -53,3 +53,84 @@ describe('measure --coverage-overhead', () => {
     expect(io.out.join('')).toMatch(/error obsolete-snapshots/)
   })
 })
+
+describe('measure on a failed run', () => {
+  it('fails with the end of what vitest wrote to stderr', async () => {
+    const io = commandIoFor(
+      {},
+      [],
+      [
+        vitestRun({
+          exitCode: 1,
+          stderr: 'FAIL a.test.ts\n\nAssertionError: expected 1 to be 2\n',
+        }),
+      ],
+    )
+    expect(await runCli(['measure', '--json'], io)).toBe(1)
+    expect(JSON.parse(io.out.join(''))).toMatchObject({
+      findings: [
+        {
+          rule: 'suite-failed',
+          evidence: ['FAIL a.test.ts', 'AssertionError: expected 1 to be 2'],
+        },
+      ],
+    })
+  })
+  it('falls back to stdout when stderr is empty', async () => {
+    const io = commandIoFor(
+      {},
+      [],
+      [vitestRun({ exitCode: 1, stdout: 'No test files found\n' })],
+    )
+    expect(await runCli(['measure'], io)).toBe(1)
+    expect(io.out.join('')).toContain('No test files found')
+  })
+})
+
+describe('measure --top', () => {
+  it.each(['abc', '-1', '0', '1.5'])(
+    'rejects %s before running the suite',
+    async (value) => {
+      const io = commandIoFor({}, [], [vitestRun({})])
+      expect(await runCli(['measure', `--top=${value}`], io)).toBe(2)
+      expect(io.vitestArgs).toEqual([])
+      expect(io.err.join('')).toContain('--top needs a positive integer')
+    },
+  )
+})
+
+describe('measure --node-candidates', () => {
+  const args = ['measure', '--node-candidates']
+  const file = '/repo/a.test.ts'
+  const dom = { file, project: 'dom', environment: 'happy-dom' }
+  const report = {
+    testResults: [{ name: file, status: 'passed', startTime: 0, endTime: 1 }],
+  }
+  it('reports a candidate that passes in node', async () => {
+    const io = commandIoFor({}, [dom], [vitestRun({}), vitestRun({ report })], {
+      underNode: [{ ...dom, environment: 'node' }],
+    })
+    expect(await runCli(args, io)).toBe(1)
+    expect(io.vitestArgs[1]).toEqual(['--environment', 'node', file])
+    expect(io.out.join('')).toMatch(/error dom-environment-unused/)
+  })
+  it('does not rerun a candidate whose project keeps its DOM', async () => {
+    const io = commandIoFor({}, [dom], [vitestRun({})])
+    expect(await runCli(args, io)).toBe(0)
+    expect(io.vitestArgs).toHaveLength(1)
+    expect(io.out.join('')).toMatch(/node-candidates-unverified: 1 candidate/)
+  })
+  it('fails when the rerun leaves no report', async () => {
+    const io = commandIoFor(
+      {},
+      [dom],
+      [
+        vitestRun({}),
+        vitestRun({ exitCode: 1, report: null, stderr: 'Startup Error\n' }),
+      ],
+      { underNode: [{ ...dom, environment: 'node' }] },
+    )
+    expect(await runCli(args, io)).toBe(1)
+    expect(io.out.join('')).toMatch(/node-rerun-failed[\s\S]*Startup Error/)
+  })
+})

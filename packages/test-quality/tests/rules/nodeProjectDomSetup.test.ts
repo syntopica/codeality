@@ -19,7 +19,7 @@ const file = (
 ): TestFile => ({ file: `/repo/${name}`, project, environment, setupFiles })
 
 describe('nodeProjectDomSetup', () => {
-  // verticagtm, 2026-12-15: both projects shared one setup file.
+  // One project, 2026-12-15: both projects shared one setup file.
   it('flags a node project whose setup imports DOM-only modules', () => {
     const findings = nodeProjectDomSetup(
       [

@@ -4,6 +4,7 @@ import type { VitestRun } from '@/model/VitestRun.js'
 export const vitestRun = (overrides: Partial<VitestRun>): VitestRun => ({
   exitCode: 0,
   stdout: '',
+  stderr: '',
   report: { testResults: [] },
   wallSeconds: 10,
   rssSamplesMb: [],

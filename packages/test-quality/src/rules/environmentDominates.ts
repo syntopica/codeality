@@ -4,7 +4,7 @@ import type { Finding } from '@/model/Finding.js'
 
 /**
  * The suite spends more building environments than running tests. In
- * verticagtm (2026-10-04) environment was 61-72% and tests 5%.
+ * one project (2026-10-04) environment was 61-72% and tests 5%.
  */
 export const environmentDominates = (
   breakdown: DurationBreakdown | null,

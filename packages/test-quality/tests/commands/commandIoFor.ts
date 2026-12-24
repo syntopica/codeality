@@ -12,7 +12,13 @@ export const commandIoFor = (
   {
     changed = [],
     selected = [],
-  }: { changed?: ChangedFile[]; selected?: SelectedRun[] } = {},
+    underNode = inventory,
+  }: {
+    changed?: ChangedFile[]
+    selected?: SelectedRun[]
+    /** What the inventory says when asked for `--environment node`. */
+    underNode?: TestFile[]
+  } = {},
 ): CommandIo & {
   out: string[]
   err: string[]
@@ -38,7 +44,9 @@ export const commandIoFor = (
     stdout: (text) => out.push(text),
     stderr: (text) => err.push(text),
     readText: (path) => files[path],
-    inventory: () => inventory,
+    realPath: (path) => path,
+    inventory: (_root, environment) =>
+      environment === undefined ? inventory : underNode,
     runVitest: async (_root, args) => {
       vitestArgs.push(args)
       const run = runs.shift()

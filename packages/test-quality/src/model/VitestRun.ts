@@ -5,6 +5,7 @@ import type { VitestJsonReport } from '@/model/VitestJsonReport.js'
 export type VitestRun = {
   exitCode: number
   stdout: string
+  stderr: string
   report: VitestJsonReport | null
   wallSeconds: number
   /** Resident memory of vitest and every process under it, in MB, per sample. */

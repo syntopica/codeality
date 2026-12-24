@@ -1,72 +1,31 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, rmSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import type { Finding } from '@/model/Finding.js'
-import type { Observation } from '@/model/Observation.js'
+import { auditProject } from '@tests/auditProject.js'
+import { CLI_BIN } from '@tests/CLI_BIN.js'
+import { fixturePath } from '@tests/fixturePath.js'
 
-const bin = fileURLToPath(new URL('../bin/codeality-test.mjs', import.meta.url))
-const fixture = fileURLToPath(new URL('fixtures/suite', import.meta.url))
-const domSetupFixture = fileURLToPath(
-  new URL('fixtures/node-dom-setup', import.meta.url),
-)
-
-const brokenConfigFixture = fileURLToPath(
-  new URL('fixtures/broken-config', import.meta.url),
-)
 // What pnpm's bin shim exports: the package's own dependencies, vitest among
 // them, become resolvable from any root.
 const shimNodePath = fileURLToPath(new URL('../node_modules', import.meta.url))
 
-const audit = (
-  command: string,
-  args: string[] = [],
-  project = fixture,
-  env: NodeJS.ProcessEnv = process.env,
-): {
-  status: number | null
-  rules: Finding[]
-  observations: Observation[]
-} => {
-  const run = spawnSync(
-    'node',
-    [bin, '--project', project, command, '--json', ...args],
-    {
-      encoding: 'utf8',
-      env,
-    },
-  )
-  const report = JSON.parse(run.stdout) as {
-    findings: Finding[]
-    observations: Observation[]
-  }
-  return {
-    status: run.status,
-    rules: report.findings,
-    observations: report.observations,
-  }
-}
-
 // The real path: the inventory probe loads the fixture's own vitest config,
 // and `measure` runs its vitest with the JSON reporter and the RSS sampler.
 describe('codeality-test', () => {
-  beforeAll(() => {
-    copyFileSync(join(fixture, 'manifest.json'), join(fixture, 'package.json'))
-    execFileSync('pnpm', ['build'], {
-      cwd: fileURLToPath(new URL('..', import.meta.url)),
-      stdio: 'ignore',
-    })
-  }, 60_000)
-  afterAll(() => {
-    rmSync(join(fixture, 'package.json'), { force: true })
-  })
-
   it('check finds the doubled include, the DOM-free file and the cold hook', () => {
-    const { status, rules, observations } = audit('check')
+    const { status, rules, observations } = auditProject('check')
     expect(status).toBe(1)
     expect(new Set(rules.map((f) => f.severity))).toEqual(new Set(['error']))
     expect(observations.map((o) => o.name)).toEqual([
@@ -103,7 +62,11 @@ describe('codeality-test', () => {
   }, 60_000)
 
   it("check reads each project's setup files and flags DOM imports under node", () => {
-    const { status, rules } = audit('check', [], domSetupFixture)
+    const { status, rules } = auditProject(
+      'check',
+      [],
+      fixturePath('node-dom-setup'),
+    )
     expect(status).toBe(1)
     expect(rules).toEqual([
       expect.objectContaining({
@@ -124,7 +87,7 @@ describe('codeality-test', () => {
     try {
       // `--project dir/.` as a shell completes it: the message names the
       // resolved directory, not the argument.
-      const { status, rules } = audit('check', [], `${root}/.`, {
+      const { status, rules } = auditProject('check', [], `${root}/.`, {
         ...process.env,
         NODE_PATH: shimNodePath,
       })
@@ -144,7 +107,11 @@ describe('codeality-test', () => {
   }, 60_000)
 
   it('check says why the inventory failed', () => {
-    const { status, rules } = audit('check', [], brokenConfigFixture)
+    const { status, rules } = auditProject(
+      'check',
+      [],
+      fixturePath('broken-config'),
+    )
     expect(status).toBe(1)
     expect(rules).toEqual([
       expect.objectContaining({
@@ -156,30 +123,34 @@ describe('codeality-test', () => {
     ])
   }, 60_000)
 
-  it('measure runs the suite and confirms the candidate under node', () => {
-    const { rules, observations } = audit('measure', [
-      '--node-candidates',
-      '--',
-      '--project',
-      'node',
-    ])
-    const byName = Object.fromEntries(observations.map((o) => [o.name, o]))
-    expect(byName['suite-run']?.message).toMatch(/^vitest exited 0 after/)
-    expect(byName['slowest-files']?.evidence).toHaveLength(2)
-    expect(byName['retried-tests']?.evidence).toContainEqual(
-      expect.stringContaining('passes on retry: passed (retries: 1)'),
+  it('affected gives the same plan through a symlink', () => {
+    const base = realpathSync(
+      mkdtempSync(join(tmpdir(), 'codeality-test-link-')),
     )
-    expect(byName['memory-use']?.message).toMatch(/peaked at \d+ MB/)
-    expect(byName['phase-shares']?.evidence).toContainEqual(
-      expect.stringMatching(/^tests \d+%$/),
-    )
-    expect(byName['worker-processes']?.message).toMatch(
-      /^\d+ processes were seen /,
-    )
-    expect(byName['host-load']?.message).toMatch(/on \d+ CPUs/)
-    const byRule = Object.fromEntries(rules.map((f) => [f.rule, f]))
-    expect(byRule['dom-environment-unused']?.message).toBe(
-      '1 of 1 candidate files pass under node and still run under a DOM environment',
-    )
-  }, 120_000)
+    try {
+      const real = join(base, 'real')
+      const link = join(base, 'link')
+      mkdirSync(join(real, 'src'), { recursive: true })
+      writeFileSync(join(real, 'src', 'setup.js'), 'export {}\n')
+      symlinkSync(real, link)
+      const git = (...args: string[]) =>
+        execFileSync(
+          'git',
+          ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args],
+          { cwd: real },
+        )
+      git('init', '-q')
+      git('add', '-A')
+      git('commit', '-qm', 'init')
+      rmSync(join(real, 'src', 'setup.js'))
+      const plan = (root: string) =>
+        spawnSync('node', [CLI_BIN, '--project', root, 'affected', '--plan'], {
+          encoding: 'utf8',
+        }).stdout
+      expect(plan(link)).toBe(plan(real))
+      expect(plan(link)).toContain('src/setup.js was deleted')
+    } finally {
+      rmSync(base, { recursive: true, force: true })
+    }
+  }, 60_000)
 })

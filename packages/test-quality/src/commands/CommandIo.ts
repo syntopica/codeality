@@ -12,7 +12,8 @@ export type CommandIo = {
   stderr: (text: string) => void
   /** The file's text, or undefined when it does not exist. */
   readText: (path: string) => string | undefined
-  inventory: (root: string) => TestFile[]
+  /** The files the suite runs, optionally as `vitest --environment <name>` would. */
+  inventory: (root: string, environment?: string) => TestFile[]
   toolCacheTimings: (
     root: string,
     tool: 'eslint' | 'prettier',
@@ -20,6 +21,8 @@ export type CommandIo = {
   ) => TimedCheck[]
   vitestDoctor: (root: string, files: string[]) => Observation
   runVitest: (root: string, args: string[]) => Promise<VitestRun>
+  /** The path with its symlinks resolved, as git reports paths. */
+  realPath: (path: string) => string
   /** Files that differ from `base`: committed since, staged, unstaged, untracked. */
   changedFiles: (root: string, base: string) => ChangedFile[]
   /** A vitest run streamed to the terminal, with the count of files it ran. */

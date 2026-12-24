@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { parseDurationBreakdown } from '@/measure/parseDurationBreakdown.js'
 
 describe('parseDurationBreakdown', () => {
-  // vitest 5, verticagtm 2026-10-04, as printed.
+  // vitest 5, one project 2026-10-04, as printed.
   it('reads the shares vitest 5 prints', () => {
     expect(
       parseDurationBreakdown(
