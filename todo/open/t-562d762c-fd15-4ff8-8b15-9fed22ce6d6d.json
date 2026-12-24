@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-562d762c-fd15-4ff8-8b15-9fed22ce6d6d",
   "title": "Match the adopted Next.js lint script to the folders the project has",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/templates/nextjs-app/scripts.json:2, packages/codeality/src/install/planAdoption.mjs",
     "Input: `codeality install --write` in a Next.js project with the src/app layout, or with app/ and no src/.",

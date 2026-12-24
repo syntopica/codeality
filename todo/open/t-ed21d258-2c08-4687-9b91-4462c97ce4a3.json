@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ed21d258-2c08-4687-9b91-4462c97ce4a3",
   "title": "Remove only the ship worktree instead of pruning every worktree of the repository",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/ship/prepareCheckout.mjs:16, packages/codeality/src/ship/removeCheckout.mjs:15",
     "Input: a clone with another worktree whose folder is not reachable at that moment (an external disk that is not mounted, a container path), and `codeality ship`.",

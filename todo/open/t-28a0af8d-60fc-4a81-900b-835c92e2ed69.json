@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-28a0af8d-60fc-4a81-900b-835c92e2ed69",
   "title": "Keep an undone migration a finding after baseline-changes prints its notes",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/checks/migrationsCheck.mjs:84-89, packages/codeality/src/migrations/applicableRecords.mjs:13, packages/quality-config/bin/baseline-changes.mjs:41,48",
     "Input: @syntopica/test-quality 0.8.1 is installed and CI never runs codeality-test. The gate then runs baseline-changes on a developer machine, which prints the notes and writes 0.8.1 to .baseline-versions.json.",

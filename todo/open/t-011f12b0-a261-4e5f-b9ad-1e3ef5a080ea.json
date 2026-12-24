@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-011f12b0-a261-4e5f-b9ad-1e3ef5a080ea",
   "title": "Do not count CI steps that cannot fail or never run as gates",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/ci/traceWorkflows.mjs:59-62, packages/codeality/src/conformance/ciEntrypoints.mjs:6",
     "Input: a workflow where `pnpm lint || true` is a line in the middle of a `run: |` block, a job has `if: false`, or the steps are commented out (`# pnpm lint`). Also `echo \"run pnpm lint before pushing\"`.",

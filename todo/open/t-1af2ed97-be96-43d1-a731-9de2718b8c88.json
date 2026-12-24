@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-1af2ed97-be96-43d1-a731-9de2718b8c88",
   "title": "Do not let install restore a leftover journal over files edited since the killed run",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/install/applyPlan.mjs:28 (restoreJournal runs before the dirty check at :43-51), packages/codeality/src/install/restoreJournal.mjs:23-27",
     "Input: `codeality install --write` is killed or interrupted while the package manager runs (no SIGINT/SIGTERM handler exists, so Ctrl-C is enough) and leaves `.git/codeality-install-journal.json`. The user then edits or commits the same files and later runs `install --write` again, even for an unrelated check.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-019308f0-a5de-43dc-9d73-4782de72e80a",
   "title": "Do not let ship push when the pre-push hook of the project cannot run in its checkout",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/ship/writePushHook.mjs:26, packages/codeality/src/ship/prepareCheckout.mjs:32-40",
     "Input: case 1: a Husky 9 repository whose prepare script skips the install when CI is \"true\", as the Husky documentation suggests. case 2: a repository with lefthook as a dependency and no lockfile, so ship installs nothing and no lefthook binary is found.",

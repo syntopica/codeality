@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d377e639-a3b5-4ba2-8ce3-b48088fad19c",
   "title": "Read pnpm workspace globs as pnpm does",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/scaffold/workspaceRoots.mjs:14-16,58,74-85",
     "Input: pnpm-workspace.yaml with `- web`; with `packages: [\"web\", \"packages/*\"]` on one line; or with a comment after an entry, `- packages/* # libraries`.",

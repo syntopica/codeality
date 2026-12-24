@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0a9d0010-33e3-4548-881a-fca45bbafce0",
   "title": "Accept the string and list forms of on in the ci-workflow check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/conformance/checkCiWorkflow.mjs:4,37",
     "Input: a workflow with `on: [push, pull_request]` or `on: push` that runs check:ci.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-54a34e8b-c0d7-4bb4-a8cb-9e6c21fa9f57",
   "title": "Do not report or downgrade a pin newer than the bundled catalog",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/estate/pinFinding.mjs:7, packages/codeality/src/python/checkLockPin.mjs:28, packages/codeality/src/native/planNativeFinding.mjs:28-39",
     "Input: a repository that pins codeality-go to a release newer than the one the installed codeality CLI knows (Go, Dart and Swift share the function). This happens after each release of a tool until the CLI is released again.",

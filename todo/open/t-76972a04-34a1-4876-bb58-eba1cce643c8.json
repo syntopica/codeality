@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-76972a04-34a1-4876-bb58-eba1cce643c8",
   "title": "Read the uv.lock of the workspace root for uv workspace members",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/python/loadPythonContext.mjs:20, packages/codeality/src/python/checkLockPin.mjs:17-27",
     "Input: a repository with [tool.uv.workspace] at the root, one uv.lock at the root pinning syntopica-codeality-py, and a member pkgs/a that depends on it.",
