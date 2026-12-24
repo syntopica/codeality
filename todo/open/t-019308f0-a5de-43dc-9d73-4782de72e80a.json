@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-019308f0-a5de-43dc-9d73-4782de72e80a",
+  "title": "Do not let ship push when the pre-push hook of the project cannot run in its checkout",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/ship/writePushHook.mjs:26, packages/codeality/src/ship/prepareCheckout.mjs:32-40",
+    "Input: case 1: a Husky 9 repository whose prepare script skips the install when CI is \"true\", as the Husky documentation suggests. case 2: a repository with lefthook as a dependency and no lockfile, so ship installs nothing and no lefthook binary is found.",
+    "Result: ship installs with CI=true, so in case 1 .husky/_/pre-push does not exist in the checkout and the generated hook does `[ -x hook ] || exit 0`. In case 2 the lefthook hook prints \"Can't find lefthook in PATH\" and exits 0. ship pushes and says \"published\", with no gate run and no warning. `git push` from the same clone is refused by the gate.",
+    "Evidence: both reproduced with local repositories and a pre-push hook that always fails: git push exits 1, codeality ship exits 0 and moves origin/main.",
+    "Smallest next step: when the working clone has an executable pre-push hook and the checkout has none, stop with an error instead of exit 0. Do not set CI for the prepare script, or write the hook of the working clone. For lefthook, require that the binary is found (assert_lefthook_installed, or a check before the push)."
+  ],
+  "done_when": [
+    "ship refuses to push in both cases, or runs the gate, with a test for each"
+  ]
+}
