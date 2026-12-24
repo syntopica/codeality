@@ -10,6 +10,7 @@ import 'classify_gate_findings.dart';
 import 'find_scannable_source.dart';
 import 'infrastructure_failure.dart';
 import 'jscpd_config.dart';
+import 'marked_generated_files.dart';
 import 'parse_jscpd_report.dart';
 import 'resolved_path.dart';
 import 'run_tool.dart';
@@ -27,6 +28,7 @@ Future<StageResult> duplicatesStage(
   Map<String, String>? environment,
 }) async {
   const name = 'duplicates';
+  final markedGenerated = markedGeneratedFiles(projectRoot, config);
   final scratch = Directory.systemTemp.createTempSync('codeality-jscpd-');
   try {
     final configFile = File(p.join(scratch.path, 'jscpd.json'))
@@ -36,6 +38,7 @@ Future<StageResult> duplicatesStage(
             config,
             projectRoot: resolvedPath(projectRoot),
             outputDirectory: scratch.path,
+            markedGenerated: markedGenerated,
           ),
         ),
       );
@@ -64,7 +67,7 @@ Future<StageResult> duplicatesStage(
       projectRoot: projectRoot,
     );
     final missed = report.analysedFiles == 0
-        ? findScannableSource(projectRoot, config)
+        ? findScannableSource(projectRoot, config, except: markedGenerated)
         : null;
     if (missed != null) {
       return infrastructureFailure(

@@ -13,14 +13,19 @@ import 'duplicates_ignore_globs.dart';
 /// A source file jscpd must have analysed, or null when there is none. jscpd
 /// leaves out files shorter than its minimum clone or over 1 MB, and counts
 /// tokens its own way, so only a file well inside both limits proves that the
-/// scan missed it.
-String? findScannableSource(String projectRoot, DartConfig config) {
+/// scan missed it. [except] lists the files the scan was told to leave out.
+String? findScannableSource(
+  String projectRoot,
+  DartConfig config, {
+  required List<String> except,
+}) {
   final ignored = duplicatesIgnoreGlobs(config);
   // Twice jscpd's smallest clone: 5 lines and the configured tokens.
   const minLines = 10;
   const maxBytes = 900000;
   final minTokens = config.duplicatesMinTokens ?? JscpdDefaults.minTokens;
   for (final path in collectSourceFiles(projectRoot, config, warn: (_) {})) {
+    if (except.contains(path)) continue;
     // `**/build/**` also covers a top-level `build/`, which Glob reads as
     // needing a parent.
     if (matchesAnyGlob(path, ignored) || matchesAnyGlob('./$path', ignored)) {

@@ -143,6 +143,22 @@ void main() {
     },
   );
 
+  test('clones between files with a generated header stay out', () async {
+    const header = '// GENERATED CODE - DO NOT MODIFY BY HAND\n';
+    for (final name in ['a', 'b', 'we[i]rd {c,d}']) {
+      write('lib/$name.dart', '$header$_block\n$_block');
+    }
+    final generated = await run();
+    expect(generated.status, StageStatus.passed, reason: generated.detail);
+    write('lib/c.dart', _block);
+    write('lib/d.dart', _block);
+    final result = await run();
+    expect(result.status, StageStatus.findings);
+    final clone = result.findings.single;
+    expect('${clone.location.path} ${clone.message}', contains('lib/c.dart'));
+    expect('${clone.location.path} ${clone.message}', contains('lib/d.dart'));
+  });
+
   test('a scan that misses tracked sources fails to run', () async {
     write('.gitignore', '*.dart\n');
     write('lib/long.dart', '$_block\n$_block');
