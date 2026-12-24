@@ -150,3 +150,43 @@ func TestExtractOperationOnTypedValue(t *testing.T) {
 		})
 	}
 }
+
+func TestExtractValueBuiltFromTypedValues(t *testing.T) {
+	t.Parallel()
+
+	const flags = "type Flag uint8\n\nconst (\n\tRead Flag = 1 << iota\n\tWrite\n)\n\nconst limit = 3\n\n"
+
+	cases := map[string]struct {
+		declaration string
+		free        []string
+	}{
+		"combined":           {"const All = Read | Write", nil},
+		"renamed":            {"var fallback = Write", nil},
+		"declared before":    {"const Both = Late\n\nconst Late = Middle\n\nconst Middle = ^Read", nil},
+		"compared":           {"const same = Read == Write", []string{"same"}},
+		"converted":          {"const raw = uint8(Read)", []string{"raw"}},
+		"untyped":            {"const more = limit + 1", []string{"more"}},
+		"shift by a flag":    {"const wide = 1 << Read", []string{"wide"}},
+		"from another file":  {"const other = Foreign | 1", []string{"other"}},
+		"built from itself":  {"const loop = loop", []string{"loop"}},
+		"mixed with a plain": {"const (\n\tAll = Read | Write\n\tmaximum = limit\n)", []string{"All", "maximum"}},
+	}
+
+	for name, test := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var free []string
+
+			for _, found := range extract(t, flags+test.declaration+"\n").Units {
+				if found.Kind == unit.KindValue && found.Name() != "limit" {
+					free = append(free, found.Names...)
+				}
+			}
+
+			if !slices.Equal(free, test.free) {
+				t.Errorf("free values of %q = %q, want %q", test.declaration, free, test.free)
+			}
+		})
+	}
+}
