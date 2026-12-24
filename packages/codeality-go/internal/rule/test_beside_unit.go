@@ -30,14 +30,8 @@ func checkTestBesideUnit(in *Input, file *source.File) []Violation {
 		return nil
 	}
 
-	for _, sibling := range in.Siblings(file) {
-		if sibling.Role == source.RoleTest {
-			continue
-		}
-
-		if naming.UnitStem(sibling.Stem) == subject || subjectStem(in, sibling) == subject {
-			return nil
-		}
+	if in.HasSubject(file, subject) {
+		return nil
 	}
 
 	message := "no " + subject + ".go beside this test; name the test after the file it tests, or list it in test-files"

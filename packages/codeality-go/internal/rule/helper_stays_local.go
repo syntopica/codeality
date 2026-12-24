@@ -41,13 +41,9 @@ func checkHelperStaysLocal(in *Input, file *source.File) []Violation {
 // userOf returns the first other non-test file of the package that refers
 // to name. Tests may reach any unexported name.
 func userOf(in *Input, file *source.File, name string) string {
-	for _, sibling := range in.Siblings(file) {
-		if sibling == file || sibling.Role == source.RoleTest || sibling.PackageName() != file.PackageName() {
-			continue
-		}
-
-		if _, used := in.References(sibling)[name]; used {
-			return sibling.Stem + ".go"
+	for _, user := range in.Users(file, name) {
+		if user != file {
+			return user.Stem + ".go"
 		}
 	}
 
