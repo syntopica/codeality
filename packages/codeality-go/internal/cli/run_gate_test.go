@@ -14,7 +14,7 @@ const (
 	lintIssue = `{"Issues":[{"FromLinter":"errcheck","Text":"unchecked error","SourceLines":["  call()"],` +
 		`"Pos":{"Filename":"greet.go","Line":4,"Column":2}}]}`
 	clone = `{"duplicates":[{"lines":12,"fragment":"a  b","firstFile":{"name":"b.go","startLoc":{"line":1,"column":1}},` +
-		`"secondFile":{"name":"a.go","startLoc":{"line":5,"column":1}}}],"statistics":{"total":{"percentage":5}}}`
+		`"secondFile":{"name":"a.go","startLoc":{"line":5,"column":1}}}],"statistics":{"total":{"percentage":5,"sources":2}}}`
 	halfCovered = "mode: atomic\n" +
 		"example.com/fixture/greet.go:3.1,4.2 1 0\n" +
 		"example.com/fixture/greet.go:5.1,6.2 1 1\n" +

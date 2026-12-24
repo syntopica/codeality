@@ -11,7 +11,7 @@ import (
 
 const (
 	cleanLint   = `{"Issues":[]}`
-	cleanReport = `{"duplicates":[],"statistics":{"total":{"percentage":0}}}`
+	cleanReport = `{"duplicates":[],"statistics":{"total":{"percentage":0,"sources":1}}}`
 	permissions = 0o600
 )
 
