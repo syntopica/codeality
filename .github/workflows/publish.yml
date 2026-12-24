@@ -2,7 +2,9 @@ name: Publish
 
 # Manually publish one workspace package to npm. Run from the Actions tab (or
 # `gh workflow run publish.yml -f package=eslint-config`) and pick the package;
-# it publishes the version currently in that package's package.json.
+# it publishes the version currently in that package's package.json, once the
+# checks of the package and of the workspace packages it depends on pass on the
+# same commit: a version on npm cannot be replaced.
 #
 # Auth is tokenless via npm Trusted Publishing (OIDC): npmjs.com must list this
 # repo (syntopica/codeality) + this workflow (publish.yml) as a trusted publisher
@@ -32,11 +34,50 @@ on:
 
 permissions:
   contents: read
-  id-token: write # OIDC trusted publishing + provenance
 
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
+    env:
+      PACKAGE: ${{ inputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check the CHANGELOG has the version
+        working-directory: packages/${{ inputs.package }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          grep -qxF "## $version" CHANGELOG.md || {
+            echo "::error::CHANGELOG.md has no '## $version' entry"
+            exit 1
+          }
+
+      - name: Install Playwright Chromium
+        if: inputs.package == 'ui-quality'
+        run: pnpm --filter @syntopica/ui-quality exec playwright install --with-deps chromium
+
+      - name: Check the package and what it depends on
+        run: pnpm exec turbo run type-check lint test publish:check --concurrency=1 --filter="{./packages/$PACKAGE}..."
+        env:
+          VITEST_MAX_WORKERS: '4'
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC trusted publishing + provenance
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

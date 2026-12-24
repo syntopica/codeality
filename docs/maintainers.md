@@ -16,7 +16,15 @@ Cut release tags **annotated**, with
 `git tag -a <name>@<version> -m "<message>"`. A lightweight tag records no
 message and no tagger. `pnpm release:check` warns about every lightweight tag it
 finds so the history stops mixing both kinds; it does not fail on them, because
-a pushed release tag is immutable.
+a pushed release tag is immutable. The tag has to reach origin
+(`git push origin <tag>`): one that exists only in your clone is a failure.
+
+`codeality-py` is tagged `codeality-py-v<version>` and `cargo-baseline`
+`cargo-baseline-v<version>`; the script names the tag each package needs.
+
+The publish run tests the package first: type-check, lint, tests and
+`publish:check` of the package and the workspace packages it depends on, and a
+CHANGELOG entry for its version. The upload job starts only when they pass.
 
 ## Turborepo & Check Pipeline
 

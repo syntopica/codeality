@@ -56,6 +56,9 @@ environment `pypi`. The GitHub `pypi` environment has to exist for the job to
 run - it did not, and was created with
 `gh api -X PUT repos/syntopica/codeality/environments/pypi`.
 
+Tag the release commit `codeality-py-v<version>` (annotated) and push the tag;
+`pnpm release:check` looks for it.
+
 Its own checks run through uv, not pnpm:
 
     uv run --project packages/codeality-py pytest packages/codeality-py/tests

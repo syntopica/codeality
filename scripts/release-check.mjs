@@ -1,29 +1,37 @@
 #!/usr/bin/env node
 // A release is not done when the version is bumped. This checks that every
 // publishable package's package.json "version" is actually released:
-//   - a git tag `<unscoped-name>@<version>` exists, and is annotated
+//   - a git tag `<unscoped-name>@<version>` exists on origin, and is annotated
 //   - that exact version exists on the npm registry
-//   - CHANGELOG.md documents it (a `## <version>` heading)
+//   - CHANGELOG.md documents it (a `## <version>` or `## [<version>]` heading)
 // The Dart packages (pubspec.yaml) are checked the same way against pub.dev,
 // tagged `<name>-v<version>`. codeality-swift has no registry: its tag
 // `codeality-swift-v<version>` is the release consumers build from.
 // codeality-go is tagged `packages/codeality-go/v<version>`, which is what
-// `go install ...@v<version>` resolves.
+// `go install ...@v<version>` resolves. codeality-py is checked against PyPI and
+// tagged `codeality-py-v<version>`; cargo-baseline has no registry, its tag
+// `cargo-baseline-v<version>` is what `cargo install --git` builds. A folder of
+// packages/ that nothing here reads is printed, not passed over in silence.
 //
 // Deliberately NOT part of `check:ci`: it needs the network, and the commit
 // that bumps a version legitimately precedes its tag and its publish. Run it
 // after a release, or to audit what the repo claims to have shipped.
 //
 // Usage:
-//   node scripts/release-check.mjs            check tags, npm and changelogs
-//   node scripts/release-check.mjs --no-npm   skip the npm and pub.dev checks (offline)
+//   node scripts/release-check.mjs            check tags, registries and changelogs
+//   node scripts/release-check.mjs --no-npm   skip the registries and origin (offline)
 
 import { execFile } from 'node:child_process'
 import { readdir, readFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 import { argv, exit } from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+
+import { changelogVersions } from './changelogVersions.mjs'
+import { readManifestTable } from './readManifestTable.mjs'
+import { readPypiVersions } from './readPypiVersions.mjs'
+import { tagProblem } from './tagProblem.mjs'
 
 const run = promisify(execFile)
 
@@ -93,9 +101,26 @@ async function readGoModule(dir) {
   }
 }
 
+async function readPyproject(dir) {
+  const pkg = await readManifestTable(dir, 'pyproject.toml', 'project')
+  return (
+    pkg && {
+      ...pkg,
+      registry: 'pypi',
+      tag: `${basename(dir)}-v${pkg.version}`,
+    }
+  )
+}
+
+async function readCargoPackage(dir) {
+  const pkg = await readManifestTable(dir, 'Cargo.toml', 'package')
+  return pkg && { ...pkg, registry: null, tag: `${pkg.name}-v${pkg.version}` }
+}
+
 async function readPublishablePackages() {
   const entries = await readdir(PACKAGES_DIR, { withFileTypes: true })
   const packages = []
+  const skipped = []
   for (const entry of entries) {
     if (!entry.isDirectory()) continue
     const dir = resolve(PACKAGES_DIR, entry.name)
@@ -103,10 +128,14 @@ async function readPublishablePackages() {
       (await readPackageJson(dir)) ??
       (await readPubspec(dir)) ??
       (await readSwiftPackage(dir)) ??
-      (await readGoModule(dir))
+      (await readGoModule(dir)) ??
+      (await readPyproject(dir)) ??
+      (await readCargoPackage(dir))
     if (pkg) packages.push(pkg)
+    else skipped.push(entry.name)
   }
-  return packages.sort((a, b) => a.name.localeCompare(b.name))
+  packages.sort((a, b) => a.name.localeCompare(b.name))
+  return { packages, skipped }
 }
 
 // Tag convention in this repo: the unscoped package name, e.g.
@@ -118,6 +147,20 @@ function tagFor({ name, version, tag }) {
 async function readGitTags() {
   const { stdout } = await run('git', ['tag', '--list'], { cwd: REPO_ROOT })
   return new Set(stdout.split('\n').filter(Boolean))
+}
+
+async function readOriginTags() {
+  const { stdout } = await run(
+    'git',
+    ['ls-remote', '--tags', '--refs', 'origin'],
+    { cwd: REPO_ROOT },
+  )
+  return new Set(
+    stdout
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => line.split('\trefs/tags/')[1]),
+  )
 }
 
 // A release tag should carry its own message and tagger. `git cat-file -t`
@@ -165,6 +208,7 @@ async function readPubVersions(name) {
 const REGISTRIES = {
   npm: { label: 'npm', read: readNpmVersions },
   pub: { label: 'pub.dev', read: readPubVersions },
+  pypi: { label: 'PyPI', read: readPypiVersions },
 }
 
 async function readChangelogVersions(dir) {
@@ -176,19 +220,14 @@ async function readChangelogVersions(dir) {
   } catch {
     return null /* no CHANGELOG.md at all */
   }
-  return new Set(
-    content
-      .split('\n')
-      .filter((line) => line.startsWith('## '))
-      .map((line) => line.slice(3).trim()),
-  )
+  return changelogVersions(content)
 }
 
 async function checkPackage(pkg, { tags, checkNpm }) {
   const problems = []
 
-  const tag = tagFor(pkg)
-  if (!tags.has(tag)) problems.push(`no git tag \`${tag}\``)
+  const untagged = tagProblem(tagFor(pkg), tags)
+  if (untagged) problems.push(untagged)
 
   const registry = REGISTRIES[pkg.registry]
   if (checkNpm && registry) {
@@ -211,10 +250,17 @@ async function checkPackage(pkg, { tags, checkNpm }) {
 
 async function main() {
   const checkNpm = !argv.includes('--no-npm')
-  const [packages, tags] = await Promise.all([
+  const [{ packages, skipped }, local, remote] = await Promise.all([
     readPublishablePackages(),
     readGitTags(),
+    checkNpm ? readOriginTags() : null,
   ])
+  const tags = { local, remote }
+  for (const name of skipped) {
+    console.log(
+      `release-check: skip  packages/${name} (private, or no manifest read here)`,
+    )
+  }
 
   let failed = false
   for (const pkg of packages) {
@@ -238,7 +284,7 @@ async function main() {
   // Every tag in this repo is a release tag, and the point of the warning is
   // the next one, so this looks at the whole history rather than only the
   // versions currently declared in package.json.
-  const lightweight = await readLightweightTags(tags)
+  const lightweight = await readLightweightTags(local)
   if (lightweight.length) {
     console.warn(
       `\nrelease-check: ${lightweight.length} release tag(s) are lightweight, ` +
@@ -252,7 +298,7 @@ async function main() {
 
   console.log(
     `release-check: ${packages.length} packages fully released${
-      checkNpm ? '' : ' (registry checks skipped)'
+      checkNpm ? '' : ' (registries and origin not asked)'
     }.`,
   )
 }
