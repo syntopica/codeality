@@ -181,3 +181,27 @@ fn check_keeps_its_verdict_when_the_reader_closes_the_pipe() {
         assert_eq!(stderr, "");
     }
 }
+
+#[test]
+fn check_rejects_a_disabled_name_that_no_rule_or_tip_has() {
+    for (config, expected) in [
+        (
+            "disabled_rules = [\"one-primary-units\"]\n",
+            "`one-primary-units` is not a rule; the rules are max-file-lines, ",
+        ),
+        (
+            "disabled_rules = [\"rusqlite\"]\n",
+            "goes in `disabled_tips`",
+        ),
+        (
+            "disabled_tips = [\"nope\"]\n",
+            "`nope` is not a tip; the tips are rusqlite, ",
+        ),
+    ] {
+        let dir = crate_of(&[("src/lib.rs", ""), ("baseline.toml", config)]);
+        let out = check_in(dir.path()).output().expect("binary runs");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1), "{stderr}");
+        assert!(stderr.contains(expected), "{stderr}");
+    }
+}

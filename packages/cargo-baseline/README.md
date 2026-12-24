@@ -200,8 +200,9 @@ affected_map = [{ when = "sql/**", to = ["db"] }]
 - `crate_max_lines` - line-count threshold for the `oversized-crate` tip.
 - `unwrap_density` - `.unwrap()`/`.expect()` call threshold for the
   `unwrap-density` tip.
-- `disabled_rules` - rule names to skip entirely.
-- `disabled_tips` - tip names to skip entirely.
+- `disabled_rules` - rule names to skip entirely. A name that is not in the
+  table of rules is an error, and so is `parse-error`.
+- `disabled_tips` - tip names to skip entirely. An unknown name is an error.
 - `test_binaries_max` - integration-test file count above which `audit` reports
   `test-binaries`.
 - `affected_widen` - globs (relative to the workspace root) that make `affected`

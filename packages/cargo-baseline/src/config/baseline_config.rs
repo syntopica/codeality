@@ -4,6 +4,7 @@ use anyhow::Context;
 use serde::Deserialize;
 
 use super::affected_map_entry::AffectedMapEntry;
+use super::check_disabled_names::check_disabled_names;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -45,7 +46,10 @@ impl BaselineConfig {
         }
         let text = std::fs::read_to_string(&path)
             .with_context(|| format!("reading {}", path.display()))?;
-        toml::from_str(&text).with_context(|| format!("parsing {}", path.display()))
+        let cfg: Self =
+            toml::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
+        check_disabled_names(&cfg).with_context(|| format!("checking {}", path.display()))?;
+        Ok(cfg)
     }
 }
 

@@ -1,12 +1,8 @@
-use super::push_tip::push_tip;
+use super::tip_findings::tip_findings;
 use crate::config::BaselineConfig;
 use crate::engine::crate_info::CrateInfo;
 use crate::engine::diagnostic::Diagnostic;
 use crate::engine::file_context::FileContext;
-use crate::tips::anyhow_in_lib_tip::anyhow_in_lib_tip;
-use crate::tips::oversized_crate_tip::oversized_crate_tip;
-use crate::tips::rusqlite_tip::rusqlite_tip;
-use crate::tips::unwrap_density_tip::unwrap_density_tip;
 
 pub(super) fn run_tips(
     info: &CrateInfo,
@@ -14,23 +10,9 @@ pub(super) fn run_tips(
     cfg: &BaselineConfig,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
-    push_tip("rusqlite", rusqlite_tip(info, files, cfg), cfg, diagnostics);
-    push_tip(
-        "anyhow-in-lib",
-        anyhow_in_lib_tip(info, files, cfg),
-        cfg,
-        diagnostics,
-    );
-    push_tip(
-        "unwrap-density",
-        unwrap_density_tip(files, cfg),
-        cfg,
-        diagnostics,
-    );
-    push_tip(
-        "oversized-crate",
-        oversized_crate_tip(info, files, cfg),
-        cfg,
-        diagnostics,
-    );
+    for (name, found) in tip_findings(info, files, cfg) {
+        if !cfg.disabled_tips.iter().any(|disabled| disabled == name) {
+            diagnostics.extend(found);
+        }
+    }
 }
