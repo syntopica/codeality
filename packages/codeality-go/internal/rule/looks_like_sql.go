@@ -67,10 +67,6 @@ var (
 // statement, so uppercase keywords are enough, and a statement in any other
 // case has to start the text and show a second sign of SQL, such as a clause.
 func looksLikeSQL(text string) bool {
-	return mayHoldSQL(text) && matchesSQL(text)
-}
-
-func matchesSQL(text string) bool {
 	raw := sqlComment.ReplaceAllString(text, "\n")
 	if sqlLaidOut.MatchString(raw) {
 		return true
