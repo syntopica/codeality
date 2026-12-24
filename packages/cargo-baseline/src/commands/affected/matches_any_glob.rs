@@ -1,4 +1,6 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+use walkdir::{DirEntry, WalkDir};
 
 use crate::config::build_glob;
 
@@ -7,7 +9,16 @@ use crate::config::build_glob;
 /// Each leading `../` of a pattern goes one directory up from the root, and
 /// only such a pattern sees files above it: `**/*.sql` is about this workspace
 /// and not about the other projects of the repository.
+///
+/// Git reports a changed submodule as the one path of its directory and not
+/// which of its files changed, so a directory matches when one of them does.
 pub fn matches_any_glob(patterns: &[String], root: &Path, file: &Path) -> anyhow::Result<bool> {
+    let mut changed = vec![file.to_path_buf()];
+    if !patterns.is_empty() && file.is_dir() {
+        let below = WalkDir::new(file).min_depth(1).into_iter();
+        let below = below.filter_entry(|entry| entry.file_name() != ".git");
+        changed.extend(below.filter_map(Result::ok).map(DirEntry::into_path));
+    }
     for pattern in patterns {
         let mut rest = pattern.as_str();
         let mut base = Some(root);
@@ -16,8 +27,11 @@ pub fn matches_any_glob(patterns: &[String], root: &Path, file: &Path) -> anyhow
             base = base.and_then(Path::parent);
         }
         let matcher = build_glob(rest)?.compile_matcher();
-        let local = base.and_then(|base| file.strip_prefix(base).ok());
-        if local.is_some_and(|local| matcher.is_match(local)) {
+        let matches = |path: &PathBuf| {
+            let local = base.and_then(|base| path.strip_prefix(base).ok());
+            local.is_some_and(|local| matcher.is_match(local))
+        };
+        if changed.iter().any(matches) {
             return Ok(true);
         }
     }

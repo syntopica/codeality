@@ -301,3 +301,36 @@ fn a_change_in_a_submodule_selects_the_crates_below_it() {
     let printed = plan(dir.path(), "ws");
     assert!(printed.contains("1 package(s): x\n"), "{printed}");
 }
+
+#[test]
+fn a_glob_sees_the_files_of_a_changed_submodule() {
+    let proto = repository(&[("v1/a.proto", ""), ("README.md", "")]);
+    for (config, expected) in [
+        (
+            "affected_map = [{ when = \"proto/**\", to = [\"a\"] }]\n",
+            "1 package(s): a",
+        ),
+        (
+            "affected_widen = [\"proto/**/*.proto\"]\n",
+            "whole workspace (proto matches an affected_widen glob)",
+        ),
+        (
+            "affected_widen = [\"proto/**/*.sql\", \"**/.git\"]\n",
+            "no package reached",
+        ),
+    ] {
+        let dir = repository(&[
+            ("ws/Cargo.toml", "[workspace]\nmembers = [\"a\"]\n"),
+            ("ws/baseline.toml", config),
+            ("ws/a/Cargo.toml", &package("a", "")),
+            ("ws/a/src/lib.rs", ""),
+        ]);
+        let from = proto.path().to_str().expect("utf-8");
+        let add = ["-c", "protocol.file.allow=always", "submodule", "--quiet"];
+        git(dir.path(), &[&add[..], &["add", from, "ws/proto"]].concat());
+        git(dir.path(), &["commit", "-q", "-m", "add the submodule"]);
+        write(dir.path(), "ws/proto/v1/a.proto", "// changed\n");
+        let printed = plan(dir.path(), "ws");
+        assert!(printed.contains(expected), "{config}: {printed}");
+    }
+}
