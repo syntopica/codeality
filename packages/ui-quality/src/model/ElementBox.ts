@@ -166,4 +166,6 @@ export type ElementBox = {
    * descendant; null when the text is on top or was not sampled.
    */
   occluder: number | null
+  /** For an absolutely positioned element, the ids of the ancestors whose overflow can clip it, nearest first; absent otherwise. */
+  clippingAncestors?: number[]
 }

@@ -17,6 +17,8 @@ export type ProbeResult = {
   documentWidth: number
   /** `scrollHeight` of the document element: how tall the page runs. */
   documentHeight: number
+  /** How far the window was scrolled when the boxes were read: a fixed box sits at `y - scrollY` in it. */
+  scrollY: number
   /** The root's computed `color-scheme`, `normal` when it sets none. */
   rootColorScheme: string
   /** The `<html lang>`, lower-cased; empty when the page sets none. */

@@ -13,6 +13,7 @@ export const snapshotOf = (
   viewportHeight: 900,
   documentWidth: 1440,
   documentHeight: 900,
+  scrollY: 0,
   rootColorScheme: 'normal',
   lang: 'en',
   bodyFontFamily: 'sans-serif',

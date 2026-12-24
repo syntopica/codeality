@@ -12,11 +12,10 @@ import type { TableRows } from '@/rules/TableRows.js'
  * Compact headers can use less height than the data they name.
  */
 export const rowHeightFault = ({ header, body }: TableRows): string | null => {
-  const cellCounts = body.map(({ cells }) => cells.length)
+  const cellCounts = body.map(({ cellCount }) => cellCount)
   const usual = median(cellCounts)
   const plain = body.filter(
-    ({ cells }) =>
-      cells.length === usual && cells.every((cell) => cell.lines < 2),
+    ({ cellCount, wraps }) => cellCount === usual && !wraps,
   )
   if (plain.length < MIN_BODY_ROWS) return null
   const heights = plain.map(({ row }) => row.height)
