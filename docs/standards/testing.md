@@ -90,7 +90,9 @@ export default defineConfig({
 
 Test files are held to a policy of their own, not exempted from policy. The
 overrides live in `code-quality.ts` in eslint-config and apply to
-`*.{test,spec}.{ts,tsx}`, `__tests__/`, `tests/` and `test/`.
+`*.{test,spec}.*`, `__tests__/`, `tests/` and `test/`, for every JavaScript and
+TypeScript extension. The Testing Library rules leave out `e2e/` and
+`playwright/`, whose locators share its query names.
 
 | Rule                                           | Test files       | Production   | Why the difference                                                                                                                                                                    |
 | ---------------------------------------------- | ---------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,10 +102,12 @@ overrides live in `code-quality.ts` in eslint-config and apply to
 | `code-policy/one-primary-unit`                 | off              | error        | A suite is not an exported unit.                                                                                                                                                      |
 | `code-policy/no-hidden-top-level-declarations` | off              | error        | Local builders and fixtures belong next to the cases that use them.                                                                                                                   |
 | `code-policy/no-inline-types-in-runtime-files` | off              | error        | Inline fixture types are idiomatic in tests.                                                                                                                                          |
+| `code-policy/view-logic-separation`            | off              | error        | A harness component that drives a hook is a fixture.                                                                                                                                  |
 
-The three rules that stay off are the ones that would mean writing twice the
-code for the same tests: each would force a local builder to be exported or
-extracted. The two that stay on are the ones that cost nothing to satisfy.
+The four `code-policy` rules that stay off are the ones that would mean writing
+twice the code for the same tests: each would force a local builder to be
+exported or extracted. The two that stay on are the ones that cost nothing to
+satisfy.
 
 ### Splitting past the budget
 

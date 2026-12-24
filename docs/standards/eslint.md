@@ -38,6 +38,24 @@ Generic JS/TS correctness. No framework knowledge. Contains:
   traversal, timing attacks
 - `eslint-config-prettier` last
 
+It covers `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts` and `.cts`.
+
+In declaration files (`*.d.ts`, `*.d.mts`, `*.d.cts`),
+`consistent-type-definitions`, `no-explicit-any` and `no-empty-object-type` are
+off: augmenting a module or a global needs an `interface`, because a `type` does
+not merge. For an augmentation written in an ordinary `.ts` file, disable the
+rule on that line and say why:
+
+```ts
+declare module 'fastify' {
+  // Declaration merging needs an interface.
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  interface FastifyRequest {
+    userId: string
+  }
+}
+```
+
 ### `@syntopica/eslint-config/nextjs`
 
 Adds `@next/eslint-plugin-next` core-web-vitals rules, full
@@ -57,6 +75,17 @@ Next.js plugin. Use when you do not use `createNextjsConfig` or
 Adds full `eslint-plugin-react` correctness rules, `eslint-plugin-react-hooks`,
 `eslint-plugin-react-refresh`, and `createFrontendBoundariesConfig()`.
 
+### `@syntopica/eslint-config/vite-vue`
+
+Adds `eslint-plugin-vue`, `eslint-plugin-vuejs-accessibility` and
+`createFrontendBoundariesConfig()`, and applies the base rules to the script of
+every `.vue` file. The `no-unsafe-*` rules stay off there: outside `vue-tsc`
+another component is an opaque module, so everything read from one would be
+reported. With `/code-quality`, components also get the size, complexity and
+SonarJS rules.
+
+A label may be joined to its field by nesting or by `for`; either one passes.
+
 ### `@syntopica/eslint-config/astro`
 
 Adds `eslint-plugin-astro`, `.astro` parser setup, Astro-specific correctness
@@ -71,6 +100,14 @@ React UI to `.tsx` if you want that rule to apply.
 ### `@syntopica/eslint-config/node`
 
 Adds Node.js globals and enforces `unicorn/prefer-node-protocol`.
+
+### `@syntopica/eslint-config/nestjs`
+
+The Node preset for services with dependency injection.
+`consistent-type-imports` is off because injection needs the class at runtime.
+`no-unsafe-class-instance-assignment` and `no-misused-spread` are off because a
+DTO is a class only for its validation decorators, and passing or spreading a
+plain object of that shape is normal.
 
 ### `@syntopica/eslint-config/code-quality`
 
