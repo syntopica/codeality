@@ -6,13 +6,22 @@
 
 - `affected` exits 2 on a key `codeality-test.json` does not know. A mistyped
   `widen` used to run fewer tests than the project asked for.
+- The `ignore`, `widen` and `map` globs of `codeality-test.json` now match files
+  and folders whose name starts with a dot, and accept a leading `./`. A `widen`
+  over a fixture folder used to skip its `.github` files. An `ignore` such as
+  `config/**` now also leaves out the dotfiles below it: narrow it if a test
+  depends on them.
 - `measure` now exits 1 with `suite-failed` when the suite it runs fails. It
   used to print the timings of a failed run and exit 0. Fix the suite before
   reading its measurements.
 - `uncached-hook-lint` reads more hook forms: lefthook `jobs` and nested groups,
-  package managers and `npx` in front of the tool, and `--cache-location`
+  package managers and `npx` in front of the tool (`yarn run eslint` and
+  `bun run prettier` too), the `pre` and `post` scripts around each script,
+  ESLint or Prettier on `.` beside `{staged_files}`, and `--cache-location`
   without `--cache`, which caches nothing. Add `--cache` to the commands it
   names.
+- `floating-property` reports `void fc.assert(...)` over an asynchronous
+  property: `void` does not wait for it. Put `await` in its place.
 - `check` and `measure` exit 2 when `lefthook.yml` is not valid YAML, and
   `measure --top` accepts only a positive whole number.
 - `obsolete-snapshots` now also counts obsolete snapshot files. Remove them with
@@ -20,8 +29,13 @@
 
 ### Added
 
+- `affected --staged` selects tests from the index against HEAD only, so a
+  pre-commit run ignores unstaged and untracked changes. It reads the index the
+  hook was given, also under `git commit --only`; combining it with `--base` is
+  a usage error (exit 2).
 - `node-rerun-failed`: with `--node-candidates`, the rerun under node left no
-  report. It used to look like no candidate could move.
+  report or ended with an unhandled error. The first used to look like no
+  candidate could move, the second as if the files could.
 - `node-candidates-unverified`: an observation naming the candidates
   `--environment node` cannot check, because their project's configuration sets
   the environment. They used to be reported as passing under node.
@@ -30,19 +44,58 @@
 
 - `affected` works in a project reached through a symbolic link. Every changed
   file looked like it was outside the project, so no test was selected.
+- `affected --base <ref>` reads the ref as a revision even when a folder has the
+  same name. An unknown ref used to report no change with exit 0, and an
+  existing branch used to be refused.
 - `affected` runs the files a `map` entry names when a matching file was
   deleted, and leaves out mapped files that no longer exist.
 - `affected` widens to the whole suite when a `package.json` changes more than
   its `exports`, or changes an existing `exports` entry. Only new entries keep
   the narrow run.
-- `uncached-hook-lint` no longer reports ESLint or Prettier on the hook's own
-  files (`{staged_files}`, `{push_files}`, `{files}`).
-- `duplicate-file-run` no longer reports the browsers of one browser project,
-  and `node-project-dom-setup` no longer reads a browser project as node.
-- `node-project-dom-setup` reads setup files with a parser: an import in a
-  comment or a string is not an import, and a multi-line one is.
+- With Vitest older than 5.1, `affected` runs the whole suite when a global
+  setup file, a file imported by the setup or by the Vitest configuration, or a
+  `__mocks__` file changes. These versions do not link such files to a test, so
+  the change used to be reported as untested with exit 0.
+- `affected` names the deleted modules of sibling packages, and no longer says
+  that no module changed when one was deleted. It still does not run the whole
+  suite for them.
+- `affected` turns coverage off when it runs only the related tests, so
+  whole-suite coverage thresholds no longer fail a correct change. A coverage
+  flag after `--` keeps coverage as you set it.
+- `check` and `measure` no longer hang when the Vitest configuration leaves a
+  timer, a watcher or a socket open.
+- `check` and `measure` load the Vitest configuration with `VITEST`, `TEST` and
+  `NODE_ENV` set as the Vitest CLI sets them. A configuration such as
+  `plugins: [!process.env.VITEST && reactRouter()]` no longer fails with
+  `inventory-unavailable`.
+- `measure` finishes where `ps` is missing or does not know its options, as in
+  slim and Alpine images. It leaves out `memory-use` and `worker-processes`
+  instead of exiting 3 without a report.
+- `measure --coverage-overhead` recognises coverage that is enabled without a
+  terminal reporter, such as `json`, `html` or `lcov` alone, and works when the
+  Vitest arguments already hold `--coverage.enabled`,
+  `--coverage.reportsDirectory` or `--coverage.thresholds.autoUpdate`.
+- `measure --node-candidates` reports only candidates, not a file whose path
+  merely starts like one, and no longer replaces the project's coverage report
+  with the numbers of the rerun.
+- `uncached-hook-lint` no longer reports ESLint or Prettier on only the hook's
+  own files (`{staged_files}`, `{push_files}`, `{files}`), also through a
+  package script, nor `npm run lint -- --cache`, nor a cached run over a quoted
+  glob such as `"src/**/*.+(ts|tsx)"`.
+- `check` no longer judges a hook command that runs in another package
+  (`cd web`, lefthook `root:`, `--prefix`, `-C`, `--dir`, `--cwd`, `--filter`,
+  `--workspace`) by the root's package scripts. The scripts of that other
+  package are not read.
 - Package scripts are followed when flags come between the package manager and
   the script name.
+- `duplicate-file-run` no longer reports the browsers of one browser project,
+  nor a file that one project both runs and type-checks.
+- `node-project-dom-setup` no longer reads a browser project as node. It reads
+  setup files with a parser: an import in a comment or a string is not an
+  import, and a multi-line one is.
+- The DOM environment candidates honour a `@jest-environment` docblock, as
+  Vitest does. `measure --node-candidates` failed for a file that already ran in
+  node.
 
 ## 0.9.0
 

@@ -26,7 +26,7 @@ it from there.
 ## Usage
 
 ```bash
-codeality-test affected [--base <ref>] [--plan] [-- <vitest args>]
+codeality-test affected [--base <ref> | --staged] [--plan] [-- <vitest args>]
 codeality-test check [--json]
 codeality-test measure [--json] [--node-candidates] [--coverage-overhead] [--lint-targets <paths>] [--format-targets <paths>] [--doctor-subset <files>] [--top <n>] [-- <vitest args>]
 ```
@@ -69,10 +69,21 @@ push and in CI. It collects every file that differs from `--base` (default
 `vitest related --run` on the changed modules, or the whole suite when a change
 can reach every test without an import: Vitest or Vite configuration and setup,
 a `package.json`, a lockfile, a `tsconfig*.json`, a `.env*` file, or a deleted
-module. A `package.json` that only gains `exports` entries does not widen the
-run. It ends by saying the full gate has not run, and when no test reaches the
-changes it says they are untested instead of reporting a pass. `--plan` prints
-the vitest command without running it.
+module of the project. With Vitest older than 5.1, which does not trace them,
+that includes a global setup file, what the setup and the configuration import,
+and `__mocks__` files; the configuration is read, not executed. A deleted module
+of a sibling package is named but does not widen the run. A `package.json` that
+only gains `exports` entries does not widen the run. Coverage is off for a
+related run, because the project's thresholds describe the whole suite; pass a
+coverage flag after `--` to keep it. It ends by saying the full gate has not
+run, and when no test reaches the changes it says they are untested instead of
+reporting a pass. `--plan` prints the vitest command without running it.
+
+In a pre-commit hook use `affected --staged`: it compares only the index with
+HEAD, `package.json` content included, so unstaged and untracked changes neither
+select nor widen the run. It follows the index git gives the hook, also under
+`git commit --only`, and cannot be combined with `--base`. The selected tests
+still run on the working tree, and `codeality-test.json` is read from it.
 
 Dependencies no import expresses go in `codeality-test.json` at the project
 root:
@@ -98,19 +109,20 @@ A changed file matching a `widen` glob runs the whole suite (SQL, migrations,
 fixtures read from disk). One matching a `map` entry's `when` hands the `to`
 files to `vitest related` too, also when the changed file was deleted, so a
 suite that discovers routes with a glob, or runs a CLI as a subprocess, still
-runs when one of them changes. Globs are relative to the project root.
+runs when one of them changes. Globs are relative to the project root and also
+match files and folders whose name starts with a dot.
 
 `check` executes nothing. It asks the project's vitest which files it runs, in
 which project and environment, and reads `package.json` with `lefthook.yml` or
 `.husky/`:
 
-| finding                  | meaning                                                                                                                                            |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `duplicate-file-run`     | a file two projects both run; with `extends: true` a project's `include` is added to the root's. The browsers of one browser project count as one  |
-| `uncached-hook-lint`     | ESLint or Prettier reached from a git hook without `--cache`, unless it runs on the hook's own files (`{staged_files}`, `{push_files}`, `{files}`) |
-| `node-project-dom-setup` | a node project's setup file imports a DOM-only module (`@testing-library/*`, `jsdom`, `happy-dom`)                                                 |
-| `floating-property`      | an async `fc.assert` that is neither awaited nor returned: the test ends before the property runs                                                  |
-| `inventory-unavailable`  | vitest could not list the suite: not installed at the root (pass `--project <dir>`), or it failed                                                  |
+| finding                  | meaning                                                                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `duplicate-file-run`     | a file two projects both run; with `extends: true` a project's `include` is added to the root's. The browsers of one browser project count as one, and so do the run and the type check of one project |
+| `uncached-hook-lint`     | ESLint or Prettier reached from a git hook without `--cache`, unless it runs only on the hook's own files (`{staged_files}`, `{push_files}`, `{files}`)                                                |
+| `node-project-dom-setup` | a node project's setup file imports a DOM-only module (`@testing-library/*`, `jsdom`, `happy-dom`)                                                                                                     |
+| `floating-property`      | an async `fc.assert` that is neither awaited nor returned, also behind `void`: the test ends before the property runs                                                                                  |
+| `inventory-unavailable`  | vitest could not list the suite: not installed at the root (pass `--project <dir>`), or it failed                                                                                                      |
 
 | observation                  | meaning                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -122,16 +134,18 @@ which project and environment, and reads `package.json` with `lefthook.yml` or
 | `hook-runs-coverage`         | a hook reaches a vitest script that collects coverage on every run                               |
 
 `measure` runs the suite once, with vitest's JSON reporter beside the default
-one, sampling the resident memory of vitest and every worker once a second:
+one, sampling the resident memory of vitest and every worker once a second
+(`memory-use` and `worker-processes` are left out where `ps` is missing or is
+the BusyBox one):
 
-| finding                  | meaning                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `environment-dominates`  | environment setup is over 40% of the work and outweighs the tests                                 |
-| `setup-dominates`        | setup files are over 30% of the work and outweigh the tests                                       |
-| `dom-environment-unused` | with `--node-candidates`: candidates whose every test passes under `--environment node`           |
-| `obsolete-snapshots`     | the summary reports snapshots or snapshot files no test asserts any more                          |
-| `suite-failed`           | vitest exited with an error: a failed test, a file that did not load, a missed coverage threshold |
-| `node-rerun-failed`      | with `--node-candidates`: the rerun under node left no report, so no candidate was checked        |
+| finding                  | meaning                                                                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `environment-dominates`  | environment setup is over 40% of the work and outweighs the tests                                                                 |
+| `setup-dominates`        | setup files are over 30% of the work and outweigh the tests                                                                       |
+| `dom-environment-unused` | with `--node-candidates`: candidates whose every test passes under `--environment node`                                           |
+| `obsolete-snapshots`     | the summary reports snapshots or snapshot files no test asserts any more                                                          |
+| `suite-failed`           | vitest exited with an error: a failed test, a file that did not load, a missed coverage threshold                                 |
+| `node-rerun-failed`      | with `--node-candidates`: the rerun under node left no report or ended with an unhandled error, so no candidate counts as checked |
 
 | observation                                  | meaning                                                                                                                                |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,8 +184,12 @@ loads the matchers only where a DOM exists.
 
 `uncached-hook-lint` follows a hook command into package scripts, through
 `pnpm`, `npm`, `yarn`, `bun` and `npx`, lefthook's `jobs` and `commands`, nested
-groups and `.husky/` files. `--cache-location` alone is not a cache: ESLint and
-Prettier read it only with `--cache`.
+groups and `.husky/` files. Each script is read with the arguments of its call,
+and with the `pre` and `post` scripts around it. A command that runs in another
+package (`cd web`, lefthook `root:`, `--prefix`, `--filter`) is not judged by
+the root's scripts, and that package's own scripts are not read.
+`--cache-location` alone is not a cache: ESLint and Prettier read it only with
+`--cache`.
 
 Hosted CI is not flagged for running ESLint cold: a cache can hold typed-rule
 results that a change elsewhere made stale, so a cold run there is the backstop

@@ -40,6 +40,9 @@ codeality-db perf snapshot|diff|bench [--db-url <url>] [--json] [--record]   # r
 
 `--project <dir>` before the command runs against another directory.
 
+`init` leaves a `db:gate` script alone when it already runs `codeality-db gate`,
+also behind a wrapper such as `dotenv --`.
+
 With `--json`, `check`, `audit`, `gate`, `perf diff` and `perf bench` add a
 `diagnostics` array beside their existing fields, in the shape every codeality
 gate shares: `tool`, `rule`, `severity`, `location` (`path` and `line`; empty
@@ -55,7 +58,15 @@ carries each stage's diagnostics on the stage.
 is the **phase 4** configuration — see [Adoption in phases](#adoption-in-phases)
 — with every section adopted and `perf.inGate: true`; `init` itself writes
 `perf.inGate: false` and no `postgrest` section until `@supabase/supabase-js` is
-a dependency:
+a dependency.
+
+`init` looks for `supabase/migrations`, the Prisma schema file or folder
+(`prisma.schema` in `package.json`, `prisma/schema.prisma`, `prisma/schema/`),
+`drizzle.config.{ts,js,mjs,json}`, `kysely` in `package.json` and SQLite files,
+and proposes as `postgrest.roots` those of `src`, `app`, `server`, `lib`, `db`
+and `supabase/functions` that hold TypeScript source. It does not search
+workspace packages: run it in the package with `--project`. When it finds no
+stack it says so.
 
 ```json
 {
@@ -104,19 +115,22 @@ a dependency:
 }
 ```
 
-Every section is optional. A key a section does not know, such as `perf.ingate`,
-is a configuration error (exit 2) that names it. `audit.soda` names a directory
-holding a Soda Core `checks.yml`; it runs only with `--db-url`, because a linked
-project carries no database password. `postgrest.roots` names the directories
-scanned for `.ts` and `.tsx` files. The `perf` values above are the built-in
-defaults except `inGate`, which `init` always writes as `false` — the gate
-measures nothing until a project reaches phase 4. `sqlite.queries` is optional
-and never written by `init`; see [SQLite query files](#sqlite-query-files). The
-`kysely` section is described under [Kysely](#kysely).
+Every section is optional; with no stack section and no baseline the gate shows
+`check` as `skipped-not-applicable`, because no rule ran. A key a section does
+not know, such as `perf.ingate`, is a configuration error (exit 2) that names
+it. `audit.soda` names a directory holding a Soda Core `checks.yml`; it runs
+only with `--db-url`, because a linked project carries no database password.
+`postgrest.roots` names the directories scanned for `.ts` and `.tsx` files. The
+`perf` values above are the built-in defaults except `inGate`, which `init`
+always writes as `false` — the gate measures nothing until a project reaches
+phase 4. `sqlite.queries` is optional and never written by `init`; see
+[SQLite query files](#sqlite-query-files). The `kysely` section is described
+under [Kysely](#kysely).
 
 Every file `codeality-db` writes (`codeality-db.json`, `package.json`, the bench
-README, `.codeality-db-bench.json`, `.codeality-db-perf.json`) is passed through
-the project's own `prettier --write` afterwards, so a pre-commit that runs
+README, `.codeality-db-baseline.json`, `.codeality-db-kysely.json`,
+`.codeality-db-bench.json`, `.codeality-db-perf.json`) is passed through the
+project's own `prettier --write` afterwards, so a pre-commit that runs
 `prettier --check` accepts it as written. The project's Prettier config and
 `.prettierignore` decide the shape; without Prettier the files stay as written.
 
@@ -126,27 +140,27 @@ Every finding is an error and fails the gate; there is no warning level. A
 finding kept on purpose goes in the baseline or under `disable` with a written
 reason.
 
-| Code               | Source                      | What it means                                                                                                             |
-| ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `BDB001`           | permissive-policy           | a policy in force uses `using (true)` or `with check (true)`                                                              |
-| `BDB002`           | rls-enabled-no-policy       | RLS on, and the migrations leave no policy: service role only                                                             |
-| `BDB003`           | table-without-rls           | a `public` table the migrations leave without row level security                                                          |
-| `BDB004`           | auth-uid-not-wrapped        | `auth.uid()` in a policy without `(select ...)`: evaluated per row                                                        |
-| `BDB005`           | definer-without-search-path | a `SECURITY DEFINER` function the migrations leave without `set search_path`                                              |
-| `BDB100/<rule>`    | squawk                      | migration lock and schema hazards, Supabase profile                                                                       |
-| `BDB200/<rule>`    | prisma-lint                 | relation field without an index                                                                                           |
-| `BDB300/<rule>`    | eslint-plugin-drizzle       | `delete` or `update` without `.where()`                                                                                   |
-| `BDB310/<rule>`    | Kysely ESLint rules         | `updateTable`/`deleteFrom` without `.where()`, dynamic raw SQL; see [Kysely](#kysely)                                     |
-| `BDB320/<rule>`    | Kysely migrations           | migration rules on the compiled SQL; see [Kysely](#kysely)                                                                |
-| `BDB330/<rule>`    | Kysely type drift (audit)   | the live schema and the hand-written Kysely `Database` type disagree; see [Type drift](#type-drift)                       |
-| `BDB401`-`BDB403`  | sqlite3                     | integrity, dangling foreign keys, table without primary key                                                               |
-| `BDB404`-`BDB406`  | SQLite query files          | optional-parameter guard, comma-list `instr()`, full scan of a large table; see [SQLite query files](#sqlite-query-files) |
-| `BDB500/<name>`    | Supabase advisors           | splinter security and performance lints on the live project                                                               |
-| `BDB601`, `BDB602` | Supabase inspect            | never-scanned index, table bloat over `audit.bloatThreshold`                                                              |
-| `BDB700/<check>`   | Soda Core                   | a failed or warned data check from `<audit.soda>/checks.yml`                                                              |
-| `BDB801`-`BDB805`  | PostgREST rules             | query-chain rules on `.ts`/`.tsx` under `postgrest.roots`; see [PostgREST rules](#postgrest-rules)                        |
-| `BDB901`-`BDB904`  | perf diff                   | live regressions, slow queries, sequential scans, temp spill; see [Performance](#performance)                             |
-| `BDB911`-`BDB913`  | perf bench                  | bench query regressions, plan degradation, stale planner estimates; see [Performance](#performance)                       |
+| Code               | Source                      | What it means                                                                                                                                                   |
+| ------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BDB001`           | permissive-policy           | a permissive policy in force uses `using (true)` or `with check (true)`                                                                                         |
+| `BDB002`           | rls-enabled-no-policy       | RLS on, and the migrations leave no permissive policy: service role only                                                                                        |
+| `BDB003`           | table-without-rls           | a `public` table the migrations leave without row level security                                                                                                |
+| `BDB004`           | auth-uid-not-wrapped        | `auth.uid()` or `auth.jwt()` in a policy outside a `(select ...)` that reads no table and no column: evaluated per row                                          |
+| `BDB005`           | definer-without-search-path | a `SECURITY DEFINER` function the migrations leave without `set search_path`                                                                                    |
+| `BDB100/<rule>`    | squawk                      | migration lock and schema hazards, Supabase profile                                                                                                             |
+| `BDB200/<rule>`    | prisma-lint                 | relation field that no index, `@@id` or `@@unique` starts with                                                                                                  |
+| `BDB300/<rule>`    | eslint-plugin-drizzle       | `delete` or `update` with no `.where()` on its chain                                                                                                            |
+| `BDB310/<rule>`    | Kysely ESLint rules         | `updateTable`/`deleteFrom` without `.where()`, dynamic raw SQL; see [Kysely](#kysely)                                                                           |
+| `BDB320/<rule>`    | Kysely migrations           | migration rules on the compiled SQL; see [Kysely](#kysely)                                                                                                      |
+| `BDB330/<rule>`    | Kysely type drift (audit)   | the live schema and the hand-written Kysely `Database` type disagree; see [Type drift](#type-drift)                                                             |
+| `BDB401`-`BDB403`  | sqlite3                     | integrity, dangling foreign keys (`BDB402` names the row of a `WITHOUT ROWID` table by its primary key, values cut to 40 characters), table without primary key |
+| `BDB404`-`BDB406`  | SQLite query files          | optional-parameter guard, comma-list `instr()`, full scan of a large table; see [SQLite query files](#sqlite-query-files)                                       |
+| `BDB500/<name>`    | Supabase advisors           | splinter security and performance lints on the live project, INFO ones included; `unused_index` is left to `BDB601`                                             |
+| `BDB601`, `BDB602` | Supabase inspect            | never-scanned index, table bloat over `audit.bloatThreshold`                                                                                                    |
+| `BDB700/<check>`   | Soda Core                   | a failed or warned data check from `<audit.soda>/checks.yml`                                                                                                    |
+| `BDB801`-`BDB805`  | PostgREST rules             | query-chain rules on `.ts`/`.tsx` under `postgrest.roots`; see [PostgREST rules](#postgrest-rules)                                                              |
+| `BDB901`-`BDB904`  | perf diff                   | live regressions, slow queries, sequential scans, temp spill; see [Performance](#performance)                                                                   |
+| `BDB911`-`BDB913`  | perf bench                  | bench query regressions, plan degradation, stale planner estimates; see [Performance](#performance)                                                             |
 
 Disable a code for a project with an object naming the reason:
 
@@ -228,10 +242,10 @@ element of an imported `as const` array, a `for...of` over one, a parameter
 typed `'asc' | 'desc'`. A file outside the tsconfig, or a project without one,
 gets the syntactic checks alone, which do not follow an import. A genuinely
 dynamic `string` is always reported, and an `as` cast to a literal type does not
-silence it. A `sql` tagged template binds its `${}` values as parameters and is
-never reported. A deliberate whole-table write or a validated identifier is
-suppressed with a `disable` entry or an ESLint directive naming the rule and a
-reason.
+silence it, whether it is written in the argument or on the `const` the argument
+names. A `sql` tagged template binds its `${}` values as parameters and is never
+reported. A deliberate whole-table write or a validated identifier is suppressed
+with a `disable` entry or an ESLint directive naming the rule and a reason.
 
 ### Migrations
 
@@ -239,10 +253,11 @@ With `kysely.migrations`, `check` loads the project's migrations and compiles
 each one per dialect, without a database. `module` names a file whose `export`
 (default `migrations`) is a `Record<string, Migration>`; a project using
 `FileMigrationProvider` sets `"folder": "<dir>"` instead, and every file's
-`up`/`down` (or its default export) is loaded in name order. `dialects` lists
-the engines the project supports, any of `postgres`, `mysql`, `sqlite`; without
-it, the dialects are inferred from the installed drivers (`pg`, `mysql2`,
-`better-sqlite3`), and a project with none of them is a configuration error.
+`up`/`down` (or its default export) is loaded in name order; a file that exports
+no `up` is skipped, with a notice on stderr. `dialects` lists the engines the
+project supports, any of `postgres`, `mysql`, `sqlite`; without it, the dialects
+are inferred from the installed drivers (`pg`, `mysql2`, `better-sqlite3`), and
+a project with none of them is a configuration error.
 
 The migrations run in a separate Node process, through `jiti`, with the
 project's own `kysely` and the path aliases (`compilerOptions.paths`, through
@@ -255,31 +270,34 @@ and returns no rows. A missing `kysely` exits 3. Then:
 - **PostgreSQL**: each migration's SQL goes through squawk (`BDB100/<rule>`,
   reported on the migration) with `require-lock-timeout`,
   `require-statement-timeout` and `require-concurrent-index-creation` excluded.
-  `prefer-robust-stmts` stays on, unlike under Supabase: on MySQL the same
-  migrations run outside any transaction. When more than one dialect is
-  configured, squawk's PostgreSQL-only type advice is excluded too:
-  `prefer-text-field`, `ban-char-field`, `prefer-timestamp-tz` and
+  squawk runs with `--assume-in-transaction` here too. `prefer-robust-stmts`
+  stays on, unlike under Supabase, and is judged in a second run without that
+  option: on MySQL the same migrations run outside any transaction. When more
+  than one dialect is configured, squawk's PostgreSQL-only type advice is
+  excluded too: `prefer-text-field`, `ban-char-field`, `prefer-timestamp-tz` and
   `prefer-bigint-over-int`. A portable schema needs `varchar(n)` for an indexed
   or unique column on MySQL, so following them would make the migrations
   PostgreSQL-only.
 - **SQLite**: the migrations are applied in order to a scratch database in a
   temporary directory with the `sqlite3` shell, one transaction per migration,
   then `BDB401`-`BDB403` run on the result. A statement SQLite refuses is
-  `BDB320/migration-fails-on-sqlite`, naming the statement.
+  `BDB320/migration-fails-on-sqlite`, naming the statement, and so is one with a
+  parameter that better-sqlite3 cannot bind: a boolean, a `Date`, an array or an
+  object.
 - **MySQL/MariaDB**: no static linter exists; the SQL is hashed and checked by
   the rules below.
 
-| Code                                | What it proves                                                                                                                                                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BDB320/migration-without-down`     | a migration with no `down`                                                                                                                                                                                    |
-| `BDB320/migration-order`            | a name that does not sort after the one declared before it, or a new migration sorting before a released one                                                                                                  |
-| `BDB320/migration-edited`           | a released migration whose compiled SQL no longer matches `.codeality-db-kysely.json`                                                                                                                         |
-| `BDB320/migration-missing`          | a migration recorded in `.codeality-db-kysely.json` that was deleted or renamed: Kysely's migrator refuses to run on a database that already ran it                                                           |
-| `BDB320/native-enum`                | `create type ... as enum` or an `enum(` column type, when more than one dialect is configured                                                                                                                 |
-| `BDB320/float-money`                | with `"moneyColumns": true`: a column named `*amount*`, `*price*`, `*total*` or `*fee*` typed `real`, `float`, `double`, or `numeric`/`decimal` without a scale, when it is added or when its type is changed |
-| `BDB320/inline-references`          | with `mysql` configured: a column-level `.references()` in a `create table` or `alter table`, which MySQL 8.4 parses and ignores; use `addForeignKeyConstraint()`                                             |
-| `BDB320/migration-fails-on-sqlite`  | SQLite refuses the compiled SQL, or the migration throws while compiling for SQLite                                                                                                                           |
-| `BDB320/migration-does-not-compile` | the migration throws while compiling for PostgreSQL or MySQL                                                                                                                                                  |
+| Code                                | What it proves                                                                                                                                                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BDB320/migration-without-down`     | a migration with no `down`                                                                                                                                                                                                   |
+| `BDB320/migration-order`            | a name that does not sort after the one declared before it, or a new migration sorting before a released one, compared by code unit as Kysely's migrator does                                                                |
+| `BDB320/migration-edited`           | a released migration whose compiled SQL no longer matches `.codeality-db-kysely.json`                                                                                                                                        |
+| `BDB320/migration-missing`          | a migration recorded in `.codeality-db-kysely.json` that was deleted or renamed: Kysely's migrator refuses to run on a database that already ran it                                                                          |
+| `BDB320/native-enum`                | `create type ... as enum` or an `enum(` column type, when more than one dialect is configured                                                                                                                                |
+| `BDB320/float-money`                | with `"moneyColumns": true`: a column named `*amount*`, `*price*`, `*total*` or `*fee*` typed `real`, `float`, `double`, or `numeric`/`decimal` without a scale, when it is added or when its type is changed; quoted or not |
+| `BDB320/inline-references`          | with `mysql` configured: a column-level `.references()` in a `create table` or `alter table`, which MySQL 8.4 parses and ignores; use `addForeignKeyConstraint()`                                                            |
+| `BDB320/migration-fails-on-sqlite`  | SQLite refuses the compiled SQL, better-sqlite3 cannot bind a parameter, or the migration throws while compiling for SQLite                                                                                                  |
+| `BDB320/migration-does-not-compile` | the migration throws while compiling for PostgreSQL or MySQL                                                                                                                                                                 |
 
 The findings carry the path of the module (or the migration's file) and the line
 that names the migration; the `subject` is the migration's name.
@@ -293,10 +311,11 @@ renamed migration is refused (exit 2) unless it is named with
 `baseline update --accept-edit <name>[,<name>]`.
 
 The migrations are compiled twice, the second time from freshly loaded modules
-and with the clock moved forward. A query parameter that differs between the two
+and with the clock moved forward. Loading `.js` and `.mjs` modules afresh needs
+Node 22.15 or later. A query parameter that differs between the two
 (`new Date()`, `randomUUID()`) is generated on each run, so the hash leaves its
 value out. A value generated into the SQL text itself is not recognized and
-still reads as an edit. What a migration prints goes to stderr.
+still reads as an edit. What a migration prints is kept out of the report.
 
 The capturing driver returns no rows unless `queryResponses` declares them. A
 migration that checks schema metadata or a session setting before it alters
@@ -343,12 +362,12 @@ Configuration:
 
 Run it with `codeality-db audit --db-url <url>` against a database with every
 migration applied, such as the one a CI job migrates before its tests. The first
-run downloads `kysely-codegen@0.20.0` and the driver (`pg@8` or `mysql2@3`)
-through `npx`; the URL reaches it only through the environment, never the
-command line. PostgreSQL is read from the `public` schema. It only runs against
-a `--db-url` target whose scheme `kysely-codegen` supports (`postgres`,
-`postgresql` or `mysql`); a linked target or an unsupported scheme is reported
-as skipped, not as an error.
+run downloads `kysely-codegen@0.20.0`, the `kysely@0` and `typescript@5` it
+needs, and the driver (`pg@8` or `mysql2@3`) through `npx`; the URL reaches it
+only through the environment, never the command line. PostgreSQL is read from
+the `public` schema. It only runs against a `--db-url` target whose scheme
+`kysely-codegen` supports (`postgres`, `postgresql` or `mysql`); a linked target
+or an unsupported scheme is reported as skipped, not as an error.
 
 | Code                                | Reported when                                                                                    |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -390,33 +409,40 @@ With a `postgrest.roots` section, `check` and `gate` walk every `.ts` and `.tsx`
 file under those directories with the TypeScript compiler API and collect the
 call chains rooted at `.from('<table>')` or `.rpc('<fn>')`:
 
-| Code     | Rule                  | What it proves                                                                                                                 |
-| -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `BDB801` | select-star           | `.select('*')`, `.select()`, or a column list that contains `*`, without `head: true`                                          |
-| `BDB802` | unbounded-list        | a read with no `limit`, `range`, `single`, `maybeSingle`, `csv`, `head: true`, and no equality on a primary or unique key      |
-| `BDB803` | filter-without-index  | a filter on a literal column that no index, primary key or unique constraint in the migrations covers as its leading column    |
-| `BDB804` | query-in-loop         | a `.from(` or `.rpc(` chain awaited inside `for`, `for of`, `while`, or a `map`/`forEach`/`reduce`/`filter`/`flatMap` callback |
-| `BDB805` | exact-count-unbounded | `{ count: 'exact' }` with no `limit`, `range` or `head: true`                                                                  |
+| Code     | Rule                  | What it proves                                                                                                                                |
+| -------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BDB801` | select-star           | `.select('*')`, `.select()`, or a column list that contains `*`, without `head: true`                                                         |
+| `BDB802` | unbounded-list        | a read with no `limit`, `range`, `single`, `maybeSingle`, `csv`, `head: true`, and no `eq` or `in` on every column of a primary or unique key |
+| `BDB803` | filter-without-index  | a filter on a literal column that no index, primary key or unique constraint in the migrations serves, given the other filters of the query   |
+| `BDB804` | query-in-loop         | a `.from(` or `.rpc(` chain awaited inside `for`, `for of`, `while`, or a `map`/`forEach`/`reduce`/`filter`/`flatMap` callback                |
+| `BDB805` | exact-count-unbounded | `{ count: 'exact' }` with no `limit`, `range` or `head: true`                                                                                 |
 
 Table knowledge for `BDB802` and `BDB803` comes from the same migration set the
-`BDB00x` rules already read: the leading column of every
-`create [unique] index`, `primary key` and `unique` constraint still in place at
-the end of the set. Only a key of a single column counts as unique: equality on
-one column of a composite key can still match many rows. A chain on a table the
-migrations never created — a view, a table in another schema — is exempt from
-`BDB803` rather than reported as a false positive, and a chain whose table or
-column is not a string literal is exempt from every rule: each rule reports only
-what it can prove. `.select('*')` inside `.rpc()` is not `BDB801`: a function
-returns what it returns. A chain rooted at `<expr>.storage.from(...)` (e.g.
-`supabase.storage.from('bucket')`) is a Supabase Storage call, not PostgREST,
-and is skipped by every rule; a bucket reached through an aliased variable is
-not recognized. The platform's own `from` (`Array.from`, `Buffer.from`, a typed
-array) is not a query either. A chain with `.schema('<name>')` is looked up in
-that schema.
+`BDB00x` rules already read: the columns of every `create [unique] index`,
+`primary key` and `unique` constraint still in place at the end of the set. An
+index serves a filter on its leading column, and on a later column when `eq`,
+`in` or `is` filters fix every column before it. A query that fixes a whole
+unique key with `eq` or `in` is bounded, and its other filters need no index;
+equality on one column of a composite key can still match many rows. A partial
+unique index counts as unique only when the query also filters a column its
+`where` names. A chain on a table the migrations never created — a view, a table
+in another schema, a table they only index or alter — is exempt from `BDB802`
+and `BDB803` rather than reported as a false positive, and a chain whose table
+or column is not a string literal is exempt from every rule: each rule reports
+only what it can prove. `.select('*')` inside `.rpc()` is not `BDB801`: a
+function returns what it returns. A chain rooted at `<expr>.storage.from(...)`
+(e.g. `supabase.storage.from('bucket')`) is a Supabase Storage call, not
+PostgREST, and is skipped by every rule; a bucket reached through an aliased
+variable is not recognized. The platform's own `from` (`Array.from`,
+`Buffer.from`, a typed array) is not a query either. A chain with
+`.schema('<name>')` is looked up in that schema.
 
 A query built over several statements is read whole: a `limit`, a `range` or an
 equality on a unique key that the same function adds later to the variable
-(`q = q.limit(10)`) bounds it, inside a condition too.
+(`q = q.limit(10)`) bounds it, inside a condition too, and `BDB803` judges the
+filters added later. Each query started from a variable that holds a bare
+`.from('x')` is judged on its own. A `limit` or `range` with `referencedTable`
+or `foreignTable` caps only the embedded rows, so it does not bound the query.
 
 The rules need a `typescript` with a compiler API, version 5 or 6. A project on
 TypeScript 7 installs `"typescript": "npm:@typescript/typescript6@^6.0.2"` next
@@ -424,9 +450,11 @@ to the native compiler.
 
 What these rules cannot see: a table or column name built from a variable
 instead of a string literal, a filter reached through `.match()` rather than a
-named method like `.eq()`, and anything about a view or a table the migrations
-do not define — the index knowledge `BDB802` and `BDB803` use comes only from
-`create table`, `create index` and constraint statements.
+named method like `.eq()`, a filter added later to a variable that is assigned
+another value, or whose name is declared again, in the same function, and
+anything about a view or a table the migrations do not define — the index
+knowledge `BDB802` and `BDB803` use comes only from `create table`,
+`create index` and constraint statements.
 
 ## SQLite query files
 
@@ -439,42 +467,51 @@ removed, and only statements starting with `SELECT`, `WITH`, `UPDATE`, `DELETE`,
 `sqlite.queries.exclude` takes root-relative globs of files to leave out, such
 as one-shot data migrations that scan on purpose (`src/sql/migrations/**`).
 
-| Code     | Rule                     | What it proves                                                                                                                                                                                    |
-| -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BDB404` | optional-parameter-guard | `?1 IS NULL OR ...` (or `... OR ?1 IS NULL`, with `?`, `?NNN`, `:name`, `@name`, `$name`): SQLite plans at prepare time, before the value is bound, so the guarded column's index is out of reach |
-| `BDB405` | comma-list-membership    | `instr(',' \|\| ?1 \|\| ',', ',' \|\| col \|\| ',')`: list membership no index can answer; bind a JSON array and use `col IN (SELECT value FROM json_each(?1))`                                   |
-| `BDB406` | full-scan                | with `sqlite.queries.database`, `EXPLAIN QUERY PLAN` shows `SCAN <table>` or `SCAN <table> USING [COVERING] INDEX` on a table of at least `minRows` rows                                          |
+| Code     | Rule                     | What it proves                                                                                                                                                                                                                                                                                                     |
+| -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BDB404` | optional-parameter-guard | `?1 IS NULL OR ...` (or `... OR ?1 IS NULL`, with `?`, `?NNN`, `:name`, `@name`, `$name`): SQLite plans at prepare time, before the value is bound, so the guarded column's index is out of reach. A guard in the condition of a `CASE`, in a `SET` list or in a `SELECT` list filters nothing and is not reported |
+| `BDB405` | comma-list-membership    | `instr(',' \|\| ?1 \|\| ',', ',' \|\| col \|\| ',')`: list membership no index can answer; bind a JSON array and use `col IN (SELECT value FROM json_each(?1))`                                                                                                                                                    |
+| `BDB406` | full-scan                | with `sqlite.queries.database`, `EXPLAIN QUERY PLAN` shows `SCAN <table>` or `SCAN <table> USING [COVERING] INDEX` on a table of at least `minRows` rows                                                                                                                                                           |
 
-`BDB404` and `BDB405` need nothing but the files. `BDB406` needs
-`sqlite.queries.database`: a SQLite file whose schema matches the queries,
-usually a local copy of the application's store. It is resolved against the
-project root; a leading `~/` is the home directory; an absolute path is used as
-is. It is opened with `sqlite3 -readonly`. Every statement is planned with its
-parameters left unbound, which is the plan the application gets at prepare time;
-binding a literal would let SQLite fold a `?1 IS NULL OR` guard away and show a
-plan the application never runs. A `SCAN` of a CTE, a subquery, a constant row
-or a virtual table is not reported; an alias is resolved to its table through
-the statement's `FROM`/`JOIN`. Rows are counted once per table per run, the
+`BDB405` needs nothing but the files, and neither does `BDB404` when no database
+is configured. `BDB406` needs `sqlite.queries.database`: a SQLite file whose
+schema matches the queries, usually a local copy of the application's store. It
+is resolved against the project root; a leading `~/` is the home directory; an
+absolute path is used as is. It is opened with `sqlite3 -readonly`. Every
+statement is planned with its parameters left unbound, which is the plan the
+application gets at prepare time; binding a literal would let SQLite fold a
+`?1 IS NULL OR` guard away and show a plan the application never runs. A `SCAN`
+of a CTE, a subquery, a constant row or a virtual table is not reported; an
+alias is resolved to its table through the statement's `FROM`/`JOIN` and those
+of the views it reads. A scan that could be of a CTE or of one of several tables
+under the same alias is not reported. Neither is a read of one table that stops
+after its rows: a `LIMIT` below `minRows` or bound to a parameter, with no
+filter, grouping, aggregate, `OFFSET` or sort, or a bare
+`SELECT EXISTS (SELECT 1 FROM t)`. Rows are counted once per table per run, the
 default `minRows` is 10000, and there is at most one finding per file, table and
 scan kind. When the same plan also sorts the rows in a temporary B-tree for
 `ORDER BY`, the message says so.
 
 With a database, `BDB404` is also checked against the plan: a guard beside a
 filter that already seeks an index (`id = ?2 AND (?1 IS NULL OR ...)`) scans
-nothing, so it is not reported. An `UPDATE` or `DELETE` with no `WHERE` writes
-the whole table by definition and is not reported as a `BDB406` scan.
+nothing, so it is not reported. It stays reported when the plan scans a name
+that cannot be resolved to a table.
+
+An `UPDATE` or `DELETE` with no `WHERE` of its own writes the whole table by
+definition, so the scan of that table is not reported as `BDB406`; a large table
+its subquery or `FROM` scans is.
 
 A statement `sqlite3` cannot plan is skipped rather than failed: a table the
 application creates at run time, a module the shell lacks, syntax the shell
 rejects. A function the application registers itself (`vexa_strip_digits`) does
 not stop `EXPLAIN QUERY PLAN` in current shells, so those statements are still
-planned. A configured database that does not exist or is not readable skips
-`BDB406` with one line on stderr naming the path, and the static rules still
-run, so a CI runner without the local copy stays green on what it can check.
-`baseline update` keeps the `BDB406` entries of such a run, and
-`baseline check --check-stale` does not count them as resolved. A scan that is
-intended (a batch job, a garbage collector) is carried in the baseline or the
-rule is disabled with a reason.
+planned. A configured database that does not exist or is not readable leaves
+`BDB404` and `BDB406` unjudged, with one line on stderr naming the path, and
+`BDB405` still runs, so a CI runner without the local copy stays green on what
+it can check. `baseline update` keeps the `BDB404` and `BDB406` entries of such
+a run, and `baseline check --check-stale` does not count them as resolved. A
+scan that is intended (a batch job, a garbage collector) is carried in the
+baseline or the rule is disabled with a reason.
 
 ## Performance
 
@@ -498,7 +535,9 @@ statement computes the window since the snapshot: the delta in calls, total time
 and temp blocks written, turned back into a window mean. A statement whose
 counters fell below the snapshot, or whose stats-reset timestamp moved, had its
 server-side counters reset and is windowed from its current absolute values
-instead, the same as a statement that is new since the snapshot.
+instead, the same as a statement that is new since the snapshot. A table is
+windowed from its absolute values only when it is new or its own counters fell:
+resetting `pg_stat_statements` does not touch them.
 
 The window mean is judged against a **reference mean**. When `perf snapshot`
 runs over an earlier snapshot, it records on each statement the mean of the
@@ -519,9 +558,10 @@ answer to "did the change help", and never itself a finding. `--json` returns
 `{ improvements, findings }`. Statements that are platform noise, not the
 application, are excluded before any of this: `pg_sleep`, `pg_timezone_names`,
 `pg_stat_statements` itself, PostgREST's schema-cache CTEs, the WAL replication
-poll, `COPY` statements, and any statement containing one of the plain
-substrings (not patterns) listed in `perf.ignore`, which extends that built-in
-list rather than replacing it.
+poll, `COPY` statements, and any statement whose whole text, comments included,
+contains one of the plain substrings (not patterns) listed in `perf.ignore`,
+which extends that built-in list rather than replacing it. The snapshot stores
+only the first 200 characters of a statement.
 
 `perf bench` runs each `.sql` file in `perf.benchDir` (default
 `db-quality/bench`) as `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`: one warm-up
@@ -530,10 +570,11 @@ comment in the file — taking the median execution time. `perf bench --record`
 writes `.codeality-db-bench.json`; `perf bench` without the flag compares the
 current run against that record. A `.sql` file with no recorded entry yet is
 still judged for `BDB913` (the estimate check needs only the current run, and
-leaves out a node that a `LIMIT` or a semi join stopped before its last row);
-`BDB911` and `BDB912` need a recorded entry to compare against, so they never
-fire for a file that has none. A statement that fails to run is an
-infrastructure error (exit 3) naming the file.
+leaves out a node that a `LIMIT`, a semi join, a merge join or an `EXISTS`
+subquery stopped before its last row, and the declared row count of a
+set-returning function); `BDB911` and `BDB912` need a recorded entry to compare
+against, so they never fire for a file that has none. A statement that fails to
+run is an infrastructure error (exit 3) naming the file.
 
 A bench file is one statement; a file holding more than one is refused as a
 configuration error. The server, not that check, is the boundary: the statement
@@ -552,7 +593,10 @@ with `REPLICATION`, a replication slot, which persists and retains WAL until it
 is dropped; and, for a superuser, `COPY ... TO PROGRAM`, `lo_export`,
 `pg_terminate_backend` and `pg_stat_statements_reset`. The strongest boundary is
 a dedicated role that is not a superuser, has no `REPLICATION`, and can only
-read; point `--db-url` at it for `perf`.
+read; point `--db-url` at it for `perf`. For `perf snapshot` and `perf diff`
+that role also needs `grant pg_read_all_stats to <role>`: without it PostgreSQL
+hides the statements of the roles in `perf.roles`, and both commands stop with a
+configuration error (exit 2). `perf bench` does not need it.
 
 | Code     | Layer | Rule                                                                                                                                         |
 | -------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -561,7 +605,7 @@ read; point `--db-url` at it for `perf`.
 | `BDB903` | live  | seq-scan-table: a table with at least `perf.seqScanRows` live rows and more sequential than index scans in the window                        |
 | `BDB904` | live  | temp-spill: a statement wrote temp blocks in the window, at least `perf.minCalls` calls: a sort or hash spilled to disk                      |
 | `BDB911` | bench | bench-regressed: median grew by `perf.regressionPercent` or more and by at least 5 ms                                                        |
-| `BDB912` | bench | bench-plan-degraded: a new sequential scan on a table with at least `perf.seqScanRows` rows, or an index scan that became one                |
+| `BDB912` | bench | bench-plan-degraded: a new sequential scan that reads at least `perf.seqScanRows` rows in one pass, or an index scan that became one         |
 | `BDB913` | bench | bench-estimate-off: the planner's row estimate is off by a factor of 100 or more on a plan node with at least 1000 estimated or actual rows  |
 
 Live and bench findings are never carried in `.codeality-db-baseline.json`: they
@@ -654,12 +698,20 @@ made it so:
 
 - Policies (`BDB001`, `BDB002`, `BDB004`), by qualified table and name:
   `alter policy ... using (...)` and `... with check (...)` replace that
-  expression, `rename to` renames, `drop policy [if exists]` removes.
+  expression, `rename to` renames, `drop policy [if exists]` removes. A policy
+  created `as restrictive` grants nothing, so it is never `BDB001` and does not
+  count for `BDB002`.
 - Tables (`BDB002`, `BDB003`): `drop table`, `rename to`, `set schema`, and the
   last `enable` or `disable row level security`. Temporary tables are left out.
 - Functions (`BDB005`), by name and argument types: `create or replace`,
   `alter function ... set search_path`, `reset search_path`,
   `security definer | invoker`, `rename to`, `set schema` and `drop function`.
+
+The static statements inside a `do` block count like top-level ones. A drop
+inside an `if`, a loop or an exception handler does not, because it may not run,
+and SQL built with `execute` is not read. Unqualified names resolve against the
+`search_path` the file has set so far, `public` when it sets none, and quoted
+names keep their case.
 
 ## Squawk under Supabase
 
@@ -668,20 +720,33 @@ so four squawk rules describe a deployment model these projects do not have and
 are excluded: `prefer-robust-stmts`, `require-lock-timeout`,
 `require-statement-timeout`, `require-concurrent-index-creation`.
 
+squawk runs with `--assume-in-transaction`, so a constraint on a table the same
+migration creates is not reported, and `CONCURRENTLY` is
+(`ban-concurrent-index-creation-in-transaction`), except in a file that holds
+that one statement, which squawk skips. When squawk itself fails, on a file that
+is not UTF-8 or a wrong `.squawk.toml`, `check` exits 3 with its message.
+
 ## The audit needs the owning account
 
 `supabase db advisors --linked` answers 401 or 403 when the logged-in CLI
 account has no privileges on the project. The gate reports that as
-`failed-to-run` (exit 3) rather than passing silently.
+`failed-to-run` (exit 3), with the CLI's own message, rather than passing
+silently.
 
 The audit needs the project linked, and git ignores the folder that holds the
 link, so a CI job has to link it. The workflow `init` writes installs the
-Supabase CLI and runs `supabase link` before the gate when the repository has:
+dependencies with the package manager whose lockfile the project has (pnpm
+without one), installs the Supabase CLI and runs `supabase link` before the gate
+when the repository has:
 
 - the secret `SUPABASE_ACCESS_TOKEN`, a token of an account that owns the
   project;
 - the variable `SUPABASE_PROJECT_ID`, the project ref;
 - the secret `SUPABASE_DB_PASSWORD`, only for `perf.inGate: true`.
+
+GitHub runs only the workflows at the repository root, so in a workspace package
+`init` writes none and says so. Add a job at the root that runs
+`codeality-db gate` in the package's folder.
 
 In a Supabase project that is not linked, the audit stage is `failed-to-run`
 when `SUPABASE_ACCESS_TOKEN` is set. Without a token, as in a pull request from
@@ -693,6 +758,13 @@ With `--db-url`, the advisors and inspect run only when the host is a Supabase
 one (`*.supabase.co` or `*.pooler.supabase.com`); any other Postgres gets the
 Soda stage alone and a `supabase: skipped` notice. A non-Supabase URL with no
 `audit.soda` configured is a configuration error (exit 2).
+
+The gate audits the linked project, which carries no database password, so it
+cannot run Soda or the Kysely type drift check; when one is configured, the
+audit stage names it as skipped and still passes. Run
+`codeality-db audit --db-url <url>` for those. Soda follows the `sslmode` and
+`sslrootcert` of a postgres URL, and a scan that evaluated no checks is
+`failed-to-run`.
 
 ## Exit codes
 

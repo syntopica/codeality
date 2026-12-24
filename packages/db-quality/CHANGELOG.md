@@ -4,30 +4,97 @@
 
 ### Action required
 
-- `BDB001`, `BDB003` and `BDB802` can report problems the previous release
-  missed, and stop reporting others. Fix or record what is new, then run
-  `codeality-db baseline update` to drop the entries that no longer apply.
-- Every `BDB100` finding has a new line and most have a new fingerprint, because
-  the old ones named the statement before the real one. Check that `check`
-  reports no migration hazard you did not know, then run
-  `codeality-db baseline update`.
-- The Soda, Drizzle and Kysely lint stages now fail (exit 3) where they used to
-  pass without a verdict: a Soda check that could not be evaluated, a source
-  file ESLint cannot parse.
-- `check` and `baseline update` now stop on a released Kysely migration that was
+Run `check` after upgrading, and `codeality-db audit` if you use it. Fix the new
+findings you did not know, then run `codeality-db baseline update` once to
+record the rest and drop the entries that no longer apply.
+
+New findings:
+
+- `BDB001` to `BDB005` read more of the migrations: `do` blocks, statements
+  after a nested block comment, quoted names that differ only in case, tables
+  with only restrictive policies (`BDB002`) and `(select auth.uid() = owner)`
+  (`BDB004`). Fix them in a new migration.
+- `BDB801` to `BDB805` read more queries: filters added in a later statement,
+  queries started from a variable that holds a bare `.from('x')`, tables with a
+  mixed-case name, reads whose only limit names a referenced table, and reads
+  bounded only by a partial unique index.
+- `BDB300` reports a Drizzle `delete` or `update` without `.where()` that a read
+  such as `options.where` before it used to hide. Add the `.where()`, or an
+  ESLint directive with a reason for a deliberate whole-table write.
+- `BDB310/dynamic-raw-sql` reports a value that has a literal type only through
+  a cast. Compare it with a fixed list instead.
+- `BDB320/migration-fails-on-sqlite` reports a boolean, `Date`, array or object
+  passed as a query parameter, because better-sqlite3 throws on it. Insert 1 or
+  0 and a date string. If the migration is released and runs with another
+  driver, record it in the baseline.
+- `BDB320/float-money` reads raw SQL with unquoted names and
+  `alter column ... type`. `BDB320/migration-order` compares names by code unit,
+  as Kysely's migrator does, so `202601051200_orders` after a released
+  `20260105_users` is now reported.
+- `BDB330/column-type-drift` reports nullable columns, and `interval` and
+  `bytea` columns, whose declared type is wrong and used to pass.
+- `BDB100` can report `ban-concurrent-index-creation-in-transaction`, and
+  `transaction-nesting` for a migration that writes its own `begin` and
+  `commit`. Remove those two lines, or record a migration that is already
+  applied in the baseline.
+- `BDB404` and `BDB406` report scans they missed: through a view, `main.<table>`
+  or `[table]`, in a `UNION` whose arms share an alias, and of a large table
+  read by a subquery or joined in an `UPDATE` or `DELETE` with no `WHERE`.
+- The audit reports the INFO advisors of a Supabase project, such as
+  `BDB500/no_primary_key`, `BDB500/unindexed_foreign_keys` and
+  `BDB500/rls_enabled_no_policy`. Audit findings cannot go in the baseline: fix
+  them, or add a `disable` entry with the code and a reason. An entry for
+  `BDB002` does not cover `BDB500/rls_enabled_no_policy`.
+
+New fingerprints, so a finding the baseline already holds is reported once more:
+
+- Every `BDB200`, `BDB300` and `BDB310` finding, and most `BDB100` ones. Two
+  different problems could share the old fingerprint, so check that the list
+  holds none you did not know.
+- `BDB402` findings of `WITHOUT ROWID` tables, which all shared one per parent
+  table. Check the rows they name.
+- All migration findings when `supabase.migrations` ends in a slash or starts
+  with `./`.
+
+Runs that now stop instead of passing without a verdict:
+
+- Exit 3: a source file ESLint cannot parse; a Soda check that could not be
+  evaluated, or a scan that evaluated none (correct `checks.yml`, or remove
+  `audit.soda`); squawk failing on a migration that is not valid UTF-8, a
+  mistake in `.squawk.toml`, or `excluded_paths` that leave no file. Once squawk
+  runs again, hazards in the other migrations may appear.
+- Exit 3: the gate in a Supabase project that has `SUPABASE_ACCESS_TOKEN` set
+  and is not linked. Run `codeality-db init --apply` to get the workflow that
+  links the project and set the repository variable `SUPABASE_PROJECT_ID`, or
+  set `audit.inGate` to `false`. The perf stage does the same with
+  `SUPABASE_DB_PASSWORD`.
+- Exit 2: a key that a section of `codeality-db.json` does not know. Correct or
+  remove the key the message names.
+- Exit 2: `perf snapshot`, `perf diff` and the gate's `perf` stage when
+  PostgreSQL hides the statements of a role in `perf.roles`. Run
+  `grant pg_read_all_stats to <connecting role>`; `perf bench` does not need it.
+- `check` and `baseline update` stop on a released Kysely migration that was
   deleted or renamed. Restore it, or accept it with
-  `codeality-db baseline update --accept-edit <name>`.
-- The hash of a Kysely migration that inserts generated values changes once.
-  Accept it the same way.
-- A key that a section of `codeality-db.json` does not know is now a
-  configuration error (exit 2). Correct or remove the key the message names.
-- The gate fails (exit 3) in a Supabase project that has `SUPABASE_ACCESS_TOKEN`
-  set and is not linked; the audit used to be skipped without a word. Run
-  `codeality-db init --apply` to get the workflow that links the project and set
-  the repository variable `SUPABASE_PROJECT_ID`, or set `audit.inGate` to
-  `false`. The perf stage does the same with `SUPABASE_DB_PASSWORD`.
-- `BDB310/dynamic-raw-sql`, `BDB320/float-money` and `BDB330/column-type-drift`
-  can report problems the previous release missed.
+  `codeality-db baseline update --accept-edit <name>`. The hash of a migration
+  that inserts generated values changes once; accept it the same way.
+- Soda follows the `sslmode` and `sslrootcert` of a postgres `--db-url`, so a
+  scan with `sslmode=require` or stricter is refused by a server without TLS.
+
+Other steps:
+
+- Take a new `perf snapshot`: `BDB902` and `BDB904` now read statements that
+  start with a comment or a parenthesis, such as the ones sqlc sends, and one
+  the old snapshot does not hold is judged on everything since the last
+  statistics reset.
+- `init` does not change an existing `prisma`, `drizzle` or `postgrest` section,
+  and an earlier one left some stacks out without a word. If your Prisma schema
+  is a folder, your Drizzle configuration is `drizzle.config.json`, or your
+  Supabase queries live in `server/`, `lib/` or `db/`, check that
+  `codeality-db.json` names them. The upgrade of a `schemaVersion: 1` file
+  proposes the wider `postgrest.roots`.
+- If an earlier `init` wrote `.github/workflows/db-quality.yml` inside a
+  workspace package, delete it: GitHub never ran it. Add a job at the repository
+  root that runs `codeality-db gate` in that package.
 
 ### Minor Changes
 
@@ -46,64 +113,191 @@
 - feat: `kysely.camelCase` compares the live schema with a type written for
   Kysely's `CamelCasePlugin`.
 - feat: the workflow `init` writes installs the Supabase CLI and links the
-  project, so the audit and perf stages run in CI. An untouched earlier workflow
-  is upgraded.
+  project, so the audit and perf stages run in CI. It uses the package manager
+  whose lockfile the project has: pnpm, npm, Yarn or Bun. An untouched earlier
+  workflow is upgraded.
 
 ### Patch Changes
 
-- fix: `init` leaves out of the Drizzle and Kysely roots a folder that holds no
-  JavaScript or TypeScript file; it made the next `check` stop with exit 3.
-- fix: `init` leaves out of `sqlite.files` the databases git ignores, and names
-  them.
-- fix: `--project` through a symbolic link reports paths relative to the
-  project.
-- fix: `BDB004` reads the quoted `"auth"."uid"()` that `supabase db dump`
-  writes, and accepts a wrapped call written across several lines.
-- fix: `BDB001` reports `using ((true))`.
-- fix: `BDB002` reads a policy whose quoted name contains `on`.
-- fix: `BDB003` leaves temporary tables out and reads
-  `enable row level security` among several actions.
-- fix: `BDB005` reads the options of a function and not its body, and the quoted
-  `SET "search_path"` a dump writes.
-- fix: `BDB802` no longer takes equality on one column of a composite key for a
-  unique match.
-- fix: `BDB803` reads `using "btree"`, and inline keys on a column whose type,
-  default or check has a comma or parentheses.
+Static rules on Supabase migrations:
+
+- fix: `BDB001` to `BDB005` read the static statements inside a `do` block, so a
+  table protected there no longer gives `BDB002` or `BDB003`. A drop inside an
+  `if`, a loop or an exception handler does not count, because it may not run.
+- fix: `BDB001` to `BDB005` keep the case of quoted names, so `"Orders"` and
+  `orders` are two tables, and follow a migration's own `set search_path`, so a
+  table created in `private` that way is not reported as a `public` one.
+- fix: block comments nest, as in PostgreSQL. A policy inside a nested comment
+  is no longer reported, and the statements after it are read.
 - fix: a dollar-quote tag with digits (`$fn1$`) and an escaped quote in an
   `E'...'` string no longer break the split into statements.
+- fix: `BDB001` reports `using ((true))` and does not report a restrictive
+  policy.
+- fix: `BDB002` reads a policy whose quoted name contains `on`, and does not
+  count restrictive policies, because they grant nothing.
+- fix: `BDB003` leaves temporary tables out and reads
+  `enable row level security` among several actions.
+- fix: `BDB004` accepts an auth call anywhere inside a `(select ...)` that reads
+  no table and no column, such as `(select (auth.jwt() ->> 'org_id')::uuid)`,
+  also across several lines, and reads the quoted `"auth"."uid"()` that
+  `supabase db dump` writes.
+- fix: `BDB005` reads the options of a function and not its body, and the quoted
+  `SET "search_path"` a dump writes. It matches functions by argument types
+  only, so another argument name or spelling (`float`, `double precision`) no
+  longer keeps a fixed or dropped function in the report.
 - fix: `BDB100` names the line and the statement squawk reported. squawk counts
-  lines from 0, so each finding sat one line too low and two different
-  violations could share a fingerprint, which let a new one pass a baseline.
-- fix: a Soda scan with errors, or a check without a verdict, fails the audit
-  naming the check instead of reporting nothing.
-- fix: a source file ESLint cannot parse fails the Drizzle and Kysely lint,
-  naming the file and line, and both read `.jsx`, `.cjs` and `.cts` files.
-- fix: `BDB601` leaves out the indexes that enforce a unique constraint.
-- fix: `BDB403` asks SQLite for the primary key instead of searching the
-  `CREATE` text, where a comment or a default could hold the words.
-- fix: `BDB913` no longer judges a node that a `LIMIT` or a semi join stopped
-  before its last row.
-- fix: `perf snapshot` keeps the window mean of a statement nobody called since
-  the previous snapshot.
-- fix: `--project` accepts a relative directory.
-- fix: `baseline update` and `baseline check --check-stale` keep the `BDB406`
-  entries when the query database is not available.
-- fix: `BDB802` and `BDB805` read the `limit`, the `range` or the unique key
-  that a later statement adds to the query, `BDB801` accepts a `head: true`
-  count, and a chain with `.schema()` is looked up in that schema and not in
+  lines from 0, so each finding sat one line too low.
+- fix: `BDB100` judges each migration as one transaction, so it no longer
+  reports a constraint added to a table the same migration creates.
+  `prefer-robust-stmts` stays on for Kysely migrations.
+- fix: `check` fails with squawk's message when squawk exits without a report,
+  which used to count as zero findings for every migration.
+- fix: `supabase.migrations` may end in a slash or start with `./`. A new
+  migration hazard used to pass the baseline with those spellings.
+
+PostgREST rules:
+
+- fix: `BDB802`, `BDB803` and `BDB805` read what a later statement adds to the
+  query, and a chain with `.schema()` is looked up in that schema and not in
   `public`.
+- fix: `BDB802` accepts `eq` or `in` on every column of a primary or unique key
+  as a bound, and no longer takes one column of a composite key for a unique
+  match. A partial unique index counts only when the query also filters a column
+  its condition names.
+- fix: `BDB802` and `BDB805` no longer count a `limit` or `range` with
+  `referencedTable` or `foreignTable` as a bound: it caps only the embedded
+  rows.
+- fix: `BDB803` no longer reports a filter that an index serves together with
+  the filters beside it, reads `using "btree"`, and reads inline keys on a
+  column whose type, default or check has a comma or parentheses.
+- fix: `BDB802` and `BDB803` match a table with a mixed-case name, such as
+  `"Users"`, and no longer judge a table the migrations only index or alter.
+- fix: `BDB801` accepts a `head: true` count.
 - fix: `BDB804` ignores `Array.from`, `Buffer.from` and a query that runs once
   in the header of the loop.
 - fix: a `typescript` without a compiler API (7) stops with the package to
   install instead of a `TypeError`. The peer range is `>=5.0.0 <7`.
-- fix: a Kysely migration that inserts `new Date()` or `randomUUID()` is no
-  longer reported as edited on every run.
-- fix: what a Kysely migration prints no longer breaks the compiler's JSON.
-- fix: `BDB320/float-money` reads `alter column ... type`.
-- fix: `BDB330` reports a nullable column declared as non-null when the root
-  `tsconfig.json` does not set `strict`.
+
+Prisma, Drizzle and Kysely:
+
+- fix: `BDB200/require-field-index` accepts a relation whose fields are the
+  first columns of an `@@id`, `@@unique` or `@@index`.
+- fix: `BDB300` accepts a `.where()` anywhere later in the same chain, so
+  `update().set().from().where()` and `delete().returning().where()` are no
+  longer reported.
+- fix: `BDB200`, `BDB300` and `BDB310` fingerprints include the model or the
+  code reported, so a new problem no longer passes the baseline because the same
+  file already held one with the same message.
+- fix: a source file ESLint cannot parse fails the Drizzle and Kysely lint,
+  naming the file and line, and both read `.jsx`, `.cjs` and `.cts` files.
 - fix: `BDB310/dynamic-raw-sql` does not trust a literal object or array that a
   later statement changes, nor an empty one.
+- fix: a Kysely migration that inserts `new Date()` or `randomUUID()`, or a
+  value generated when its module loads, is no longer reported as edited on
+  every run. For values generated on load in `.js` and `.mjs` files this needs
+  Node 22.15 or later.
+- fix: a file without `up()` in `kysely.migrations.folder`, such as a shared
+  helper, is skipped with a notice on stderr, as Kysely's
+  `FileMigrationProvider` does. It used to stop the gate with a configuration
+  error.
+- fix: SQLite receives raw Kysely statements that start with a `--` comment,
+  large seed migrations, and bytes and bigint parameters as a blob and an
+  integer. Valid migrations of these kinds were reported as failing, and a
+  `sqlite3` that never started is now a tool error instead of a finding.
+- fix: what a Kysely migration prints no longer breaks the compiler's JSON.
+- fix: the Kysely type drift audit runs again: it installs the `typescript` that
+  `kysely-codegen` requires but does not declare. Every run ended with "Cannot
+  find module 'typescript'".
+- fix: the Kysely type drift audit reads `Database` types built with `Record`,
+  key remapping or Drizzle's `Kyselify`, and types that import a file whose name
+  ends in `check.ts`. A finding on a column with no declaration of its own
+  points at its table or at the exported type.
+- fix: `BDB330` reports a nullable column declared as non-null when the root
+  `tsconfig.json` does not set `strict`.
+
+SQLite:
+
+- fix: `BDB402` names the row of a `WITHOUT ROWID` table by its primary key and
+  the foreign key it breaks, instead of `row null`, so a baselined row no longer
+  hides another one.
+- fix: `BDB403` asks SQLite for the primary key instead of searching the
+  `CREATE` text, where a comment or a default could hold the words.
+- fix: `BDB404` accepts an optional parameter in the condition of a `CASE`, in a
+  `SET` list and in a `SELECT` list, where it hides no index.
+- fix: `BDB404` is dropped only when the plan is known to scan no table. A scan
+  through a view, or of a name that could not be resolved, used to count as no
+  scan.
+- fix: when `sqlite.queries.database` is configured but not available, `BDB404`
+  is not judged either, because only the query plan can tell whether an index
+  still serves the statement. `baseline update` and
+  `baseline check --check-stale` keep the `BDB404` and `BDB406` entries of such
+  a run.
+- fix: `BDB406` accepts a read of one table that stops after its rows: a `LIMIT`
+  with no filter, grouping, aggregate, `OFFSET` or sort, and a bare
+  `SELECT EXISTS (SELECT 1 FROM t)`.
+- fix: `BDB406` tells apart the tables and CTEs that share an alias in one
+  statement, and no longer reports the table an `UPDATE` or `DELETE` writes when
+  the only `WHERE` is inside a subquery.
+
+Audit and Soda:
+
+- fix: the audit asks the Supabase CLI for INFO advisors, which the CLI hides by
+  default. An unused index is still reported once, as `BDB601`.
+- fix: `BDB601` leaves out the indexes that enforce a unique constraint.
+- fix: a failure of the Supabase CLI 3.8 shows its real cause and the CLI's
+  suggestion, not only the deprecation notice.
+- fix: a Soda scan with errors, a check without a verdict, or no evaluated check
+  fails the audit, naming the check or the cause Soda logged, such as a wrong
+  password or a missing table.
+- fix: the `sslmode` and `sslrootcert` of a postgres `--db-url` reach Soda,
+  which used to connect without TLS when the server had none.
+- fix: `gate` says under the audit stage when the linked audit left out the
+  configured Soda or Kysely type drift check. The stage still passes.
+
+Performance:
+
+- fix: `perf snapshot` keeps the window mean of a statement nobody called since
+  the previous snapshot.
+- fix: `perf.ignore` and the built-in list of platform statements match the
+  whole statement, not only its first 200 characters. The snapshot still stores
+  200 characters.
+- fix: `perf` leaves the parameters of `--db-url` as given, so
+  `options=-c%20search_path%3Dapp` works as it does in `psql`.
+- fix: `BDB903` no longer judges the scans of a table's whole life after
+  `pg_stat_statements` was reset, because that reset leaves the table counters
+  alone.
+- fix: `BDB912` counts the rows of one pass over a table, so a small lookup
+  table that a nested loop scans many times is no longer reported as a big one.
+- fix: `BDB913` no longer judges a node that a `LIMIT`, a semi join, a merge
+  join or an `EXISTS` subquery stopped before its last row, nor the declared row
+  count of a set-returning function.
+
+`init`, the gate and the baseline:
+
+- fix: `gate` shows `check` as skipped, with the reason, when no stack is
+  configured, instead of `passed`. `check` says so on stderr and `init` says
+  that it detected no stack; the exit codes do not change.
+- fix: `init` detects a Prisma schema folder, the path `prisma.schema` in
+  `package.json` names, and `drizzle.config.json`, and proposes `server`, `lib`
+  and `db` as roots of the PostgREST rules when they hold TypeScript source.
+- fix: `init` leaves out of the Drizzle and Kysely roots a folder that holds no
+  JavaScript or TypeScript file; it made the next `check` stop with exit 3.
+- fix: `init` leaves out of `sqlite.files` the databases git ignores, and names
+  them. It passes over a folder it may not read, such as the volume of a
+  database container, instead of stopping with exit 3.
+- fix: `init` no longer writes the workflow into a workspace package's own
+  `.github` folder. It says that the job belongs at the repository root.
+- fix: `init` recognises its own workflow after the project's Prettier or a CRLF
+  checkout changed its indentation or line ends, instead of reporting a
+  conflict.
+- fix: `init` accepts a `db:gate` script that runs `codeality-db gate` behind a
+  known wrapper, such as `dotenv -- codeality-db gate`, or at the end of an `&&`
+  chain, and leaves it alone, also with `--force`.
+- fix: `baseline create` and `baseline update` pass the baseline and the Kysely
+  hash file through the project's Prettier, so `prettier --check` accepts them
+  as written.
+- fix: `--project` accepts a relative directory, and through a symbolic link
+  reports paths relative to the project.
 
 ## 0.9.1
 
