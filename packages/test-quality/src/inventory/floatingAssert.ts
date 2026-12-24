@@ -6,14 +6,19 @@ import { isFastCheckAssert } from '@/inventory/isFastCheckAssert.js'
 /**
  * The line of a statement that is only an `assert` call of fast-check over an
  * asynchronous property. An awaited, returned, assigned or chained call is
- * another kind of node, so it is not matched.
+ * another kind of node, so it is not matched. `void` before the call only
+ * silences a linter: nothing waits for the promise.
  */
 export const floatingAssert = (
   node: Node,
   names: ReadonlySet<string>,
 ): number[] => {
   if (node.type !== 'ExpressionStatement') return []
-  const call = node.expression
+  const { expression } = node
+  const call =
+    expression.type === 'UnaryExpression' && expression.operator === 'void'
+      ? expression.argument
+      : expression
   if (call.type !== 'CallExpression' || !isFastCheckAssert(call, names)) {
     return []
   }

@@ -3,7 +3,7 @@ import { parse } from 'yaml'
 
 import { nestedRuns } from '@/inventory/nestedRuns.js'
 
-/** Every `run` text under one hook of a `lefthook.yml`. */
+/** Every `run` text under one hook of a `lefthook.yml`, behind a `cd` to its `root:`. */
 export const lefthookRuns = (hook: string, text: string): string[] => {
   let config: unknown
   try {

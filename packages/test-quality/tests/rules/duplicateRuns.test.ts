@@ -47,6 +47,18 @@ describe('duplicateRuns', () => {
       duplicateRuns([run('ui (chromium)', 'ui'), run('e2e (chromium)', 'e2e')]),
     ).toHaveLength(1)
   })
+  // Vitest lists a file of a project with `typecheck` once per pool.
+  it('counts a file one project runs and type-checks once', () => {
+    const root = { file: A_TEST, project: '', environment: 'node' }
+    expect(duplicateRuns([root, root])).toEqual([])
+    expect(
+      duplicateRuns([
+        root,
+        root,
+        { file: A_TEST, project: 'dom', environment: 'jsdom' },
+      ])[0]?.evidence,
+    ).toEqual(['/r/a.test.ts (, dom)'])
+  })
   it('passes a suite where each file runs once', () => {
     expect(
       duplicateRuns([

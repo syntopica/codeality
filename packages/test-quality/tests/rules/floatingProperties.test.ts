@@ -27,6 +27,10 @@ describe('floatingProperties', () => {
       `${NS}it('x', () => { fc.assert(fc.asyncProperty(a, p).beforeEach(h)) })`,
     ],
     [
+      'a property behind void',
+      `${NS}it('x', () => { void fc.assert(fc.asyncProperty(a, p)) })`,
+    ],
+    [
       'named imports',
       `import { assert as check, asyncProperty } from 'fast-check'\ncheck(asyncProperty(a, p))`,
     ],
@@ -52,6 +56,12 @@ describe('floatingProperties', () => {
       `${NS}it('x', () => fc.assert(fc.asyncProperty(a, p)))`,
     ],
     ['synchronous', `${NS}fc.assert(fc.property(a, () => true))`],
+    [
+      'void over synchronous',
+      `${NS}void fc.assert(fc.property(a, () => true))`,
+    ],
+    ['chained', `${NS}void fc.assert(fc.asyncProperty(a, p)).catch(h)`],
+    ['another operator', `${NS}!fc.assert(fc.asyncProperty(a, p))`],
     [
       'another assert',
       `${NS}import assert from 'node:assert'\nassert(asyncProperty(a, p))`,

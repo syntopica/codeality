@@ -45,6 +45,45 @@ describe('hookCommands', () => {
       'pnpm run types',
     ])
   })
+  it('names the directory a lefthook `root:` or a `cd` puts a line in', () => {
+    const rooted = `pre-push:
+  jobs:
+    - run: npm run lint
+      root: web/
+    - root: api
+      group:
+        jobs:
+          - run: |
+              npm run build
+              npm test
+          - run: npm run types
+            root: "my docs"
+    - root: ./
+      run: pnpm test
+`
+    expect(hookCommands('pre-push', rooted, undefined)).toEqual([
+      'cd web && npm run lint',
+      'cd api && npm run build',
+      'cd api && npm test',
+      `cd 'my docs' && npm run types`,
+      'pnpm test',
+    ])
+    expect(
+      hookCommands(
+        'pre-push',
+        undefined,
+        'cd web\nnpm test\ncd ..\n(\ncd api\n)\nnpm run lint\n',
+      ),
+    ).toEqual([
+      'cd web',
+      'cd web && npm test',
+      'cd web && cd ..',
+      '(',
+      'cd api',
+      'cd api && )',
+      'npm run lint',
+    ])
+  })
   it('names a lefthook.yml that is not YAML', () => {
     expect(() => hookCommands('pre-push', 'pre-push: [\n', undefined)).toThrow(
       /lefthook\.yml is not valid YAML/,
