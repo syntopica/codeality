@@ -43,7 +43,7 @@ func Load(fsys fs.FS, cfg *config.Config) (*Module, error) {
 // addFile parses name into module unless it is not Go, is excluded or
 // is never built.
 func addFile(fsys fs.FS, name string, cfg *config.Config, module *Module) error {
-	if !strings.HasSuffix(name, ".go") || glob.Any(cfg.Exclude, name) {
+	if !strings.HasSuffix(name, ".go") || hidden(name) || glob.Any(cfg.Exclude, name) {
 		return nil
 	}
 
@@ -79,8 +79,7 @@ func dirVerdict(fsys fs.FS, name string) error {
 		return fs.SkipDir
 	}
 
-	base := path.Base(name)
-	if base == "testdata" || strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_") {
+	if path.Base(name) == "testdata" || hidden(name) {
 		return fs.SkipDir
 	}
 
@@ -89,4 +88,13 @@ func dirVerdict(fsys fs.FS, name string) error {
 	}
 
 	return nil
+}
+
+// hidden reports whether the go command ignores name, a file or a directory,
+// because of how it starts. Editors leave such files behind, some of them as
+// links that lead nowhere.
+func hidden(name string) bool {
+	base := path.Base(name)
+
+	return strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_")
 }

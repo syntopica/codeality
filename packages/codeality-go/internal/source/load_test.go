@@ -2,6 +2,7 @@ package source_test
 
 import (
 	"errors"
+	"io/fs"
 	"slices"
 	"testing"
 	"testing/fstest"
@@ -148,6 +149,27 @@ func TestLoadSkipsFilesNoBuildIncludes(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("loaded %q, want %q", got, want)
+	}
+}
+
+func TestLoadSkipsHiddenFiles(t *testing.T) {
+	t.Parallel()
+
+	fsys := moduleFS(map[string]string{
+		"internal/a/_old.go":   "package a\n",
+		"internal/a/.draft.go": "package a\n",
+		"internal/a/a_b.go":    "package a\n",
+	})
+	// The lock an Emacs session leaves while it edits lease.go.
+	fsys["internal/a/.#lease.go"] = &fstest.MapFile{Data: []byte("user@host.1:2"), Mode: fs.ModeSymlink}
+
+	module, err := source.Load(fsys, config.Default())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(module.Files) != 1 || module.Files[0].Path != "internal/a/a_b.go" {
+		t.Errorf("loaded %d files, want internal/a/a_b.go alone", len(module.Files))
 	}
 }
 
