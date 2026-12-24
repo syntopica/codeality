@@ -1,6 +1,6 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -38,5 +38,17 @@ describe('runCli', () => {
       diagnostics: [],
     })
     expect(runCli(['--project'], io)).toBe(2)
+  })
+  it('resolves a relative --project, so PostgREST files are found', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dbq-'))
+    mkdirSync(join(root, 'src'))
+    writeFileSync(join(root, 'src/a.ts'), 'export const a = 1\n')
+    writeFileSync(
+      join(root, 'codeality-db.json'),
+      '{"schemaVersion":2,"postgrest":{"roots":["src"]}}',
+    )
+    const io = ioFor(dirname(root))
+    expect(runCli(['--project', basename(root), 'check'], io)).toBe(0)
+    expect(io.err.join('')).toBe('')
   })
 })

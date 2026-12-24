@@ -1,12 +1,13 @@
 import type { IndexStatsReport } from '@/adapters/supabase/IndexStatsReport.js'
+import { isConstraintIndex } from '@/adapters/supabase/isConstraintIndex.js'
 import type { DisableEntry } from '@/config/DisableEntry.js'
 import { isDisabled } from '@/config/isDisabled.js'
 import type { Finding } from '@/model/Finding.js'
 import { fingerprintFinding } from '@/model/fingerprintFinding.js'
 
-// A primary key index is never "unused" in a way anyone can act on.
 export const parseIndexStats = (
   stdout: string,
+  uniqueIndexes: Set<string>,
   disabled: DisableEntry[],
 ): Finding[] => {
   if (isDisabled('BDB601', disabled)) return []
@@ -14,7 +15,8 @@ export const parseIndexStats = (
   return rows
     .filter(
       (row) =>
-        (row.unused || row.index_scans === '0') && !row.name.endsWith('_pkey'),
+        (row.unused || row.index_scans === '0') &&
+        !isConstraintIndex(row.name, uniqueIndexes),
     )
     .map((row) => {
       const partial = {

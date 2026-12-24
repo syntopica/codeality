@@ -1,3 +1,5 @@
+import { resolve } from 'node:path'
+
 import { COMMANDS } from '@/cli/COMMANDS.js'
 import { USAGE } from '@/cli/USAGE.js'
 import type { CommandIo } from '@/commands/CommandIo.js'
@@ -17,7 +19,7 @@ export const runCli = (argv: string[], io: CommandIo): number => {
   }
   let root = io.root
   if (args[0] === '--project') {
-    root = args[1] ?? ''
+    root = resolve(io.root, args[1] ?? '')
     args.splice(0, 2)
   }
   const [command, ...rest] = args

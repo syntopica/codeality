@@ -1,3 +1,4 @@
+/** One violation of squawk's JSON report; `line` counts from 0. */
 export type SquawkEntry = {
   file: string
   line: number

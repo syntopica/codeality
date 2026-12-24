@@ -1,3 +1,4 @@
+import { assertSodaEvaluated } from '@/adapters/soda/assertSodaEvaluated.js'
 import type { SodaResultsDocument } from '@/adapters/soda/SodaResultsDocument.js'
 import type { DisableEntry } from '@/config/DisableEntry.js'
 import { isDisabled } from '@/config/isDisabled.js'
@@ -9,8 +10,9 @@ export const parseSodaResults = (
   sodaDir: string,
   disabled: DisableEntry[],
 ): Finding[] => {
-  const { checks } = JSON.parse(json) as SodaResultsDocument
-  return checks.flatMap((check) => {
+  const document = JSON.parse(json) as SodaResultsDocument
+  assertSodaEvaluated(document)
+  return document.checks.flatMap((check) => {
     if (check.outcome !== 'fail' && check.outcome !== 'warn') return []
     const code = `BDB700/${check.name}`
     if (isDisabled(code, disabled)) return []

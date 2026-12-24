@@ -7,6 +7,13 @@
 - `BDB001`, `BDB003` and `BDB802` can report problems the previous release
   missed, and stop reporting others. Fix or record what is new, then run
   `codeality-db baseline update` to drop the entries that no longer apply.
+- Every `BDB100` finding has a new line and most have a new fingerprint, because
+  the old ones named the statement before the real one. Check that `check`
+  reports no migration hazard you did not know, then run
+  `codeality-db baseline update`.
+- The Soda, Drizzle and Kysely lint stages now fail (exit 3) where they used to
+  pass without a verdict: a Soda check that could not be evaluated, a source
+  file ESLint cannot parse.
 
 ### Minor Changes
 
@@ -37,6 +44,23 @@
   default or check has a comma or parentheses.
 - fix: a dollar-quote tag with digits (`$fn1$`) and an escaped quote in an
   `E'...'` string no longer break the split into statements.
+- fix: `BDB100` names the line and the statement squawk reported. squawk counts
+  lines from 0, so each finding sat one line too low and two different
+  violations could share a fingerprint, which let a new one pass a baseline.
+- fix: a Soda scan with errors, or a check without a verdict, fails the audit
+  naming the check instead of reporting nothing.
+- fix: a source file ESLint cannot parse fails the Drizzle and Kysely lint,
+  naming the file and line, and both read `.jsx`, `.cjs` and `.cts` files.
+- fix: `BDB601` leaves out the indexes that enforce a unique constraint.
+- fix: `BDB403` asks SQLite for the primary key instead of searching the
+  `CREATE` text, where a comment or a default could hold the words.
+- fix: `BDB913` no longer judges a node that a `LIMIT` or a semi join stopped
+  before its last row.
+- fix: `perf snapshot` keeps the window mean of a statement nobody called since
+  the previous snapshot.
+- fix: `--project` accepts a relative directory.
+- fix: `baseline update` and `baseline check --check-stale` keep the `BDB406`
+  entries when the query database is not available.
 
 ## 0.9.1
 

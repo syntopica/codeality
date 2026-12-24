@@ -11,7 +11,7 @@ const drizzleObjectName = (
 
 export default [
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.js', '**/*.mjs'],
+    files: ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
     languageOptions: { parser: tseslint.parser },
     plugins: { drizzle },
     rules: {

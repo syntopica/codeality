@@ -47,6 +47,21 @@ describe('parseSodaResults', () => {
       ],
     ])
   })
+  it('fails on a check that was not evaluated and on a scan with errors', () => {
+    const errored = JSON.stringify({
+      hasErrors: true,
+      checks: [
+        { name: 'row_count > 0', outcome: 'pass' },
+        { name: 'missing_count(gone) = 0', outcome: null },
+      ],
+    })
+    expect(() => parseSodaResults(errored, 'd', [])).toThrow(
+      'soda did not evaluate: missing_count(gone) = 0',
+    )
+    expect(() =>
+      parseSodaResults('{"hasErrors":true,"checks":[]}', 'd', []),
+    ).toThrow('soda scan finished with errors')
+  })
   it('drops disabled checks', () => {
     expect(
       parseSodaResults(json, 'd', [

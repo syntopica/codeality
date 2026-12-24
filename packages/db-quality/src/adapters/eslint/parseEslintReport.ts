@@ -1,5 +1,6 @@
 import { relative } from 'node:path'
 
+import { assertEslintParsed } from '@/adapters/eslint/assertEslintParsed.js'
 import type { EslintFamily } from '@/adapters/eslint/EslintFamily.js'
 import type { EslintFileResult } from '@/adapters/eslint/EslintFileResult.js'
 import type { DisableEntry } from '@/config/DisableEntry.js'
@@ -21,6 +22,7 @@ export const parseEslintReport = (
   } catch {
     throw new Error(`eslint produced no JSON report: ${stdout.slice(0, 200)}`)
   }
+  assertEslintParsed(files)
   return files.flatMap((file) =>
     file.messages.flatMap((message) => {
       if (!message.ruleId?.startsWith(prefix)) return []
@@ -31,7 +33,7 @@ export const parseEslintReport = (
         code,
         severity: 'error' as const,
         path: relative(root, file.filePath).replaceAll('\\', '/'),
-        line: message.line,
+        line: message.line ?? 0,
         message: message.message,
         subject: rule,
       }

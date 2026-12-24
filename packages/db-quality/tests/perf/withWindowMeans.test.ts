@@ -40,6 +40,13 @@ describe('withWindowMeans', () => {
       undefined,
     ])
   })
+  it('keeps the earlier window mean of a statement without calls since', () => {
+    const recorded = withWindowMeans(
+      snap('r1', [{ ...stat('1', 150, 2500), windowMeanMs: 30 }]),
+      snap('r1', [stat('1', 150, 2500)]),
+    )
+    expect(recorded.statements[0]?.windowMeanMs).toBe(30)
+  })
   it('records nothing across a stats reset', () => {
     const recorded = withWindowMeans(
       snap('r1', [stat('1', 100, 1000)]),

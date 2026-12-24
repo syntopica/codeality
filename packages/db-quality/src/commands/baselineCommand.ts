@@ -4,21 +4,18 @@ import { join } from 'node:path'
 import { acceptEditsFrom } from '@/baseline/acceptEditsFrom.js'
 import { BASELINE_FILENAME } from '@/baseline/BASELINE_FILENAME.js'
 import { baselineActionFrom } from '@/baseline/baselineActionFrom.js'
+import { checkBaseline } from '@/baseline/checkBaseline.js'
+import { recordBaseline } from '@/baseline/recordBaseline.js'
 import { recordKyselyStep } from '@/baseline/recordKyselyStep.js'
-import { renderClassified } from '@/baseline/renderClassified.js'
 import { runCheck } from '@/check/runCheck.js'
 import { sqliteQueriesNotice } from '@/check/sqliteQueriesNotice.js'
 import type { CommandIo } from '@/commands/CommandIo.js'
 import { legacyConfigNotice } from '@/config/legacyConfigNotice.js'
 import { readConfig } from '@/config/readConfig.js'
-import { PACKAGE_VERSION } from '@/packageVersion.js'
-import { classifyFindings } from '@syntopica/gate-kit/classifyFindings'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
 import { ExitCode } from '@syntopica/gate-kit/ExitCode'
 import { parseCommandArgs } from '@syntopica/gate-kit/parseCommandArgs'
-import { readBaseline } from '@syntopica/gate-kit/readBaseline'
 import { reportCommandError } from '@syntopica/gate-kit/reportCommandError'
-import { writeBaseline } from '@syntopica/gate-kit/writeBaseline'
 
 export const baselineCommand = (argv: string[], io: CommandIo): number => {
   try {
@@ -45,22 +42,15 @@ export const baselineCommand = (argv: string[], io: CommandIo): number => {
       runner: io.runner,
     })
     if (action !== 'check') {
-      const entries = findings.map((f) => f.fingerprint)
-      writeBaseline(io.root, BASELINE_FILENAME, {
-        schemaVersion: 1,
-        toolVersion: PACKAGE_VERSION,
-        entries,
-      })
-      io.stdout(
-        `recorded ${String(findings.length)} findings in ${BASELINE_FILENAME}\n`,
-      )
+      recordBaseline(io, config, findings, skipped !== undefined)
       return ExitCode.OK
     }
-    const classified = classifyFindings(
+    const classified = checkBaseline(
+      io,
+      config,
       findings,
-      readBaseline(io.root, BASELINE_FILENAME, 'codeality-db'),
+      skipped !== undefined,
     )
-    io.stdout(`${renderClassified(classified)}\n`)
     const stale =
       values['check-stale'] === true && classified.resolved.length > 0
     return classified.new.length > 0 || stale ? ExitCode.FINDINGS : ExitCode.OK

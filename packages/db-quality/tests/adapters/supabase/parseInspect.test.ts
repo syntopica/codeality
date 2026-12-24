@@ -19,19 +19,26 @@ const row = (
 })
 
 describe('parseIndexStats', () => {
-  it('reports unused indexes but never primary keys', () => {
+  const unique = new Set(['public.one_owner'])
+  it('reports unused indexes but never the ones that enforce a key', () => {
     const stdout = JSON.stringify({
       rows: [
         row('public.a_idx', '0', true),
         row('public.a_pkey', '0', true),
+        row('public.users_email_key', '0', true),
+        row('public.one_owner', '0', true),
         row('public.b_idx', '25711', false),
       ],
     })
     expect(
-      parseIndexStats(stdout, []).map((f) => [f.code, f.subject, f.severity]),
+      parseIndexStats(stdout, unique, []).map((f) => [
+        f.code,
+        f.subject,
+        f.severity,
+      ]),
     ).toEqual([['BDB601', 'public.a_idx', 'error']])
     expect(
-      parseIndexStats(stdout, [{ code: 'BDB601', reason: 'test' }]),
+      parseIndexStats(stdout, unique, [{ code: 'BDB601', reason: 'test' }]),
     ).toEqual([])
   })
 })

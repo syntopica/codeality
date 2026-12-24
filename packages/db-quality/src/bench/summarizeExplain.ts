@@ -1,4 +1,4 @@
-import { ESTIMATE_MIN_ROWS } from '@/bench/ESTIMATE_MIN_ROWS.js'
+import { estimateRatio } from '@/bench/estimateRatio.js'
 import type { ExplainDocument } from '@/bench/ExplainDocument.js'
 import type { ExplainSummary } from '@/bench/ExplainSummary.js'
 import type { SeqScanStat } from '@/bench/SeqScanStat.js'
@@ -19,7 +19,7 @@ export const summarizeExplain = (explainJson: string): ExplainSummary => {
   const seqScans: SeqScanStat[] = []
   const indexScans: string[] = []
   let worstEstimateRatio = 0
-  walkPlan(document.Plan, (node) => {
+  walkPlan(document.Plan, (node, cutShort) => {
     const relation = node['Relation Name']
     if (node['Node Type'] === 'Seq Scan' && relation)
       seqScans.push({
@@ -30,15 +30,10 @@ export const summarizeExplain = (explainJson: string): ExplainSummary => {
       })
     if (relation && scanKinds.includes(node['Node Type']))
       indexScans.push(relation)
-    const plan = node['Plan Rows']
-    const actual = node['Actual Rows']
-    if (plan > 0 && actual > 0 && Math.max(plan, actual) >= ESTIMATE_MIN_ROWS) {
-      const ratio = Math.max(
-        (plan + 1) / (actual + 1),
-        (actual + 1) / (plan + 1),
-      )
-      if (ratio > worstEstimateRatio) worstEstimateRatio = ratio
-    }
+    worstEstimateRatio = Math.max(
+      worstEstimateRatio,
+      estimateRatio(node, cutShort),
+    )
   })
   return {
     executionMs: document['Execution Time'],

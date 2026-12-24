@@ -14,7 +14,7 @@ const objectNames = (process.env.CODEALITY_DB_KYSELY_OBJECTS ?? 'db,trx').split(
 
 export default [
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.js', '**/*.mjs'],
+    files: ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
     languageOptions: { parser: kyselyLintParser(process.cwd()) },
     plugins: { kysely },
     rules: {

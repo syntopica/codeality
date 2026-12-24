@@ -15,7 +15,7 @@ const stdout = JSON.stringify([
         line: 7,
       },
       { ruleId: 'no-unused-vars', message: 'x', line: 1 },
-      { ruleId: null, message: 'Parsing error', line: 1 },
+      { ruleId: null, message: 'Unused eslint-disable directive', line: 1 },
     ],
   },
   { filePath: '/p/src/b.ts', messages: [] },
@@ -53,6 +53,24 @@ describe('parseEslintReport', () => {
       line: 7,
       subject: 'enforce-delete-with-where',
     })
+  })
+  it('fails on a file that did not parse', () => {
+    const broken = JSON.stringify([
+      {
+        filePath: '/p/src/a.ts',
+        messages: [
+          {
+            ruleId: null,
+            fatal: true,
+            message: 'Parsing error: Unexpected token',
+            line: 4,
+          },
+        ],
+      },
+    ])
+    expect(() => parseEslintReport(broken, '/p', [], drizzle)).toThrow(
+      'eslint could not parse /p/src/a.ts:4: Parsing error: Unexpected token',
+    )
   })
   it('drops disabled codes, accepts empty output and rejects non-JSON', () => {
     expect(

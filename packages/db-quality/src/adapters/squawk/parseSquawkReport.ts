@@ -7,6 +7,8 @@ import { normalizeSqlText } from '@/model/normalizeSqlText.js'
 import type { MigrationFile } from '@/sql/MigrationFile.js'
 import { statementAtLine } from '@/sql/statementAtLine.js'
 
+// squawk counts lines from 0 in its JSON report; findings and statements count
+// from 1.
 export const parseSquawkReport = (
   stdout: string,
   set: MigrationFile[],
@@ -22,13 +24,14 @@ export const parseSquawkReport = (
   return entries.flatMap((entry) => {
     const code = `BDB100/${entry.rule_name}`
     if (isDisabled(code, disabled)) return []
+    const line = entry.line + 1
     const file = set.find((candidate) => candidate.path === entry.file)
-    const statement = file ? statementAtLine(file, entry.line) : undefined
+    const statement = file ? statementAtLine(file, line) : undefined
     const partial = {
       code,
       severity: 'error' as const,
       path: entry.file,
-      line: entry.line,
+      line,
       message: entry.message,
       subject: entry.rule_name,
     }

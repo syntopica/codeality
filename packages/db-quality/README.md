@@ -172,6 +172,11 @@ and `BDB601` (an index that has never been scanned) were `info` before 0.2.0 and
 now fail like every other finding. Their fingerprints did not change, so a
 `BDB002` already carried in a baseline stays known.
 
+`BDB601` leaves out the indexes that enforce a key, because nobody can drop
+them: names ending in `_pkey` or `_key`, and every unique index the migrations
+create. The Supabase report does not say which indexes are unique, so a unique
+index created outside the migrations under another name is still reported.
+
 A `schemaVersion: 1` file keeps working exactly as before: its `disable` entries
 stay bare strings, and every command prints one line to stderr saying that
 `codeality-db init --apply` will upgrade the file to `schemaVersion: 2` and give
@@ -444,9 +449,11 @@ rejects. A function the application registers itself (`vexa_strip_digits`) does
 not stop `EXPLAIN QUERY PLAN` in current shells, so those statements are still
 planned. A configured database that does not exist or is not readable skips
 `BDB406` with one line on stderr naming the path, and the static rules still
-run, so a CI runner without the local copy stays green on what it can check. A
-scan that is intended (a batch job, a garbage collector) is carried in the
-baseline or the rule is disabled with a reason.
+run, so a CI runner without the local copy stays green on what it can check.
+`baseline update` keeps the `BDB406` entries of such a run, and
+`baseline check --check-stale` does not count them as resolved. A scan that is
+intended (a batch job, a garbage collector) is carried in the baseline or the
+rule is disabled with a reason.
 
 ## Performance
 
@@ -475,7 +482,8 @@ instead, the same as a statement that is new since the snapshot.
 The window mean is judged against a **reference mean**. When `perf snapshot`
 runs over an earlier snapshot, it records on each statement the mean of the
 window between the two (`windowMeanMs`), and `perf diff` compares against that:
-the recent past, not every slow week since the stats reset. A first snapshot, a
+the recent past, not every slow week since the stats reset. A statement nobody
+called between the two keeps the window mean it had. A first snapshot, a
 statement new since the last one, or one whose counters reset has no recorded
 window mean, and falls back to the cumulative mean since the reset. So refresh
 the reference with `perf snapshot` twice before relying on BDB901: once to start
@@ -500,7 +508,8 @@ run, then `perf.benchRuns` runs — or the count from a leading `-- runs: N`
 comment in the file — taking the median execution time. `perf bench --record`
 writes `.codeality-db-bench.json`; `perf bench` without the flag compares the
 current run against that record. A `.sql` file with no recorded entry yet is
-still judged for `BDB913` (the estimate check needs only the current run);
+still judged for `BDB913` (the estimate check needs only the current run, and
+leaves out a node that a `LIMIT` or a semi join stopped before its last row);
 `BDB911` and `BDB912` need a recorded entry to compare against, so they never
 fire for a file that has none. A statement that fails to run is an
 infrastructure error (exit 3) naming the file.

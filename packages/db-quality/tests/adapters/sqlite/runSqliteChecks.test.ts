@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { KEYLESS_TABLES_SQL } from '@/adapters/sqlite/KEYLESS_TABLES_SQL.js'
 import { runSqliteChecks } from '@/adapters/sqlite/runSqliteChecks.js'
 import type { CommandRunner } from '@/tools/CommandRunner.js'
 import { ToolMissingError } from '@/tools/ToolMissingError.js'
@@ -8,8 +9,7 @@ const answers: Record<string, string> = {
   'PRAGMA integrity_check': '[{"integrity_check":"ok"}]',
   'PRAGMA foreign_key_check':
     '[{"table":"posts","rowid":3,"parent":"users","fkid":0}]',
-  "select name, sql from sqlite_master where type = 'table' and name not like 'sqlite_%'":
-    '[{"name":"users","sql":"CREATE TABLE users (id INTEGER PRIMARY KEY)"},{"name":"log","sql":"CREATE TABLE log (line TEXT)"}]',
+  [KEYLESS_TABLES_SQL]: '[{"name":"log"}]',
 }
 const runner: CommandRunner = (_command, args) => ({
   status: 0,
