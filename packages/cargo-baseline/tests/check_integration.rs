@@ -119,3 +119,21 @@ fn check_has_no_production_findings_for_a_test_file_behind_a_path_attribute() {
     let stdout = declare("");
     assert!(stdout.contains("store_tests.rs:3: error"), "{stdout}");
 }
+
+#[test]
+fn check_reads_a_source_module_named_target() {
+    let stdout = check_crate(&[
+        ("src/lib.rs", "mod target;\n"),
+        ("src/target/mod.rs", "mod thing;\n"),
+        (
+            "src/target/thing.rs",
+            "pub fn thing() {}\npub fn other() {}\n",
+        ),
+        ("target/debug/out.rs", "pub fn a() {}\npub fn b() {}\n"),
+    ]);
+    assert!(
+        stdout.contains("./src/target/thing.rs:2: error[one-primary-unit]"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("1 errors"), "{stdout}");
+}
