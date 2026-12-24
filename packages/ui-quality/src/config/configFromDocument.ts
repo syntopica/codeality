@@ -39,16 +39,18 @@ export const configFromDocument = (document: unknown): UiQualityConfig => {
   )
   const routes = listFrom(document['routes'], [], 'routes', routeFrom)
   expectConfig(routes.length > 0, 'routes must name at least one route')
+  const viewports = listFrom(
+    document['viewports'],
+    DEFAULT_VIEWPORTS,
+    'viewports',
+    viewportFrom,
+  )
+  expectConfig(viewports.length > 0, 'viewports must name at least one size')
   return {
     baseUrl,
     auth: authFrom(document['auth']),
     routes,
-    viewports: listFrom(
-      document['viewports'],
-      DEFAULT_VIEWPORTS,
-      'viewports',
-      viewportFrom,
-    ),
+    viewports,
     colorSchemes: colorSchemesFrom(document['colorSchemes']),
     palette: paletteFrom(document['palette']),
     register: registerFrom(document['register']),

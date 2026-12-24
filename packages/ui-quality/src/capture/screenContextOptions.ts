@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs'
-
 import type { BrowserContextOptions } from 'playwright'
 
 import { phoneEmulation } from '@/capture/phoneEmulation.js'
 import type { Playwright } from '@/capture/Playwright.js'
+import { savedSession } from '@/capture/savedSession.js'
 import type { ColorScheme } from '@/model/ColorScheme.js'
 import type { Viewport } from '@/model/Viewport.js'
 
@@ -22,5 +21,5 @@ export const screenContextOptions = (
   ...(viewport.mobile ? phoneEmulation(devices) : {}),
   colorScheme,
   reducedMotion: 'reduce',
-  ...(statePath && existsSync(statePath) ? { storageState: statePath } : {}),
+  ...savedSession(statePath),
 })

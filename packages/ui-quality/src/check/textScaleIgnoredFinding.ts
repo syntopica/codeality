@@ -1,7 +1,7 @@
 import type { CapturedScreen } from '@/capture/CapturedScreen.js'
 import type { Finding } from '@/model/Finding.js'
 import { screenLabel } from '@/model/screenLabel.js'
-import { toFinding } from '@/report/toFinding.js'
+import { runFinding } from '@/report/runFinding.js'
 
 /**
  * One finding for the run when a capture with larger text is byte for byte the
@@ -29,7 +29,7 @@ export const textScaleIgnoredFinding = (
   const first = same[0]
   if (!first) return null
   const routes = [...new Set(same.map(({ snapshot }) => snapshot.screen.route))]
-  return toFinding(
+  return runFinding(
     {
       rule: 'text-scale-ignored',
       severity: 'error',

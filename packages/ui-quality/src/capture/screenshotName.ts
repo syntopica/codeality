@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto'
 
+import { routeFileName } from '@/capture/routeFileName.js'
 import type { Screen } from '@/model/Screen.js'
 import { viewportLabel } from '@/model/viewportLabel.js'
 
 export const screenshotName = (screen: Screen): string => {
-  const route =
-    screen.route.replaceAll(/[^\w-]+/g, '_').replaceAll(/^_+|_+$/g, '') ||
-    'root'
+  const route = routeFileName(screen.route)
   const size = viewportLabel(screen.viewport).replaceAll(' ', '-')
   const state = screen.disclosure
     ? '.disclosure-' +

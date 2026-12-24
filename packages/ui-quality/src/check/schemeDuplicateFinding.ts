@@ -1,7 +1,7 @@
 import type { CapturedScreen } from '@/capture/CapturedScreen.js'
 import type { Finding } from '@/model/Finding.js'
 import { viewportLabel } from '@/model/viewportLabel.js'
-import { toFinding } from '@/report/toFinding.js'
+import { runFinding } from '@/report/runFinding.js'
 
 /**
  * One finding for the run when a dark capture is byte for byte its light
@@ -33,7 +33,7 @@ export const schemeDuplicateFinding = (
   const routes = [
     ...new Set(twins.map(({ snapshot }) => snapshot.screen.route)),
   ]
-  return toFinding(
+  return runFinding(
     {
       rule: 'dark-scheme-ignored',
       severity: 'error',
