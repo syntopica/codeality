@@ -2,12 +2,29 @@ package rule_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/config"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/rule"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/ruletest"
 )
+
+func TestMaxFileLinesIgnoresLineDirectives(t *testing.T) {
+	t.Parallel()
+
+	cfg := config.Default()
+	cfg.Limits.MaxFileLines = 3
+
+	files := map[string]string{
+		"a.go": "package demo\n" + strings.Repeat("\n//line other.y:1\nvar _ = 1\n", 3),
+	}
+
+	got := ruletest.Violations(t, rule.MaxFileLines(), cfg, files)
+	if want := []string{"a.go:1 "}; !slices.Equal(got, want) {
+		t.Errorf("violations = %q, want %q", got, want)
+	}
+}
 
 func TestMaxFileLines(t *testing.T) {
 	t.Parallel()

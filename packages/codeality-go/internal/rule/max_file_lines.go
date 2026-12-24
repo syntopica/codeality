@@ -52,7 +52,7 @@ func codeLines(src []byte) int {
 			continue
 		}
 
-		first := file.Line(pos)
+		first := file.PositionFor(pos, false).Line
 		for line := first; line <= first+strings.Count(literal, "\n"); line++ {
 			occupied[line] = struct{}{}
 		}
