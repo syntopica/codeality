@@ -35,7 +35,7 @@ List<PlannedFile> planInit(
     planDartConfig(projectRoot, profile),
   ];
   if (ciSdkVersion == null) return planned;
-  // git reports the resolved path; macOS temp and home paths are symlinks.
+  // Resolved, so that a project reached through a symlink finds its repository.
   final resolved = Directory(projectRoot).resolveSymbolicLinksSync();
   final repoRoot = repositoryRoot(resolved);
   final jobId = projectJobId(repoRoot, resolved);
