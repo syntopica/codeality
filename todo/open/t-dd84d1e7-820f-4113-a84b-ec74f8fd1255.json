@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-dd84d1e7-820f-4113-a84b-ec74f8fd1255",
+  "title": "Reject wrong value types and out of range numbers in codeality-swift.yaml",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Config/RejectUnknownKeys.swift:9, packages/codeality-swift/Sources/CodealitySwiftCore/Config/ConfigReader.swift:9, packages/codeality-swift/Sources/CodealitySwiftCore/Config/LoadConfig.swift:17-26",
+    "Input: (a) `limits: 50`, `limits: []`, `duplicates: 3` or `roles: [Sources/App.swift]`; (b) `duplicates: {min-tokens: 0}`; (c) `limits: {max-file-lines: -5}`.",
+    "Result: (a) accepted, and the defaults apply without a word. (b) the duplicates stage reports 0.00% and passes over two files that give 49.40% with the default. (c) accepted, and every file is over the limit.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04) for all three. codeality-dart has a task for each half.",
+    "Decision: exit 2 naming the key when a non-null value of limits, roles or duplicates is not a mapping, when a line limit or min-tokens is below 1, and when threshold is not between 0 and 100. An empty `limits:` stays valid, and so does threshold 0.",
+    "Needs ### Action required: such a configuration passes today and will exit 2.",
+    "Smallest next step: port the two checks of codeality-dart with their tests."
+  ],
+  "done_when": [
+    "Tests exit 2 for each input of (a), (b) and (c), and accept an empty `limits:` and threshold 0"
+  ]
+}

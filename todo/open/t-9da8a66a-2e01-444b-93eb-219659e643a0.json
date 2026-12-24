@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-9da8a66a-2e01-444b-93eb-219659e643a0",
+  "title": "Treat main.swift as an entrypoint in codeality-swift",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Roles/AssignModuleRole.swift:11, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/OnePrimaryUnit.swift:9-11",
+    "Input: (a) Sources/main.swift with `func run() {}` and `run()`; (b) one with `let app = 1`, `let window = 1` and `print(app)`.",
+    "Result: (a) BSW002 \"name it run.swift\"; a file with that name cannot hold the top-level statements of a program. (b) BSW001 \"2 top-level units (app, window)\".",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04). Listing the file in roles.entrypoint silences (a) but not (b), because only a @main type is exempt there.",
+    "Decision: a file called main.swift has the entrypoint role without configuration, after excluded, generated and test. In main.swift top-level variables are script statements and do not count for BSW001; types and functions still do, so two types stay a finding. In a configured entrypoint with another name nothing changes.",
+    "No Action required: it only removes findings.",
+    "Smallest next step: add the name to the entrypoint test of assignModuleRole, then leave variables out in OnePrimaryUnit."
+  ],
+  "done_when": [
+    "(a) and (b) give no finding without configuration, with tests",
+    "Two types in main.swift still give BSW001, with a test"
+  ]
+}

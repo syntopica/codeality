@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-7087cdb0-7657-4c43-98b0-a7e777e04237",
+  "title": "Find the repository root without running git in codeality-swift init --ci",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/RepositoryRoot.swift:4-8",
+    "Input: `init --ci --apply` in apps/a of a repository, (a) without git on the PATH, or (b) as another user than the owner, where git answers \"detected dubious ownership\" (common in a container).",
+    "Result: the project counts as the root: apps/a/.github/workflows/codeality.yml and quality.yml are written, which GitHub never runs. The plan says \"create\" and the exit code is 0.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04), both cases. codeality-go walks up instead. codeality-dart calls git in the same way (by reading, repository_root.dart) and falls back the same in (b).",
+    "Decision: walk up to the nearest `.git`, a directory or the file of a worktree or submodule. Outside a repository the project stays the root, as today.",
+    "Smallest next step: replace the git call with the walk and test it with a folder and with a .git file."
+  ],
+  "done_when": [
+    "Without git on the PATH the workflow lands at the repository root, with a test",
+    "A project outside a repository behaves as today"
+  ]
+}

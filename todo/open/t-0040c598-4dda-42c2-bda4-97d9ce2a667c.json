@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-0040c598-4dda-42c2-bda4-97d9ce2a667c",
+  "title": "Say why a codeality-swift gate stage could not run instead of findings or a skip",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Gate/FormatStage.swift:27-41, packages/codeality-swift/Sources/CodealitySwiftCore/Gate/RunTool.swift:38-40, packages/codeality-swift/Sources/CodealitySwiftCore/Gate/SwiftlintStage.swift:16",
+    "Input: (a) a .swift-format file that is not valid JSON (`{`); (b) a swiftlint on the PATH that cannot start, for example a binary for another system; (c) swiftlint installed and a temporary directory that cannot be written.",
+    "Result: (a) \"findings  format\", exit 1, with no finding and no reason: swift format exits 1 with `<unknown>: error: Unable to read configuration`, which has no line and column. (b) and (c) \"swiftlint is not installed\", skipped; in (b) the gate passes, exit 0.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04). GateResult.swift says only a missing optional tool is skipped. In (c) the gate still exits 3 through the other stages.",
+    "Decision: exit 1 without a parsed finding is failed to run, exit 3, with the stderr of the tool. A start error is not a missing tool: `missing` is true only when nothing is found on the PATH. The format probe must then not say \"swift format is unavailable in unknown\" for a start error.",
+    "Needs ### Action required for (b): a gate that passed over a broken swiftlint exits 3.",
+    "Smallest next step: return missing: false from the catch in runTool and add the guard in formatStage."
+  ],
+  "done_when": [
+    "Tests: an invalid .swift-format exits 3 and prints the message of swift format",
+    "A swiftlint that cannot start is failedToRun, and an absent one is still skipped, with tests"
+  ]
+}

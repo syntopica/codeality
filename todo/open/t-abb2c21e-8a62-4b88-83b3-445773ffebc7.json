@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-abb2c21e-8a62-4b88-83b3-445773ffebc7",
+  "title": "Leave files with a generated header out of the codeality-dart duplicates stage",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/gate/jscpd_config.dart",
+    "Input: two files whose header says `GENERATED CODE` and whose names match no ignore glob, with equal content.",
+    "Result: every rule skips them as generated, but the duplicates stage reports them as clones, which the user cannot fix.",
+    "Evidence: run on a synthetic project; codeality-go now passes jscpd the files of the module without the generated ones.",
+    "Smallest next step: leave the files whose role is generated out of what jscpd reads, as codeality-go does."
+  ],
+  "done_when": [
+    "Two generated clones give no finding, and a hand-written clone beside them still does"
+  ]
+}

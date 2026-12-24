@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-1126d684-7657-4688-a71a-b31c0826594e",
+  "title": "Exit 3 when codeality-swift cannot write a file",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwift/CodealitySwift.swift:30-42",
+    "Input: `codeality-swift baseline create` or `init --apply` in a directory without write permission.",
+    "Result: the raw NSCocoaErrorDomain text and exit 1, which means findings, so a script takes a failed write for debt.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04), both commands, as a user without rights to the folder.",
+    "Decision: any error that is not a ConfigError and not one of ArgumentParser's own goes to exit 3 with a message that names the file. `finish` throws ArgumentParser.ExitCode(1) for findings and an unknown error also maps to 1, so tell them apart by type, not by code. Usage errors stay 2.",
+    "Smallest next step: catch ArgumentParser.ExitCode, ValidationError and CleanExit paths first and map CocoaError to infrastructure."
+  ],
+  "done_when": [
+    "A write that fails exits 3 and names the file, while findings exit 1, a usage error 2 and --help 0, with tests"
+  ]
+}

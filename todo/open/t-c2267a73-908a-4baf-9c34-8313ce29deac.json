@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-c2267a73-908a-4baf-9c34-8313ce29deac",
+  "title": "Accept the codeality-swift ignore comment on the closing line of a multi-line SQL string",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/IsSuppressed.swift:6, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/NoInlineSql.swift:10-15, packages/codeality-swift/Sources/CodealitySwiftCore/Model/Finding.swift",
+    "Input: `let q = \"\"\"`, `  SELECT id, name FROM users`, `  \"\"\" // codeality-swift: ignore[BSW005]` on three lines.",
+    "Result: BSW005 at 1:9, exit 1. Swift allows nothing after the opening quotes (the parser reports an error there), so no inline ignore can work and only ignore-file is left, which silences the rule for the whole file.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04), the comment after the opening quotes as well: it gives BSW000. codeality-py and codeality-dart have the same task.",
+    "Decision: as in codeality-dart. Only BSW005 gets an end line, the line where the literal ends, and an ignore on the first or the last line covers it. Not the lines between. The reported position and the fingerprint stay.",
+    "Land it with or before the task that reads suppressions from comments only.",
+    "Smallest next step: add an optional end line to the finding and accept it in isSuppressed."
+  ],
+  "done_when": [
+    "An ignore on the closing line suppresses BSW005, with a test",
+    "It does not suppress another query that starts elsewhere, nor another rule, with tests"
+  ]
+}

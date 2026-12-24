@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-1a688540-c3a1-4332-932f-8ff210e6c5f3",
+  "title": "Write nothing when codeality-swift init gets --check together with --apply or --force",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwift/InitCommand.swift:30 (`if apply || force`)",
+    "Input: `codeality-swift init --check --apply`, or `init --check --force` where .swift-format was edited.",
+    "Result: the first writes the missing files, the second replaces the edited .swift-format. The help says \"Plan only\" and the 0.2.0 changelog says that with --check nothing is written.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04): both print \"wrote 1 files\" and exit 2 for the conflict. codeality-go does not write; codeality-dart had the same defect and has a task of its own.",
+    "Decision: follow the codeality-dart task, so that the tools agree: --check wins. The exit code stays 2 on a conflict and 0 otherwise.",
+    "Smallest next step: `if (apply || force) && !check`."
+  ],
+  "done_when": [
+    "A test runs init --check --apply and init --check --force and the folder is unchanged"
+  ]
+}

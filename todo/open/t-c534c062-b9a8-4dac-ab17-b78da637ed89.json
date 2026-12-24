@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-c534c062-b9a8-4dac-ab17-b78da637ed89",
+  "title": "Keep the other jobs, and refuse a workflow it cannot edit safely, in codeality-swift init --ci",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/InsertJob.swift:4-10, packages/codeality-swift/Sources/CodealitySwiftCore/Init/JobsBlockEnd.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Init/WorkflowJob.swift:5, packages/codeality-swift/Sources/CodealitySwiftCore/Init/PlanCiWorkflow.swift:10-20, packages/codeality-swift/Sources/CodealitySwiftCore/Init/PlanManagedFile.swift:6",
+    "Input: `init --ci --apply` on a codeality.yml (a) with CRLF line ends; (b) with jobs indented by four spaces; (c) without `jobs:`, or with `jobs: {a: {runs-on: x}}`; (d) that is not valid YAML; (e) with one byte that is not UTF-8 in a comment.",
+    "Result: (a) every line of every job is rewritten with LF. (b) and the flow form of (c) become invalid YAML, so the workflow no longer loads, and a second run appends a second swift job. Without `jobs:` the job lands under `on:`. (d) is edited although it could not be read. (e) is taken as \"not present\" and replaced: the other jobs are gone, without --force. All exit 0.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04), and parsed each result with a YAML parser. An existing .swiftlint.yml with such a byte is replaced in the same way.",
+    "Decision: port codeality-go plan_workflow.go: after the edit, parse the result and require that only this job differs; otherwise plan a conflict without content, which --force does not write either. Indent the job like its neighbours, and keep the line ends of the file. \"Not present\" only when the path does not exist; a file that exists and cannot be decoded is a conflict or exit 3, never a create.",
+    "The task on --force and RemoveJob.swift covers the replacement of an existing job. Do both together: the check after the edit guards both.",
+    "Smallest next step: add the check after the edit, then the indentation and the line ends."
+  ],
+  "done_when": [
+    "Tests: with (a) and (b) the other lines are byte-identical and the result parses with one swift job; (c) and (d) are a conflict and the file is unchanged",
+    "A workflow or .swiftlint.yml that is not UTF-8 is never replaced without --force, with a test"
+  ]
+}

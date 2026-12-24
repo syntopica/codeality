@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-7e4e99ea-8cf1-4a94-974b-dec5acc08a8a",
+  "title": "Find the repository root in codeality-dart init without running git",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/init/repository_root.dart (the git fallback)",
+    "Input: `init --ci --apply` in `apps/a` of a repository, on a machine without git or where git refuses the folder for its ownership.",
+    "Result: the workflow is written to `apps/a/.github/workflows`, where GitHub never reads it.",
+    "Evidence: run in the Swift tool, which has the same code; by reading in Dart.",
+    "Smallest next step: walk up to the first folder that holds a `.git` file or folder."
+  ],
+  "done_when": [
+    "A test without git on PATH writes the workflow at the repository root"
+  ]
+}

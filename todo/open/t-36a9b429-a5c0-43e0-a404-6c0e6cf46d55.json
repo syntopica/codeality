@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-36a9b429-a5c0-43e0-a404-6c0e6cf46d55",
+  "title": "Name nested extensions, escaped names and operators correctly in BSW001 and BSW002",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Units/ExtendedTypeName.swift:5-10, packages/codeality-swift/Sources/CodealitySwiftCore/Units/DeclarationUnits.swift:14, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/OnePrimaryUnit.swift:13, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/ExpectedFileStem.swift:7-8",
+    "Input: (a) Foo.swift with `struct Foo { enum Kind { case a(Int) } }` and `extension Foo.Kind: Codable {}`; (b) ``enum `Default` {}`` in Default.swift, or ``struct Type {}`` with ``extension `Type` {}``; (c) V+Operators.swift with only `func / (a: V, b: V) -> V`.",
+    "Result: (a) BSW001 \"2 top-level units (Foo, Kind)\". (b) BSW002 asks for a file name with backticks, and BSW001 counts Type and its escaped form as two. (c) BSW002 \"name it /.swift\", which no file system accepts.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04). For (a) the advice breaks the build: swiftc refuses to synthesise Codable in an extension outside the file that declares the enum.",
+    "Decision (a): an extension belongs to the primary unit when the first or the last component of its name is the primary. Keep the last one: `extension MyModule.Foo` in Foo.swift passes today and must go on passing. The name `Kind+Topic.swift` for an extension-only file is in the design and stays.",
+    "Decision (b) and (c): take names from `token.identifier?.name` of swift-syntax, which drops the backticks and is nil for an operator. For an operator BSW002 has no expected name; it still counts for BSW001.",
+    "No Action required: it only removes findings.",
+    "Smallest next step: carry the outer name on Unit and compare it in OnePrimaryUnit."
+  ],
+  "done_when": [
+    "(a), (b) and (c) give no finding, with tests",
+    "`extension Bar` in Foo.swift beside `struct Foo` still gives BSW001, and `extension Foo.Bar` alone still asks for Bar+Topic.swift, with tests"
+  ]
+}

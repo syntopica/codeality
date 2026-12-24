@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-20e43e00-ff1a-4a2a-9038-a8d1e3c9f681",
+  "title": "Read escape sequences and nested literals in the codeality-swift inline SQL rule",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Rules/StringLiteralText.swift:6, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/OutermostStringLiterals.swift:10-13",
+    "Input: (a) `let q = \"SELECT id, name\\nFROM users\"`, the same in a raw string `#\"SELECT id, name\\#nFROM users\"#`, and `\"DELETE\\tFROM users\"`; (b) `let s = \"\\(db.count(\"SELECT id, name FROM users\")) rows\"`.",
+    "Result: 0 findings for each. The same query in a multi-line literal, or with a space after the escape, gives BSW005.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04). (a) the segment text is source text, so the escape letter joins the next word and FROM is not found as a word. (b) the visitor skips the children of a literal. codeality-dart reports the query with \\n and, by reading, visits the expressions of an interpolation.",
+    "Decision: use the decoded value. swift-syntax has representedLiteralValue for a literal without interpolation; with one, decode each segment, counting the # signs of a raw literal (`#\"\\n\"#` is not an escape). For (b) visit only the expression segments, so the outer literal is still judged once.",
+    "The task on the shared inline SQL detector replaces the patterns, not this text, so this is still needed after it; do them together or this one second.",
+    "Needs ### Action required: a green project can turn red.",
+    "Smallest next step: decode the segment text, with the three strings of (a) as tests."
+  ],
+  "done_when": [
+    "Tests give BSW005 for each string of (a) and for the inner literal of (b), once",
+    "A raw string whose \\n is not an escape is read as written, with a test"
+  ]
+}

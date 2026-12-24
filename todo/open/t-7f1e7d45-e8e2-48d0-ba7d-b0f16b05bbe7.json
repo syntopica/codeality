@@ -1,0 +1,24 @@
+{
+  "tadu": 2,
+  "id": "t-7f1e7d45-e8e2-48d0-ba7d-b0f16b05bbe7",
+  "title": "Compare in the codeality-swift duplicates stage the same files that check judges",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:12",
+    "Input: (a) two files that open with `// Generated using SwiftGen` and hold the same 80 lines; (b) the same two files without the header, one of them Sources/Sub/Two.swift, with `exclude: [Two.swift]`.",
+    "Result: (a) check gives no finding, but the duplicates stage fails with 49.40%, for clones nobody can fix by hand. (b) the pattern matches nothing in check, yet jscpd applies it at any depth: 0.00%, and the gate passes over a real clone.",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04) and jscpd 5.4.3. Without the exclude line (b) fails with 49.40%. codeality-dart has the defect of (a) as well (run with a GENERATED CODE header); codeality-go names each file to jscpd.",
+    "Decision: collect the files as check does, drop the excluded and generated ones, and name the rest to jscpd in `path` with no ignore globs. This also covers the task on a parent directory called build, vendor or dist; keep its check for zero files analysed.",
+    "Needs ### Action required for (b): files a pattern hid from jscpd by accident are compared again.",
+    "Smallest next step: port how codeality-go names the files."
+  ],
+  "done_when": [
+    "Tests: (a) passes and (b) fails the stage",
+    "A project under a directory named build still finds its clone, with a test"
+  ]
+}

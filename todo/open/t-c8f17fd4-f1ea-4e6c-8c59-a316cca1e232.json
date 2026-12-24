@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-c8f17fd4-f1ea-4e6c-8c59-a316cca1e232",
+  "title": "Walk only the project's own directories in codeality-swift, and report one that cannot be read",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/WalkRoot.swift:7-17, packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/DefaultExcludes.swift:3-5, packages/codeality-swift/Sources/CodealitySwiftCore/Init/RenderSwiftJob.swift:4 and :21, packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:12",
+    "Input: (a) `roots: [.]` at the repository root with the CI job of `init --ci`, which checks the tool out into .codeality-swift/; (b) Sources/Private without read permission, holding a violation; (c) a link `Sources/Loop -> ..`.",
+    "Result: (a) check reports the files of .codeality-swift/ under the limits of the project, and the duplicates stage compares them too, so CI is red and a local run green. (b) \"0 findings in 0 files\", exit 0, and the whole gate passes. (c) one file with two types is reported 41 times under names such as Sources/Loop/Sources/Loop/....",
+    "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04); (b) as a user without rights to the folder; (a) with a stand-in file in .codeality-swift/, not in a real CI run. `swift format lint --recursive` does not enter hidden directories, and codeality-go skips them.",
+    "Decision (a): skip a directory whose name starts with a dot, below any root, in check and in duplicates. A root that is itself hidden and named in the configuration is still walked.",
+    "Decision (b): exit 3 naming the directory, as 0.2.0 does for a single file.",
+    "Decision (c): read a linked .swift file, do not enter a linked directory below a root, and warn with its name, as decided for codeality-dart. A root that is itself a link is still walked.",
+    "Needs ### Action required for (b) and (c): sources behind a linked directory are no longer checked; name the real directory under roots.",
+    "Smallest next step: make walkRoot throw and take the warn closure. Land it with the task on normalising roots, which edits the same lines."
+  ],
+  "done_when": [
+    "Tests cover a hidden directory in check and in duplicates, an unreadable directory (exit 3) and a link to a parent (each file once, one warning)",
+    "A linked file and a root that is a link are still read, with tests"
+  ]
+}
