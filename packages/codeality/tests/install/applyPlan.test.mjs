@@ -137,26 +137,68 @@ describe('applyPlan', () => {
     )
   })
 
-  it('restores the journal of a killed run before doing anything', async () => {
+  // A run killed inside the package manager: everything after it never happens.
+  const killed = async (root) => {
+    let reached
+    const inside = new Promise((resolve) => (reached = resolve))
+    void applyPlan(root, plan(), {
+      commandFor,
+      run: () => {
+        reached()
+        return new Promise(() => {})
+      },
+    })
+    await inside
+  }
+  const empty = { files: [], commands: [], conflicts: [], manual: [] }
+
+  it('restores what a killed run wrote before doing anything', async () => {
     const root = await repo()
-    await writeFile(join(root, 'package.json'), '{ "half": true }\n')
+    await killed(root)
+    expect(await text(root, '.github/workflows/ci.yml')).toBe('name: CI\n')
+    const result = await applyPlan(root, empty, { commandFor, run: ok })
+    expect(result.restored).toContain('knip.config.ts')
+    expect(await text(root, 'knip.config.ts')).toBe(files['knip.config.ts'])
+    expect(await readdir(join(root, '.github/workflows'))).toEqual([])
+    await expect(readFile(await journalPath(root))).rejects.toThrow()
+  })
+
+  it('keeps the edits made to a file after the run that wrote it was killed', async () => {
+    const root = await repo()
+    await killed(root)
     await writeFile(
-      await journalPath(root),
-      JSON.stringify({
-        files: {
-          'package.json': Buffer.from(files['package.json']).toString('base64'),
-          'left.txt': null,
+      join(root, 'knip.config.ts'),
+      'export default { mine: 1 }\n',
+    )
+    const result = await applyPlan(root, empty, { commandFor, run: ok })
+    expect(result.status).toBe('refused')
+    expect(result.reason).toContain('knip.config.ts')
+    expect(result.reason).toContain(await journalPath(root))
+    expect(await text(root, 'knip.config.ts')).toBe(
+      'export default { mine: 1 }\n',
+    )
+    expect(await text(root, '.github/workflows/ci.yml')).toBe('name: CI\n')
+  })
+
+  it('undoes the finished commands of a run killed in a later one', async () => {
+    const root = await repo()
+    const [command] = plan().commands
+    let calls = 0
+    await new Promise((resolve) => {
+      void applyPlan(root, plan({ commands: [command, command] }), {
+        commandFor,
+        run: async () => {
+          calls += 1
+          if (calls === 2) {
+            resolve()
+            return new Promise(() => {})
+          }
+          await writeFile(join(root, 'pnpm-lock.yaml'), 'updated\n')
+          return { code: 0 }
         },
-      }),
-    )
-    await writeFile(join(root, 'left.txt'), 'x')
-    const result = await applyPlan(
-      root,
-      { files: [], commands: [], conflicts: [], manual: [] },
-      { commandFor, run: ok },
-    )
-    expect(result.restored).toEqual(['left.txt', 'package.json'])
-    expect(await text(root, 'package.json')).toBe(files['package.json'])
-    expect(await readdir(root)).not.toContain('left.txt')
+      })
+    })
+    await applyPlan(root, empty, { commandFor, run: ok })
+    expect(await text(root, 'pnpm-lock.yaml')).toBe(files['pnpm-lock.yaml'])
   })
 })

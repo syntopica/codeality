@@ -1,6 +1,7 @@
 import { exitCodeFor } from '../doctor/exitCodeFor.mjs'
 import { applyPlan } from '../install/applyPlan.mjs'
 import { planRepository } from '../install/planRepository.mjs'
+import { readJournal } from '../install/readJournal.mjs'
 import { renderPlan } from '../install/renderPlan.mjs'
 import { renderPlanJsonLines } from '../install/renderPlanJsonLines.mjs'
 import { runCommand } from '../install/runCommand.mjs'
@@ -76,6 +77,12 @@ export async function runInstall(argv, io = {}) {
       out.write(render(repo.name, planned.plan))
       code = codeFor(planned)
       const { files, commands } = planned.plan
+      const leftover = options.write ? null : await readJournal(repo.root)
+      if (leftover) {
+        err.write(
+          `codeality install: ${repo.name}: an earlier --write stopped part-way. The next one restores the files listed in ${leftover.path}, or refuses if they were edited since\n`,
+        )
+      }
       if (options.write && files.length + commands.length) {
         const outcome = await applyPlan(repo.root, planned.plan, {
           allowDirty: options.allowDirty,

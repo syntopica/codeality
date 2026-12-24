@@ -1,4 +1,4 @@
-import { readFile, rm } from 'node:fs/promises'
+import { rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { assertInside } from './assertInside.mjs'
@@ -6,14 +6,16 @@ import { contentHash } from './contentHash.mjs'
 import { dirtyPaths } from './dirtyPaths.mjs'
 import { journalPath } from './journalPath.mjs'
 import { lockfilesOf } from './lockfilesOf.mjs'
+import { readPlannedFile } from './readPlannedFile.mjs'
 import { restoreJournal } from './restoreJournal.mjs'
+import { restoreLeftover } from './restoreLeftover.mjs'
 import { writeAtomic } from './writeAtomic.mjs'
 
 /**
  * Applies a plan to a repository, or leaves it as it was. In order: restore
- * what a killed run left behind; refuse when a file the plan touches has
- * uncommitted changes (unless `allowDirty`); record every such file in the
- * journal; write each planned file after checking it still has the content
+ * what a killed run left behind, or refuse when its files were edited since;
+ * refuse when a file the plan touches has uncommitted changes (unless
+ * `allowDirty`); record every such file in the journal; write each planned file after checking it still has the content
  * it was planned against; run each command with `run(argv, { cwd })`, where
  * `commandFor(command)` gives the argv (by default the one the plan carries). Any failure restores the journal.
  *
@@ -25,7 +27,7 @@ export async function applyPlan(
   plan,
   { allowDirty = false, run, commandFor = (command) => command.argv },
 ) {
-  const restored = await restoreJournal(root)
+  const { restored, reason } = await restoreLeftover(root)
   const touched = [
     ...new Set([
       ...plan.files.map((file) => file.path),
@@ -40,6 +42,7 @@ export async function applyPlan(
     ]),
   ]
   const result = { written: [], ran: [], restored }
+  if (reason) return { ...result, status: 'refused', reason }
   if (!allowDirty) {
     const dirty = await dirtyPaths(root, touched)
     if (dirty.length) {
@@ -50,26 +53,22 @@ export async function applyPlan(
       }
     }
   }
-  const read = async (path, encoding) => {
-    try {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- a planned path inside the repository
-      return await readFile(resolve(root, path), encoding)
-    } catch (error) {
-      if (error.code === 'ENOENT') return null
-      throw error
-    }
-  }
   // Before the journal: restoring it would write through the same link.
   for (const path of touched) await assertInside(root, path)
   const files = {}
   for (const path of touched) {
-    files[path] = (await read(path))?.toString('base64') ?? null
+    files[path] =
+      (await readPlannedFile(root, path))?.toString('base64') ?? null
   }
   const journal = await journalPath(root)
-  await writeAtomic(journal, JSON.stringify({ files }))
+  // What the next run may undo if this one is killed.
+  const written = Object.fromEntries(
+    plan.files.map((file) => [file.path, contentHash(file.text)]),
+  )
+  await writeAtomic(journal, JSON.stringify({ files, written }))
   try {
     for (const file of plan.files) {
-      if (contentHash(await read(file.path, 'utf8')) !== file.expect) {
+      if (contentHash(await readPlannedFile(root, file.path)) !== file.expect) {
         throw new Error(`${file.path} changed since it was planned`)
       }
       await writeAtomic(resolve(root, file.path), file.text)
@@ -88,6 +87,10 @@ export async function applyPlan(
         )
       }
       result.ran.push(argv)
+      for (const path of touched) {
+        written[path] = contentHash(await readPlannedFile(root, path))
+      }
+      await writeAtomic(journal, JSON.stringify({ files, written }))
     }
   } catch (error) {
     await restoreJournal(root)
