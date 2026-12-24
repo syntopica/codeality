@@ -19,10 +19,12 @@ CheckResult checkProject(
   bool failFast = false,
 }) {
   final warnings = <String>[];
+  final skipped = <String>[];
   final paths = selectFiles(
     projectRoot,
     collectSourceFiles(projectRoot, config, warn: warnings.add),
     only,
+    warn: skipped.add,
   );
   final findings = <Finding>[];
   for (final path in paths) {
@@ -48,5 +50,6 @@ CheckResult checkProject(
     scannedFiles: paths.length,
     findings: findings,
     warnings: warnings,
+    skipped: skipped,
   );
 }

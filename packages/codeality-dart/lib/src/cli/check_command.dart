@@ -11,7 +11,7 @@ import 'project_root.dart';
 
 /// `codeality-dart check`: the structural rules, read-only.
 final class CheckCommand extends Command<int> {
-  CheckCommand(this._out) {
+  CheckCommand(this._out, this._err) {
     argParser
       ..addOption('project', help: 'Project root (default: current directory).')
       ..addOption('format', allowed: ['text', 'json'], defaultsTo: 'text')
@@ -23,6 +23,7 @@ final class CheckCommand extends Command<int> {
   }
 
   final IOSink _out;
+  final IOSink _err;
 
   @override
   String get name => 'check';
@@ -43,6 +44,9 @@ final class CheckCommand extends Command<int> {
       only: results.rest,
       failFast: results.flag('fail-fast'),
     );
+    for (final reason in result.skipped) {
+      _err.writeln('warning: $reason');
+    }
     _out.writeln(
       results.option('format') == 'json'
           ? renderJsonReport(result)

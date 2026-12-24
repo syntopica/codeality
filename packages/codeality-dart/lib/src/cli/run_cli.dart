@@ -28,7 +28,7 @@ Future<int> runCli(
           negatable: false,
           help: 'Print the version.',
         )
-        ..addCommand(CheckCommand(out))
+        ..addCommand(CheckCommand(out, err))
         ..addCommand(BaselineCommand(out))
         ..addCommand(GateCommand(out))
         ..addCommand(InitCommand(out));
