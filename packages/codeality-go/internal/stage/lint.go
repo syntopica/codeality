@@ -31,7 +31,10 @@ type lintReport struct {
 func runLint(ctx context.Context, env *Env) Result {
 	const name = "lint"
 
-	run := env.Run(ctx, env.Dir, "golangci-lint", "run",
+	// golangci-lint gives up after five seconds when another one runs on the
+	// machine. Taking turns keeps both results; running side by side is what
+	// its lock is there to prevent.
+	run := env.Run(ctx, env.Dir, "golangci-lint", "run", "--allow-serial-runners",
 		"--output.json.path", "stdout", "--output.text.path", "stderr", "--show-stats=false")
 
 	var report lintReport

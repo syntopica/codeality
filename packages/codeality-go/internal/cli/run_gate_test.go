@@ -113,6 +113,20 @@ func TestGateFormatLeavesNestedModulesToTheirOwnGate(t *testing.T) {
 	}
 }
 
+// Another golangci-lint on the machine makes the stage wait, not fail.
+func TestGateLintWaitsForAnotherRun(t *testing.T) {
+	t.Parallel()
+
+	locked := &stagetest.Tools{Runs: map[string]stage.ToolRun{
+		"golangci-lint run --output":               {ExitCode: 3, Stderr: []byte("parallel golangci-lint is running")},
+		"golangci-lint run --allow-serial-runners": {Stdout: []byte(`{"Issues":[]}`)},
+	}}
+
+	if code, stdout, _ := run(t, module(t, nil), locked, "gate"); code != exitcode.Clean {
+		t.Errorf("exit %d\n%s", code, stdout)
+	}
+}
+
 func TestGateStructure(t *testing.T) {
 	t.Parallel()
 
