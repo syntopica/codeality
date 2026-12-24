@@ -23,9 +23,10 @@ type File struct {
 	ParseErr error
 }
 
-// Position returns the 1-based line and column of pos.
+// Position returns the 1-based line and column of pos in this file. A //line
+// directive, which names a place in another file, is not followed.
 func (f *File) Position(pos token.Pos) (line, column int) {
-	position := f.Fset.Position(pos)
+	position := f.Fset.PositionFor(pos, false)
 
 	return position.Line, position.Column
 }

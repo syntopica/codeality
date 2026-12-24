@@ -217,3 +217,19 @@ func TestLoadNeedsModule(t *testing.T) {
 		})
 	}
 }
+
+func TestPositionIgnoresLineDirective(t *testing.T) {
+	t.Parallel()
+
+	module, err := source.Load(moduleFS(map[string]string{
+		"a.go": "package a\n\n//line other.y:500\nfunc A() {}\n",
+	}), config.Default())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	file := module.Files[0]
+	if line, column := file.Position(file.Syntax.Decls[0].Pos()); line != 4 || column != 1 {
+		t.Errorf("position = %d:%d, want 4:1", line, column)
+	}
+}
