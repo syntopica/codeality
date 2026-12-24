@@ -1,6 +1,6 @@
-import { ACTION_TAGS } from '@/rules/ACTION_TAGS.js'
 import { descendantsOf } from '@/rules/descendantsOf.js'
 import { isCloseControl } from '@/rules/isCloseControl.js'
+import { isOperable } from '@/rules/isOperable.js'
 import type { Rule } from '@/rules/Rule.js'
 
 // A phone menu that opens onto a drawer holding nothing but its close button
@@ -13,8 +13,7 @@ export const emptyDialog: Rule = (snapshot) =>
       (dialog) =>
         !descendantsOf(dialog, snapshot.elements).some(
           (element) =>
-            (ACTION_TAGS.has(element.tag) || element.isControl) &&
-            !isCloseControl(element),
+            isOperable(element) && !isCloseControl(element, snapshot.elements),
         ),
     )
     .map((dialog) => ({

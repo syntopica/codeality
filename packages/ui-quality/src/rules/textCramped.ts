@@ -1,4 +1,5 @@
 import { crampedInsetsOf } from '@/rules/crampedInsetsOf.js'
+import { isInitialsAvatar } from '@/rules/isInitialsAvatar.js'
 import { pageBackdropOf } from '@/rules/pageBackdropOf.js'
 import type { Rule } from '@/rules/Rule.js'
 import { TABULAR_TAGS } from '@/rules/TABULAR_TAGS.js'
@@ -11,14 +12,14 @@ import { textInsetFloor } from '@/rules/textInsetFloor.js'
 // wide box is not mistaken for text against the edge, and only the sides a
 // border or a fill actually draws count: a list row with a top rule has no
 // side for text to touch. Table parts are left alone, and so are texts that
-// overflow, which `text-clipped` reports.
+// overflow, which `text-clipped` reports, and initials centred in a circle.
 export const textCramped: Rule = (snapshot) => {
   const { elements } = snapshot
   const canvas = pageBackdropOf(snapshot.rootBackgrounds)
   return elements.flatMap((box) => {
     if (box.isControl || TABULAR_TAGS.has(box.tag)) return []
     const tight = crampedInsetsOf(box, elements, canvas)
-    if (tight.length === 0) return []
+    if (tight.length === 0 || isInitialsAvatar(box, elements)) return []
     return [
       {
         rule: 'text-cramped',

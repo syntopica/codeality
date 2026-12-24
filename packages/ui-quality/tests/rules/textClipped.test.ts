@@ -156,4 +156,30 @@ describe('textClipped', () => {
       ),
     ).toEqual([])
   })
+  it('accepts a slide wholly outside its carousel and reports one cut in half', () => {
+    const slideAt = (x: number) =>
+      textClipped(
+        snapshotOf([
+          elementBox({ id: 0, overflowX: 'hidden', width: 400 }),
+          elementBox({ id: 1, parent: 0, text: 'Slide', x, width: 400 }),
+        ]),
+        ruleContext(),
+      )
+    for (const x of [400, 399, 800, -400]) expect(slideAt(x)).toEqual([])
+    expect(slideAt(200)[0]?.message).toContain('runs 200px past')
+    expect(slideAt(-200)[0]?.message).toContain('runs 200px past')
+  })
+  it('reports a column lost past the clipper of a table in view, not a table on a hidden slide', () => {
+    const cellOf = (tableX: number) =>
+      textClipped(
+        snapshotOf([
+          elementBox({ id: 0, overflowX: 'hidden', width: 400 }),
+          elementBox({ id: 1, parent: 0, tag: 'table', x: tableX, width: 600 }),
+          elementBox({ id: 2, parent: 1, tag: 'td', text: '10.00', x: 500 }),
+        ]),
+        ruleContext(),
+      )
+    expect(cellOf(0)[0]?.message).toContain('runs 200px past')
+    expect(cellOf(400)).toEqual([])
+  })
 })

@@ -65,4 +65,33 @@ describe('nestedCards', () => {
       ]),
     ).toEqual([])
   })
+  it('leaves an icon tile and an avatar alone', () => {
+    const tile = (id: number, overrides: Partial<ElementBox> = {}) =>
+      card({ id, parent: 0, width: 40, height: 40, ...overrides })
+    expect(
+      subjectsOf(nestedCards, [
+        card({ id: 0, width: 400 }),
+        tile(1),
+        elementBox({ id: 2, parent: 1, tag: 'svg' }),
+        tile(3, { text: 'MW' }),
+        tile(4),
+        elementBox({ id: 5, parent: 4, tag: 'picture' }),
+        elementBox({ id: 6, parent: 5, tag: 'img' }),
+      ]),
+    ).toEqual([])
+  })
+  it.each([
+    ['an icon and a text', { width: 90, height: 90 }, 'Orders'],
+    ['a picture wider than a tile', { width: 120, height: 80 }, ''],
+    ['a large picture', { width: 300, height: 200 }, ''],
+  ])('reports a card holding %s', (_name, size, text) => {
+    expect(
+      subjectsOf(nestedCards, [
+        card({ id: 0, width: 400 }),
+        card({ id: 1, parent: 0, ...size }),
+        elementBox({ id: 2, parent: 1, tag: 'img' }),
+        elementBox({ id: 3, parent: 1, text }),
+      ]),
+    ).toEqual(['#e0'])
+  })
 })

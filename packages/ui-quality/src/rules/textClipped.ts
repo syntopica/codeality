@@ -2,6 +2,7 @@ import type { RawFinding } from '@/model/RawFinding.js'
 import { ancestorsOf } from '@/rules/ancestorsOf.js'
 import { clippedSelectFinding } from '@/rules/clippedSelectFinding.js'
 import { clipsOverflow } from '@/rules/clipsOverflow.js'
+import { isScrolledOutOfClip } from '@/rules/isScrolledOutOfClip.js'
 import { ownOverflowFinding } from '@/rules/ownOverflowFinding.js'
 import type { Rule } from '@/rules/Rule.js'
 import { SCROLLABLE } from '@/rules/SCROLLABLE.js'
@@ -18,6 +19,8 @@ import { truncatedBesideSlackFindings } from '@/rules/truncatedBesideSlackFindin
 // A select is cut a third way, by a content box shorter than its line. An
 // ellipsis beside unused room is the fourth: it hides what would have fitted.
 // The fifth is vertical: a clipped box lower than one line of its text.
+// Text wholly outside its clipper is not cut: it is the next slide of a
+// carousel, waiting for its turn, unless it is a column of a table in view.
 export const textClipped: Rule = (snapshot) => {
   const findings: RawFinding[] = snapshot.elements
     .flatMap((element) => [
@@ -40,7 +43,8 @@ export const textClipped: Rule = (snapshot) => {
     if (
       !clipper ||
       !clipsOverflow(clipper) ||
-      clipper.textOverflow === 'ellipsis'
+      clipper.textOverflow === 'ellipsis' ||
+      isScrolledOutOfClip(element, clipper, snapshot.elements)
     )
       continue
     const past = Math.max(
