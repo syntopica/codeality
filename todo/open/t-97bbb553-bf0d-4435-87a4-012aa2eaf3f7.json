@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-97bbb553-bf0d-4435-87a4-012aa2eaf3f7",
   "title": "Report a money column changed to a float with alterColumn",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/adapters/kysely/rules/MONEY_COLUMN_PATTERN.ts:4-5",
     "Input: moneyColumns: true and `alterTable('a').alterColumn('total_amount', (c) => c.setDataType('double precision'))`.",

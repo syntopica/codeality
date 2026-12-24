@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-38e9e3ea-3da0-45de-8e06-d6fd777f661c",
   "title": "Keep query-plan baseline entries when the SQLite database is not available",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/commands/baselineCommand.ts:42-66, packages/db-quality/src/check/sqliteQueriesNotice.ts",
     "Input: a baseline holding BDB406 entries, then `baseline check --check-stale` or `baseline update` on a runner where `sqlite.queries.database` does not exist.",

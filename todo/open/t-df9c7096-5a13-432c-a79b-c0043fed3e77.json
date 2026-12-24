@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-df9c7096-5a13-432c-a79b-c0043fed3e77",
   "title": "Report a released Kysely migration that was deleted or renamed",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/adapters/kysely/runKyselyMigrationChecks.ts:33-39, packages/db-quality/src/adapters/kysely/rules/editedFindings.ts:15-17",
     "Input: a baseline with 001_a and 002_b recorded; then 001_a is deleted and 002_b becomes 003_b.",

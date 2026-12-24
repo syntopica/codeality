@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2f336ab8-b062-4564-ac14-7c06b653ccab",
   "title": "Keep the window mean of a statement that had no calls in the last window",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/perf/withWindowMeans.ts:12-17",
     "Input: a snapshot with windowMeanMs 30 for a monthly report. `perf snapshot` runs again in a week without calls, and later `perf diff` reads 31 ms.",

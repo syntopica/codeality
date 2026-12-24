@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-b074d50a-3f0d-4d28-ac21-01e0b56071c0",
   "title": "Turn strict null checks on in the Kysely type drift check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/adapters/kysely/drift/programFromProbe.ts:17-27, packages/db-quality/src/adapters/kysely/drift/compilerOptionsFromTsConfig.ts:16",
     "Input: TypeScript 5 and a root tsconfig.json with only references, or none, so strict is set in tsconfig.app.json. A column is string | null in the database and string in the declared type.",

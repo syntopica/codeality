@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-36392dca-ad52-4401-8cf7-3e9a8af98ec2",
   "title": "Do not report the index of a unique constraint as never scanned",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/adapters/supabase/parseIndexStats.ts:14-18",
     "Input: a table with `email text unique` that only receives inserts: users_email_key has index_scans 0.",

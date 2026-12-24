@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-86a17575-1f9e-4cdb-a365-c4ca68a95762",
   "title": "Read the unique columns and keys that alter table adds with a column or as a second action",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/ALTER_KEY_PATTERN.ts:2-3, rules/indexedColumns.ts:21-28",
     "Input: `alter table t add column slug text unique`, or `alter table t add constraint x unique (a), add constraint y unique (b)`.",

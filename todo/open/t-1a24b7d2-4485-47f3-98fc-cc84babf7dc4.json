@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-1a24b7d2-4485-47f3-98fc-cc84babf7dc4",
   "title": "Report quoted \"auth\".\"uid\"() calls in policies as BDB004",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/UNWRAPPED_AUTH_CALL.ts:1, packages/db-quality/src/rules/policyClauseFrom.ts:11",
     "Input: a policy as Supabase dumps write it: USING ((\"auth\".\"uid\"() = \"id\")).",

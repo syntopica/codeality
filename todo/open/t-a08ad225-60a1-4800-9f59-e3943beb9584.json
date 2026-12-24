@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-a08ad225-60a1-4800-9f59-e3943beb9584",
   "title": "Clear BDB005 when a later migration sets the search_path or drops the function",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/definerWithoutSearchPath.ts:10-33",
     "Input: an applied migration that creates a security definer function without search_path, and a newer one with `alter function public.f() set search_path = ''`, `create or replace function ... set search_path = ''` or `drop function public.f()`.",

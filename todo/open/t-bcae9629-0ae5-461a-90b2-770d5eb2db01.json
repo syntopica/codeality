@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-bcae9629-0ae5-461a-90b2-770d5eb2db01",
   "title": "Keep console output of a Kysely migration out of the compiler JSON",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/adapters/kysely/kyselyCompileMain.ts:14, packages/db-quality/src/adapters/kysely/runKyselyCompile.ts:27-33, packages/db-quality/assets/kysely-compile.mjs",
     "Input: a migration, or a module it imports, that calls `console.log`.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-b47dadd2-e2ba-4bf4-bda5-93f04a02e0c8",
   "title": "Do not judge a table of another schema with the indexes of public",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/postgrest/isBounded.ts:12, postgrest/unboundedList.ts:13, postgrest/filterWithoutIndex.ts:11",
     "Input: `supabase.schema('internal').from('jobs').select('id')` in a project that also has public.jobs.",

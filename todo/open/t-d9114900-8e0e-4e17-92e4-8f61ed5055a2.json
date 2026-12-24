@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d9114900-8e0e-4e17-92e4-8f61ed5055a2",
   "title": "Accept select('*', { count: 'exact', head: true }) in BDB801",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/postgrest/starSelect.ts:9-15",
     "Input: `supabase.from('jobs').select('*', { count: 'exact', head: true })`, the count query of the Supabase documentation.",

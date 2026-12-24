@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-b4046182-62e8-42e5-9f22-6db5583ae020",
   "title": "Say that typescript 7 is not supported instead of crashing in the PostgREST rules",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/postgrest/loadTypeScript.ts:16-24, postgrest/collectPostgrestChains.ts:13-19, packages/db-quality/package.json",
     "Input: a project with plain typescript 7 installed. The peer range >=5.0.0 accepts it.",

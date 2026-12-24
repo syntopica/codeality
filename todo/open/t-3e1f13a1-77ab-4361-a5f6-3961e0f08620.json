@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-3e1f13a1-77ab-4361-a5f6-3961e0f08620",
   "title": "Resolve --project to an absolute path in codeality-db",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/cli/runCli.ts:19-22",
     "Input: `codeality-db --project packages/db check` or `--project .`.",

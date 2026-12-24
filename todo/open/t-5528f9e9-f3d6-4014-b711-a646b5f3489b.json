@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-5528f9e9-f3d6-4014-b711-a646b5f3489b",
   "title": "Do not treat the first column of a composite key as unique",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/recordCreateIndex.ts:15-17, rules/inlineKeyColumns.ts:10-16, rules/recordAlterKey.ts:15-17",
     "Input: `primary key (org_id, user_id)` or `create unique index on members (org_id, slug)`, and `.from('members').select('id').eq('org_id', x)`.",

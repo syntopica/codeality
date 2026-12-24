@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c2365df7-60af-4b19-837f-6423cc8d43d9",
   "title": "Stop the query-in-loop rule from flagging Buffer.from, Array.from and the source of a for...of",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/postgrest/chainFromCall.ts:32-39, packages/db-quality/src/postgrest/isInsideLoop.ts:11-16",
     "Input: `xs.map((x) => Buffer.from('salt') + x)`, `Array.from('abc')` in a loop, or `for (const r of (await supabase.from('t').select('id').limit(5)).data)`.",

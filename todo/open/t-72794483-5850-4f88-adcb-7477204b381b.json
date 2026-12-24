@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-72794483-5850-4f88-adcb-7477204b381b",
   "title": "Accept a wrapped auth.uid() call written across several lines",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/UNWRAPPED_AUTH_CALL.ts:1",
     "Input: `using ((` newline `select auth.uid()` newline `) = user_id)`.",

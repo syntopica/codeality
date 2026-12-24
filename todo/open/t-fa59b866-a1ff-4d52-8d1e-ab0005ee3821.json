@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-fa59b866-a1ff-4d52-8d1e-ab0005ee3821",
   "title": "Leave SQLite files that git ignores out of the db-quality init configuration",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/config/findSqliteFiles.ts:5-22, packages/db-quality/src/config/detectStacks.ts:12,34",
     "Input: a project with a local dev.db listed in .gitignore, when `codeality-db init` runs.",

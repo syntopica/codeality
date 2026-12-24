@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0db2cffd-edd2-46cd-8189-fac15aaf8d5d",
   "title": "Stop the row level security rule from reporting temporary, dropped and renamed tables",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/createdTables.ts:9-15",
     "Input: `create temp table tmp_x (...)`; a table a later migration drops; `create table a_new`, `alter table a_new rename to a`, then row level security enabled on `a`.",

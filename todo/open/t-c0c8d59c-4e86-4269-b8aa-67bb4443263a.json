@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c0c8d59c-4e86-4269-b8aa-67bb4443263a",
   "title": "Leave folders without source files out of the roots db-quality init writes",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/config/detectStacks.ts:16-18, packages/db-quality/src/config/detectKysely.ts:14-16",
     "Input: a Drizzle project with src/a.ts and a db/ folder that holds only SQL, and `init --apply`.",

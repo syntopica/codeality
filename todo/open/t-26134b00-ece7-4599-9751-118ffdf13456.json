@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-26134b00-ece7-4599-9751-118ffdf13456",
   "title": "Report squawk findings on the right line and with a fingerprint of their own statement",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/adapters/squawk/parseSquawkReport.ts:26,31",
     "Input: `select 1;`, a blank line, then `alter table t add column c int not null;`, run through squawk 2.75.0, whose JSON lines are 0-based.",

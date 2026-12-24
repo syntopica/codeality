@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-855d8fbf-2a1d-42b3-b2a4-85517693244a",
   "title": "Judge permissive policies on the effective policy, including alter policy and drop policy",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/permissivePolicy.ts:16",
     "Input: a safe `create policy p on public.posts ...`, then `alter policy p on public.posts using (true);`. The reverse: a `using (true)` policy that a later migration drops.",

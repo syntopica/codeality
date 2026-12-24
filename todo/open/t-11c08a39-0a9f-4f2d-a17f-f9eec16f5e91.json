@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-11c08a39-0a9f-4f2d-a17f-f9eec16f5e91",
   "title": "Do not report a released Kysely migration as edited when it inserts generated values",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/adapters/kysely/compilationHash.ts:7-13, packages/db-quality/src/adapters/kysely/recordQuery.ts:10-13",
     "Input: a migration that inserts `new Date()` or `randomUUID()` as a parameter.",

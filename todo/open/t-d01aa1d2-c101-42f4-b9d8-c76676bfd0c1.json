@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d01aa1d2-c101-42f4-b9d8-c76676bfd0c1",
   "title": "Compare camelCase Kysely types correctly in the type-drift check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/adapters/kysely/drift/runKyselyCodegen.ts:25-45, packages/db-quality/src/adapters/kysely/drift/columnPresenceForTable.ts:13-20",
     "Input: a project that uses Kysely's CamelCasePlugin: `createdAt` in the Database type, `created_at` in the database.",

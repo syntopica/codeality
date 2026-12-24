@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-360b30c1-7284-4b1e-85ba-e4cbbd2bdf6a",
   "title": "Lint .jsx, .cjs and .cts files in the Drizzle and Kysely query rules",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/assets/drizzle-eslint.config.mjs:14, packages/db-quality/assets/kysely-eslint.config.mjs:17",
     "Input: `await db.delete(users)` in src/a.jsx, src/a.cjs or src/a.cts.",

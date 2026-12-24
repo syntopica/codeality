@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ee71367b-6301-4546-b549-c7b7ceebaf22",
   "title": "Flag raw SQL built from a literal object or array that is changed later",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/eslint/kysely/isLiteralCollection.ts:7-26",
     "Input: `const o = { dir: 'asc' }; o.dir = input; sql.raw(o.dir)`, or `const cols = []; cols.push(input); for (const c of cols) sql.ref(c)`.",

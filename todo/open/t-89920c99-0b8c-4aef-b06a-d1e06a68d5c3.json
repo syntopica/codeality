@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-89920c99-0b8c-4aef-b06a-d1e06a68d5c3",
   "title": "Read policy names that contain \" on \" in the policy rules",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/policyTable.ts:7",
     "Input: `create policy \"Users can update on their own\" on public.posts ...` on a table with row level security enabled.",

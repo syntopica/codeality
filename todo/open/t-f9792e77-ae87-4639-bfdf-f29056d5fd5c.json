@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f9792e77-ae87-4639-bfdf-f29056d5fd5c",
   "title": "End a string at the right quote when it is an E'' string with a backslash escape",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/sql/quotedSpanEnd.ts:15-18, used by splitSqlStatements.ts and stripSqlComments.ts",
     "Input: a migration with `comment on schema public is E'it\\'s';` followed by `create table public.t (id int);` without row level security.",

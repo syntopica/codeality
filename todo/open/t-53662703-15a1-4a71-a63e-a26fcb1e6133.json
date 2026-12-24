@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-53662703-15a1-4a71-a63e-a26fcb1e6133",
   "title": "Do not report a query as unbounded when a later statement adds the limit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/postgrest/unboundedList.ts:10-22, postgrest/chainFromCall.ts",
     "Input: `let q = supabase.from('jobs').select('id'); if (x) q = q.eq('a', x); q = q.limit(10)`, the usual way to build optional filters.",

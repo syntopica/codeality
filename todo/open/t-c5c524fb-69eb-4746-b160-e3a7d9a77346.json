@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c5c524fb-69eb-4746-b160-e3a7d9a77346",
   "title": "Report tables whose row level security a later migration disables",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/rules/rlsEnabledTables.ts:11",
     "Input: one migration creates public.posts and enables row level security; a later one runs `alter table public.posts disable row level security;`.",

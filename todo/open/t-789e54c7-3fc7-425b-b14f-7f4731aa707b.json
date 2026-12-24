@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-789e54c7-3fc7-425b-b14f-7f4731aa707b",
   "title": "Make the shipped database workflow run the linked audit instead of skipping it",
-  "state": "pending",
+  "state": "in_progress",
   "category": "db-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/db-quality/src/gate/gateStages.ts:20,33-39, packages/db-quality/assets/db-quality.yml:21-28, packages/db-quality/README.md:636-639",
     "Input: a Supabase project that commits the workflow `init` writes and sets SUPABASE_ACCESS_TOKEN.",
