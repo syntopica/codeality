@@ -14,6 +14,6 @@ export const isRaggedCandidate = (
   scene: RaggedScene,
 ): boolean =>
   stacksOnLeftEdge(block, blocks, edges) &&
-  !hasContentSizedWidth(block) &&
+  !hasContentSizedWidth(block, scene.elements) &&
   holdsContent(block, scene.elements) &&
   showsRightEdge(block, scene.elements, scene.canvas)

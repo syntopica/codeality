@@ -1,2 +1,2 @@
-/** The longest side, in px, an svg may have and still be read as an icon glyph. */
-export const MAX_ICON_SIDE = 64
+/** The longest side, in px, of a square that is an icon or small avatar; a larger one may be a grid cell stretched to its column. */
+export const MAX_ICON_SIDE = 40
