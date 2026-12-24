@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7f269b2c-77d8-4aa5-95ef-60175e74a611",
+  "title": "Do not treat server functions in .tsx files as views in view-logic-separation",
+  "state": "pending",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/utils/is-component-node.ts:14-21, packages/eslint-plugin-code-policy/src/rules/view-logic-separation.ts:45-68",
+    "Input: getStaticProps in pages/blog.tsx with const toSlug = (v: string) => v.toLowerCase() inside, or an app/page.tsx Server Component with async function createPost(formData) { \"use server\"; ... } inside.",
+    "Result: both report \"inside a view component is forbidden. Return it from your custom hook instead\". Every module-scope function that is not named useX counts as a component. getStaticProps is no component, and a Server Component cannot use a hook for this.",
+    "Evidence: reproduced with the Next.js preset: pages/blog.tsx 2 (toSlug) and app/page.tsx 2 (createPost). The rule document speaks of React view components only.",
+    "Smallest next step: count a function as a component only when its name is in PascalCase or it is the default export, and skip a function that starts with \"use server\"."
+  ],
+  "done_when": [
+    "Both examples pass and a handler in a client component is still reported, with tests"
+  ]
+}

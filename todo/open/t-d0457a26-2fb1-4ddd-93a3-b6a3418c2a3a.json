@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-d0457a26-2fb1-4ddd-93a3-b6a3418c2a3a",
+  "title": "Keep writes blocked until the page is gone after the submit check",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/checkAction.ts:41-48, packages/ui-quality/src/capture/failWrites.ts, packages/ui-quality/src/capture/sawFeedback.ts",
+    "Input: a form whose submit handler shows \"Sending...\" at once and writes later, for example after await fetch(\"/csrf\") or a 900 ms timer.",
+    "Result: the new line counts as feedback, writes.stop() removes the block while the page is still open, and the POST reaches the real application. No finding is reported. The README says that the write of the form never reaches the server.",
+    "Evidence: reproduced in headless Chromium: the server logged GET /, GET /csrf, GET /next, POST /api/invite when a second route kept the browser open for 2 s. With a single route the browser closed first and the write was lost.",
+    "Smallest next step: leave the document before the block is removed (go to about:blank, then writes.stop()). Read page.url() for retimeSlowRequests before that."
+  ],
+  "done_when": [
+    "A write that starts after the first feedback does not reach the server, with a test"
+  ]
+}

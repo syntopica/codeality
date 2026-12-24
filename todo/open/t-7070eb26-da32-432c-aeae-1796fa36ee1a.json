@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7070eb26-da32-432c-aeae-1796fa36ee1a",
+  "title": "Fail a baselined measured defect that appears on a new viewport",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/gate-kit/src/isWorsened.ts:13-24, packages/ui-quality/src/baseline/UI_MEASUREMENT_POLICY.ts",
+    "Input: a baseline that accepts a horizontal overflow of 30 px at 390 px, and later an overflow of 1720 px at 1280 px on the same route.",
+    "Result: check prints \"0 new, 3 known\" and exits 0. The README of ui-quality (lines 342-345) says that a finding past the tolerance on any screen is reported as new.",
+    "Evidence: reproduced with the built CLI. The fingerprint has no viewport, and isWorsened does not compare a context that has no record.",
+    "Smallest next step: when the entry has records for the metric but none for this screen, compare with 0. A viewport added later then needs baseline update."
+  ],
+  "done_when": [
+    "The overflow on the second viewport is reported as new, with a test"
+  ]
+}

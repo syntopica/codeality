@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b68603df-4ec5-4153-9399-0785130a769c",
+  "title": "Do not shadow lefthook.toml, lefthook.json or .config/lefthook when install writes lefthook.yml",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/scaffold/wiringFiles.mjs:27-31, packages/codeality/src/hooks/readLefthookCommands.mjs:17-22",
+    "Input: a repository whose hooks are in lefthook.toml, lefthook.json, lefthook.jsonc, .lefthook.toml or .config/lefthook.*.",
+    "Result: only lefthook.yaml and .lefthook.yml count as alternatives, so install --write creates lefthook.yml. Lefthook loads that one first and the hooks of the project stop running. The plan says only \"create lefthook.yml\".",
+    "Evidence: reproduced with lefthook 2.3.3: lefthook dump shows the command of the project before the install and not after it.",
+    "Smallest next step: keep one shared list of every name that lefthook loads (lefthook, .lefthook and .config/lefthook, each as yml, yaml, json, jsonc and toml) and use it in both files."
+  ],
+  "done_when": [
+    "install plans no lefthook.yml in a repository with lefthook.toml, with a test"
+  ]
+}

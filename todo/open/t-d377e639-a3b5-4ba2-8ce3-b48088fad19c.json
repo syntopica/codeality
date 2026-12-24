@@ -13,7 +13,8 @@
     "Input: pnpm-workspace.yaml with `- web`; with `packages: [\"web\", \"packages/*\"]` on one line; or with a comment after an entry, `- packages/* # libraries`.",
     "Result: `- web` becomes web/src, and the other two give an empty list. Every member is then treated as a separate project and gets the 22 findings of a repository without a baseline, and `install` plans from the same list.",
     "Evidence: reproduced with one fixture per form. readImporters, detectProjects and loadContext share the function.",
-    "Smallest next step: parse the file with the YAML parser the package already uses and expand the entries as given."
+    "Smallest next step: parse the file with the YAML parser the package already uses and expand the entries as given.",
+    "2026-12-24: the fix should cover the negated patterns too (packages with a leading !), which pnpm subtracts from the other globs."
   ],
   "done_when": [
     "The three forms list the same members as pnpm, with tests"

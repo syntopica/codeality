@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-21d68dcf-6fcb-4750-aa3b-287784632db3",
+  "title": "Restore the lock of the workspace root when a uv or Dart member install fails",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/native/relockCommand.mjs:13,21, packages/codeality/src/native/planToolUpgrade.mjs:26,33, packages/codeality/src/install/applyPlan.mjs:37",
+    "Input: an upgrade in pkgs/a, a member of a uv workspace, whose lock is uv.lock at the root of the repository.",
+    "Result: the plan says that it touches pkgs/a/uv.lock. Uncommitted changes in the lock of the root cause no refusal, and after a failure the root lock stays rewritten while the rest is rolled back.",
+    "Evidence: reproduced with applyPlan and a fake runner: the status is failed and the root uv.lock keeps the new content. The real uv and dart were not run.",
+    "Smallest next step: look for the lock from the member up to the root of the repository, as lockfilesOf does, and put that path in touches."
+  ],
+  "done_when": [
+    "A failed upgrade of a workspace member leaves the root uv.lock as it was, with a test"
+  ]
+}

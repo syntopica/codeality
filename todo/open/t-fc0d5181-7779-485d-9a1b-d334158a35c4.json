@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fc0d5181-7779-485d-9a1b-d334158a35c4",
+  "title": "Do not create a pnpm-workspace.yaml that the declared pnpm rejects",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/install/planAllowedBuild.mjs:9-24, packages/codeality/src/install/allowBuild.mjs:10",
+    "Input: a repository with one package, \"packageManager\": \"pnpm@10.0.0\" and no pnpm-workspace.yaml.",
+    "Result: install writes a pnpm-workspace.yaml that holds only allowBuilds. That pnpm then fails on every command with \"packages field missing or empty\".",
+    "Evidence: reproduced with pnpm 10.0.0: pnpm --version and pnpm exec true fail with the file and work without it. pnpm 9 was not run.",
+    "Smallest next step: do not create the file when the declared pnpm is older than the release that reads allowBuilds, and print a manual line."
+  ],
+  "done_when": [
+    "install in a pnpm 10.0.0 repository leaves pnpm working, with a test of the plan"
+  ]
+}

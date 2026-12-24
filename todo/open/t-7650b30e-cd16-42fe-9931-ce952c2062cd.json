@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7650b30e-cd16-42fe-9931-ce952c2062cd",
+  "title": "Keep the focus walk going past a date or time input",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/tabThroughPage.ts:21",
+    "Input: a page with <input type=\"date\"> or <input type=\"time\"> followed by controls without a visible focus style.",
+    "Result: Tab moves between the parts of the date field while document.activeElement stays the same. The walk takes that for the end of the page and stops, so nothing after the field is checked and focus-invisible passes.",
+    "Evidence: reproduced in headless Chromium: the same page gives 2 focus-invisible findings with type=\"text\" and none with type=\"date\" or type=\"time\".",
+    "Smallest next step: continue when the same element comes up again directly after itself, with a limit, and stop only on the return to an earlier element."
+  ],
+  "done_when": [
+    "The controls after a date input are checked for a focus style, with a test"
+  ]
+}

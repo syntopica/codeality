@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-caee6be5-ddb8-4f24-940e-552ab05abbda",
+  "title": "Adopt a repository that sets core.hooksPath without rolling everything back",
+  "state": "pending",
+  "category": "hooks",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/install/planAdoption.mjs:147-149",
+    "Input: a repository with Husky 9, which sets core.hooksPath=.husky/_.",
+    "Result: the dry run plans about 30 operations and gives no warning. With --write, lefthook install refuses because of core.hooksPath, everything is rolled back and the command exits 3. The repository cannot be adopted until someone finds the cause.",
+    "Evidence: reproduced with lefthook 2.3.3: failed: pnpm exec lefthook install exited 1.",
+    "Smallest next step: read core.hooksPath while planning, leave the hook step out and print a manual line that names it."
+  ],
+  "done_when": [
+    "install --write completes in a repository with core.hooksPath and says which hook step is left, with a test"
+  ]
+}
