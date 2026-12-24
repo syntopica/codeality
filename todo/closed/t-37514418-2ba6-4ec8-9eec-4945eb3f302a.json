@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-37514418-2ba6-4ec8-9eec-4945eb3f302a",
   "title": "Recognise the generated marker after a byte order mark in codeality-go",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A generated file with a byte order mark gives no finding, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Recognise the generated marker after a byte order mark in codeality-go",
+  "evidence": [
+    "TestLoadAssignsRoles: a file with a byte order mark before the marker is generated"
   ]
 }

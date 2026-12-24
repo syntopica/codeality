@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-474c623a-9cd6-4886-804d-68824c608b3a",
   "title": "Accept a package named after the parent of a major version folder in codeality-go",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "package api, package api_test and package v2 pass in api/v2, and package client stays a finding, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept a package named after the parent of a major version folder in codeality-go",
+  "evidence": [
+    "TestPackageMatchesDirectoryOfAMajorVersion: api and v2 pass in api/v2, client does not"
   ]
 }

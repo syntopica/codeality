@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-9fbf888f-211d-469c-a2ee-2036ee78c256",
   "title": "Keep recorded directory findings known when a file is added before the first one in codeality-go",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
     "Adding, renaming or deleting the first file keeps the findings known after a baseline update, with tests",
     "A baseline recorded by 0.2.0 stays valid when a file is added first, with a test on literal old fingerprints",
     "A finding about a file name (file:utils) gets no alias, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep recorded directory findings known when a file is added before the first one in codeality-go",
+  "evidence": [
+    "TestDirectoryFindingsStayKnown: 0.2.0 fingerprints stay known after a file is added before the first one"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-fd50dfc5-ba70-4aef-b7e4-d5a15e5aaa20",
   "title": "Reject duplicates.min-tokens below 1 and thresholds that are not numbers in codeality-go.yaml",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -23,5 +23,10 @@
   "done_when": [
     "min-tokens 0 and -5, and NaN, negative or over 100 in either threshold, exit 2 with the reason, with tests",
     "An empty min-tokens key and test-budget-seconds: 0 still load, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Reject duplicates.min-tokens below 1 and thresholds that are not numbers in codeality-go.yaml",
+  "evidence": [
+    "TestLoadRejects: min-tokens below 1, .nan, 100.5 and -1 are refused; test-budget-seconds 0 stays valid"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-29020756-2005-41a2-8a69-d7cd99aabd3b",
   "title": "Document test-files and sql-globs of codeality-go.yaml",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -22,5 +22,10 @@
   "done_when": [
     "Both keys are in the README and the generated file",
     "The BGO009 message names test-files, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Document test-files and sql-globs of codeality-go.yaml",
+  "evidence": [
+    "TestModuleConfigMentionsEveryKey and TestTestBesideUnitNamesTheWayOut: README, generated file and message name the keys"
   ]
 }

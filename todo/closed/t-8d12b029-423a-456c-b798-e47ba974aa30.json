@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8d12b029-423a-456c-b798-e47ba974aa30",
   "title": "Write the codeality-go baseline through a temporary file and say how to leave an unusable one",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -22,5 +22,10 @@
   "done_when": [
     "A failed write leaves the old baseline byte-identical and no temporary file, with a test",
     "The message for an unusable baseline names the way out, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Write the codeality-go baseline through a temporary file and say how to leave an unusable one",
+  "evidence": [
+    "TestWriteDoesNotTouchTheOldFile and TestReadRejectsUnusableFiles: temporary file plus rename, and the message says how to recover"
   ]
 }

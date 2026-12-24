@@ -39,6 +39,24 @@
   `CREATE MATERIALIZED VIEW`, `UPDATE users AS u SET`, `UPDATE ONLY`,
   `TRUNCATE TABLE`, and an uppercase query cut off where a table name is
   appended. Move what it now reports to a `.sql` file.
+- `baseline create` and `baseline update` write nothing and exit 1 while a file
+  does not compile. golangci-lint then reports only the compile error, which
+  used to replace the recorded findings. The `lint` stage reports a compile
+  error in a file under `exclude` too, because it hides the findings of the
+  whole module. A `typecheck` or `BGO000` entry in a baseline no longer hides a
+  finding: repair the file and run `codeality-go baseline update`.
+- `duplicates.min-tokens` below 1, and a `coverage-threshold` or
+  `duplicates.threshold` that is not a number from 0 to 100, are configuration
+  errors. With `min-tokens: 0` the stage passed without comparing anything. To
+  accept any amount of duplicates set `duplicates.threshold: 100`.
+- A malformed glob in `codeality-go.yaml`, such as `lib/[`, is a configuration
+  error that names the key and the pattern. It used to match nothing.
+- `gate` and `init` exit 2 when they are given an argument, such as `./...` or a
+  directory. They used to ignore it and work on the current module. Run them
+  without one in the directory that holds `go.mod`.
+- BGO002 knows every platform that Go reads in a file name. `foo_sparc.go`
+  passed for `type FooSparc`, although Go leaves that file out of the build:
+  rename it to `foosparc.go`.
 
 ### Changes
 
@@ -82,6 +100,26 @@
   photo from gallery" or "create index: %w". A statement without uppercase
   keywords needs a second sign of SQL: a clause, a placeholder, a column type, a
   `snake_case` name or a closing semicolon.
+- BGO002 proposes and accepts a name that Go builds for a unit that ends in
+  `Test`, an operating system or an architecture: `abtest.go` for `ABTest`,
+  `renderjs.go` for `RenderJS`. A unit called `Doc` goes in `doc_type.go`,
+  `doc_function.go` or `doc_value.go`.
+- BGO002 accepts `lease_linux.go` for a file that holds only methods of `Lease`.
+- BGO002 proposes `ipv4_range.go` for `IPv4Range` and `oauth2_token.go` for
+  `OAuth2Token`. The names it asked for before, `i_pv4_range.go` and
+  `o_auth2_token.go`, still pass.
+- A recorded finding about a directory or its package (BGO003, BGO007) stays
+  known when a file is added, renamed or deleted there. Existing baselines stay
+  valid. The next `baseline update` writes these entries in a form that an older
+  version does not know, so update the version CI installs first.
+- BGO005 accepts `package api` in `api/v2`, beside `package v2`.
+- A `module` line in `go.mod` can have a comment behind the path, and the block
+  form is read.
+- A generated file that starts with a byte order mark counts as generated.
+- A baseline write that fails leaves the old file as it was, and the message
+  about an unusable baseline says how to leave it.
+- The README and the `codeality-go.yaml` that `init` writes describe
+  `test-files` and `sql-globs`, and the BGO009 message names `test-files`.
 
 ## 0.2.0
 

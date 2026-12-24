@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-dc4f4dfc-ff05-44f5-90da-37bac2785c3d",
   "title": "Propose and accept a file name that Go builds when a unit ends in Test, an OS or an architecture",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -23,5 +23,10 @@
     "ABTest, RenderJS and Doc have a proposed name that passes check and that Go builds, with tests",
     "foo_linux_server.go, windows.go and test.go keep their names, with tests",
     "The OS and architecture lists equal those of the go command"
+  ],
+  "closed": "2026-12-24",
+  "result": "Propose and accept a file name that Go builds when a unit ends in Test, an OS or an architecture",
+  "evidence": [
+    "TestFileMatchesUnitProposesNamesGoBuilds: abtest.go, renderjs.go and doc_type.go pass and go list builds them"
   ]
 }

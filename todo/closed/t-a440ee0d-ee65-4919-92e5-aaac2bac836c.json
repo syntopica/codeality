@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a440ee0d-ee65-4919-92e5-aaac2bac836c",
   "title": "Refuse to record a codeality-go baseline while the module does not compile",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
@@ -24,5 +24,10 @@
     "create and update leave the baseline file as it was and exit 1 on a type error and on a syntax error, with tests",
     "The lint stage does not pass when an excluded package does not compile, with a test",
     "A typecheck or BGO000 entry already in a baseline no longer hides a finding, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Refuse to record a codeality-go baseline while the module does not compile",
+  "evidence": [
+    "TestBaselineRecordsNothingWhileTheModuleDoesNotCompile: update exits 1 and the file stays byte-identical"
   ]
 }

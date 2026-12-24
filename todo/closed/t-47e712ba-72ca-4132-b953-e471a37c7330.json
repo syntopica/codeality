@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-47e712ba-72ca-4132-b953-e471a37c7330",
   "title": "Accept lease_linux.go when it holds only methods of Lease in codeality-go",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -22,5 +22,10 @@
   "done_when": [
     "lease_linux.go and lease_linux_amd64.go with methods of Lease pass, with tests",
     "expiry_linux.go with methods of Lease stays a finding, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept lease_linux.go when it holds only methods of Lease in codeality-go",
+  "evidence": [
+    "TestFileMatchesUnit: lease_linux.go with only methods of Lease passes, expiry_linux.go is still a finding"
   ]
 }
