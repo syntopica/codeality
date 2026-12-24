@@ -1,4 +1,6 @@
-import { rangeFloor } from './rangeFloor.mjs'
+import semver from 'semver'
+
+import { registryRange } from './registryRange.mjs'
 
 /**
  * An installed range must be able to resolve the version this CLI pins.
@@ -12,21 +14,27 @@ import { rangeFloor } from './rangeFloor.mjs'
  * Renovate cannot close that gap on its own - a caret on a `0.x` line is
  * locked to the minor, so the range has to be widened by hand before any
  * update tool can see the new version at all. Nothing anywhere reported it.
+ *
+ * A single comparator is behind when its floor is; a union or a hyphen range
+ * only when it does not admit the pinned version, since its floor is old on
+ * purpose.
  */
 export function checkVersionRanges({ deps, versions }) {
   const findings = []
 
   for (const [name, pinned] of Object.entries(versions)) {
     const installed = deps[name]
-    if (installed == null) continue
+    const range = registryRange(name, installed)
+    const wanted = registryRange(name, pinned)
+    if (!range || !wanted) continue
 
-    const have = rangeFloor(installed)
-    const want = rangeFloor(pinned)
-    if (!have || !want) continue
+    const have = semver.minVersion(range)
+    const want = semver.minVersion(wanted)
+    if (!semver.lt(have, want)) continue
+    const admitted = semver.satisfies(want, range)
+    if (admitted && /\|\|| - |^\s*\*\s*$/.test(range)) continue
 
-    if (compare(have, want) >= 0) continue
-
-    const stuck = want[0] === 0 && have[0] === 0 && have[1] < want[1]
+    const stuck = !admitted && want.major === 0 && have.major === 0
     findings.push({
       id: `version:${name}`,
       level: stuck ? 'error' : 'warn',
@@ -35,17 +43,12 @@ export function checkVersionRanges({ deps, versions }) {
         ? 'A caret on a 0.x line is locked to the minor, so this range can ' +
           'never resolve the pinned version. Widen it by hand; no update tool ' +
           'will do it for you.'
-        : 'Within range - a plain install will pick the newer version up.',
+        : admitted
+          ? 'Within range - a plain install will pick the newer version up.'
+          : 'Another major: the range has to be raised to get it.',
       fix: { kind: 'set-dependency', name, value: pinned },
     })
   }
 
   return findings
-}
-
-function compare(a, b) {
-  for (let i = 0; i < 3; i += 1) {
-    if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1
-  }
-  return 0
 }

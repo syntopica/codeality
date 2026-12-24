@@ -39,4 +39,31 @@ describe('checkVersionRanges', () => {
     const deps = { '@syntopica/prettier-config': 'workspace:*' }
     expect(checkVersionRanges({ deps, versions: VERSIONS })).toEqual([])
   })
+
+  it.each([
+    'git+https://example.com/prettier-config.git#v0.1.0',
+    'file:../vendor/prettier-config-0.1.0.tgz',
+    'npm:@myfork/prettier-config@0.1.0',
+    '0.1.0 - 0.3.2',
+    '^0.1.0 || ^0.2.0',
+    '*',
+  ])('leaves %s alone', (specifier) => {
+    const deps = { '@syntopica/prettier-config': specifier }
+    expect(checkVersionRanges({ deps, versions: VERSIONS })).toEqual([])
+  })
+
+  it('reports a union that does not admit the pin', () => {
+    const deps = { '@syntopica/prettier-config': '^0.0.9 || ^0.1.0' }
+    const [finding] = checkVersionRanges({ deps, versions: VERSIONS })
+    expect(finding.level).toBe('error')
+  })
+
+  it('does not call another major within range', () => {
+    const [finding] = checkVersionRanges({
+      deps: { '@syntopica/prettier-config': '^1.0.0' },
+      versions: { '@syntopica/prettier-config': '^2.0.0' },
+    })
+    expect(finding.level).toBe('warn')
+    expect(finding.detail).toContain('Another major')
+  })
 })
