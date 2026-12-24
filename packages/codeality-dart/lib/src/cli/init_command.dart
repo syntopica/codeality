@@ -54,9 +54,8 @@ final class InitCommand extends Command<int> {
         (isFlutterProject(root) ? 'app' : 'package');
     final plan = planInit(
       root,
-      ci: results.flag('ci'),
       profile: profile,
-      sdkVersion: localSdkVersion(root),
+      ciSdkVersion: results.flag('ci') ? localSdkVersion(root) : null,
     );
     final json = results.flag('json');
     for (final planned in plan) {

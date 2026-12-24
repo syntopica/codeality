@@ -13,20 +13,20 @@ import 'project_job_id.dart';
 import 'render_dart_job.dart';
 import 'repository_root.dart';
 
-/// Everything init would do. It reads; it never writes. [sdkVersion] is the
-/// Flutter version (Flutter projects) or Dart SDK version the CI job pins.
+/// Everything init would do. It reads; it never writes. [ciSdkVersion] is
+/// the Flutter version (Flutter projects) or Dart SDK version the CI job pins;
+/// without it no CI job is planned.
 List<PlannedFile> planInit(
   String projectRoot, {
-  required bool ci,
   required String profile,
-  required String sdkVersion,
+  String? ciSdkVersion,
 }) {
   final planned = [
     planAnalysisOptions(projectRoot),
     planPubspec(projectRoot),
     planDartConfig(projectRoot, profile),
   ];
-  if (!ci) return planned;
+  if (ciSdkVersion == null) return planned;
   // git reports the resolved path; macOS temp and home paths are symlinks.
   final resolved = Directory(projectRoot).resolveSymbolicLinksSync();
   final repoRoot = repositoryRoot(resolved);
@@ -36,7 +36,7 @@ List<PlannedFile> planInit(
     jobId: jobId,
     workingDirectory: relative,
     flutter: isFlutterProject(projectRoot),
-    sdkVersion: sdkVersion,
+    sdkVersion: ciSdkVersion,
   );
   return [
     ...planned,

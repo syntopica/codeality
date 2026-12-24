@@ -23,10 +23,13 @@ void main() {
   });
 
   test('--check --json plans one file per line', () async {
+    // A pure Dart package: its CI job pins the running SDK, so the test does
+    // not need flutter.
+    final core = repo.dartPackage('core');
     final (code, out, _) = await runCliCapture([
       'init',
       '--project',
-      app,
+      core,
       '--check',
       '--json',
       '--ci',
@@ -40,7 +43,7 @@ void main() {
     expect(plan['pubspec.yaml']!['disposition'], 'merge');
     expect(plan['pubspec.yaml']!['content'], contains('codeality_lints'));
     expect(plan, contains('../.github/workflows/codeality.yml'));
-    expect(repo.exists('app/analysis_options.yaml'), isFalse);
+    expect(repo.exists('core/analysis_options.yaml'), isFalse);
   });
 
   test('--apply writes creates and merges', () async {

@@ -17,7 +17,7 @@ void main() {
   tearDown(() => repo.dispose());
 
   List<PlannedFile> plan(String root) =>
-      planInit(root, ci: true, profile: 'app', sdkVersion: '3.47.6');
+      planInit(root, profile: 'app', ciSdkVersion: '3.47.6');
 
   PlannedFile workflowOf(List<PlannedFile> planned) =>
       planned.singleWhere((f) => f.path.endsWith(_workflow));
