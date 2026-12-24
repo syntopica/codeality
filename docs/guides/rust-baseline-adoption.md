@@ -158,8 +158,10 @@ pub fn greet(name: &str) -> String {
 }
 ```
 
-The marker covers only the command directly below it. To turn the rule off for a
-whole crate, add `sync-tauri-command` to `disabled_rules` in `baseline.toml`.
+With a doc comment the marker may also go below it, on a `//` line of its own
+before the `fn`. The marker covers only the command directly below it. To turn
+the rule off for a whole crate, add `sync-tauri-command` to `disabled_rules` in
+`baseline.toml`.
 
 ## 7. Test scope
 

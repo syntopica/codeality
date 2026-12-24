@@ -6,6 +6,7 @@ use crate::engine::file_context::FileContext;
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
 use crate::engine::rule::Rule;
 use crate::engine::severity::Severity;
+use crate::rules::production_items::production_items;
 
 pub struct MaxTraitMethods;
 
@@ -16,7 +17,7 @@ impl Rule for MaxTraitMethods {
 
     fn check(&self, ctx: &FileContext, cfg: &BaselineConfig) -> Vec<Diagnostic> {
         let mut diags = Vec::new();
-        for item in &ctx.ast.items {
+        for item in production_items(&ctx.ast.items) {
             if let syn::Item::Trait(t) = item {
                 if is_cfg_test_item(&t.attrs) {
                     continue;
@@ -71,5 +72,16 @@ mod tests {
                 .check(&ctx, &BaselineConfig::default())
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn flags_a_god_trait_in_an_inline_module() {
+        let methods: String = (0..13).map(|i| format!("fn m{i}(&self);")).collect();
+        for (attribute, expected) in [("", 1), ("#[cfg(test)]", 0)] {
+            let src = format!("{attribute} mod inner {{ pub trait Store {{ {methods} }} }}");
+            let ctx = FileContext::parse(std::path::Path::new("src/main.rs"), src).unwrap();
+            let found = MaxTraitMethods.check(&ctx, &BaselineConfig::default());
+            assert_eq!(found.len(), expected, "{attribute}");
+        }
     }
 }

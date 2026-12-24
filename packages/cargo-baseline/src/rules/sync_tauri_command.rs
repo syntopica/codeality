@@ -8,8 +8,10 @@ use crate::engine::has_tauri_command_attribute::has_tauri_command_attribute;
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
 use crate::engine::rule::Rule;
 use crate::engine::severity::Severity;
+use crate::rules::has_allow_marker::has_allow_marker;
+use crate::rules::production_items::production_items;
 
-/// Opt-out marker, written on the line above the command.
+/// Opt-out marker, written above the command, see `has_allow_marker`.
 const ALLOW_MARKER: &str = "baseline:allow sync-tauri-command";
 
 pub struct SyncTauriCommand;
@@ -23,7 +25,7 @@ impl Rule for SyncTauriCommand {
         let lines: Vec<&str> = ctx.source.lines().collect();
         let mut diagnostics = Vec::new();
 
-        for item in &ctx.ast.items {
+        for item in production_items(&ctx.ast.items) {
             let syn::Item::Fn(f) = item else { continue };
             if is_cfg_test_item(&f.attrs) || f.sig.asyncness.is_some() {
                 continue;
@@ -32,20 +34,13 @@ impl Rule for SyncTauriCommand {
                 continue;
             }
 
-            // The span starts at the first attribute, so the marker goes above
-            // that - which is also where a reader looks for it.
-            let line = f.span().start().line;
-            let marked = line
-                .checked_sub(2)
-                .and_then(|index| lines.get(index))
-                .is_some_and(|previous| previous.contains(ALLOW_MARKER));
-            if marked {
+            if has_allow_marker(f, &lines, ALLOW_MARKER) {
                 continue;
             }
 
             diagnostics.push(Diagnostic {
                 path: ctx.path.clone(),
-                line,
+                line: f.span().start().line,
                 rule: self.name(),
                 severity: Severity::Error,
                 message: format!(
@@ -129,5 +124,52 @@ mod tests {
             check("#[tauri::command(rename_all = \"async\")]\npub fn greet() {}\n"),
             1
         );
+    }
+
+    #[test]
+    fn a_command_in_an_inline_module_is_flagged() {
+        let command = "#[tauri::command]\npub fn load() {}";
+        assert_eq!(check(&format!("mod commands {{ {command} }}\n")), 1);
+        assert_eq!(check(&format!("mod a {{ mod b {{ {command} }} }}\n")), 1);
+        assert_eq!(
+            check(&format!(
+                "mod a {{ #[cfg(test)] mod tests {{ {command} }} }}\n"
+            )),
+            0
+        );
+        assert_eq!(
+            check(&format!(
+                "mod a {{\n    // {ALLOW_MARKER}\n    {command}\n}}\n"
+            )),
+            0
+        );
+    }
+
+    #[test]
+    fn the_marker_may_stand_between_the_doc_comment_and_the_command() {
+        let marker = format!("// {ALLOW_MARKER}");
+        for source in [
+            format!("/// Doc.\n{marker}\n#[tauri::command]\npub fn now() {{}}\n"),
+            format!("/** Doc.\n */\n#[inline]\n{marker}\n#[tauri::command]\npub fn now() {{}}\n"),
+            format!("#[tauri::command]\n{marker}: in memory\npub fn now() {{}}\n"),
+        ] {
+            assert_eq!(check(&source), 0, "{source}");
+            let next = format!("{source}#[tauri::command]\npub fn next() {{}}\n");
+            assert_eq!(check(&next), 1, "{next}");
+        }
+    }
+
+    #[test]
+    fn a_marker_in_a_doc_comment_or_a_string_is_text() {
+        for attribute in [
+            format!("/// Doc.\n/// {ALLOW_MARKER}"),
+            format!("/** Doc.\n// {ALLOW_MARKER}\n*/"),
+            format!("#[doc = \"\n// {ALLOW_MARKER}\n\"]"),
+        ] {
+            let source = format!("{attribute}\n#[tauri::command]\npub fn now() {{}}\n");
+            assert_eq!(check(&source), 1, "{source}");
+        }
+        let body = format!("#[tauri::command]\npub fn now() {{\n    // {ALLOW_MARKER}\n}}\n");
+        assert_eq!(check(&body), 1);
     }
 }
