@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b7398a4a-2927-42fa-8dc8-191d921ac8d5",
+  "title": "Resolve catalog: specifiers before judging versions",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/checks/npm/librariesCheck.mjs:70, packages/codeality/src/conformance/checkVersionRanges.mjs:22-24, packages/codeality/src/npm/rangeAdmits.mjs:13",
+    "Input: a pnpm repository that declares `\"@syntopica/eslint-config\": \"catalog:\"` with `^0.1.0` in the catalog of pnpm-workspace.yaml.",
+    "Result: no finding at all. The same range written in package.json gives the error \"is behind ^0.10.2\" and a freshness finding.",
+    "Evidence: reproduced with two fixtures that differ only in this. No code in the package reads a catalog.",
+    "Smallest next step: resolve catalog: and catalog:<name> in readImporters and loadContext, and point the finding and its fix at pnpm-workspace.yaml."
+  ],
+  "done_when": [
+    "Both fixtures give the same version findings, and the fix edits the catalog"
+  ]
+}

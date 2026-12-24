@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-00d87749-4c48-4c8d-9cbd-15a94bdc6c17",
+  "title": "Report a missing eslint-plugin-regexp in create-baseline",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/scaffold/eslintSubpathPeers.mjs:9-18, packages/eslint-config/src/base.ts:14",
+    "Input: a project that composes the base subpath and has @syntopica/eslint-config installed without eslint-plugin-regexp.",
+    "Result: the peer report is empty. ESLint then fails to load, which is the failure the table exists to explain.",
+    "Evidence: reproduced by calling checkPeers on a fixture. base.ts requires the plugin and it is a non-optional peer. The template test adds the non-optional peers by itself, so it does not notice the gap.",
+    "Smallest next step: add it to base, or have checkPeers always include the non-optional peers."
+  ],
+  "done_when": [
+    "checkPeers lists the plugin, with a test"
+  ]
+}

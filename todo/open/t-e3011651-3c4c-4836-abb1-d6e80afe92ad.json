@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-e3011651-3c4c-4836-abb1-d6e80afe92ad",
+  "title": "Read the triggers of the Python gate workflow with the YAML parser",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/python/checkGateWorkflow.mjs:1,15, packages/codeality/src/conformance/checkCiWorkflow.mjs:4,37",
+    "Input: `on: [push, pull_request]` in the workflow that runs codeality-py gate; or `on: workflow_dispatch` with a docker step that has `push: true`.",
+    "Result: the first gives the error py-ci-workflow \"manual or scheduled\". The second gives no finding, although the gate never runs by itself.",
+    "Evidence: reproduced with fixture repositories. The second file has the same expression and is used by create-baseline --check.",
+    "Smallest next step: use ci/automaticTriggers.mjs, which already reads both forms correctly."
+  ],
+  "done_when": [
+    "Both inputs give the right answer in both checks, with tests"
+  ]
+}

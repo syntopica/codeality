@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-564095e1-b9fa-4fc5-a97d-87115b2f1800",
+  "title": "Do not read a file name after bun run as a missing script",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/checks/repository/instructionCommandsCheck.mjs:10",
+    "Input: CLAUDE.md with `bun run index.ts`.",
+    "Result: a finding that the script \"index.ts\" does not exist. `bun run src/cli.ts` is not reported.",
+    "Evidence: reproduced with a fixture repository.",
+    "Smallest next step: skip a target that has a file extension or exists as a file."
+  ],
+  "done_when": [
+    "Neither command is reported, and a script that is really missing still is"
+  ]
+}

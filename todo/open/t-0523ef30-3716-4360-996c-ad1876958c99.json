@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-0523ef30-3716-4360-996c-ad1876958c99",
+  "title": "Do not call an override redundant when it caps the major version",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/checks/npm/overridesCheck.mjs:44-57",
+    "Input: the override `h3: ^1.15.11` and a package that asks for h3 `>=1.0.0`.",
+    "Result: the note says the override is redundant and to remove it. Without it the range admits 2.x, which is what the override prevents.",
+    "Evidence: reproduced with a fixture repository.",
+    "Smallest next step: an override is redundant only when every range asked for is a subset of it, not only when the resolved version satisfies both."
+  ],
+  "done_when": [
+    "The case gives no note, and a real duplicate still does"
+  ]
+}

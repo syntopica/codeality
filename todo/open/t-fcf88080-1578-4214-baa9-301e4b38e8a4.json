@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fcf88080-1578-4214-baa9-301e4b38e8a4",
+  "title": "Do not report a waiver as unused when the run could not match it",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/doctor/unusedWaivers.mjs:8-12, packages/codeality/src/doctor/doctorRepository.mjs:33-41,90-94",
+    "Input: a root waiver for npm:config scoped to packages/b, and `codeality doctor packages/a`; or a waiver for the on-demand check workflow:zizmor and an ordinary `codeality doctor`.",
+    "Result: both print \"matches no finding ... Remove it\". Following the advice removes a waiver that is still needed.",
+    "Evidence: reproduced with a fixture repository. By reading, the warning also makes `--strict` exit 1.",
+    "Smallest next step: only judge waivers whose check ran in this run and whose scope lies inside the inspected path."
+  ],
+  "done_when": [
+    "Both cases print no warning, and a waiver that is really unused is still reported"
+  ]
+}

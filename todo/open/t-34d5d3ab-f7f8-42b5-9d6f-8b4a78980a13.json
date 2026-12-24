@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-34d5d3ab-f7f8-42b5-9d6f-8b4a78980a13",
+  "title": "Let codeality explain accept every id that doctor prints",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/cli/explainCheck.mjs:15-20",
+    "Input: `codeality explain py-lock`. The same happens with py-ci-workflow, dart-lints, go-gate-job-missing, swift-gate-job-missing, go-pin-outdated, a migration id and exceptions:unused.",
+    "Result: exit 2, unknown check. The README says it prints the description of any check.",
+    "Evidence: each id was run.",
+    "Smallest next step: resolve a finding id to the check that emits it, or declare the ids each check can emit."
+  ],
+  "done_when": [
+    "A test runs explain on every id that the checks can emit"
+  ]
+}

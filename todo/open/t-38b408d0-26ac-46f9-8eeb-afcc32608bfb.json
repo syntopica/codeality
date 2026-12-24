@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-38b408d0-26ac-46f9-8eeb-afcc32608bfb",
+  "title": "Say so when doctor finds no supported project in a repository",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/cli/runDoctor.mjs:80,104-110",
+    "Input: a repository with no npm, Python, Rust, Go, Dart or Swift project, or one whose projects are all in skipped directories.",
+    "Result: \"0 findings\" and exit 0, the same as a repository that passes. The unsupported state only appears in the workspace table.",
+    "Evidence: reproduced with a fixture repository.",
+    "Smallest next step: print a line that no supported project was found, and include it in the JSON output."
+  ],
+  "done_when": [
+    "The output of an unsupported repository differs from a clean one"
+  ]
+}

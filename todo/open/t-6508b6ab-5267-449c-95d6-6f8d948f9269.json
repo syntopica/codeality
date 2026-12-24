@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-6508b6ab-5267-449c-95d6-6f8d948f9269",
+  "title": "Read Husky 9 hooks from .husky instead of the generated stubs",
+  "state": "pending",
+  "category": "hooks",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/checks/hooks/hooksCheck.mjs:57-62, packages/codeality/src/hooks/readHookState.mjs:44",
+    "Input: a repository with Husky 9 installed: core.hooksPath is .husky/_ and .husky/pre-commit, commit-msg and pre-push run lint, commitlint and gitleaks.",
+    "Result: three errors: each hook \"does not run\" its tool. The check reads the stub in .husky/_, which only calls h.",
+    "Evidence: reproduced with a fixture repository. readHookState detects Husky, but the check does not use that.",
+    "Smallest next step: when the hooks path is .husky/_, read the file with the same name one directory up."
+  ],
+  "done_when": [
+    "The fixture reports no hook finding, and an empty .husky/pre-commit still does"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-28a0af8d-60fc-4a81-900b-835c92e2ed69",
+  "title": "Keep an undone migration a finding after baseline-changes prints its notes",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/checks/migrationsCheck.mjs:84-89, packages/codeality/src/migrations/applicableRecords.mjs:13, packages/quality-config/bin/baseline-changes.mjs:41,48",
+    "Input: @syntopica/test-quality 0.8.1 is installed and CI never runs codeality-test. The gate then runs baseline-changes on a developer machine, which prints the notes and writes 0.8.1 to .baseline-versions.json.",
+    "Result: before the stamp, `doctor --only migration` reports two errors (0.8.0-run-check and 0.8.1-per-project). After it, the same command reports nothing and exits 0, although nothing was migrated.",
+    "Evidence: reproduced with a fixture repository. The README section on migrations says a migration stays a finding until its result is visible in the repository, and the comment of the check says the stamp only records which notes were shown.",
+    "Smallest next step: do not use the stamp as the lower bound: evaluate every record up to the installed version and let the verify predicate or a waiver close it. The existing test \"records at or before the stamped version are not evaluated\" fixes the wrong behaviour and has to change."
+  ],
+  "done_when": [
+    "A stamped but undone migration is still reported, with a regression test"
+  ]
+}

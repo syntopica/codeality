@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-54a34e8b-c0d7-4bb4-a8cb-9e6c21fa9f57",
+  "title": "Do not report or downgrade a pin newer than the bundled catalog",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/estate/pinFinding.mjs:7, packages/codeality/src/python/checkLockPin.mjs:28, packages/codeality/src/native/planNativeFinding.mjs:28-39",
+    "Input: a repository that pins codeality-go to a release newer than the one the installed codeality CLI knows (Go, Dart and Swift share the function). This happens after each release of a tool until the CLI is released again.",
+    "Result: the error go-pin-outdated \"pinned to 9.9.9, current is 0.2.0\", and `install --offline` plans the edit codeality-go@v9.9.9 to codeality-go@v0.2.0. With --write that is a downgrade. Python gets a warning with the same text.",
+    "Evidence: reproduced with a fixture and `doctor` and `install --offline`. Online the plan uses the registry version, but by reading the error stays. toolFreshnessCheck compares the versions in order.",
+    "Smallest next step: return no finding when the pin is equal or newer (compareSemver), and never plan a lower version."
+  ],
+  "done_when": [
+    "A newer pin gives no finding and no edit in the four ecosystems, with tests"
+  ]
+}

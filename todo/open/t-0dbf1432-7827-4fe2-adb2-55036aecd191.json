@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-0dbf1432-7827-4fe2-adb2-55036aecd191",
+  "title": "Match tsconfig references as paths, not as substrings",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/conformance/checkTsconfigProjects.mjs:35",
+    "Input: references to tsconfig.app.json, and a type-check script that runs `tsc -p tsconfig.node.json --noEmit && tsc -p apps/x/tsconfig.app.json`.",
+    "Result: no finding, although the root tsconfig.app.json is never checked.",
+    "Evidence: reproduced by calling the check with these inputs.",
+    "Smallest next step: compare the -p arguments as normalised paths."
+  ],
+  "done_when": [
+    "The case is reported, with a test"
+  ]
+}

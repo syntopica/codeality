@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fa116853-329f-45e4-8872-87570aa16ed3",
+  "title": "Add the lint and coverage flags to the right command of a chained script",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/conformance/checkLintFlag.mjs:89, packages/codeality/src/conformance/checkCoverageThresholds.mjs:79, packages/codeality/src/install/operationsFromLegacyFix.mjs:29, packages/codeality/src/conformance/applyFixes.mjs:28",
+    "Input: `\"lint\": \"eslint . && prettier --check .\"` and `\"test\": \"vitest run && playwright test\"`.",
+    "Result: the fix writes `prettier --check . --max-warnings 0` and `playwright test --coverage`. The lint check then passes while ESLint still tolerates warnings.",
+    "Evidence: reproduced by calling the checks with these scripts. The fix only appends to the end of the script.",
+    "Smallest next step: insert the flag after the command it belongs to, or leave a chained script to a person."
+  ],
+  "done_when": [
+    "Both scripts are fixed in the right place or reported as manual, with tests"
+  ]
+}

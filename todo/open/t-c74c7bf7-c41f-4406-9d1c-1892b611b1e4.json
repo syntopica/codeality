@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c74c7bf7-c41f-4406-9d1c-1892b611b1e4",
+  "title": "Compare the thresholds of .clippy.toml as well as clippy.toml",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/checks/rust/clippyFindings.mjs:11, packages/codeality/src/checks/rust/rustConfigCheck.mjs:7",
+    "Input: cognitive-complexity-threshold = 999 in .clippy.toml.",
+    "Result: no finding. The same content in clippy.toml is an error (\"at most 10\").",
+    "Evidence: reproduced with a fixture repository. One file accepts both names as present, the other reads only one.",
+    "Smallest next step: read the name that was found."
+  ],
+  "done_when": [
+    "Both names give the same finding"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-977bac95-faf6-4965-8e57-b476ee594196",
+  "title": "Follow a chain of reusable workflows to codeality.yml",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/checks/ci/gateCalledCheck.mjs:24-33",
+    "Input: main.yml on push calls quality.yml, and quality.yml (workflow_call) calls codeality.yml.",
+    "Result: the error \"nothing calls codeality.yml\", although the gate runs on every push.",
+    "Evidence: reproduced with a fixture repository.",
+    "Smallest next step: walk the uses: edges from the workflows with an automatic trigger, with a visited set."
+  ],
+  "done_when": [
+    "The chain gives no finding, and a call from a workflow that never runs still does"
+  ]
+}
