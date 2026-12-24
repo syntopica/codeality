@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f05b780d-a64e-4845-903e-be21561fba46",
+  "title": "Restore every toggle after the interaction-shift check",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/checkInteractionShift.ts:35-43",
+    "Input: a group of independent aria-pressed buttons, for example three notification switches that each send a POST, or filter chips where none pressed means all rows.",
+    "Result: only the option at the index that was pressed before (the first one when none was) is clicked again, so the others stay changed. Two of the three switches stayed on, and with the chips one filter stayed applied, the table had 1 row and a \"Name\" column that sorts wrongly was not reported.",
+    "Evidence: reproduced in Chromium with both pages. Without the chips the same table does give sort-broken, so the state left behind hides real findings as well as changing data.",
+    "Smallest next step: record the pressed state of each option before the clicks and click again the ones that differ, or reload the route."
+  ],
+  "done_when": [
+    "After the check every option has the state it started with, for single and independent groups, with tests"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b0707bc1-ec11-41d9-be85-75e53e61349b",
+  "title": "Read month-first dates in the sort check",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/behaviour/sortKeyOf.ts:10-12, packages/ui-quality/src/behaviour/DAY_MONTH_YEAR.ts",
+    "Input: a column of MM/DD/YYYY dates that the application sorts correctly.",
+    "Result: the dates are read as day first, so the check reports sort-broken, \"out of order both times\", on a correct table.",
+    "Evidence: reproduced in Chromium. The README does not say that dates with slashes must be day first. A <time datetime> element in the cell avoids it.",
+    "Smallest next step: decide the order for the whole column (a second part above 12 means month first) and skip a column where both readings are possible and disagree."
+  ],
+  "done_when": [
+    "A month-first column sorted correctly gives no finding and one sorted wrongly does, with tests"
+  ]
+}

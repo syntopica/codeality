@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-8932addc-40fb-4989-83ce-2723aa5fa54c",
+  "title": "Ignore the Cargo build folder in the format check of the tauri-app template",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/tauri-app/.prettierignore, templates/tauri-app/.gitignore, templates/tauri-app/package.json:16-17",
+    "Input: a project made from tauri-app after its first cargo build.",
+    "Result: `prettier --check .` reads src-tauri/target and src-tauri/gen/schemas, so format:check, check:ci and check:all fail on build output, and `pnpm format` rewrites it.",
+    "Evidence: reproduced on a copy of the template: exit 0 when clean, and 4 warnings with exit 1 after adding target/.rustc_info.json, a fingerprint JSON file, a build script output and gen/schemas/capabilities.json. Those folders are ignored only in src-tauri/.gitignore, and Prettier reads the ignore files of the root.",
+    "Smallest next step: add src-tauri/target/ and src-tauri/gen/schemas/ to .prettierignore."
+  ],
+  "done_when": [
+    "The format check passes on a copy that has those folders"
+  ]
+}

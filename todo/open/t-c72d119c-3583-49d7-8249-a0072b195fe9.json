@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c72d119c-3583-49d7-8249-a0072b195fe9",
+  "title": "Keep the sort failures already found when a later header cannot be clicked",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/checkSorting.ts:14-29, packages/ui-quality/src/capture/exerciseScreen.ts:50, packages/ui-quality/src/capture/sortTargetOf.ts",
+    "Input: a table whose first column sorts wrongly and whose later sortable header is a disabled button, or a header whose click throws.",
+    "Result: the click of the later header throws, exerciseScreen turns the whole check into an empty list and no sort finding is reported, so the gate passes.",
+    "Evidence: reproduced in Chromium: with the disabled header 0 findings, without it sort-broken for the first column. exerciseScreen.ts:50 has .catch(() => []) around the full loop.",
+    "Smallest next step: catch the error for each header inside the loop and skip disabled buttons."
+  ],
+  "done_when": [
+    "The first column is reported in both pages, with a test"
+  ]
+}

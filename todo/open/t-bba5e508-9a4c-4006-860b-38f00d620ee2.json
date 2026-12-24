@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-bba5e508-9a4c-4006-860b-38f00d620ee2",
+  "title": "Resolve the @ alias in the vitest config of the ts-package, nestjs-app and astro-site templates",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/ts-package/vitest.config.ts:3, templates/nestjs-app/vitest.config.ts:3, templates/astro-site/vitest.config.ts:3, and line 5 of the tsconfig.json beside each",
+    "Input: a source file with a test that imports through the declared alias, for example import { add } from '@/lib/add' in astro-site.",
+    "Result: the editor and tsc accept the import, and vitest fails with \"Cannot find package '@/lib/add'\", so the first use of the alias breaks the test suite.",
+    "Evidence: reproduced on a copy of each of the three templates with one source file and one test. nextjs-app, tauri-app, vite-react-app and vue-app do declare the alias for vitest. docs/engineering-guide.md documents the alias as part of the setup, and ts-package maps it to ./* where the guide says ./src/*.",
+    "Smallest next step: add resolve.alias to the three vitest configs as the other templates do, and map ts-package to ./src/* as the guide does."
+  ],
+  "done_when": [
+    "A tested file that imports through the alias passes in each template"
+  ]
+}

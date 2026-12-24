@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-954fd051-57e6-44b3-8057-4f5a7a53530d",
+  "title": "Fix the Vite port of the tauri-app template",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/tauri-app/vite.config.ts:6-13, templates/tauri-app/src-tauri/tauri.conf.json:8",
+    "Input: tauri dev while another Vite project already uses port 5173.",
+    "Result: Vite moves to 5174 and the Tauri window opens devUrl http://localhost:5173, which is the other project. Vite also watches src-tauri/target, so a cargo build floods its file watcher.",
+    "Evidence: by reading, not run. server.strictPort is false by default in the installed Vite, and its default watch list ignores only .git, node_modules, test-results, the cache and the output folder.",
+    "Smallest next step: set server: { port: 5173, strictPort: true, watch: { ignored: ['**/src-tauri/**'] } } as the Tauri documentation does."
+  ],
+  "done_when": [
+    "The dev server stops with an error when the port is taken"
+  ]
+}
