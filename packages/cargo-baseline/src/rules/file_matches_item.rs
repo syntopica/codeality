@@ -142,4 +142,12 @@ mod tests {
         assert_eq!(d.len(), 1);
         assert!(d[0].message.contains("plan.rs"));
     }
+
+    #[test]
+    fn raw_identifier_is_compared_without_its_prefix() {
+        assert!(check("src/match.rs", "pub fn r#match() {}").is_empty());
+        let d = check("src/other.rs", "pub fn r#match() {}");
+        assert_eq!(d.len(), 1);
+        assert!(d[0].message.contains("(expected `match.rs`)"));
+    }
 }

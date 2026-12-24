@@ -1,3 +1,4 @@
+use syn::ext::IdentExt;
 use syn::spanned::Spanned;
 
 /// Extracts the `(name, attrs, span)` of an item's primary identifier, for
@@ -5,15 +6,26 @@ use syn::spanned::Spanned;
 /// "units": fn, struct, enum, trait, type alias, union, and `macro_rules!`
 /// definitions. Returns `None` for any other item kind, and for a macro
 /// invocation without a name (`thread_local! { .. }`).
+///
+/// The name comes without the `r#` of a raw identifier: the module of
+/// `fn r#match` lives in `match.rs`.
 pub fn named_item(item: &syn::Item) -> Option<(String, &[syn::Attribute], proc_macro2::Span)> {
     let (name, attrs, span) = match item {
-        syn::Item::Fn(i) => (i.sig.ident.to_string(), i.attrs.as_slice(), i.span()),
-        syn::Item::Struct(i) => (i.ident.to_string(), i.attrs.as_slice(), i.span()),
-        syn::Item::Enum(i) => (i.ident.to_string(), i.attrs.as_slice(), i.span()),
-        syn::Item::Trait(i) => (i.ident.to_string(), i.attrs.as_slice(), i.span()),
-        syn::Item::Type(i) => (i.ident.to_string(), i.attrs.as_slice(), i.span()),
-        syn::Item::Union(i) => (i.ident.to_string(), i.attrs.as_slice(), i.span()),
-        syn::Item::Macro(i) => (i.ident.as_ref()?.to_string(), i.attrs.as_slice(), i.span()),
+        syn::Item::Fn(i) => (
+            i.sig.ident.unraw().to_string(),
+            i.attrs.as_slice(),
+            i.span(),
+        ),
+        syn::Item::Struct(i) => (i.ident.unraw().to_string(), i.attrs.as_slice(), i.span()),
+        syn::Item::Enum(i) => (i.ident.unraw().to_string(), i.attrs.as_slice(), i.span()),
+        syn::Item::Trait(i) => (i.ident.unraw().to_string(), i.attrs.as_slice(), i.span()),
+        syn::Item::Type(i) => (i.ident.unraw().to_string(), i.attrs.as_slice(), i.span()),
+        syn::Item::Union(i) => (i.ident.unraw().to_string(), i.attrs.as_slice(), i.span()),
+        syn::Item::Macro(i) => (
+            i.ident.as_ref()?.unraw().to_string(),
+            i.attrs.as_slice(),
+            i.span(),
+        ),
         _ => return None,
     };
     Some((name, attrs, span))
