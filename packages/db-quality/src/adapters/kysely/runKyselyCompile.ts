@@ -1,4 +1,5 @@
 import type { CompiledMigration } from '@/adapters/kysely/CompiledMigration.js'
+import { compileNotices } from '@/adapters/kysely/compileNotices.js'
 import type { KyselyCompileRequest } from '@/adapters/kysely/KyselyCompileRequest.js'
 import { assetPath } from '@/assetPath.js'
 import type { CommandRunner } from '@/tools/CommandRunner.js'
@@ -21,6 +22,8 @@ export const runKyselyCompile = (
     throw new Error(
       `the Kysely migration compiler exited ${String(result.status)}: ${reason}`,
     )
+  for (const notice of compileNotices(result.stderr))
+    process.stderr.write(`${notice}\n`)
   try {
     return JSON.parse(result.stdout) as CompiledMigration[]
   } catch {

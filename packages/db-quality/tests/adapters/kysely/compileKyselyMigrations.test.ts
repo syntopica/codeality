@@ -70,6 +70,11 @@ describe('compileKyselyMigrations', () => {
       {
         sql: 'insert into "t" ("n", "at", "b") values ($1, $2, $3)',
         parameters: ['10', '1970-01-01T00:00:00.000Z', "x'01'"],
+        bindings: {
+          0: { literal: '10' },
+          1: { refused: 'a Date' },
+          2: { literal: "x'01'" },
+        },
       },
     ])
     expect(b?.dialects.postgres?.error).toBe('up: boom')

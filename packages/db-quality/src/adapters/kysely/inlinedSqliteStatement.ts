@@ -7,7 +7,7 @@ import { quotedSpanEnd } from '@/sql/quotedSpanEnd.js'
 // identifier is left alone.
 /** The statement's SQL with every `?` placeholder replaced by its parameter. */
 export const inlinedSqliteStatement = (statement: KyselyStatement): string => {
-  const { sql, parameters } = statement
+  const { sql, parameters, bindings = {} } = statement
   let out = ''
   let next = 0
   let index = 0
@@ -15,7 +15,14 @@ export const inlinedSqliteStatement = (statement: KyselyStatement): string => {
     const quoted = quotedSpanEnd(sql, index)
     if (quoted === undefined) {
       const char = sql.charAt(index)
-      out += char === '?' ? sqliteLiteral(parameters[next++]) : char
+      if (char === '?') {
+        const binding = bindings[next]
+        out +=
+          binding && 'literal' in binding
+            ? binding.literal
+            : sqliteLiteral(parameters[next])
+        next += 1
+      } else out += char
       index += 1
     } else {
       out += sql.slice(index, quoted)

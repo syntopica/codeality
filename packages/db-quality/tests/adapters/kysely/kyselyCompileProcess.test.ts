@@ -78,6 +78,16 @@ describe('the compiler process', () => {
     expect(seen?.args[0]).toMatch(/assets\/kysely-compile\.mjs$/)
     expect(JSON.parse(seen?.args[1] ?? '')).toEqual(request)
   })
+  it('passes the notices of a successful compilation on to stderr, each once', () => {
+    const err: string[] = []
+    vi.spyOn(process.stderr, 'write').mockImplementation((text) => {
+      err.push(String(text))
+      return true
+    })
+    const notice = 'kysely.migrations: m/helpers.ts exports no up()\n'
+    runKyselyCompile(answering(0, '[]', `${notice}loading\n${notice}`), request)
+    expect(err).toEqual([notice])
+  })
   it('forwards the configured query responses to the compiler process', () => {
     let sent: unknown
     const runner: CommandRunner = (_command, args) => {

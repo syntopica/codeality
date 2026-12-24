@@ -45,6 +45,20 @@ describe('Kysely migration rules', () => {
     ])
     expect(orderFindings([a, b, c], ['2026_01', '2026_02'], [])).toEqual([])
   })
+  it('migration-order compares names by code unit, as the migrator does', () => {
+    const later = ['202601051200_orders', '20260105_users'].map((name) =>
+      locatedFixture(name, {}),
+    )
+    expect(
+      orderFindings(later, ['20260105_users'], []).map((f) => f.message),
+    ).toEqual([
+      'new migration "202601051200_orders" sorts before the released "20260105_users": Kysely\'s migrator refuses to run it on a database that already ran "20260105_users"',
+    ])
+    const folder = ['001_init.ts', '001B_fix.ts']
+      .sort()
+      .map((name) => locatedFixture(name, {}))
+    expect(orderFindings(folder, [], [])).toEqual([])
+  })
   it('native-enum needs two dialects and ignores enum( inside a string', () => {
     const pg = locatedFixture('e', {
       postgres: ['create type "mood" as enum (\'a\')'],
@@ -91,6 +105,49 @@ describe('Kysely migration rules', () => {
       'money column "net_price" is typed double precision',
       'money column "gross_price" is typed real',
     ])
+  })
+  it('float-money reads the unquoted names of raw SQL', () => {
+    const migration = locatedFixture('raw', {
+      postgres: [
+        `-- total real
+create table if not exists shop.orders (
+  id integer primary key, price real, -- fee real
+  total double precision not null, net_total numeric(10, 2), note text default 'fee real, fee real',
+  check (total > 0)
+); alter table orders add column unit_price float8, alter column tax_total set data type real;`,
+        'alter table orders add if not exists service_fee numeric',
+      ],
+      mysql: [
+        'alter table orders change old_name list_price double, modify paid_amount float',
+        'alter table orders add (late_fee double, label text)',
+      ],
+    })
+    expect(
+      floatMoneyFindings([migration], []).map((f) => f.message.split(':')[0]),
+    ).toEqual([
+      'money column "price" is typed real',
+      'money column "total" is typed double precision',
+      'money column "unit_price" is typed float8',
+      'money column "tax_total" is typed real',
+      'money column "service_fee" is typed numeric',
+      'money column "list_price" is typed double',
+      'money column "paid_amount" is typed float',
+      'money column "late_fee" is typed double',
+    ])
+  })
+  it('float-money ignores money words that define no column', () => {
+    const migration = locatedFixture('queries', {
+      postgres: [
+        'select total real from orders',
+        'create table copy as (select id, total real from orders)',
+        'create view v as select total::real, cast(price as real) from orders',
+        "insert into note values ('create table t (price real)')",
+        'create function f() returns void as $$ begin total real; end $$ language plpgsql',
+        'alter table orders alter column price set default 1, drop column fee',
+        'update orders set price = total',
+      ],
+    })
+    expect(floatMoneyFindings([migration], [])).toEqual([])
   })
   it('inline-references flags a column-level references in the MySQL SQL only', () => {
     const inline = locatedFixture('i', {
