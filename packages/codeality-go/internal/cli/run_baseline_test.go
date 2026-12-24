@@ -1,9 +1,13 @@
 package cli_test
 
 import (
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/syntopica/codeality/packages/codeality-go/internal/baseline"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/exitcode"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/stage"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/stagetest"
@@ -47,6 +51,61 @@ func TestBaselineForgivesOnlyRecordedDebt(t *testing.T) {
 	if code != exitcode.Findings || !strings.Contains(stdout, "1 new, 0 known, 1 resolved") {
 		t.Errorf("new debt: exit %d\n%s", code, stdout)
 	}
+}
+
+// golangci-lint reports nothing but the compile error of a module that has
+// one, so recording it would drop the debt already recorded.
+func TestBaselineRecordsNothingWhileTheModuleDoesNotCompile(t *testing.T) {
+	t.Parallel()
+
+	const typeError = `{"Issues":[{"FromLinter":"typecheck","Text":"cannot use","Pos":{"Filename":"%s","Line":4,"Column":2}}]}`
+
+	indebted := only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: []byte(lintIssue)})
+
+	for _, test := range []struct {
+		name, content string
+		tools         *stagetest.Tools
+	}{
+		{"api.go", "package fixture\n", only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: fmt.Appendf(nil, typeError, "api.go")})},
+		// The configuration excludes it, and its error still hides the rest.
+		{"third.go", "package fixture\n", only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: fmt.Appendf(nil, typeError, "third.go")})},
+		{"cut.go", "package fixture\n\nfunc (\n", indebted},
+	} {
+		dir := module(t, map[string]string{"codeality-go.yaml": "exclude: ['third.go']\n"})
+
+		if code, _, stderr := run(t, dir, indebted, "baseline", "create"); code != exitcode.Clean {
+			t.Fatalf("%s: create = exit %d: %s", test.name, code, stderr)
+		}
+
+		before := readBaseline(t, dir)
+
+		if err := os.WriteFile(filepath.Join(dir, test.name), []byte(test.content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		if code, _, stderr := run(t, dir, test.tools, "baseline", "update"); code != exitcode.Findings || !strings.Contains(stderr, test.name) {
+			t.Errorf("%s: update = exit %d: %s", test.name, code, stderr)
+		}
+
+		if after := readBaseline(t, dir); after != before {
+			t.Errorf("%s: the baseline changed to %s", test.name, after)
+		}
+
+		if code, stdout, _ := run(t, dir, test.tools, "baseline", "check"); code != exitcode.Findings || !strings.Contains(stdout, test.name) {
+			t.Errorf("%s: check = exit %d\n%s", test.name, code, stdout)
+		}
+	}
+}
+
+func readBaseline(t *testing.T, dir string) string {
+	t.Helper()
+
+	raw, err := os.ReadFile(filepath.Join(dir, baseline.FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return string(raw)
 }
 
 func TestBaselineRecordsNothingWhenAToolIsMissing(t *testing.T) {

@@ -11,7 +11,9 @@ func TestClassifyIsAMultiset(t *testing.T) {
 	t.Parallel()
 
 	section := map[string]int{"a": 2, "gone": 1}
-	got := baseline.Classify(section, []string{"a", "b", "a", "a"})
+	got := baseline.Classify(section, []baseline.Entry{
+		{Fingerprint: "a"}, {Fingerprint: "b"}, {Fingerprint: "a"}, {Fingerprint: "a"},
+	})
 
 	want := []baseline.State{baseline.StateKnown, baseline.StateNew, baseline.StateKnown, baseline.StateNew}
 	if !slices.Equal(got.States, want) || got.New != 2 || got.Known != 2 || got.Resolved != 1 {
@@ -20,5 +22,16 @@ func TestClassifyIsAMultiset(t *testing.T) {
 
 	if section["a"] != 2 {
 		t.Error("Classify changed the recorded section")
+	}
+}
+
+func TestClassifyNeverKnowsCodeThatDoesNotCompile(t *testing.T) {
+	t.Parallel()
+
+	for _, code := range []string{"typecheck", "BGO000"} {
+		got := baseline.Classify(map[string]int{"a": 1}, []baseline.Entry{{Code: code, Fingerprint: "a"}})
+		if got.New != 1 || got.Known != 0 || got.States[0] != baseline.StateNew {
+			t.Errorf("Classify of a recorded %s = %+v, want it new", code, got)
+		}
 	}
 }

@@ -10,12 +10,12 @@ import (
 func Classify(findings []finding.Finding, recorded *baseline.File) baseline.Classification {
 	section, _ := recorded.Section(Section)
 
-	fingerprints := make([]string, len(findings))
+	entries := make([]baseline.Entry, len(findings))
 	for index := range findings {
-		fingerprints[index] = findings[index].Fingerprint
+		entries[index] = baseline.Entry{Code: findings[index].Code, Fingerprint: findings[index].Fingerprint}
 	}
 
-	result := baseline.Classify(section, fingerprints)
+	result := baseline.Classify(section, entries)
 	for index, state := range result.States {
 		findings[index].BaselineState = string(state)
 	}

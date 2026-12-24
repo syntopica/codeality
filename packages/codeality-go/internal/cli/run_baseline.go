@@ -17,6 +17,7 @@ var (
 	errBaselineUsage   = errors.New("usage: codeality-go baseline create|update|check")
 	errBaselineExists  = errors.New(baseline.FileName + " already exists; use baseline update")
 	errBaselineMissing = errors.New("no " + baseline.FileName + "; run baseline create")
+	errDoesNotCompile  = errors.New("nothing recorded: code that does not compile hides every other lint finding")
 )
 
 // runBaseline is "baseline": check compares the baselined stages with the
@@ -51,7 +52,8 @@ func runBaseline(ctx context.Context, app *App, args []string) exitcode.Code {
 
 // record writes what the baselined stages find now as the module's debt.
 // A stage that could not run records nothing: an empty section would
-// forgive debt nobody looked at.
+// forgive debt nobody looked at. Neither does a module that does not compile,
+// for the same reason.
 func record(ctx context.Context, app *App, env *stage.Env) exitcode.Code {
 	env.Baseline = nil
 
@@ -60,6 +62,10 @@ func record(ctx context.Context, app *App, env *stage.Env) exitcode.Code {
 		app.print(report.GateText(results, code))
 
 		return code
+	}
+
+	if broken := doesNotCompile(results); broken != "" {
+		return app.refuse(fmt.Errorf("%w:\n%s", errDoesNotCompile, broken), exitcode.Findings)
 	}
 
 	recorded := baseline.New(version.Number)

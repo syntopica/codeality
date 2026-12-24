@@ -48,7 +48,9 @@ func runLint(ctx context.Context, env *Env) Result {
 	result := Result{Name: name, Command: run.Command}
 
 	for _, issue := range report.Issues {
-		if isLeftOut(env.Config, filepath.ToSlash(issue.Pos.Filename)) {
+		// A package that does not compile, left out or not, hides the issues
+		// of every other one, so that is never left out.
+		if baseline.Recordable(issue.FromLinter) && isLeftOut(env.Config, filepath.ToSlash(issue.Pos.Filename)) {
 			continue
 		}
 

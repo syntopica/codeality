@@ -8,12 +8,12 @@ import "github.com/syntopica/codeality/packages/codeality-go/internal/baseline"
 func againstBaseline(result *Result, recorded *baseline.File) {
 	section, _ := recorded.Section(result.Name)
 
-	fingerprints := make([]string, len(result.Items))
+	entries := make([]baseline.Entry, len(result.Items))
 	for index := range result.Items {
-		fingerprints[index] = result.Items[index].Fingerprint
+		entries[index] = baseline.Entry{Code: result.Items[index].Code, Fingerprint: result.Items[index].Fingerprint}
 	}
 
-	compared := baseline.Classify(section, fingerprints)
+	compared := baseline.Classify(section, entries)
 	for index, state := range compared.States {
 		result.Items[index].BaselineState = string(state)
 	}

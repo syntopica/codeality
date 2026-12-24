@@ -60,7 +60,9 @@ codeality-go check               # the structural rules alone
 - `baseline create|update|check` records the lint, structure and duplicate
   findings a module already carries in `.codeality-go-baseline.json`; from then
   on the gate fails only on findings that are not recorded. Format, modules,
-  tests and the audit have no baseline.
+  tests and the audit have no baseline. While a file does not compile, excluded
+  or not, `create` and `update` write nothing and exit 1: golangci-lint then
+  reports nothing else.
 - `gate [--fail-fast] [--json]` runs every stage.
 
 Exit codes: 0 clean, 1 findings, 2 configuration error, 3 a tool is missing or
