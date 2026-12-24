@@ -5,8 +5,10 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { configFromDocument } from '@/config/configFromDocument.js'
+import { auditStage } from '@/gate/auditStage.js'
 import { gateExitCode } from '@/gate/gateExitCode.js'
 import { gateStages } from '@/gate/gateStages.js'
+import { renderGateReport } from '@/gate/renderGateReport.js'
 import { runGate } from '@/gate/runGate.js'
 import type { StageResult } from '@/gate/StageResult.js'
 import type { CommandRunner } from '@/tools/CommandRunner.js'
@@ -87,5 +89,26 @@ describe('gateStages', () => {
     expect(stages[2]?.run()).toEqual({
       skipped: 'no linked project with SUPABASE_DB_PASSWORD',
     })
+  })
+  it('names the configured checks the linked audit cannot run, and stays passed', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dbq-'))
+    mkdirSync(join(root, 'supabase/.temp'), { recursive: true })
+    writeFileSync(join(root, 'supabase/.temp/project-ref'), 'abc')
+    const reportFor = (audit: Record<string, unknown>): string =>
+      renderGateReport(
+        runGate([
+          auditStage({
+            root,
+            config: configFromDocument({ schemaVersion: 2, audit }),
+            runner,
+          }),
+        ]),
+      )
+    const soda = 'db-quality/soda'
+    expect(reportFor({ soda })).toMatch(
+      /^ +passed {2}audit .*\n {2}soda: skipped, a linked target/,
+    )
+    expect(reportFor({ soda, inGate: false })).not.toContain('soda')
+    expect(reportFor({})).not.toContain('\n')
   })
 })

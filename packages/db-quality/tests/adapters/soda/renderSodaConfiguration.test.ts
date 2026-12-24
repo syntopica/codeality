@@ -27,4 +27,13 @@ describe('renderSodaConfiguration', () => {
     expect(dataSourceType('mysql://u:p@h/d')).toBe('mysql')
     expect(() => dataSourceType('sqlite:///x.db')).toThrow(ConfigError)
   })
+  it('hands over the sslmode of a postgres URL, the last one as libpq does', () => {
+    const url = 'postgres://u:p@h/d?sslmode=disable&sslmode=verify-full'
+    expect(renderSodaConfiguration('c', url)).toContain(
+      '\n  sslmode: "verify-full"\n',
+    )
+    expect(
+      renderSodaConfiguration('c', 'mysql://u:p@h/d?sslmode=require'),
+    ).not.toContain('sslmode')
+  })
 })

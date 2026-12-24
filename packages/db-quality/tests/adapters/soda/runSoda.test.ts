@@ -56,4 +56,28 @@ describe('runSoda', () => {
     })
     expect(() => runSoda(absent, '/p', soda, [])).toThrow(ToolMissingError)
   })
+  it('hands the root certificate over and keeps the password out of a failure', () => {
+    let env: Record<string, string> | undefined
+    const runner: CommandRunner = (_command, args, options) => {
+      env = options.env
+      writeFileSync(
+        args[args.indexOf('-srf') + 1] as string,
+        JSON.stringify({
+          hasErrors: true,
+          checks: [],
+          logs: [{ level: 'error', message: 'refused syn@th or syn%40th' }],
+        }),
+      )
+      return { status: 3, stdout: '', stderr: '', missing: false }
+    }
+    const url =
+      'postgres://u:syn%40th@h/d?sslmode=verify-full&sslrootcert=certs%2Fmy%20ca.pem'
+    expect(() =>
+      runSoda(runner, '/p', { dir: 'db-quality/soda', url }, []),
+    ).toThrow('soda scan finished with errors: refused *** or ***')
+    expect(env).toEqual({
+      SETUPTOOLS_USE_DISTUTILS: 'local',
+      PGSSLROOTCERT: 'certs/my ca.pem',
+    })
+  })
 })

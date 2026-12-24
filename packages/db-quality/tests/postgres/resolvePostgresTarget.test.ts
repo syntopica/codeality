@@ -100,4 +100,24 @@ describe('resolvePostgresTarget', () => {
       resolvePostgresTarget('/p', { 'db-url': 'postgres://u:%E0%A4%A@h/d' }),
     ).toThrow(/--db-url password is not valid percent-encoding/)
   })
+  it('leaves the other parameters byte for byte as given', () => {
+    const url =
+      'postgres://u@h:5432/d?options=-c%20search_path%3Dapp&application_name=my%20app+1'
+    expect(resolvePostgresTarget('/p', { 'db-url': url })?.url).toBe(url)
+    expect(
+      resolvePostgresTarget('/p', {
+        'db-url': `${url}&password=first&p%61ssword=a+b%20c&x=%ZZ`,
+      }),
+    ).toEqual({ url: `${url}&x=%ZZ`, host: 'h', password: 'a+b c' })
+  })
+  it('prefers the user-info password over the parameter, and removes both', () => {
+    expect(
+      resolvePostgresTarget('/p', {
+        'db-url': 'postgres://u:one@h/d?password=two',
+      }),
+    ).toEqual({ url: 'postgres://u@h/d', host: 'h', password: 'one' })
+    expect(() =>
+      resolvePostgresTarget('/p', { 'db-url': 'postgres://u@h/d?password=%Z' }),
+    ).toThrow(/--db-url password is not valid percent-encoding/)
+  })
 })

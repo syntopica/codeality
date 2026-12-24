@@ -38,4 +38,19 @@ describe('parseAdvisorReport', () => {
       ]).map((f) => f.code),
     ).not.toContain('BDB500/security_definer_view')
   })
+  it('leaves unused indexes to BDB601 and reports the other INFO lints', () => {
+    const entry = (name: string): Record<string, unknown> => ({
+      name,
+      title: name,
+      level: 'INFO',
+      detail: name,
+      metadata: { schema: 'public', name: 'a' },
+    })
+    const stdout = JSON.stringify({
+      results: [entry('unused_index'), entry('no_primary_key')],
+    })
+    expect(parseAdvisorReport(stdout, []).map((f) => f.code)).toEqual([
+      'BDB500/no_primary_key',
+    ])
+  })
 })

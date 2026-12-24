@@ -26,11 +26,18 @@ export const runStage = (stage: Stage): StageResult => {
   try {
     const outcome = stage.run()
     if (outcome === 'not-applicable') return done('skipped-not-applicable', '')
-    if (!Array.isArray(outcome))
+    if ('skipped' in outcome)
       return done('skipped-not-applicable', outcome.skipped)
-    return outcome.length === 0
-      ? done('passed', '')
-      : done('findings', renderFindings(outcome), outcome)
+    const { findings, notices } = Array.isArray(outcome)
+      ? { findings: outcome, notices: [] }
+      : outcome
+    return findings.length === 0
+      ? done('passed', notices.join('\n'))
+      : done(
+          'findings',
+          [...notices, renderFindings(findings)].join('\n'),
+          findings,
+        )
   } catch (error) {
     return done(
       'failed-to-run',

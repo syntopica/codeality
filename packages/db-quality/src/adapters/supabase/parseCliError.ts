@@ -1,25 +1,23 @@
 import type { CliError } from '@/adapters/supabase/CliError.js'
-import type { CliErrorDocument } from '@/adapters/supabase/CliErrorDocument.js'
+import { isCliErrorDocument } from '@/adapters/supabase/isCliErrorDocument.js'
+import { readJsonObjects } from '@/adapters/supabase/readJsonObjects.js'
 
-// The CLI prints progress lines before the document and may print more after
-// it, so the JSON is searched for and parsed up to each closing brace in turn
-// rather than from the first byte to the last.
+/**
+ * The failure the CLI reports in its output, or undefined when it reports
+ * none. The tag can come after other keys, `target` first since CLI 3.8, so
+ * the documents are parsed and not searched for a fixed beginning. A document
+ * cut off before its end is still a failure, of an unknown code.
+ */
 export const parseCliError = (text: string): CliError | undefined => {
-  const start = text.indexOf('{"_tag":"Error"')
-  if (start === -1) return undefined
-  for (
-    let end = text.indexOf('}', start);
-    end !== -1;
-    end = text.indexOf('}', end + 1)
-  ) {
-    try {
-      const { error } = JSON.parse(
-        text.slice(start, end + 1),
-      ) as CliErrorDocument
-      return { code: error.code, message: error.message }
-    } catch {
-      // Not the closing brace of the document yet; try the next one.
-    }
+  const errorTag = /\{?"_tag"\s*:\s*"Error"/
+  if (!errorTag.test(text)) return undefined
+  const { objects, rest } = readJsonObjects(text)
+  const document = objects.find(isCliErrorDocument)
+  if (document) {
+    const { code, message, suggestion } = document.error
+    return { code, message: suggestion ? `${message} ${suggestion}` : message }
   }
-  return { code: 'unknown', message: text.slice(start, start + 200) }
+  const start = rest.search(errorTag)
+  if (start === -1) return undefined
+  return { code: 'unknown', message: rest.slice(start, start + 200) }
 }

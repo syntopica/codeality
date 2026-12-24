@@ -73,4 +73,13 @@ describe('runStage', () => {
       runStage({ name: 's', run: () => ({ skipped: 'why' }) }).diagnostics,
     ).toEqual([])
   })
+  it('keeps the notices next to the findings of the stage', () => {
+    const result = runStage({
+      name: 'audit',
+      run: () => ({ findings: [finding], notices: ['soda: skipped'] }),
+    })
+    expect(result.status).toBe('findings')
+    expect(result.diagnostics).toHaveLength(1)
+    expect(result.detail).toMatch(/^soda: skipped\n/)
+  })
 })

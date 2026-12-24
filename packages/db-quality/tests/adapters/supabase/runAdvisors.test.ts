@@ -23,6 +23,8 @@ describe('runAdvisors', () => {
       'advisors',
       '--type',
       'all',
+      '--level',
+      'info',
       '--output-format',
       'json',
       '--linked',
@@ -60,5 +62,17 @@ describe('runAdvisors', () => {
         [],
       ),
     ).toThrow(ToolMissingError)
+  })
+  it('keeps the cause and drops the password when the error document starts with the target', () => {
+    const runner: CommandRunner = () => ({
+      status: 1,
+      stdout:
+        '{"target":{"kind":"db-url","host":"h"},"_tag":"Error","error":{"code":"DbConnectError","message":"cannot reach postgres://u:synthetic@h/d"}}',
+      stderr: 'supabase db advisors is planned for deprecation',
+      missing: false,
+    })
+    expect(() => runAdvisors(runner, '/p', { linked: true }, [])).toThrow(
+      'supabase advisors failed: DbConnectError: cannot reach postgres://u:***@h/d',
+    )
   })
 })

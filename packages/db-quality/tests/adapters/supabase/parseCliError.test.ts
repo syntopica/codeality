@@ -32,4 +32,26 @@ describe('parseCliError', () => {
       message: '{"_tag":"Error","error":{"code":"X"',
     })
   })
+  it('finds the error when other keys come before its tag', () => {
+    expect(
+      parseCliError(
+        'Target: {project}\n{"target":{"kind":"linked"},"_tag":"Error","error":{"code":"DbConnectError","message":"bad } brace \\" quote","suggestion":"Run supabase link."}}\nbye',
+      ),
+    ).toEqual({
+      code: 'DbConnectError',
+      message: 'bad } brace " quote Run supabase link.',
+    })
+    expect(
+      parseCliError('{"target":{"kind":"linked"},"_tag":"Error","error":{"co'),
+    ).toEqual({ code: 'unknown', message: '"_tag":"Error","error":{"co' })
+  })
+  it('does not take a finding that mentions or holds an error tag for a failure', () => {
+    const report = JSON.stringify({
+      results: [
+        { detail: 'writes {"_tag":"Error","error":{"code":"X"}}' },
+        { metadata: { _tag: 'Error', error: { code: 'X' } } },
+      ],
+    })
+    expect(parseCliError(`${report}\nConnected {`)).toBeUndefined()
+  })
 })

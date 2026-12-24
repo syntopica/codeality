@@ -6,6 +6,7 @@ import type { DisableEntry } from '@/config/DisableEntry.js'
 import type { Finding } from '@/model/Finding.js'
 import type { CommandRunner } from '@/tools/CommandRunner.js'
 
+/** Runs the project's advisors. `--level info` because the CLI hides INFO lints by default, and here every lint is a finding. */
 export const runAdvisors = (
   runner: CommandRunner,
   root: string,
@@ -21,6 +22,8 @@ export const runAdvisors = (
         'advisors',
         '--type',
         'all',
+        '--level',
+        'info',
         '--output-format',
         'json',
         ...targetArgs(target),

@@ -11,14 +11,16 @@ import { join } from 'node:path'
 import { dataSourceType } from '@/adapters/soda/dataSourceType.js'
 import { parseSodaResults } from '@/adapters/soda/parseSodaResults.js'
 import { renderSodaConfiguration } from '@/adapters/soda/renderSodaConfiguration.js'
+import { sodaEnvironment } from '@/adapters/soda/sodaEnvironment.js'
 import type { SodaTarget } from '@/adapters/soda/SodaTarget.js'
+import { urlPasswords } from '@/adapters/soda/urlPasswords.js'
 import type { DisableEntry } from '@/config/DisableEntry.js'
 import type { Finding } from '@/model/Finding.js'
 import type { CommandRunner } from '@/tools/CommandRunner.js'
 import { ToolMissingError } from '@/tools/ToolMissingError.js'
 
-// `--with setuptools` and SETUPTOOLS_USE_DISTUTILS are not optional: Soda 4.25
-// imports distutils, which Python 3.12 removed. Measured 2026-09-25.
+// `--with setuptools` is not optional: Soda 4.25 imports distutils, which
+// Python 3.12 removed. Measured 2026-09-25.
 export const runSoda = (
   runner: CommandRunner,
   root: string,
@@ -47,7 +49,7 @@ export const runSoda = (
         results,
         `${soda.dir}/checks.yml`,
       ],
-      { cwd: root, env: { SETUPTOOLS_USE_DISTUTILS: 'local' } },
+      { cwd: root, env: sodaEnvironment(soda.url) },
     )
     if (result.missing) throw new ToolMissingError('uvx', 'install uv')
     if (!existsSync(results)) {
@@ -56,7 +58,12 @@ export const runSoda = (
         `soda scan produced no results (exit ${String(result.status)}): ${tail}`,
       )
     }
-    return parseSodaResults(readFileSync(results, 'utf8'), soda.dir, disabled)
+    return parseSodaResults(
+      readFileSync(results, 'utf8'),
+      soda.dir,
+      disabled,
+      urlPasswords(soda.url),
+    )
   } finally {
     rmSync(scratch, { recursive: true, force: true })
   }
