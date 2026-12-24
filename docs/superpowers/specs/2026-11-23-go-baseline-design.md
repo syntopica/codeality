@@ -98,13 +98,17 @@ codeality-go gate [--fail-fast] [--json]
 Exit codes: 0 clean, 1 findings, 2 configuration error or `init --check`
 conflict, 3 infrastructure failure. Text diagnostics:
 `path:line:col: BGO001 one-exported-unit: <message>`. JSON output is versioned,
-on stdout, logs on stderr.
+on stdout, logs on stderr. Every command works on the module it runs in: only
+`check` takes paths, and an argument to any other command is a configuration
+error.
 
 The debt baseline follows the Dart/Swift design unchanged: three sections
 (`structure`, `lint`, `duplicates`), each a multiset of fingerprints that never
-include a line number. The `lint` section is parsed from
-`golangci-lint run --output.json.path stdout`. Formatting, module tidiness,
-tests and the audit are not baselined.
+include a line number. A finding about a directory is identified by the
+directory, not by the file it is reported at. While a file does not compile
+nothing is recorded, because the linters then report nothing else. The `lint`
+section is parsed from `golangci-lint run --output.json.path stdout`.
+Formatting, module tidiness, tests and the audit are not baselined.
 
 ### `init` — merge or refuse
 
@@ -177,8 +181,12 @@ file. Therefore:
   or when no unit matches the file name and more than one candidate exists.
 - `BGO002` fires when the stem is not the `snake_case` of the primary's name.
   Initialisms stay together (`HTTPServer` -> `http_server.go`, `JobID` ->
-  `job_id.go`). A trailing `_<goos>`, `_<goarch>` or `_<goos>_<goarch>` build
-  suffix is dropped before matching.
+  `job_id.go`), and so do `IPv4`, `UUIDv7` and `OAuth`. A trailing `_<goos>`,
+  `_<goarch>` or `_<goos>_<goarch>` build suffix is dropped before matching, and
+  a file with a `//go:build` line may add any suffix. A name must be one that Go
+  builds: a last word that is `test`, a `goos` or a `goarch` is joined to the
+  one before it (`ABTest` -> `abtest.go`, `RenderJS` -> `renderjs.go`), and a
+  unit called `Doc` goes in `doc_<kind>.go`, as `doc_type.go`.
 - `BGO008` fires when a helper is referenced from another non-test file of the
   package: a shared helper is a unit and gets its own file. Test files may reach
   any unexported name; that is what in-package tests are for.
@@ -209,8 +217,9 @@ Assigned before any rule runs, in this precedence, exactly one per file:
   `main`; `BGO002` requires the stem `main`. Helpers follow the ordinary rules.
 - `methods-only`: no type and no function declarations, one or more methods, all
   on the same receiver type `T`, which is declared in the same package. The stem
-  is `snake_case(T)` followed by `_<topic>` (`lease_expiry.go`). This is the
-  escape for a type whose method set outgrows the line cap.
+  is `snake_case(T)` followed by `_<topic>` (`lease_expiry.go`). A platform is a
+  topic too (`lease_linux.go`). This is the escape for a type whose method set
+  outgrows the line cap.
 - `data`: configured globs. Constants, variables and `//go:embed` declarations
   only, no functions and no types; `BGO001` and `BGO002` exempt. Sentinel errors
   (`errors.go`) and embedded assets live here.
@@ -225,7 +234,9 @@ Two configured roles claiming one file is a configuration error (exit 2).
   The Go blog names the first group; the last three are the "one package for all
   the types" layout it warns against.
 - `BGO005`: `main` and the `<name>_test` external test package are the two legal
-  mismatches. `internal`, `cmd` and `testdata` are not package names.
+  mismatches. In a major-version directory (`api/v2`) the package has the name
+  of the parent (`api`) or of the version (`v2`). `internal`, `cmd` and
+  `testdata` are not package names.
 - `BGO006`: the same detector as the other tools (statement keyword at the start
   of a literal plus a second SQL keyword). `sql-globs` in the config lists where
   queries may live; the default is `**/*.sql`.
@@ -319,7 +330,10 @@ names), `limits.max-file-lines`, `limits.test-max-file-lines`,
 `coverage-threshold`, `coverage-exclude`, `test-budget-seconds`, `race`,
 `duplicates.min-tokens`, `duplicates.threshold`, and `overrides` (`paths`,
 `disable`, `reason`; an override without a reason is a configuration error). An
-unknown key is a configuration error.
+unknown key, an unknown rule code, a malformed glob, `duplicates.min-tokens`
+below 1 and a threshold outside 0 to 100 are configuration errors too: each
+would leave something unchecked without a word. An override of a directory, or
+of any file in it, covers the findings about that directory.
 
 ## Template
 

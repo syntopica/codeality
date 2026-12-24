@@ -93,7 +93,10 @@ A file that no build includes is not read: one that requires the `ignore` build
 tag, such as a generator script, or whose name starts with `_` or `.`.
 
 There is no `//nolint` and no inline suppression: an exception is an entry in
-`overrides` of `codeality-go.yaml`, with its paths and its reason.
+`overrides` of `codeality-go.yaml`, with its paths, the codes it disables and
+its reason. A code that is not in the table is a configuration error. BGO007 and
+two of the three forms of BGO003 are about a directory: an override of the
+directory or of any file in it covers them.
 
 ## Configuration
 
