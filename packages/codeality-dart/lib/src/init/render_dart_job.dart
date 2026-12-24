@@ -1,5 +1,6 @@
 import '../assets/action_pins.dart';
 import '../package_version.dart';
+import 'yaml_scalar.dart';
 
 /// One project's gate job, as text indented to sit under `jobs:`.
 String renderDartJob({
@@ -21,11 +22,11 @@ String renderDartJob({
           sdk: $sdkVersion''';
   return '''
   $jobId:
-    name: codeality-dart ($workingDirectory)
+    name: ${yamlScalar('codeality-dart ($workingDirectory)')}
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: $workingDirectory
+        working-directory: ${yamlScalar(workingDirectory)}
     steps:
       - uses: ${ActionPins.checkout}
         with:

@@ -55,6 +55,20 @@ void main() {
     expect(workflowOf(plan(mobile)).disposition, PlanDisposition.unchanged);
   });
 
+  test('a folder YAML would read as something else reaches the job', () {
+    // Not the names Windows refuses; the scalars are tested on their own.
+    for (final folder in ['apps/x #2', 'apps/a, [b]', '#x', '2024', "it's"]) {
+      repo.write(_workflow, 'jobs: {}\n');
+      final project = repo.dartPackage(folder);
+      applyInit(plan(project), force: false);
+      final job = jobs().values.single as YamlMap;
+      final run = (job['defaults'] as YamlMap)['run'] as YamlMap;
+      expect(run['working-directory'], folder);
+      expect(job['name'], 'codeality-dart ($folder)');
+      expect(workflowOf(plan(project)).disposition, PlanDisposition.unchanged);
+    }
+  });
+
   test('with no other workflow, a minimal caller is planned', () {
     final mobile = repo.flutterApp('apps/mobile');
     final caller = plan(mobile)
