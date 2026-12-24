@@ -17,8 +17,12 @@ export const hasVisibleLoginForm = async (
 ): Promise<boolean> => {
   const password = await firstInSelectorOrder(page, auth.passwordSelector)
   if (!(await password.isVisible())) return false
-  if ((await password.getAttribute('autocomplete'))?.includes('new-password'))
-    return false
+  // Counted, not read with getAttribute, which waited 30 seconds and failed the
+  // capture when the form went away between the two reads.
+  const asksForNew = password.and(
+    page.locator('[autocomplete*="new-password"]'),
+  )
+  if ((await asksForNew.count()) > 0) return false
   const username = await firstInSelectorOrder(page, auth.usernameSelector)
   return username.isVisible()
 }

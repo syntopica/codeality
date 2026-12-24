@@ -60,12 +60,14 @@ describe('codeality-ui login', () => {
       }),
     )
     const err: string[] = []
+    const out: string[] = []
     const code = await runCli(['check'], {
       root,
-      stdout: () => undefined,
+      stdout: (text: string) => out.push(text),
       stderr: (text: string) => err.push(text),
     })
     expect(err.join('')).not.toContain('error:')
+    expect(out.join('')).toBe('0 findings\n')
     expect(code).toBe(0)
   }, 120_000)
 
