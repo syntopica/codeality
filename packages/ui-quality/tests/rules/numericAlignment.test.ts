@@ -60,10 +60,24 @@ describe('numericAlignment', () => {
       table(() => ({ x: 200, width: 120 }), {
         textAlign: 'start',
         tabularDigits: false,
-      }),
+      }).map((box) => ({
+        ...box,
+        textLeft: 200,
+        textRight: 200 + box.textLength * 8,
+      })),
     )
     expect(message).toContain('left-aligned')
     expect(message).toContain('proportional')
+  })
+  it('accepts digits on the right edge of cells whose text-align says start', () => {
+    const flexEnd = table(() => ({ x: 200, width: 120 }), {
+      display: 'flex',
+    }).map((box) => ({
+      ...box,
+      textLeft: 320 - box.textLength * 8,
+      textRight: 320,
+    }))
+    expect(messagesOf(flexEnd)).toEqual([])
   })
   it('accepts right-aligned tabular amounts and text columns', () => {
     expect(

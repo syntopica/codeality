@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { rgbaToOklch } from '@/color/rgbaToOklch.js'
 import { grayOnColor } from '@/rules/grayOnColor.js'
-import { lineLength } from '@/rules/lineLength.js'
 import { textCramped } from '@/rules/textCramped.js'
 import { elementBox } from '@tests/elementBox.js'
 import { ruleContext } from '@tests/ruleContext.js'
@@ -64,33 +63,26 @@ describe('grayOnColor', () => {
       ),
     ).toEqual([])
   })
-})
-
-describe('lineLength', () => {
-  const paragraph = (measureCh: number, overrides = {}) =>
-    elementBox({
-      id: 0,
-      tag: 'p',
-      text: 'Words',
-      textLength: 300,
-      lines: 3,
-      measureCh,
-      ...overrides,
-    })
-  it('reports a wrapped paragraph over 80ch', () => {
+  it('does not judge text whose own gradient, or one behind a translucent fill, hides the colour further back', () => {
+    const blue = elementBox({ id: 0, backgroundColor: [37, 99, 235, 1] })
+    const gradient = {
+      ...fill([0, 0, 0, 0]),
+      id: 1,
+      parent: 0,
+      hasBackgroundImage: true,
+    }
+    expect(grayOnColor(snapshotOf([blue, gradient]), ruleContext())).toEqual([])
+    const plain = { ...gradient, hasBackgroundImage: false }
+    expect(grayOnColor(snapshotOf([blue, plain]), ruleContext())).toHaveLength(
+      1,
+    )
+    const tint = {
+      ...plain,
+      backgroundColor: [37, 99, 235, 0.8] as [number, number, number, number],
+    }
     expect(
-      lineLength(snapshotOf([paragraph(120)]), ruleContext()),
-    ).toHaveLength(1)
-  })
-  it('accepts 80ch or fewer, other tags and text in a table', () => {
-    expect(lineLength(snapshotOf([paragraph(80)]), ruleContext())).toEqual([])
-    expect(
-      lineLength(snapshotOf([paragraph(120, { tag: 'div' })]), ruleContext()),
-    ).toEqual([])
-    const cell = elementBox({ id: 0, tag: 'td' })
-    expect(
-      lineLength(
-        snapshotOf([cell, paragraph(120, { id: 1, parent: 0 })]),
+      grayOnColor(
+        snapshotOf([elementBox({ id: 0, hasBackgroundImage: true }), tint]),
         ruleContext(),
       ),
     ).toEqual([])

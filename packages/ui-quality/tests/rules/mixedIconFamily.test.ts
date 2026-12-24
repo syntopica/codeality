@@ -41,4 +41,33 @@ describe('mixedIconFamily', () => {
   it('leaves chart-sized drawings alone: a pie beside an area chart is not an icon set', () => {
     expect(mixedIconFamily(snapshotOf(cards(320)), ruleContext())).toEqual([])
   })
+  it('accepts a rating whose stars are one drawing, filled or outlined', () => {
+    const star = (id: number, svgPaint: string, svgDigest = 'star') =>
+      elementBox({
+        id,
+        parent: 0,
+        tag: 'svg',
+        width: 20,
+        height: 20,
+        svgDigest,
+        svgPaint,
+      })
+    const rating = [
+      grid,
+      star(1, 'fill'),
+      star(2, 'fill'),
+      star(3, 'fill'),
+      star(4, 'fill'),
+      star(5, 'stroke'),
+    ]
+    expect(mixedIconFamily(snapshotOf(rating), ruleContext())).toEqual([])
+    const withStrangers = [
+      ...rating,
+      star(6, 'fill', 'brand'),
+      star(7, 'stroke', 'envelope'),
+    ]
+    expect(
+      mixedIconFamily(snapshotOf(withStrangers), ruleContext()),
+    ).toHaveLength(1)
+  })
 })

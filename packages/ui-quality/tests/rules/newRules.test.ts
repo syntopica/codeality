@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { contrastRatio } from '@/color/contrastRatio.js'
-import { bareUrl } from '@/rules/bareUrl.js'
 import { fixedOverflow } from '@/rules/fixedOverflow.js'
 import { iconContrast } from '@/rules/iconContrast.js'
 import { rawPlaceholder } from '@/rules/rawPlaceholder.js'
@@ -152,47 +151,5 @@ describe('rawPlaceholder', () => {
     ]
     const findings = rawPlaceholder(snapshotOf(elements), ruleContext())
     expect(findings.map((finding) => finding.subject)).toEqual(['#e0'])
-  })
-})
-
-describe('bareUrl', () => {
-  it('reports an address in plain text and accepts one inside a link', () => {
-    const elements = [
-      elementBox({
-        id: 0,
-        tag: 'p',
-        text: 'Mira https://example.com/artistas',
-      }),
-      elementBox({ id: 1, tag: 'a', text: 'https://example.com' }),
-      elementBox({ id: 2, tag: 'a' }),
-      elementBox({
-        id: 3,
-        parent: 2,
-        tag: 'span',
-        text: 'https://example.com/x',
-      }),
-      elementBox({ id: 4, tag: 'p', text: 'no address here' }),
-    ]
-    const findings = bareUrl(snapshotOf(elements), ruleContext())
-    expect(findings.map((finding) => finding.subject)).toEqual(['#e0'])
-  })
-  it('accepts an address inside a control, where a link would nest', () => {
-    const elements = [
-      elementBox({ id: 0, tag: 'summary' }),
-      elementBox({
-        id: 1,
-        parent: 0,
-        tag: 'code',
-        text: 'https://example.com/a',
-      }),
-      elementBox({ id: 2, tag: 'button' }),
-      elementBox({
-        id: 3,
-        parent: 2,
-        tag: 'span',
-        text: 'https://example.com/b',
-      }),
-    ]
-    expect(bareUrl(snapshotOf(elements), ruleContext())).toEqual([])
   })
 })

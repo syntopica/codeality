@@ -36,7 +36,7 @@ export const ENGLISH_UI_WORDS: ReadonlyMap<string, readonly string[]> = new Map(
     ['true', []],
     ['false', []],
     ['yes', []],
-    ['no', ['it', 'pt', 'es']],
+    ['no', ['it', 'pt', 'es', 'ca', 'gl']],
     ['tax', []],
     ['taxes', []],
     ['income', []],

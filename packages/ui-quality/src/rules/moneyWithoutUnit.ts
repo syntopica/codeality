@@ -1,7 +1,6 @@
 import type { RawFinding } from '@/model/RawFinding.js'
+import { bareAmountOf } from '@/rules/bareAmountOf.js'
 import { childrenIndex } from '@/rules/childrenIndex.js'
-import { DECIMAL_AMOUNT_TEXT } from '@/rules/DECIMAL_AMOUNT_TEXT.js'
-import { firstTextMatching } from '@/rules/firstTextMatching.js'
 import { MIN_AMOUNT_ROWS } from '@/rules/MIN_AMOUNT_ROWS.js'
 import { namesUnit } from '@/rules/namesUnit.js'
 import { rowGroups } from '@/rules/rowGroups.js'
@@ -17,9 +16,7 @@ export const moneyWithoutUnit: Rule = (snapshot) => {
     if (!list) continue
     for (const rows of rowGroups(siblings, MIN_AMOUNT_ROWS)) {
       const amounts = rows
-        .map((row) =>
-          firstTextMatching(row, snapshot.elements, DECIMAL_AMOUNT_TEXT),
-        )
+        .map((row) => bareAmountOf(row, snapshot.elements))
         .filter((amount) => amount !== null)
       if (amounts.length < MIN_AMOUNT_ROWS) continue
       if (namesUnit(list, rows, snapshot.elements)) continue

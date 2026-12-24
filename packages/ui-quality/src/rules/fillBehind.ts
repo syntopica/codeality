@@ -15,14 +15,12 @@ export const fillBehind = (
   elements: ElementBox[],
   canvas: Rgba,
 ): Rgba | null => {
+  for (const box of [element, ...ancestorsOf(element, elements)]) {
+    if (box.hasBackgroundImage) return null
+    if (box.backgroundColor?.[3] === 1) break
+  }
   const behind = backdropOf(element, elements, canvas)
-  if (isPainted(element.backgroundColor)) {
-    if (element.hasBackgroundImage) return null
-    return blendOver(element.backgroundColor, behind)
-  }
-  for (const ancestor of ancestorsOf(element, elements)) {
-    if (ancestor.hasBackgroundImage) return null
-    if (ancestor.backgroundColor?.[3] === 1) break
-  }
-  return behind
+  return isPainted(element.backgroundColor)
+    ? blendOver(element.backgroundColor, behind)
+    : behind
 }
