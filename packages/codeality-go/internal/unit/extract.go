@@ -99,7 +99,7 @@ func freeValueNames(gen *ast.GenDecl, types map[string]bool) []string {
 			continue
 		}
 
-		declared := valueType(value, inherited)
+		declared := valueType(value, inherited, types)
 		inherited = declared
 
 		for _, name := range value.Names {
@@ -121,7 +121,7 @@ func freeValueNames(gen *ast.GenDecl, types map[string]bool) []string {
 
 // valueType names the type a value spec is declared with. A constant with
 // neither type nor value repeats the previous spec, as iota blocks do.
-func valueType(value *ast.ValueSpec, inherited string) string {
+func valueType(value *ast.ValueSpec, inherited string, types map[string]bool) string {
 	if value.Type != nil {
 		return syntax.TypeName(value.Type)
 	}
@@ -130,20 +130,5 @@ func valueType(value *ast.ValueSpec, inherited string) string {
 		return inherited
 	}
 
-	return expressionType(value.Values[0])
-}
-
-// expressionType recognises the two expressions that state their type:
-// a conversion or constructor-like call T(x), and a composite literal T{}.
-func expressionType(expr ast.Expr) string {
-	switch typed := expr.(type) {
-	case *ast.CallExpr:
-		return syntax.TypeName(typed.Fun)
-	case *ast.CompositeLit:
-		return syntax.TypeName(typed.Type)
-	case *ast.UnaryExpr:
-		return expressionType(typed.X)
-	default:
-		return ""
-	}
+	return expressionType(value.Values[0], types)
 }

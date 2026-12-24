@@ -120,3 +120,33 @@ func TestExtractIotaBlockOfForeignType(t *testing.T) {
 		t.Errorf("units = %+v, want one value unit A, B", found.Units)
 	}
 }
+
+func TestExtractOperationOnTypedValue(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		expression string
+		owned      bool
+	}{
+		"shifted":             {"Flag(1) << iota", true},
+		"shifted in brackets": {"(Flag(1)) << (iota + 1)", true},
+		"typed left operand":  {"Flag(1) | 2", true},
+		"typed right operand": {"1 + -Flag(2)", true},
+		"call beside it":      {"mask(1) &^ Flag(2)", true},
+		"typed shift count":   {"1 << Flag(2)", false},
+		"comparison":          {"Flag(1) == 2", false},
+		"negated comparison":  {"!(Flag(1) < 2)", false},
+		"foreign type":        {"Other(1) << iota", false},
+	}
+
+	for name, test := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			found := extract(t, "type Flag uint8\n\nvar FlagRead = "+test.expression+"\n")
+			if owned := len(found.Units) == 1; owned != test.owned {
+				t.Errorf("FlagRead = %s owned by Flag: %v, want %v", test.expression, owned, test.owned)
+			}
+		})
+	}
+}
