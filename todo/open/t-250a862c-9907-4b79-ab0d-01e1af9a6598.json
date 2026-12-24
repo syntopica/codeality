@@ -1,0 +1,13 @@
+{
+  "tadu": 2,
+  "id": "t-250a862c-9907-4b79-ab0d-01e1af9a6598",
+  "title": "Stop duplicate-nav-icon from counting the chevron of collapsible section headings",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "notes": [
+    "InteliFactu, 2026-12-23: a nav whose section headings are buttons with aria-expanded and a leading chevron is reported as entries sharing one icon. The snapshot does not record aria-expanded. Smallest step: capture whether an element carries aria-expanded in ElementBox, skip such buttons in packages/ui-quality/src/rules/duplicateNavIcon.ts, and add a case to tests/rules/duplicateNavIcon.test.ts."
+  ]
+}
