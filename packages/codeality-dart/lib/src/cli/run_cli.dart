@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:args/command_runner.dart';
 
 import '../baseline/infrastructure_error.dart';
+import '../baseline/unparsed_sources_error.dart';
 import '../config/config_error.dart';
 import '../package_version.dart';
 import '../report/exit_code.dart';
@@ -43,6 +44,9 @@ Future<int> runCli(
       return ExitCode.ok.value;
     }
     return await runner.runCommand(parsed) ?? ExitCode.ok.value;
+  } on UnparsedSourcesError catch (error) {
+    err.writeln(error.message);
+    return ExitCode.findings.value;
   } on InfrastructureError catch (error) {
     err.writeln('infrastructure error: ${error.message}');
     return ExitCode.infrastructure.value;

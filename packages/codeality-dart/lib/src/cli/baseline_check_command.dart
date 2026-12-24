@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:args/command_runner.dart';
 
+import '../baseline/accepted_debt.dart';
 import '../baseline/baseline_file.dart';
 import '../baseline/classify_fingerprints.dart';
 import '../baseline/read_baseline.dart';
@@ -32,7 +33,7 @@ final class BaselineCheckCommand extends Command<int> {
     final result = checkProject(root, loadConfig(root));
     final classified = classifyFingerprints([
       for (final finding in result.findings) finding.fingerprint,
-    ], baseline.section('structure'));
+    ], acceptedDebt(baseline.section('structure'), result.findings));
     for (var i = 0; i < result.findings.length; i++) {
       if (classified.states[i] == 'new') {
         _out.writeln(renderFindingLine(result.findings[i]));

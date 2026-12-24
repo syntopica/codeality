@@ -1,3 +1,4 @@
+import '../baseline/accepted_debt.dart';
 import '../baseline/baseline_file.dart';
 import '../config/dart_config.dart';
 import '../engine/check_project.dart';
@@ -23,7 +24,7 @@ Future<StageResult> structureStage(
         location: finding.location,
         fingerprint: finding.fingerprint,
       ),
-  ], baseline?.section('structure') ?? const {});
+  ], acceptedDebt(baseline?.section('structure') ?? const {}, check.findings));
   return StageResult(
     name: 'structure',
     kind: StageKind.required,
