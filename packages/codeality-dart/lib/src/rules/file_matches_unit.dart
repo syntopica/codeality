@@ -6,7 +6,7 @@ import '../model/location.dart';
 import '../model/module_role.dart';
 import '../model/rule_code.dart';
 import '../parsing/source_file.dart';
-import '../units/snake_case.dart';
+import '../units/file_stems.dart';
 import '../units/top_level_units.dart';
 import 'rule.dart';
 
@@ -21,14 +21,14 @@ final class FileMatchesUnit implements Rule {
     final units = topLevelUnits(file.unit);
     if (units.length != 1) return;
     final name = units.single.name;
-    final expected = '${snakeCase(name)}.dart';
-    if (p.posix.basename(file.path) == expected) return;
+    final stems = fileStems(name);
+    if (stems.contains(p.posix.basenameWithoutExtension(file.path))) return;
     final location = file.lineInfo.getLocation(
       units.single.node.firstTokenAfterCommentAndMetadata.offset,
     );
     yield Finding(
       code: code,
-      message: 'the file declares $name; name it $expected',
+      message: 'the file declares $name; name it ${stems.first}.dart',
       location: Location(file.path, location.lineNumber, location.columnNumber),
       subject: name,
     );

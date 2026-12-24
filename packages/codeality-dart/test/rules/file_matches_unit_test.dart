@@ -66,6 +66,24 @@ void main() {
     );
   });
 
+  test('IPv4 and OAuth are one word, and the older spelling passes', () {
+    final rule = FileMatchesUnit();
+    for (final (name, stem, older) in [
+      ('IPv4Address', 'ipv4_address', 'i_pv4_address'),
+      ('OAuthToken', 'oauth_token', 'o_auth_token'),
+    ]) {
+      for (final accepted in [stem, older]) {
+        final file = project.file('lib/$accepted.dart', 'class $name {}');
+        expect(rule.check(file, project.loaded), isEmpty, reason: accepted);
+      }
+      final file = project.file('lib/other.dart', 'class $name {}');
+      expect(
+        rule.check(file, project.loaded).single.message,
+        contains('name it $stem.dart'),
+      );
+    }
+  });
+
   test('entrypoints, data and multi-unit files are not judged', () {
     final rule = FileMatchesUnit();
     expect(
