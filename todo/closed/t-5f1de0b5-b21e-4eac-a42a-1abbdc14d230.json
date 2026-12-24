@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-5f1de0b5-b21e-4eac-a42a-1abbdc14d230",
+  "title": "Add sync-tauri-command to the rules table of the cargo-baseline README",
+  "state": "done",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/README.md:127-140, src/commands/check/run_rules.rs:13",
+    "Input: a reader who gets error[sync-tauri-command] and looks for it in the README of the crate.",
+    "Result: the table of error rules has eight rows and this rule is not one of them, nor is its comment to allow a case. Only docs/guides/rust-baseline-adoption.md:129-137 describes it, and the crate does not ship that file.",
+    "Evidence: checked with a text search over the README and the changelog.",
+    "Smallest next step: add the row and the allow comment."
+  ],
+  "done_when": [
+    "The table lists every rule in run_rules.rs"
+  ],
+  "closed": "2026-12-24",
+  "result": "Add sync-tauri-command to the rules table of the cargo-baseline README",
+  "evidence": [
+    "The README rules table lists every rule of run_rules.rs, sync-tauri-command included"
+  ]
+}

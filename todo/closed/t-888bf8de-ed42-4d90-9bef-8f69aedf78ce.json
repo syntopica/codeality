@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-888bf8de-ed42-4d90-9bef-8f69aedf78ce",
+  "title": "Accept src/bin binaries in the cargo-baseline file-matches-item rule",
+  "state": "done",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/rules/file_matches_item.rs:22",
+    "Input: `src/bin/migrate.rs` with `fn main() {}`.",
+    "Result: check reports \"does not match its primary item `main` (expected `main.rs`)\". The file name is the binary name, so the only way to comply is to rename the binary.",
+    "Evidence: ran check on that file.",
+    "Smallest next step: skip `fn main` in files directly under `src/bin/`, and in `src/bin/<name>/main.rs`."
+  ],
+  "done_when": [
+    "src/bin/migrate.rs with fn main reports nothing"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept src/bin binaries in the cargo-baseline file-matches-item rule",
+  "evidence": [
+    "binary_named_by_its_file_passes: src/bin/server.rs with fn main passes, modules beside a binary are still checked"
+  ]
+}

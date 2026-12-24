@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-0046ab78-10be-4e9a-be3d-316e3f55150c",
+  "title": "Skip block comments in the cargo-baseline unwrap-density count",
+  "state": "done",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/engine/production_unwrap_lines.rs",
+    "Input: crate documentation in a /*! ... */ block with .unwrap() in its examples.",
+    "Result: the unwrap-density tip counts the calls of the documentation as production code. On regex 1.13.2 it says \"55 unwrap()/expect() calls outside test code, 38 in this file\" for src/lib.rs, where all 38 are inside the documentation block that ends at line 1344.",
+    "Evidence: reproduced with the installed cargo-baseline. The filter only drops lines that start with //, while rules/max_file_lines.rs:22-50 in the same crate does follow block comments.",
+    "Smallest next step: follow /* ... */ blocks here as max_file_lines does."
+  ],
+  "done_when": [
+    "A file whose only unwrap() calls are in a /*! block counts 0, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Skip block comments in the cargo-baseline unwrap-density count",
+  "evidence": [
+    "skips_comments_and_strings_of_every_form: calls are counted from tokens, comments and strings count 0"
+  ]
+}
