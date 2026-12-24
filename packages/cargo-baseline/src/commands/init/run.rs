@@ -3,6 +3,7 @@ use std::path::Path;
 
 use super::ensure_writable::ensure_writable;
 use super::{plan_init, repository_root};
+use crate::engine::print_lines::print_lines;
 
 /// `cargo baseline init`: prints the plan, one JSON object per line under
 /// `json`, and writes it unless `check`. A plan that cannot be made (an
@@ -14,14 +15,21 @@ pub fn run(path: &Path, ci: bool, check: bool, json: bool) -> anyhow::Result<()>
     for file in planned.iter().filter(|file| file.content.is_some()) {
         ensure_writable(&repository, path, &file.path)?;
     }
-    for file in planned {
-        if json {
-            println!("{}", serde_json::to_string(&file)?);
-        } else {
+    let lines = planned
+        .iter()
+        .map(|file| {
+            if json {
+                return serde_json::to_string(file);
+            }
             let word = format!("{:?}", file.disposition).to_lowercase();
-            println!("{word:>9}  {}  ({})", file.path, file.detail);
-        }
-        if let Some(content) = file.content.filter(|_| !check) {
+            Ok(format!("{word:>9}  {}  ({})", file.path, file.detail))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    // What stdout answers waits until the files are written: a plan is carried
+    // out whole, whoever reads about it.
+    let printed = print_lines(lines);
+    for file in planned.iter().filter(|_| !check) {
+        if let Some(content) = &file.content {
             let target = path.join(&file.path);
             if let Some(parent) = target.parent() {
                 fs::create_dir_all(parent)?;
@@ -29,8 +37,9 @@ pub fn run(path: &Path, ci: bool, check: bool, json: bool) -> anyhow::Result<()>
             fs::write(&target, content)?;
         }
     }
+    printed?;
     if !json && !check {
-        println!("\nNext: cargo baseline check");
+        print_lines(["\nNext: cargo baseline check"])?;
     }
     Ok(())
 }

@@ -703,3 +703,34 @@ fn init_keeps_the_line_endings_of_a_manifest() {
     let text = fs::read_to_string(dir.path().join("Cargo.toml")).expect("read");
     assert!(text.starts_with(mixed), "{text:?}");
 }
+
+#[cfg(unix)]
+#[test]
+fn init_writes_the_whole_plan_when_the_reader_closes_the_pipe() {
+    use std::os::fd::OwnedFd;
+    use std::os::unix::net::UnixStream;
+
+    let names = |dir: &std::path::Path| {
+        let entries = fs::read_dir(dir).expect("a directory");
+        let mut names: Vec<_> = entries.map(|e| e.expect("an entry").file_name()).collect();
+        names.sort();
+        names
+    };
+    let (expected, _) = init_in(&[], "", &[]);
+    for args in [&[][..], &["--json"]] {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (reader, writer) = UnixStream::pair().expect("a pair");
+        drop(reader);
+        let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+            .args(["baseline", "init"])
+            .arg(dir.path())
+            .args(args)
+            .stdout(OwnedFd::from(writer))
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .and_then(std::process::Child::wait_with_output)
+            .expect("binary runs");
+        assert!(out.status.success(), "{out:?}");
+        assert_eq!(names(dir.path()), names(expected.path()));
+    }
+}
