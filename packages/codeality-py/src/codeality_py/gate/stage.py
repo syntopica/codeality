@@ -19,3 +19,5 @@ class Stage:
     # Exit codes by which this tool says it could not do its check, as opposed
     # to having found something.
     unusable_codes: tuple[int, ...] = ()
+    # What to tell the reader first when the stage does not pass.
+    failure_hint: str = ""

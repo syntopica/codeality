@@ -39,3 +39,11 @@ def test_a_stamp_that_cannot_be_written_does_not_stop_the_stages(
     assert result.exit_code == 0
     assert result.stderr.count("not updated") == 1
     assert "only-stage" in result.stdout
+
+
+def test_a_missing_test_root_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "src").mkdir()
+    monkeypatch.setattr(run_gate_module, "gate_stages", lambda _: (_PASSING_STAGE,))
+    result = CliRunner().invoke(cli, ["gate", "--project", str(tmp_path)])
+    assert result.exit_code == 0
+    assert "warning: test root tests does not exist" in result.stderr

@@ -2,8 +2,11 @@
 
 from codeality_py.baseline.baseline_file import BASELINE_FILENAME
 from codeality_py.config.baseline_config import BaselineConfig
+from codeality_py.config.missing_test_roots import missing_test_roots
 from codeality_py.gate.stage import Stage
 from codeality_py.gate.stage_kind import StageKind
+from codeality_py.imports.collected_tests import collected_tests
+from codeality_py.pytest_config.read_pytest_config import read_pytest_config
 
 
 def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
@@ -22,8 +25,15 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
     Only the stages whose exit codes tell a broken setup from a finding name
     their unusable codes. "ruff format --check" and mypy exit 2 for a source
     file with a syntax error as well, which is a finding.
+
+    ruff reports a path that does not exist as an error, so a missing test root
+    is left out here; the gate warns about it. pytest fails without a test, and
+    its own output does not say that there is none.
     """
-    roots = [*config.source_roots, *config.test_roots]
+    missing = missing_test_roots(config)
+    roots = [*config.source_roots, *(root for root in config.test_roots if root not in missing)]
+    tests = collected_tests(config, read_pytest_config(config.project_root))
+    example = f"{config.test_roots[0]}/test_example.py" if config.test_roots else "test_example.py"
     measured = config.import_packages or config.source_roots
     threshold = config.coverage_threshold
     # A recorded baseline is the migration plan; the gate must honor it, or
@@ -59,6 +69,7 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
             ),
             budget_seconds=float(config.test_budget_seconds),
             budget_source=config.test_budget_source if config.test_budget_seconds else "",
+            failure_hint="" if tests else f"the project has no test file; add one, as in {example}",
         ),
         Stage("pyrefly", StageKind.SHADOW, ("pyrefly", "check")),
     )

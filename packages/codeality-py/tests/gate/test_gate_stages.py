@@ -118,3 +118,25 @@ def test_no_threshold_leaves_fail_under_to_the_project() -> None:
     """A zero on the command line would override [tool.coverage.report]."""
     command = _pytest_command(BaselineConfig(project_root=Path("/p")))
     assert not any(option.startswith("--cov-fail-under") for option in command)
+
+
+def test_a_missing_test_root_is_not_handed_to_ruff(tmp_path: Path) -> None:
+    """ruff reports E902 for a path that does not exist."""
+    (tmp_path / "checks").mkdir()
+    config = BaselineConfig(project_root=tmp_path, test_roots=("checks", "gone"))
+    commands = _commands(config)
+    assert commands["ruff"] == ("ruff", "check", "src", "checks")
+    assert commands["ruff-format"] == ("ruff", "format", "--check", "src", "checks")
+
+
+def test_the_pytest_stage_says_when_the_project_has_no_test(tmp_path: Path) -> None:
+    config = BaselineConfig(project_root=tmp_path)
+    hint = {stage.name: stage.failure_hint for stage in gate_stages(config)}["pytest"]
+    assert hint == "the project has no test file; add one, as in tests/test_example.py"
+    failing = Stage("pytest", StageKind.REQUIRED, ("false",), failure_hint=hint)
+    assert run_stage(failing, tmp_path).detail.startswith(hint)
+    passing = Stage("pytest", StageKind.REQUIRED, ("true",), failure_hint=hint)
+    assert run_stage(passing, tmp_path).detail == ""
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "test_a.py").touch()
+    assert not any(stage.failure_hint for stage in gate_stages(config))

@@ -9,6 +9,7 @@ import click
 from codeality_py.changes.upgrade_notice import PACKAGE, upgrade_notice
 from codeality_py.config.config_error import ConfigError
 from codeality_py.config.load_config import load_config
+from codeality_py.config.missing_test_roots import missing_test_roots
 from codeality_py.gate.run_gate import run_gate
 from codeality_py.report.exit_code import ExitCode
 from codeality_py.report.render_gate_report import render_gate_report
@@ -33,6 +34,8 @@ def gate_command(project: Path, fail_fast: bool, as_json: bool) -> None:
     notice = upgrade_notice(config.project_root, version(PACKAGE))
     if notice:
         click.echo(notice + "\n", err=True)
+    for root in missing_test_roots(config):
+        click.echo(f"warning: test root {root} does not exist; no stage reads it", err=True)
     result = run_gate(config, fail_fast)
     click.echo(render_gate_report(result, as_json))
     sys.exit(result.exit_code())

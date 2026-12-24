@@ -4,6 +4,7 @@ from pathlib import Path
 
 from codeality_py.config.baseline_config import BaselineConfig
 from codeality_py.config.config_error import ConfigError
+from codeality_py.config.missing_test_roots import missing_test_roots
 
 
 def scan_scope_warnings(
@@ -30,9 +31,5 @@ def scan_scope_warnings(
         raise ConfigError(f"no Python file under {roots}; set source-roots to where the code is")
     return (
         *(f"source root {root} holds no Python file to check" for root in empty),
-        *(
-            f"test root {root} does not exist"
-            for root in config.test_roots
-            if not (project_root / root).exists()
-        ),
+        *(f"test root {root} does not exist" for root in missing_test_roots(config)),
     )
