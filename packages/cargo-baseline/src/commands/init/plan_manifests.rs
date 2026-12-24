@@ -61,7 +61,20 @@ pub fn plan_manifests(project: &Path) -> anyhow::Result<Vec<PlannedFile>> {
     } else {
         merge(root, text, &addition)
     }];
-    for member in workspace_members(project)? {
+    let members = match workspace_members(project) {
+        // A member already inherits the table the root lacks, and Cargo reads
+        // no member until it is back.
+        Err(error) if !shared && format!("{error:#}").contains("`workspace.lints`") => {
+            if let Some(root) = planned.first_mut() {
+                root.detail = "adds the lint table a member already inherits; \
+                               run init again for the other members"
+                    .to_owned();
+            }
+            Vec::new()
+        }
+        members => members?,
+    };
+    for member in members {
         let path = format!("{member}/Cargo.toml");
         let text = fs::read_to_string(project.join(&path))?;
         let parsed: Table = text

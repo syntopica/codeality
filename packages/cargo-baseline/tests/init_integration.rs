@@ -357,3 +357,41 @@ fn init_leaves_no_lint_table_to_paste_in_a_crate() {
         assert_eq!(pasted.exists(), left, "{manifest}: {stdout}");
     }
 }
+
+#[test]
+fn init_repairs_a_workspace_whose_members_inherit_a_missing_table() {
+    let inherits = "[package]\nname = \"a\"\n[lints]\nworkspace = true\n";
+    let files = [
+        ("Cargo.toml", "[workspace]\nmembers = [\"a\", \"b\"]\n"),
+        ("a/Cargo.toml", inherits),
+        ("a/src/lib.rs", ""),
+        ("b/Cargo.toml", "[package]\nname = \"b\"\n"),
+        ("b/src/lib.rs", ""),
+    ];
+    let (dir, stdout) = init_in(&files, ".", &[]);
+    assert!(stdout.contains("run init again"), "{stdout}");
+    assert_cargo_reads(dir.path());
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .args(["baseline", "init"])
+        .arg(dir.path())
+        .output()
+        .expect("binary runs");
+    assert!(out.status.success(), "{out:?}");
+    let b = fs::read_to_string(dir.path().join("b/Cargo.toml")).expect("read");
+    assert!(b.contains("[lints]\nworkspace = true"), "{b}");
+    assert_cargo_reads(dir.path());
+}
+
+#[test]
+fn init_plans_nothing_for_a_workspace_cargo_cannot_read() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let manifest = "[workspace]\nmembers = [\"gone\"]\n";
+    fs::write(dir.path().join("Cargo.toml"), manifest).expect("write fixture");
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .args(["baseline", "init"])
+        .arg(dir.path())
+        .output()
+        .expect("binary runs");
+    assert!(!out.status.success(), "{out:?}");
+    assert_eq!(fs::read_dir(dir.path()).expect("read dir").count(), 1);
+}
