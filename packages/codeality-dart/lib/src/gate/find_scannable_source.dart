@@ -17,7 +17,7 @@ import 'duplicates_ignore_globs.dart';
 String? findScannableSource(
   String projectRoot,
   DartConfig config, {
-  required List<String> except,
+  List<String> except = const [],
 }) {
   final ignored = duplicatesIgnoreGlobs(config);
   // Twice jscpd's smallest clone: 5 lines and the configured tokens.
