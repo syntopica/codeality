@@ -28,7 +28,7 @@ export const captureScreen = async ({
   ...request
 }: ScreenRequest): Promise<PageSnapshot> => {
   const consoleLog = recordConsoleErrors(page)
-  const requestLog = recordRequests(page)
+  const load = recordRequests(page)
   const imageLog = recordFailedImages(page)
   const layoutShift = await openRouteFresh(page, route, request)
   const interactionFailures = await interactWithRoute(page, route, screen)
@@ -40,18 +40,15 @@ export const captureScreen = async ({
   )
   imageLog.stop()
   const reading = await readProbedPage(page, probe, route.main)
+  load.ignoreNew()
   const behaviour = exercise ? await exerciseScreen(page, route) : []
   consoleLog.stop()
-  requestLog.stop()
+  load.stop()
   // After the recorders stop: the failures it injects are not the site's.
   const actions = exercise
     ? await checkAction(page, route.main).catch(() => [])
     : []
-  const requests = await retimeSlowRequests(
-    page,
-    requestLog.requests,
-    slowRequestMs,
-  )
+  const requests = await retimeSlowRequests(page, load.requests, slowRequestMs)
   return {
     ...probed,
     screen,

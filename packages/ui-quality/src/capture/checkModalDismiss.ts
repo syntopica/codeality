@@ -7,7 +7,7 @@ import { stillOpenAfter } from '@/capture/stillOpenAfter.js'
 import type { BehaviourFailure } from '@/model/BehaviourFailure.js'
 
 /**
- * With a dialog open after the route's clicks: clicks its backdrop outside
+ * With a modal dialog open after the route's clicks: clicks its backdrop outside
  * the panel, reopens it by replaying the clicks, presses Escape, and reopens
  * it again so what follows sees the screen as measured. A dialog that cannot
  * be reopened is judged on what was tried.

@@ -1,9 +1,7 @@
 import type { Page } from 'playwright'
 
-import { OPEN_DIALOG } from '@/capture/OPEN_DIALOG.js'
+import { OPEN_MODALS } from '@/capture/OPEN_MODALS.js'
 
-/** Whether a dialog or drawer still shows. */
+/** Whether a modal dialog or drawer still shows. */
 export const dialogIsOpen = async (page: Page): Promise<boolean> =>
-  (await page.evaluate(
-    `[...document.querySelectorAll(${JSON.stringify(OPEN_DIALOG)})].some((e) => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))`,
-  )) === true
+  (await page.evaluate(`${OPEN_MODALS}.length > 0`)) === true

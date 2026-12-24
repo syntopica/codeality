@@ -23,6 +23,7 @@ export const checkEmptyState = async (
   const before = await visibleTextLines(page)
   try {
     const rows = await rowsAfterSearch(page, box, table, NO_MATCH_QUERY)
+    if (!rows) return []
     const after = await visibleTextLines(page)
     const failure = emptyStateFailureOf(
       rows,

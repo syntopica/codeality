@@ -10,7 +10,8 @@ import type { BehaviourFailure } from '@/model/BehaviourFailure.js'
 
 /**
  * Searches for a word one visible row shows, checks the rows that remain,
- * then clears the search and checks the rows come back.
+ * then clears the search and checks the rows come back. An answer that never
+ * landed is not judged, nor is what follows a search still on its way.
  */
 export const checkFiltering = async (
   page: Page,
@@ -24,8 +25,9 @@ export const checkFiltering = async (
   if (!probe) return []
   const after = await rowsAfterSearch(page, box, table, probe.token)
   const restored = await rowsAfterSearch(page, box, table, '')
+  if (!after) return []
   return [
     filterFailureOf(probe.token, before, after),
-    restoreFailureOf(before, restored),
+    restored && restoreFailureOf(before, restored),
   ].filter((failure): failure is BehaviourFailure => failure !== null)
 }

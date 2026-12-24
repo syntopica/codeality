@@ -1,16 +1,15 @@
 /**
- * Reads the first open dialog: its subject, and the middle of the widest band
+ * Reads the first of the open dialogs: its subject, and the middle of the widest band
  * of backdrop around its panel when that band is at least 24px and a click
  * there lands on an overlay covering the window (or a native modal's
  * ::backdrop) rather than on the page. A dialog that fills the window is
  * measured by its first painted descendant smaller than it. Null with no
  * dialog, or with an alert dialog open. A function source, called with the
- * dialog selector, because this package compiles without the DOM library.
+ * dialogs, because this package compiles without the DOM library.
  */
-export const MODAL_READ = `(selector) => {
+export const MODAL_READ = `(dialogs) => {
   if ([...document.querySelectorAll('[role="alertdialog"]')].some((e) => e.checkVisibility())) return null
-  const dialog = [...document.querySelectorAll(selector)].find((e) =>
-    e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
+  const dialog = dialogs[0]
   if (!dialog) return null
   const tag = dialog.tagName.toLowerCase()
   const subject = dialog.id ? tag + '#' + dialog.id : [tag, ...[...dialog.classList].slice(0, 2)].join('.')

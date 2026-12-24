@@ -7,7 +7,12 @@ import { requestTimingOf } from '@/capture/requestTimingOf.js'
 /** Starts timing the data requests a page makes. */
 export const recordRequests = (page: Page): RequestRecorder => {
   const requests: RequestRecorder['requests'] = []
+  const ignored = new WeakSet<Request>()
+  const onIgnored = (request: Request): void => {
+    ignored.add(request)
+  }
   const onFinished = (request: Request): void => {
+    if (ignored.has(request)) return
     if (!DATA_RESOURCE_TYPES.has(request.resourceType())) return
     const timing = requestTimingOf(request)
     if (timing) requests.push(timing)
@@ -15,7 +20,11 @@ export const recordRequests = (page: Page): RequestRecorder => {
   page.on('requestfinished', onFinished)
   return {
     requests,
+    ignoreNew: () => {
+      page.on('request', onIgnored)
+    },
     stop: () => {
+      page.off('request', onIgnored)
       page.off('requestfinished', onFinished)
     },
   }
