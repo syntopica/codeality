@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 
 import '../assets/jscpd_defaults.dart';
 import '../config/dart_config.dart';
+import '../parsing/read_source_text.dart';
 import '../roles/matches_any_glob.dart';
 import '../traversal/collect_source_files.dart';
 import 'count_tokens.dart';
@@ -27,7 +28,7 @@ String? findScannableSource(String projectRoot, DartConfig config) {
     }
     final file = File(p.join(projectRoot, path));
     if (file.lengthSync() > maxBytes) continue;
-    final text = file.readAsStringSync();
+    final text = readSourceText(file).text;
     if ('\n'.allMatches(text).length >= minLines &&
         countTokens(text) >= 2 * minTokens) {
       return path;

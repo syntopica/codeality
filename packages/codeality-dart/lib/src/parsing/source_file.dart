@@ -9,6 +9,7 @@ final class SourceFile {
   const SourceFile({
     required this.path,
     required this.text,
+    required this.isUtf8,
     required this.unit,
     required this.lineInfo,
     required this.role,
@@ -18,6 +19,9 @@ final class SourceFile {
   /// Project-relative POSIX path.
   final String path;
   final String text;
+
+  /// False when [text] had to be read with replacement characters.
+  final bool isUtf8;
   final CompilationUnit unit;
   final LineInfo lineInfo;
   final ModuleRole role;
