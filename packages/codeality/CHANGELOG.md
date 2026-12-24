@@ -1,5 +1,10 @@
 # @syntopica/codeality
 
+## Unreleased
+
+- A Next.js app with a Tauri window is detected as Next.js, so `doctor` no
+  longer asks it for the `vite-react` ESLint preset.
+
 ## 0.5.0
 
 - `doctor` audits the GitHub workflows of every repository, adopted or not:

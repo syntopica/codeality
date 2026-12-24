@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-a92662d9-15a4-47e6-b1d7-1476f894084a",
+  "title": "Stop templates/nextjs-app from changing tracked files when next dev runs",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "created": "2026-12-24",
+  "created_by": "agent:builder",
+  "notes": [
+    "Seen on 2026-12-24 with Next 16.5.1: next dev writes an AGENTS.md of its own unless next.config.ts sets agentRules: false, and rewrites the tracked next-env.d.ts.",
+    "Smallest next step: set agentRules: false and ignore next-env.d.ts, after checking that type-check still passes on a clone without it."
+  ]
+}

@@ -15,6 +15,7 @@ describe('detectFramework', () => {
   // is written.
   it.each([
     [{ '@tauri-apps/api': '^2', react: '^19', vite: '^7' }, 'tauri'],
+    [{ '@tauri-apps/cli': '^2', next: '^16', react: '^19' }, 'nextjs'],
     [{ nuxt: '^4', vue: '^3' }, 'nuxt'],
     [{ astro: '^5' }, 'astro'],
     [{ '@nestjs/core': '^11' }, 'nestjs'],
