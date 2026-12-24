@@ -19,6 +19,27 @@ describe('checkCiWorkflow', () => {
     )
   })
 
+  it.each(['on: push', 'on: [push, pull_request]', 'on:\n  - merge_group'])(
+    'passes the short form %j',
+    (trigger) => {
+      const text = `${trigger}\njobs: {}\n`
+      expect(
+        checkCiWorkflow({ workflows: [{ name: 'ci.yml', text }] }),
+      ).toEqual([])
+    },
+  )
+
+  it('does not read a trigger out of a comment or a file that does not parse', () => {
+    for (const text of [
+      'on:\n  workflow_dispatch:\n#  push:\n',
+      'on:\n  push:\n   - broken: [\n',
+    ]) {
+      expect(
+        checkCiWorkflow({ workflows: [{ name: 'ci.yml', text }] }),
+      ).toHaveLength(1)
+    }
+  })
+
   // Eight of seventeen adopters, every one with the full gate set installed as
   // scripts and nothing running them.
   it('reports a repository with no workflow at all', () => {

@@ -1,7 +1,4 @@
-// A workflow that fires on the events code arrives through. A pipeline that
-// only runs on `workflow_dispatch` or a schedule is not a gate: nothing stops
-// a push that breaks it.
-const AUTOMATIC_TRIGGER = /^\s*(?:push|pull_request|pull_request_target)\s*:/m
+import { runsOnArrivingCode } from '../ci/runsOnArrivingCode.mjs'
 
 /**
  * Something has to run the gates on every push.
@@ -34,9 +31,7 @@ export function checkCiWorkflow({ workflows }) {
     ]
   }
 
-  if (workflows.some((workflow) => AUTOMATIC_TRIGGER.test(workflow.text))) {
-    return []
-  }
+  if (workflows.some((workflow) => runsOnArrivingCode(workflow))) return []
 
   return [
     {

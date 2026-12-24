@@ -1,4 +1,5 @@
-const AUTOMATIC_TRIGGER = /^\s*(?:push|pull_request|pull_request_target)\s*:/m
+import { runsOnArrivingCode } from '../ci/runsOnArrivingCode.mjs'
+
 const RUNS_GATE = /\bcodeality-py\s+gate\b/
 
 /**
@@ -12,9 +13,7 @@ const RUNS_GATE = /\bcodeality-py\s+gate\b/
  */
 export function checkGateWorkflow({ workflows }) {
   const gated = workflows.filter((workflow) => RUNS_GATE.test(workflow.text))
-  if (gated.some((workflow) => AUTOMATIC_TRIGGER.test(workflow.text))) {
-    return []
-  }
+  if (gated.some((workflow) => runsOnArrivingCode(workflow))) return []
   const message = gated.length
     ? 'the workflow running codeality-py gate is manual or scheduled'
     : workflows.length

@@ -1,13 +1,17 @@
 import { automaticTriggers } from './automaticTriggers.mjs'
+import { neverRuns } from './neverRuns.mjs'
 import { resolveStepDirectory } from './resolveStepDirectory.mjs'
+import { runnableShell } from './runnableShell.mjs'
+import { splitEnforcing } from './splitEnforcing.mjs'
 
 /**
- * Every `run:` step of the parsed workflows, with whether an automatic
- * trigger reaches it (directly, or through a caller's
+ * Every command of the `run:` steps of the parsed workflows, with whether an
+ * automatic trigger reaches it (directly, or through a caller's
  * `uses: ./.github/workflows/<file>`) and whether it can fail the run
- * (`continue-on-error` on the step or job, or a command ending in
- * `|| true` / `|| exit 0`, makes it not enforcing). Also returns which
- * workflows are automatic.
+ * (`continue-on-error` on the step or job, or a line ending in `|| true` /
+ * `|| exit 0`, makes it not enforcing: a step with both kinds of line gives
+ * two commands). Jobs and steps with `if: false`, comments and printed text
+ * are left out. Also returns which workflows are automatic.
  */
 export function traceWorkflows(workflows) {
   const automatic = new Set(
@@ -21,6 +25,7 @@ export function traceWorkflows(workflows) {
     for (const workflow of workflows) {
       if (!automatic.has(workflow.name)) continue
       for (const job of Object.values(workflow.jobs)) {
+        if (neverRuns(job)) continue
         const called = local.exec(job?.uses ?? '')?.[1]
         if (called && !automatic.has(called)) {
           automatic.add(called)
@@ -33,34 +38,37 @@ export function traceWorkflows(workflows) {
   const commands = []
   for (const workflow of workflows) {
     for (const [jobId, job] of Object.entries(workflow.jobs)) {
+      if (neverRuns(job)) continue
       // A checkout that names no other repository is this one.
       const checkout = (job?.steps ?? []).find(
         (step) =>
           step?.uses?.startsWith('actions/checkout@') && !step.with?.repository,
       )?.with?.path
       for (const [index, step] of (job?.steps ?? []).entries()) {
-        if (typeof step?.run !== 'string') continue
+        if (typeof step?.run !== 'string' || neverRuns(step)) continue
         const { text, workingDirectory } = resolveStepDirectory({
-          text: step.run.trim(),
+          text: runnableShell(step.run),
           directory:
             step['working-directory'] ??
             job.defaults?.run?.['working-directory'] ??
             workflow.defaults?.run?.['working-directory'],
           checkout,
         })
-        commands.push({
-          text,
-          workflow: workflow.name,
-          job: jobId,
-          step: index,
-          line: workflow.lineOf(['jobs', jobId, 'steps', index, 'run']),
-          workingDirectory,
-          automatic: automatic.has(workflow.name),
-          enforcing:
-            step['continue-on-error'] !== true &&
-            job['continue-on-error'] !== true &&
-            !/\|\|\s*(?:true|exit\s+0|:)\s*$/.test(text),
-        })
+        const canFail =
+          step['continue-on-error'] !== true &&
+          job['continue-on-error'] !== true
+        for (const part of splitEnforcing(text)) {
+          commands.push({
+            text: part.text,
+            workflow: workflow.name,
+            job: jobId,
+            step: index,
+            line: workflow.lineOf(['jobs', jobId, 'steps', index, 'run']),
+            workingDirectory,
+            automatic: automatic.has(workflow.name),
+            enforcing: canFail && part.enforcing,
+          })
+        }
       }
     }
   }

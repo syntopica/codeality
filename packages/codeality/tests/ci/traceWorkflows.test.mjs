@@ -136,6 +136,67 @@ jobs:
     })
   })
 
+  it('splits a step where only some lines can fail', () => {
+    const workflow = parse(
+      'ci.yml',
+      `on: push
+jobs:
+  verify:
+    steps:
+      - run: |
+          pnpm lint || true
+          pnpm build &&
+            pnpm test
+`,
+    )
+    expect(
+      traceWorkflows([workflow]).commands.map(({ text, enforcing }) => [
+        text,
+        enforcing,
+      ]),
+    ).toEqual([
+      ['pnpm build && pnpm test', true],
+      ['pnpm lint || true', false],
+    ])
+  })
+
+  it('leaves out what never runs', () => {
+    const workflow = parse(
+      'ci.yml',
+      `on: push
+jobs:
+  off:
+    if: false
+    steps:
+      - run: pnpm lint
+  caller:
+    if: \${{ false }}
+    uses: ./.github/workflows/called.yml
+  verify:
+    steps:
+      - run: pnpm knip
+        if: \${{ false }}
+      - run: |
+          # pnpm dupes
+          echo "run pnpm format:check" && pnpm test # not pnpm build
+`,
+    )
+    const called = parse(
+      'called.yml',
+      `on: workflow_call
+jobs:
+  gates:
+    steps:
+      - run: pnpm audit
+`,
+    )
+    const { commands } = traceWorkflows([workflow, called])
+    expect(commands.map(({ text, automatic }) => [text, automatic])).toEqual([
+      ['&& pnpm test', true],
+      ['pnpm audit', false],
+    ])
+  })
+
   it('a manual-only workflow is not automatic', () => {
     const workflow = parse(
       'security.yml',
