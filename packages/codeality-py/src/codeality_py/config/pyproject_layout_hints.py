@@ -14,9 +14,10 @@ def pyproject_layout_hints(
 
     pytest's ``pythonpath`` and ``testpaths`` are the project telling its
     tools where the code lives, and hatch's wheel ``packages`` is the same
-    statement to the build backend. A declaration beats a guess: firmware
-    hosts keep their Python under ``host/src`` while ``pyproject.toml``
-    sits at the repository root, where directory scanning sees nothing.
+    statement to the build backend. Both count: a ``pythonpath`` of helpers
+    does not take back what the wheel ships. Firmware hosts keep their Python
+    under ``host/src`` while ``pyproject.toml`` sits at the repository root,
+    where directory scanning sees nothing.
     """
     pyproject = project_root / "pyproject.toml"
     if not pyproject.is_file():
@@ -27,12 +28,12 @@ def pyproject_layout_hints(
         return ((), ())
     tool = document.get("tool", {})
     pytest_options = pytest_table(document) or {}
-    sources = option_words(pytest_options.get("pythonpath"))
-    if not sources:
-        wheel = tool.get("hatch", {}).get("build", {}).get("targets", {}).get("wheel", {})
-        sources = tuple(
-            str(Path(item).parent)
-            for item in wheel.get("packages", ())
-            if isinstance(item, str) and "/" in item
-        )
+    wheel = tool.get("hatch", {}).get("build", {}).get("targets", {}).get("wheel", {})
+    packages = tuple(
+        # A package at the project root has no folder of its own to scan but itself.
+        item if len(Path(item).parts) == 1 else str(Path(item).parent)
+        for item in wheel.get("packages", ())
+        if isinstance(item, str)
+    )
+    sources = (*option_words(pytest_options.get("pythonpath")), *packages)
     return (sources, option_words(pytest_options.get("testpaths")))

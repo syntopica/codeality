@@ -17,6 +17,7 @@ data = [
   "src/codeality_py/rules/sql_patterns.py",
   "src/codeality_py/roles/test_file_patterns.py",
   "src/codeality_py/config/default_generated_globs.py",
+  "src/codeality_py/config/non_source_directories.py",
   "src/codeality_py/engine/rule_registry.py",
   "src/codeality_py/init/managed_asset_files.py",
   "src/codeality_py/commands/project_option.py",
