@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-3550b3b4-a664-48ec-b1e6-e58293709111",
+  "title": "Fail cargo baseline check when it reads none of the sources of a crate",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/check/parse_source_files.rs:21 (only `src` and `tests` are walked)",
+    "Input: `[lib] path = \"lib/lib.rs\"` or `[[bin]] path = \"main.rs\"`, with an SQL literal and two public functions in the file and no src folder.",
+    "Result: \"baseline: 0 errors, 0 tips\", exit 0. Not one file was read.",
+    "Evidence: reproduced for both. The README says that check walks src and tests, but nothing tells the project that its code is outside them.",
+    "Smallest next step: take `src_path` of each lib and bin target from cargo metadata. Read the directory of a target that lies outside src; for a target directly in the crate directory follow its module declarations instead, because that directory also holds examples and build.rs. Fail when a lib or bin target was still not read.",
+    "Risk: do not fail on every crate without files: a crate with only examples or benches is valid and passes today. examples, benches and build.rs stay unread, as documented. Keep the generated code of a target below target/ out.",
+    "Release note: needs ### Action required, because a green project can turn red."
+  ],
+  "done_when": [
+    "The SQL in a library at lib/lib.rs and in a binary at main.rs is reported, with tests",
+    "A crate with only an example still passes, and examples beside a main.rs in the crate directory are not read, with tests"
+  ]
+}

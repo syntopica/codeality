@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-da6ac44f-5482-4a69-8507-c675525f8ac2",
+  "title": "Trace path dependencies outside the workspace, patched crates and submodules in cargo baseline affected",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/affected/plan_affected.rs:30-37, packages/cargo-baseline/src/commands/affected/owning_package.rs:12, packages/cargo-baseline/src/engine/parse_package.rs:18-19",
+    "Input: (a) ws/crates/a with `shared = { path = \"../../../shared\" }`, or a shared crate under `exclude`; change shared/src/lib.rs. (b) members `itoa` and `a`, `a` has `itoa = \"0.1\"` and the root `[patch.crates-io] itoa = { path = \"crates/itoa\" }`; change crates/itoa/src/lib.rs. (c) the member vendor/x inside a git submodule at vendor/; change its source.",
+    "Result: (a) \"no package reached\", exit 0, although `cargo test` in the workspace fails; when another crate changed too, only that crate is named and the change to `shared` is not mentioned. (b) `1 package(s): itoa`, and `a`, whose test fails, is missing. (c) git reports the path vendor, so \"no package reached\".",
+    "Evidence: reproduced all three; in (a) and (b) `cargo test` fails for the crate that affected leaves out.",
+    "Smallest next step: keep the `path` of each dependency, so a changed file below it seeds the packages that name it; let a dependency without a path count when a member has its name; let a changed path that is a directory seed the packages below it.",
+    "Risk: an outside crate can have path dependencies of its own that `--no-deps` does not list: follow their manifests, or widen to the whole workspace. Name matching may select a crate too many when a member shares the name of a registry crate, which only runs more tests. A docs file outside every crate must still select nothing."
+  ],
+  "done_when": [
+    "The three inputs name `a` or `x` and their dependents, with tests",
+    "A path dependency of the outside crate is traced as well, with a test",
+    "A change to a file outside every crate still selects nothing, with a test"
+  ]
+}

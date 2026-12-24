@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-83828751-8e27-4a10-9427-edc057f23dda",
+  "title": "Never leave a broken or half-written project behind cargo baseline init",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/init/plan_manifests.rs (`merge` and `let Ok(text) = .. else`), packages/cargo-baseline/src/commands/init/needs_manual_lints.rs, packages/cargo-baseline/src/commands/init/run.rs:14-31",
+    "Input: (a) `workspace = { members = [] }` written inline above [package]. (b) a Cargo.toml with one byte that is not UTF-8. (c) `.github` as a symbolic link to a directory outside the repository, with --ci. (d) a Cargo.toml with CRLF line ends.",
+    "Result: (a) exit 0 and \"merge Cargo.toml\", after which Cargo fails with \"cannot extend value of type inline table with a dotted key\". (b) six files are written and the manifest is not mentioned. (c) Cargo.toml and five files are written before \"resolves outside the repository\" ends the run. (d) the added lines and the line before them end in LF, the rest in CRLF.",
+    "Evidence: reproduced all four. The doc comment of `run` promises an error before anything is written.",
+    "Smallest next step: parse the merged text while planning and, when it does not parse, leave the manifest and plan workspace-lints.toml; treat only NotFound as an absent manifest; check every target before the first write; use the line ending of the file for the added text.",
+    "Risk: `workspace.members = []` as a dotted key and an inline `package` work today and must keep working. Follow the CRLF decision of the same task for codeality-py init."
+  ],
+  "done_when": [
+    "Each of the four inputs has a test, and (a) to (c) leave the project byte-identical or readable by Cargo",
+    "The dotted form still gets the table, with a test"
+  ]
+}

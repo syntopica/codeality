@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c9182201-dd6a-4dda-b4e1-6f92ed197d64",
   "title": "Find the tests pytest collects outside tests/ in codeality-py affected and test-audit",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
@@ -25,5 +25,10 @@
     "affected runs the failing test and exits 1 in the four cases, with tests",
     "pytest.toml and .pytest.toml are read before pyproject.toml, with a test",
     "With testpaths set and matching, tests outside it are not selected, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Find the tests pytest collects outside tests/ in codeality-py affected and test-audit",
+  "evidence": [
+    "test_affected_collection.py and test_read_pytest_config.py: the four layouts exit 1 with the real pytest result"
   ]
 }

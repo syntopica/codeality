@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-d311e93b-648a-4f6b-9712-cadb3f386449",
+  "title": "Do not panic when the reader of cargo baseline check or audit closes the pipe",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/check/print_diagnostics.rs, packages/cargo-baseline/src/commands/audit/run.rs (println!)",
+    "Input: `cargo baseline check . | head -1` on a crate with a few errors, or `cargo baseline audit . | head -0`.",
+    "Result: \"thread 'main' panicked ... failed printing to stdout: Broken pipe\", exit 101. With little output it happens in some runs only.",
+    "Evidence: reproduced for both. The agent runbook calls a panic a failure of the tool.",
+    "Smallest next step: write the report to a locked stdout with writeln! and stop quietly on ErrorKind::BrokenPipe; other write errors stay errors.",
+    "Risk: keep the exit code of the verdict: check with errors still exits 1 when its reader is gone."
+  ],
+  "done_when": [
+    "With a closed stdout check prints no panic and exits 1 with errors and 0 without, with a test"
+  ]
+}

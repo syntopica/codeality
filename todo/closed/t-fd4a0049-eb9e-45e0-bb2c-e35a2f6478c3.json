@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-fd4a0049-eb9e-45e0-bb2c-e35a2f6478c3",
   "title": "Do not let a declared pythonpath or wheel package hide src and root packages from codeality-py",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
@@ -25,5 +25,10 @@
     "Both inputs report BPY001, with tests",
     "pythonpath = [\"host/src\"] beside a src folder that holds only C++ still gives host/src alone, with a test",
     "A root that contains, or lies inside, a declared root is not added twice, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not let a declared pythonpath or wheel package hide src and root packages from codeality-py",
+  "evidence": [
+    "test_discover_source_roots.py: src and root packages are checked beside a declared pythonpath; a src with only C++ stays out"
   ]
 }

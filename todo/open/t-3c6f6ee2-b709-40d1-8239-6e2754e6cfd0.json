@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-3c6f6ee2-b709-40d1-8239-6e2754e6cfd0",
+  "title": "Check Tauri commands and traits inside inline modules and honour the allow comment below a doc comment",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/rules/sync_tauri_command.rs:26,34-42, packages/cargo-baseline/src/rules/tauri_command_placement.rs:19,26, packages/cargo-baseline/src/rules/max_trait_methods.rs:20",
+    "Input: (a) src/main.rs with `mod commands { #[tauri::command] pub fn load() {} }`, and a trait of 20 methods in an inline module. (b) a crate in <dir>/commands/app with a command in src/a.rs, checked as `check <dir>/commands/app` and as `check .`; the same for a workspace member crates/commands. (c) `/// Doc.`, then `// baseline:allow sync-tauri-command`, then `#[tauri::command]`.",
+    "Result: (a) 0 errors, although the same items at the top of a file are errors of all three rules. (b) 0 errors from outside and 1 error from inside, so the verdict depends on how the path is written. (c) still an error, whose text asks for the comment that is there.",
+    "Evidence: reproduced each with the code on main. In lib.rs and mod.rs barrel-only-mod reports the inline module, in any other file nothing does.",
+    "Smallest next step: one helper beside the rules that yields the items of a file and of its inline modules that are not cfg(test), used by the three rules; look for `commands` only below the last `src`, as is_test_scope_file does for `tests`; accept the marker on a `//` line between the line above the item and its `fn` line.",
+    "Risk: an inline `mod commands` is not the commands/ directory, so placement reports it as well. The marker must not reach the next command and must not count inside a doc comment or a string. Leave one-primary-unit as it is: it speaks of the units of a file.",
+    "Release note: needs ### Action required, because a green project can turn red."
+  ],
+  "done_when": [
+    "The sync command, the misplaced command and the 20-method trait of an inline module are reported, and those of a cfg(test) module are not, with tests",
+    "The verdict is the same for `check <dir>/commands/app` and `check .`, with a test",
+    "The comment below a doc comment is accepted for its own command only, with tests"
+  ]
+}

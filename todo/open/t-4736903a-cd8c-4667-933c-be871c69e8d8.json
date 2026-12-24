@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-4736903a-cd8c-4667-933c-be871c69e8d8",
+  "title": "Do not fail cargo baseline check on a test case that Cargo never compiles",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/check/parse_source_files.rs:22-34",
+    "Input: a compile-fail case tests/ui/bad.rs with `fn main() { let = ; }`, the layout trybuild uses.",
+    "Result: error[parse-error], exit 1, and `disabled_rules = [\"parse-error\"]` does not change it. `cargo test` passes.",
+    "Evidence: reproduced. A case that parses but does not compile passes, so only cases with a syntax error are affected. The agent runbook calls a parse-error on a file Cargo accepts a bug of the tool.",
+    "Smallest next step: below tests/, report a file that does not parse only when it is a test target or a module of one, which the module declarations of the crate already tell.",
+    "Risk: a broken file under src, a tests/x.rs, a tests/x/main.rs and a module they declare must stay errors. Do not make parse-error a rule that can be disabled.",
+    "Do it after the task on crates whose sources are not read: both edit the same function."
+  ],
+  "done_when": [
+    "tests/ui/bad.rs passes, while a broken tests/x.rs, tests/x/main.rs and tests/common/mod.rs declared by one of them fail, with tests"
+  ]
+}

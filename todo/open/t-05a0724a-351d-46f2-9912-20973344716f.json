@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-05a0724a-351d-46f2-9912-20973344716f",
+  "title": "Inherit the workspace lints when cargo baseline init runs in a member directory",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/init/plan_manifests.rs:45-52 (`if !is_workspace`), packages/cargo-baseline/src/commands/init/plan_init.rs:11 (baseline.toml with `searches_parents: false`)",
+    "Input: a root with `[workspace.lints.rust] unsafe_code = \"deny\"` and a member `a` without lints; `cd a && cargo baseline init`, then `cargo baseline check ..`.",
+    "Result: the whole table is copied into a/Cargo.toml as `[lints.*]`, and check then fails with error[lints-inheritance] on the file init has just written.",
+    "Evidence: reproduced. `read_workspace` in the engine already gives the root.",
+    "Smallest next step: when the project is a member of a workspace with a lint table, add `[lints] workspace = true`; without one keep the table and print that init belongs at the root. Do not create a baseline.toml in a member whose root has one.",
+    "Risk: a crate in a subdirectory that is its own workspace root, such as src-tauri, must keep today's plan, and init must still work when cargo metadata fails for a project that is not a member. Agree with the task on the baseline.toml of a member."
+  ],
+  "done_when": [
+    "init in a member writes `[lints] workspace = true`, and check at the root has no lints-inheritance error, with a test",
+    "A crate outside any workspace gets the same plan as before, with a test"
+  ]
+}

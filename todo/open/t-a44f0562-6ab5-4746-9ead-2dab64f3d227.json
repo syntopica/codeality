@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-a44f0562-6ab5-4746-9ead-2dab64f3d227",
+  "title": "Check the affected globs of baseline.toml and let them reach above the workspace",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/config/baseline_config.rs (`load`), packages/cargo-baseline/src/commands/affected/matches_any_glob.rs:7, packages/cargo-baseline/src/commands/affected/mapped_packages.rs:26, packages/cargo-baseline/src/commands/affected/widen_reason.rs:24",
+    "Input: (a) `affected_widen = [\"sql/[\"]`. (b) a workspace in ws/ with `affected_map = [{ when = \"../proto/**\", to = [\"a\"] }]` and a change to proto/a.proto.",
+    "Result: (a) check and `affected --plan` without changes accept it; affected fails with \"invalid glob\" only when a file changes. (b) \"no package reached\", exit 0: files above the root are skipped before the glob is read.",
+    "Evidence: reproduced both. The README says that the globs are relative to the workspace root.",
+    "Smallest next step: build every glob in `load`. Compare a glob that starts with `../` with the path relative to the root, which `relative_path` in the engine already gives.",
+    "Risk: give files above the root only to globs that start with `../`, or `**/*.sql` starts to widen for other projects of the repository.",
+    "Do it after the check of disabled_rules: both edit `load`."
+  ],
+  "done_when": [
+    "An invalid glob fails check and affected at once and is named, with a test",
+    "A `../proto/**` entry selects its package, and `**/*.proto` does not match a file above the root, with tests"
+  ]
+}

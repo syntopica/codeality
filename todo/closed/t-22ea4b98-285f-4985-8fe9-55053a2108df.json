@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-22ea4b98-285f-4985-8fe9-55053a2108df",
   "title": "Respect the upper bound of requires-python in the CI matrix codeality-py init writes",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -23,5 +23,10 @@
   "done_when": [
     "The four specifiers give a matrix the project accepts, with a test each",
     "~=3.12, <4 and >=3.11 keep 3.13, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Respect the upper bound of requires-python in the CI matrix codeality-py init writes",
+  "evidence": [
+    "test_the_ci_matrix_stays_inside_requires_python: >=3.11,<3.13 gets no 3.13 job"
   ]
 }

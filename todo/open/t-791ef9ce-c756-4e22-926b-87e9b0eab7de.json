@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-791ef9ce-c756-4e22-926b-87e9b0eab7de",
+  "title": "Report SQL inside concat! in the cargo-baseline no-inline-sql rule",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/rules/sql_visitor.rs:36 (`concat` is on the list of skipped macros)",
+    "Input: `pub fn q() -> &'static str { concat!(\"SELECT id FROM users\", \" WHERE id = 1\") }`",
+    "Result: 0 errors; the same text as one literal is an error.",
+    "Evidence: reproduced with the code on main. The arguments of include_str! are never visited, so `include_str!(concat!(env!(..), \"..\"))` does not need the entry.",
+    "Smallest next step: drop `concat` from the list and judge its string literals joined, so a statement cut between two of them is found once.",
+    "Risk: test `include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/sql/select from.sql\"))`, also as an argument of another macro, whose tokens are walked flat.",
+    "Release note: needs ### Action required, because a green project can turn red."
+  ],
+  "done_when": [
+    "SQL in concat!, whole or cut between literals, gives one error, with tests",
+    "A path built with concat! inside include_str! gives none, alone and inside another macro, with tests"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-97a84c7b-3d2f-4825-98dd-472e44e44d78",
+  "title": "Never read the --base of cargo baseline affected as a path",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/affected/read_changed_files.rs:16",
+    "Input: a repository with a directory develop/ and a branch with a committed change; `cargo baseline affected --base develop .`, (a) without a local branch develop, (b) with one.",
+    "Result: (a) git takes the word as a path: \"no package reached (0 changed file(s) outside any crate)\", exit 0. (b) \"ambiguous argument 'develop': both revision and filename\", exit 1.",
+    "Evidence: reproduced both. A base that names nothing fails as it should.",
+    "Smallest next step: end the arguments of git diff with \"--\".",
+    "Risk: none known; HEAD, a tag and `main...` keep working."
+  ],
+  "done_when": [
+    "Without the branch the command fails and names the base, and with branch and directory it diffs against the branch, with tests"
+  ]
+}

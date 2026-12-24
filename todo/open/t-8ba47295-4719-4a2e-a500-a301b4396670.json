@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-8ba47295-4719-4a2e-a500-a301b4396670",
+  "title": "Say which linked source directories cargo baseline check does not read",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/engine/collect_rust_files.rs:18 (`WalkDir::new`, links are not followed)",
+    "Input: src/shared as a symbolic link to ../shared, with a thing.rs of two public functions, declared by src/lib.rs.",
+    "Result: 0 errors and no message. With a copy in place of the link check reports 2 errors. A linked file and a linked src are read.",
+    "Evidence: reproduced.",
+    "Smallest next step: print a notice on stderr that names each linked directory that was skipped. This is what was decided for codeality-dart, and codeality-py and codeality-go do not enter linked directories either.",
+    "Risk: do not follow the links: a link to a directory of the same crate would report every file twice, and one that leaves the repository would report files of another project."
+  ],
+  "done_when": [
+    "A linked directory below src is named on stderr and the exit code does not change, with a test"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-8f7593f6-ff98-4f86-b269-9dee470d8f0a",
+  "title": "Reject names in disabled_rules and disabled_tips that no rule or tip has",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/config/baseline_config.rs (`load`), packages/cargo-baseline/src/commands/check/run_rules.rs:43, packages/cargo-baseline/src/commands/check/push_tip.rs",
+    "Input: `disabled_rules = [\"one-primary-units\"]`, `disabled_rules = [\"rusqlite\"]` (a tip) or `disabled_tips = [\"nope\"]`.",
+    "Result: nothing is said, and the rule still reports.",
+    "Evidence: reproduced. An unknown key in the same file is an error that lists the valid ones.",
+    "Smallest next step: one list of rule names and one of tip names, checked in `load`; the error names the entry and the valid names, and says when the name belongs to the other list. A test compares the lists with the rules that run.",
+    "Risk: `lints-inheritance` runs outside run_rules and is a valid name. `parse-error` cannot be disabled; say so in the error.",
+    "Release note: needs ### Action required, because a project with a dead entry turns red."
+  ],
+  "done_when": [
+    "A misspelt rule, a tip among the rules and an unknown tip are errors that list the valid names, with tests",
+    "Every rule and tip name of the README is accepted, with a test"
+  ]
+}

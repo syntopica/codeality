@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-0565db34-f0e2-43bb-a35c-dac1aa330b07",
+  "title": "Accept a private crate without a license in the deny.toml cargo baseline init writes",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/assets/deny.toml:1-2, and the same file in templates/tauri-app/src-tauri (another area)",
+    "Input: a crate with `publish = false` and no `license` field; `cargo baseline init`, then `cargo deny check licenses`, which the generated workflow runs through cargo-deny-action.",
+    "Result: \"error[unlicensed]: p = 0.1.0 is unlicensed\", exit 4.",
+    "Evidence: reproduced with cargo-deny 0.18.9. With `private = { ignore = true }` under [licenses] the same run exits 0, and a crate without `publish = false` still fails.",
+    "Smallest next step: add `private = { ignore = true }` with a comment. baseline-licenses already exempts private workspace packages, so the policy is the same.",
+    "Risk: only crates with `publish = false` are exempt. Say so in the runbook, because `cargo new` does not set it. Record the template copy for its area."
+  ],
+  "done_when": [
+    "The asset sets licenses.private.ignore, with a test that reads it",
+    "The agent runbook says that a private crate needs `publish = false`"
+  ]
+}

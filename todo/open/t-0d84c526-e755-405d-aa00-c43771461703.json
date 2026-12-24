@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-0d84c526-e755-405d-aa00-c43771461703",
+  "title": "Keep the clippy step cargo baseline init --ci writes green when a target does not use every dependency",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/assets/baseline-ci.yml:21 (`cargo clippy --workspace --all-targets -- -D warnings`), packages/cargo-baseline/assets/workspace-lints.toml:11 (`unused_crate_dependencies = \"warn\"`), docs/guides/rust-baseline-adoption.md section 5",
+    "Input: a crate whose library uses the dependency `h`, with a tests/t.rs that uses only the crate; or a library plus src/main.rs that uses only the library. Run `cargo baseline init --ci`, then the clippy command of the workflow it wrote.",
+    "Result: before init clippy exits 0, after it 101 with \"extern crate `h` is unused in crate `t`\" (or in the binary). The lint looks at one target at a time, and -D warnings turns it into an error. The runbook forbids deleting lints, so a correct project cannot get a green job.",
+    "Evidence: reproduced for both layouts. The design wants the lint as a warning. With `-- -D warnings --force-warn unused_crate_dependencies` both the lint and the policy stay: the finding is printed, exit 0, and an unused variable still fails.",
+    "Smallest next step: add `--force-warn unused_crate_dependencies` to the clippy line of the workflow asset and to the commands in the adoption guide. Leave workspace-lints.toml alone: codeality keeps a copy of it and doctor compares projects with it.",
+    "Risk: do not use -A, which hides really unused dependencies, and do not drop -D warnings. init never rewrites an existing workflow, so the changelog has to tell upgraders to add the flag themselves."
+  ],
+  "done_when": [
+    "A test holds the clippy line of the generated workflow, and the run on a crate with a tests/ file that leaves a dependency unused exits 0",
+    "An unused variable still fails the same command",
+    "The adoption guide shows the same command"
+  ]
+}

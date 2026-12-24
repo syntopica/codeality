@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-146f9a5f-126d-48cb-ae05-faeafc435bc7",
   "title": "Do not measure coverage of the tests alone in the configuration codeality-py init writes",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
@@ -25,5 +25,10 @@
     "init on A writes no import-package and does not name tests as first party, with a test",
     "init on B writes no import-package, with a test",
     "A src layout with only regular packages still gets its import-package"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not measure coverage of the tests alone in the configuration codeality-py init writes",
+  "evidence": [
+    "test_coverage_packages.py: init writes no import-package when it would leave part of the source out"
   ]
 }

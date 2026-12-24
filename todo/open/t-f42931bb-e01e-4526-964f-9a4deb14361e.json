@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-f42931bb-e01e-4526-964f-9a4deb14361e",
+  "title": "End cargo baseline test when a test leaves a helper process running",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/test/run_binary.rs:14-22 (`.output()` waits until the pipe closes, not until the test ends)",
+    "Input: `#[test] fn d() { std::process::Command::new(\"sleep\").arg(\"12\").spawn().unwrap(); }` in tests/daemon.rs.",
+    "Result: `cargo test --test daemon` with its output in a file takes 0.07 s, `cargo baseline test` 12.1 s. With a server that stays up it never ends and prints nothing for that binary.",
+    "Evidence: reproduced; with the child's stdout and stderr set to null the command takes 0.0 s, so the inherited pipe is the cause.",
+    "Smallest next step: send stdout and stderr to temporary files, wait with `.status()` and read the files afterwards. tempfile is only a dev-dependency today.",
+    "Risk: keep stdout and stderr apart, because the counts are read from stdout alone, and remove the files on failure too. Do not kill the helper: Cargo does not."
+  ],
+  "done_when": [
+    "A test whose child outlives it finishes at once, with the right counts and the output of a failing binary, with tests"
+  ]
+}

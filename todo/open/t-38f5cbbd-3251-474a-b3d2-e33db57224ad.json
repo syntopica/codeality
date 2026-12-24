@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-38f5cbbd-3251-474a-b3d2-e33db57224ad",
+  "title": "Use the baseline.toml of the workspace when cargo baseline check starts in a member",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/check/run.rs:13-15 (`BaselineConfig::load(path)`, `announce_upgrade(path)`)",
+    "Input: a root baseline.toml with `disabled_rules = [\"one-primary-unit\"]` and a member `m` with two units in a file. Run check at the root and in `m`. Then move baseline.toml into `m` and run it at the root.",
+    "Result: 0 errors at the root, 1 error in the member. After the move the root run ignores the file of the member without a word. The run in the member also leaves a second .baseline-versions.json there.",
+    "Evidence: reproduced. affected and audit already use the workspace root from every directory.",
+    "Smallest next step: a member with a baseline.toml of its own keeps it, one without takes that of the root; a run at the root names each member baseline.toml it does not read on stderr. Read and write the version stamp beside the baseline.toml that applies.",
+    "Risk: do not always take the root file. A src-tauri member with its own baseline.toml and a CI job in that directory would lose its raised limits.",
+    "Release note: needs ### Action required, because the limits of the root now apply in a member."
+  ],
+  "done_when": [
+    "check in a member without a baseline.toml gives the errors the root run gives for it and writes no second stamp, with a test",
+    "A member with its own file keeps it, and the root run prints a notice that names that file, with tests"
+  ]
+}

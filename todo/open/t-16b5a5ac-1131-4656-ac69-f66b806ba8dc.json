@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-16b5a5ac-1131-4656-ac69-f66b806ba8dc",
+  "title": "Give every crate of a repository its own job in cargo baseline init --ci",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/init/plan_workflow.rs:22-41 (which workflow counts) and :44-59 (the directory in the YAML)",
+    "Input: (a) independent crates apps/one and apps/two, `cargo baseline init --ci apps/one` and then the same for apps/two. (b) a workflow that holds only the comment `# TODO: add cargo baseline check`. (c) a crate in a directory named `@app`.",
+    "Result: (a) the second run says \"already runs cargo baseline check\", but that job has `working-directory: apps/one`, so apps/two is never checked. (b) the comment counts as running it. (c) `working-directory: @app` is invalid YAML.",
+    "Evidence: reproduced all three; a YAML parser rejects (c) with \"found character '@' that cannot start any token\". `: ` and ` #` in a name break it the same way.",
+    "Smallest next step: ignore comment lines, count a workflow only when it can cover this project, and write `baseline-<directory>.yml` when baseline.yml belongs to another crate. Write the directory values as JSON strings.",
+    "Risk: count a workflow as covering when it names the directory in any form (working-directory, a path after `check`, `cd`), when it uses a `${{ }}` expression for it, or when it runs the check at the repository root for a project that is a member of that workspace. Otherwise repositories with a matrix job get a second one. A second run in the same directory must plan nothing."
+  ],
+  "done_when": [
+    "The second crate gets its own workflow, a second run plans nothing, and a matrix workflow is left alone, with tests",
+    "A comment does not count as a check, with a test",
+    "The workflow of a directory named @app parses as YAML with the right directory, with a test"
+  ]
+}

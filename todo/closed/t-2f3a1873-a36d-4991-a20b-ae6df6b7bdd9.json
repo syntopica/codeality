@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2f3a1873-a36d-4991-a20b-ae6df6b7bdd9",
   "title": "Fail codeality-py check when the source roots hold no Python file",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -26,5 +26,10 @@
     "A finds the code in app or exits 2, and B exits 2, with tests",
     "C prints a warning naming the root and keeps its exit code, with a test",
     "A project fresh from init without a tests folder still passes check, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail codeality-py check when the source roots hold no Python file",
+  "evidence": [
+    "test_check_scope.py: source roots without a Python file exit 2, a missing test root warns"
   ]
 }

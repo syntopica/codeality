@@ -46,6 +46,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `match` and `elif` blocks at module level, nested ones included. A fallback
   such as `except ImportError: def loads(s)` for a name the `try` body imports
   is not counted. Move the units out, or run `codeality-py baseline update`.
+- Without `source-roots`, a pytest `pythonpath` or a hatch wheel `packages` adds
+  to `src` and the top-level packages instead of replacing them, so code that
+  was never scanned is now linted, typed, checked and measured. Fix what it
+  reports or run `codeality-py baseline update`. `init` wrote the narrow list
+  into `codeality-py.toml`: check that its `source-roots` names all your code.
+- `check` stops with exit 2 when the source roots hold no Python file, or when
+  `[roles] excluded` leaves none, also when there are tests. Before, one test
+  file was enough to pass. Point `source-roots` at your code. One empty source
+  root among others and a test root that does not exist print a warning.
+- `affected` and `test-audit` read the test files a bare `pytest` collects: what
+  `testpaths` matches (globs, `pytest.ini`, `tox.ini` and `setup.cfg` included),
+  or the whole project when it is not set or matches nothing. A commit hook that
+  runs `affected` starts to run tests it called missing before, and `test-audit`
+  can report sleeps in them.
+- `init` no longer writes `import-package = "tests"` for a project of plain
+  modules, and leaves the key out when a source file lies outside the packages
+  it found. The gate then measures every source root. An existing
+  `codeality-py.toml` is not rewritten: remove an `import-package` that names
+  the tests or misses part of the code, because the gate passes on the rest.
 
 ### Added
 
@@ -104,6 +123,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A `.gitignore` pattern with a broken bracket no longer crashes the check, and
   `baseline check` exits 2 for a baseline file that is not valid, which ended in
   a stack trace.
+- `init --ci` keeps the matrix inside the whole `requires-python`, so
+  `>=3.11,<3.13` no longer gets a 3.13 cell in which `uv sync` stops.
+- `init` reports a `pyproject.toml` it cannot parse, or one that starts with a
+  byte order mark, as a conflict and writes nothing, instead of a traceback.
+- `init` keeps the CRLF line endings of a `pyproject.toml`.
+- `affected` reads changed files whose names are not UTF-8 and prints them
+  escaped, instead of stopping with a traceback.
 
 ### Changed
 
