@@ -1,4 +1,6 @@
 import type { ElementBox } from '@/model/ElementBox.js'
+import type { PageSnapshot } from '@/model/PageSnapshot.js'
+import { windowTopOf } from '@/rules/windowTopOf.js'
 
 /**
  * How many px of a pinned box fall below the window once it is pinned: a
@@ -9,8 +11,11 @@ import type { ElementBox } from '@/model/ElementBox.js'
  */
 export const pinnedHiddenOf = (
   element: ElementBox,
-  viewportHeight: number,
+  { viewportHeight, scrollY }: PageSnapshot,
 ): number => {
-  const top = element.position === 'sticky' ? element.insetTop : element.y
+  const top =
+    element.position === 'sticky'
+      ? element.insetTop
+      : windowTopOf(element, scrollY)
   return top + Math.max(element.scrollHeight, element.height) - viewportHeight
 }

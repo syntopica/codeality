@@ -23,6 +23,7 @@ describe('clippedPopover', () => {
     elementBox({
       id: 1,
       parent: 0,
+      clippingAncestors: [0],
       role: 'menu',
       position: 'absolute',
       x: 0,
@@ -60,18 +61,10 @@ describe('clippedPopover', () => {
       ),
     ).toEqual([])
   })
-  it('ignores a clip above the containing block', () => {
-    const outer = clip({ position: 'static' })
-    const block = elementBox({
-      id: 1,
-      parent: 0,
-      position: 'relative',
-      width: 400,
-      height: 400,
-    })
+  it('ignores a box around the menu that the browser does not clip it by', () => {
     expect(
       clippedPopover(
-        snapshotOf([outer, block, menu({ id: 2, parent: 1 })]),
+        snapshotOf([clip(), menu({ clippingAncestors: [] })]),
         ruleContext(),
       ),
     ).toEqual([])

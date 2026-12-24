@@ -1,5 +1,6 @@
 import { tapOcclusionFields } from '../src/capture/tapOcclusionFields.js'
 
+import { clippingAncestorIds } from './probe/clippingAncestorIds.js'
 import { disclosureSelectors } from './probe/disclosureSelectors.js'
 import { isInertTarget } from './probe/isInertTarget.js'
 import { isNativeDropdown } from './probe/isNativeDropdown.js'
@@ -161,13 +162,19 @@ export default (mainSelector) => {
 
   // Inputs that open the keyboard; buttons and pickers rendered as inputs do not.
   const NON_TYPING_INPUTS = new Set(['button', 'submit', 'reset', 'image'])
+  // Chromium serialises the computed `font` shorthand as "" whenever
+  // font-feature-settings or font-variation-settings is set, and a canvas
+  // given "" keeps its 10px default, so the font is rebuilt from longhands.
+  const canvasFontOf = (style) =>
+    style.font ||
+    `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
   // The height of one line of a select's font: Chromium clips the chosen
   // option's text to the content box, so a box shorter than this cuts it.
   // Zero for everything else, whose text wraps or overflows visibly.
   const measure = document.createElement('canvas').getContext('2d')
   const lineBoxOf = (element, style) => {
     if (element.tagName !== 'SELECT' || !measure) return 0
-    measure.font = style.font
+    measure.font = canvasFontOf(style)
     const metrics = measure.measureText('Mg')
     return metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent
   }
@@ -177,7 +184,7 @@ export default (mainSelector) => {
   const placeholderWidthOf = (element, style) => {
     const placeholder = element.getAttribute('placeholder')
     if (!placeholder || element.value || !measure) return 0
-    measure.font = style.font
+    measure.font = canvasFontOf(style)
     const width = measure.measureText(placeholder).width
     return wrapsIntoView(element, style, width) ? 0 : width
   }
@@ -301,7 +308,7 @@ export default (mainSelector) => {
   const lineHeightOf = (style) => {
     if (style.lineHeight !== 'normal') return parseFloat(style.lineHeight)
     if (!measure) return 0
-    measure.font = style.font
+    measure.font = canvasFontOf(style)
     const metrics = measure.measureText('Mg')
     return (
       Math.round(
@@ -313,18 +320,20 @@ export default (mainSelector) => {
   // Whether every digit of the element's font takes one width, so a column
   // of numbers lines up: `tabular-nums`, or a font whose figures are tabular
   // unless told otherwise. The canvas ignores font-variant-numeric, so an
-  // explicit `proportional-nums` is read from the style.
+  // explicit `proportional-nums` or a "tnum" feature is read from the style.
   const tabularCache = new Map()
   const tabularDigitsOf = (style) => {
     const variant = style.fontVariantNumeric
     if (variant.includes('tabular-nums')) return true
+    if (/"tnum"(?! 0)/.test(style.fontFeatureSettings)) return true
     if (variant.includes('proportional-nums') || !measure) return false
-    if (tabularCache.has(style.font)) return tabularCache.get(style.font)
-    measure.font = style.font
+    const font = canvasFontOf(style)
+    if (tabularCache.has(font)) return tabularCache.get(font)
+    measure.font = font
     const narrow = measure.measureText('1111111111').width
     const wide = measure.measureText('0000000000').width
     const tabular = Math.abs(narrow - wide) < 0.5
-    tabularCache.set(style.font, tabular)
+    tabularCache.set(font, tabular)
     return tabular
   }
 
@@ -362,12 +371,6 @@ export default (mainSelector) => {
   // run: its content box over the width of a zero in its font. Zero for
   // text on one line, which has no measure to speak of.
   const zeroWidthCache = new Map()
-  // Chromium serialises the computed `font` shorthand as "" whenever
-  // font-feature-settings or font-variation-settings is set, and a canvas
-  // given "" keeps its 10px default, so the font is rebuilt from longhands.
-  const canvasFontOf = (style) =>
-    style.font ||
-    `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
   const measureChOf = (style, contentWidth, lines) => {
     if (lines < 2 || !measure || contentWidth <= 0) return 0
     const font = canvasFontOf(style)
@@ -432,6 +435,8 @@ export default (mainSelector) => {
     }
     for (const label of element.labels ?? []) {
       const own = label.getBoundingClientRect()
+      // A hidden label measures as a point at the page's corner.
+      if (own.width === 0 || own.height === 0) continue
       grow(own.left, own.top, own.width, own.height)
     }
     for (const pseudo of ['::before', '::after']) {
@@ -735,6 +740,9 @@ export default (mainSelector) => {
       isMain: element === main,
       isBanner: element === banner,
       occluder: null,
+      ...(style.position === 'absolute' && {
+        clippingAncestors: clippingAncestorIds(element, ids),
+      }),
     })
   }
 
@@ -954,6 +962,7 @@ export default (mainSelector) => {
     viewportHeight: window.innerHeight,
     documentWidth: document.documentElement.scrollWidth,
     documentHeight: document.documentElement.scrollHeight,
+    scrollY: Math.round(window.scrollY),
     rootColorScheme: getComputedStyle(document.documentElement).colorScheme,
     lang: (document.documentElement.lang || '').trim().toLowerCase(),
     bodyFontFamily: getComputedStyle(document.body)

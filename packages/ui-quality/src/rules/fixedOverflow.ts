@@ -18,7 +18,7 @@ export const fixedOverflow: Rule = (snapshot) => {
       SCROLLABLE.has(element.overflowY)
     )
       continue
-    const hidden = pinnedHiddenOf(element, snapshot.viewportHeight)
+    const hidden = pinnedHiddenOf(element, snapshot)
     if (hidden <= 2 || !sticksAtAll(element, snapshot.elements)) continue
     if (
       element.scrollHeight <= element.clientHeight + 2 &&

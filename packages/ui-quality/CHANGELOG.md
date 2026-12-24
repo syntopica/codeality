@@ -9,6 +9,25 @@
   in a `disable` entry turned the rule off on every element. Correct or remove
   the key.
 
+### Changes
+
+- Fix: text is measured in its real font when the page sets
+  `font-feature-settings`. Line heights, placeholder widths, the height of a
+  select's text and tabular digits were read from a 10px default, and a `"tnum"`
+  feature now counts as tabular digits.
+- Fix: a hidden label no longer stretches the tap area of its field to the
+  corner of the page.
+- Fix: `clipped-popover` follows the boxes the browser clips by. It missed a
+  menu cut by a card around its containing block, and reported one that a box
+  between the two does not cut.
+- Fix: `fixed-overflow` and `text-occlusion` read a pinned bar against the
+  window on a route that has scrolled. A sidebar as tall as the window was
+  reported as unreachable, and text passing under a top bar as covered.
+- Fix: `row-height-scale` leaves out a row whose cell stacks or wraps text
+  inside a child element, such as a name over an email address.
+- Fix: `repeated-row-action` judges only buttons in a table or grid row. Cards
+  and list items keep the label of their main action.
+
 ## 0.12.0
 
 - New: `viewports[].textScale` measures a page with the reader's larger default

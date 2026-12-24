@@ -17,6 +17,18 @@ describe('repeatedRowAction', () => {
     expect(findings).toHaveLength(1)
     expect(findings[0]?.message).toContain(LABEL)
   })
+  it('leaves the button of stacked cards alone, and reports grid rows', () => {
+    const asDivs = (role: string) =>
+      withRowButtons(tableOf({ rows: 8 }), () => LABEL).map((box) => ({
+        ...box,
+        tag: ['table', 'tbody', 'tr', 'td'].includes(box.tag) ? 'div' : box.tag,
+        role: box.tag === 'tr' ? role : '',
+      }))
+    const count = (role: string) =>
+      repeatedRowAction(snapshotOf(asDivs(role)), ruleContext()).length
+    expect(count('')).toBe(0)
+    expect(count('row')).toBe(1)
+  })
   it('accepts three rows, distinct labels and buttons with no text', () => {
     for (const [rows, label] of [
       [3, () => LABEL],
