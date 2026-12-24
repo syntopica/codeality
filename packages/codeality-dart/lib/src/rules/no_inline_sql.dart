@@ -3,6 +3,7 @@ import '../model/finding.dart';
 import '../model/location.dart';
 import '../model/rule_code.dart';
 import '../parsing/source_file.dart';
+import 'literal_context.dart';
 import 'looks_like_sql.dart';
 import 'outermost_string_literals.dart';
 import 'rule.dart';
@@ -31,6 +32,7 @@ final class NoInlineSql implements Rule {
           location.lineNumber,
           location.columnNumber,
         ),
+        context: literalContext(file, literal),
       );
     }
   }

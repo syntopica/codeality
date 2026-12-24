@@ -8,6 +8,7 @@ final class Finding {
     required this.message,
     required this.location,
     this.subject,
+    this.context,
     this.fingerprint = '',
     this.baselineState = 'new',
   });
@@ -18,6 +19,9 @@ final class Finding {
 
   /// The thing that is wrong, when the rule names one (a symbol, a segment).
   final String? subject;
+
+  /// What identifies the finding in its file, when its line is not enough.
+  final String? context;
   final String fingerprint;
   final String baselineState;
 
@@ -26,6 +30,7 @@ final class Finding {
     message: message,
     location: location,
     subject: subject,
+    context: context,
     fingerprint: fingerprint,
     baselineState: baselineState,
   );
