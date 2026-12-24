@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-13566769-32a9-4c87-ad05-08b0ba0cca3d",
   "title": "Fail the Swift and Dart checks when none of the configured roots exists",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/CollectSourceFiles.swift:14-17, packages/codeality-dart/lib/src/traversal/collect_source_files.dart:20-23",
     "Input: roots: [Sources] after the folder was renamed.",

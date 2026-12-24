@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f9587a8b-7dc7-4eb2-8b52-b24f121706bc",
   "title": "Check packages in a folder called vendor below the module root in codeality-go",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/source/load.go:72",
     "Input: internal/vendor/stuff.go, an ordinary package (for example the vendors of a purchasing app).",

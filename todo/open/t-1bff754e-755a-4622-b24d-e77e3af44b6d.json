@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-1bff754e-755a-4622-b24d-e77e3af44b6d",
   "title": "Make codeality-go init --check and its help text agree about missing files",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/cli/run_init.go:20,45-49",
     "Input: `codeality-go init --check` in a module with no configuration.",

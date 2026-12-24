@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ffc0991a-3db1-4f5b-bb8a-cd42cab696b9",
   "title": "Read the workspace Cargo.lock when cargo-baseline affected runs from a member directory",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/commands/affected/run.rs:14, packages/cargo-baseline/src/commands/affected/ambient_widen_reason.rs:11",
     "Input: in a two-member workspace, change `Cargo.lock` and run `cargo baseline affected crates/a --plan`.",

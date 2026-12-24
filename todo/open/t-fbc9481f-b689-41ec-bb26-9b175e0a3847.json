@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-fbc9481f-b689-41ec-bb26-9b175e0a3847",
   "title": "Do not overwrite a .baseline-versions.json that cannot be parsed",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/readVersionStamp.mjs and packages/quality-config/bin/baseline-changes.mjs:48; packages/cargo-baseline/src/changes/upgrade_notice.rs:26; packages/codeality-py/src/codeality_py/changes/read_version_stamp.py:9-13 with changes/upgrade_notice.py:26-29",
     "Input: a committed `.baseline-versions.json` with git conflict markers, which is likely because three tools write it, and a local gate run.",

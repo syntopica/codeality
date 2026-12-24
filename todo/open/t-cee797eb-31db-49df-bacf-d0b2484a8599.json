@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-cee797eb-31db-49df-bacf-d0b2484a8599",
   "title": "Keep other jobs intact when codeality-go init --ci --force replaces its job",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/scaffold/remove_job.go:30-38 (`jobLine`)",
     "Input: a `codeality.yml` where another job above has a nested `go:` key (`matrix: go: [...]` or `outputs: go:`), or where the job line is `go: # pinned by us`.",

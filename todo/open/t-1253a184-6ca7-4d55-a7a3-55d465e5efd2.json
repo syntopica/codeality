@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-1253a184-6ca7-4d55-a7a3-55d465e5efd2",
   "title": "Fail check when a path argument matches no file (codeality-go, codeality-dart, codeality-swift)",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/cli/run_check.go:96-116 (`under`); packages/codeality-dart/lib/src/traversal/is_within_any.dart:3-9 with packages/codeality-dart/lib/src/engine/check_project.dart:22-26; packages/codeality-swift/Sources/CodealitySwiftCore/Engine/IsWithinAny.swift:2-8 with packages/codeality-swift/Sources/CodealitySwiftCore/Engine/CheckProject.swift",
     "Input: a project with violations and a path spelled differently from the project-relative one: `codeality-go check ./...`, `./internal/...` or `$PWD/internal`; `codeality_dart check ./lib`, the absolute path or a typo; `codeality-swift check ./Sources` or `Source`.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c84ee7f4-ca00-47c8-8bfb-3dc3c6636d27",
   "title": "Treat #[tauri::command(async)] as async in the cargo-baseline sync-tauri-command rule",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/rules/sync_tauri_command.rs:27",
     "Input: `#[tauri::command(async)] pub fn greet() {}`.",

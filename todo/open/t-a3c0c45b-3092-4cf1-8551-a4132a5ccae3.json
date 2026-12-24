@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-a3c0c45b-3092-4cf1-8551-a4132a5ccae3",
   "title": "Skip Go files whose name starts with an underscore or a dot",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/source/load.go:44-47",
     "Input: internal/a/_old.go, or the lock link internal/a/.#lease.go that Emacs leaves while a file is edited.",

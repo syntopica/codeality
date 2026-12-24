@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c9bcb81f-74bc-4a59-ae03-cee18186a585",
   "title": "Scan source modules named target in cargo-baseline",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/engine/collect_rust_files.rs:17",
     "Input: a module at `src/target/thing.rs` with two public functions.",

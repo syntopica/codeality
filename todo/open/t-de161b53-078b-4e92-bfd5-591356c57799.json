@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-de161b53-078b-4e92-bfd5-591356c57799",
   "title": "Accept platform variants named by a build tag in the codeality-go file-matches-unit rule",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/rule/file_matches_unit.go:36-54, packages/codeality-go/internal/naming/unit_stem.go:11-40",
     "Input: acquire_linux.go, acquire_unix.go (`//go:build unix && !linux`) and acquire_other.go (`//go:build !unix`), each declaring func Acquire.",

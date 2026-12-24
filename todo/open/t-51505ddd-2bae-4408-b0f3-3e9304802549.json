@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-51505ddd-2bae-4408-b0f3-3e9304802549",
   "title": "Count a Riverpod ConsumerStatefulWidget and its ConsumerState as one unit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-dart/lib/src/units/top_level_units.dart:15-18",
     "Input: `class Counter extends ConsumerStatefulWidget` with `class _CounterState extends ConsumerState<Counter>` in one file, the standard Riverpod form.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-e0131d38-603b-422f-ac0b-0081956ba1a9",
   "title": "Make cargo-baseline check scan every workspace member and honour workspace.exclude",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/engine/crate_info.rs:22-66, skip at :39",
     "Input: a virtual workspace with `members = [\"crates/app-*\"]`, or `members = [\"crates/*\"]` with `exclude = [\"crates/old\"]`.",

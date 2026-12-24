@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-18c9e93a-10f1-4f27-9dff-82075d47f182",
   "title": "Audit the members of a Dart workspace with the lock file of its root",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-dart/lib/src/gate/audit_stage.dart:15-31",
     "Input: a package with `resolution: workspace` in its pubspec.yaml. Dart keeps a single pubspec.lock, at the workspace root.",

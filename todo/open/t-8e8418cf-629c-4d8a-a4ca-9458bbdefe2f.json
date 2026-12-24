@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-8e8418cf-629c-4d8a-a4ca-9458bbdefe2f",
   "title": "Handle an empty analysis_options.yaml and a missing pubspec.yaml in codeality-dart init",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-dart/lib/src/init/merge_analysis_options.dart:23, packages/codeality-dart/lib/src/init/plan_pubspec.dart:17",
     "Input: an analysis_options.yaml that is empty or holds only a comment; or a directory without pubspec.yaml.",

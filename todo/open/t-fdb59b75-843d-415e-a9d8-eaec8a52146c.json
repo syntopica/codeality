@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-fdb59b75-843d-415e-a9d8-eaec8a52146c",
   "title": "Stop the inline-SQL rules flagging ordinary English such as \"Delete from favorites\"",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/rules/looks_like_sql.py:10-13, packages/cargo-baseline/src/rules/sql_visitor.rs:18, packages/codeality-go/internal/rule/looks_like_sql.go, packages/codeality-dart/lib/src/rules/sql_patterns.dart:7-12, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/SqlPatterns.swift",
     "Input: user-facing strings and error messages: \"Delete from favourites?\", \"Could not update record set\", \"Select photo from gallery\", `fmt.Errorf(\"failed to delete from cache: %w\", err)`, \"create index: %w\", \"Select a file from the menu\" (Rust).",

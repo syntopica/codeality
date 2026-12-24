@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-3ab8b85a-4bbf-4663-9963-496e654dd56b",
   "title": "Recognise the generated marker in Go files with CRLF line ends",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/source/role_of.go:15",
     "Input: a generated file with the standard \"Code generated ... DO NOT EDIT.\" line and CRLF line ends.",

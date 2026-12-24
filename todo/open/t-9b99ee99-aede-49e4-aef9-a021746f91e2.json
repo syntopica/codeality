@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-9b99ee99-aede-49e4-aef9-a021746f91e2",
   "title": "Make codeality-go init report a conflict when another golangci config file exists",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/scaffold/plan_lint_config.go:11-14",
     "Input: a repository with `.golangci.yaml`, then `codeality-go init --apply`. The .toml and .json names follow the same code and were not tried.",

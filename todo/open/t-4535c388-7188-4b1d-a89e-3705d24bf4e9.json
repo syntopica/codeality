@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-4535c388-7188-4b1d-a89e-3705d24bf4e9",
   "title": "Remove the raw prefix of an identifier before cargo-baseline compares it",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/engine/named_item.rs:9-21, packages/cargo-baseline/src/rules/file_matches_item.rs:66-76",
     "Input: a file match.rs or type_.rs whose item is `pub fn r#match()`.",

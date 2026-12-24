@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0c3e1870-f8a3-4462-a57a-eb52f4781693",
   "title": "Accept a trailing slash in codeality-dart test-roots",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-dart/lib/src/roles/is_test_path.dart:6",
     "Input: `test-roots: [test/]` with `test/helpers.dart`.",

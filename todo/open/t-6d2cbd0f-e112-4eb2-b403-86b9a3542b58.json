@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-6d2cbd0f-e112-4eb2-b403-86b9a3542b58",
   "title": "Honour exclude and generated files in every codeality-go stage",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/stage/format.go:17, packages/codeality-go/internal/stage/lint.go:33, packages/codeality-go/internal/stage/tests.go, packages/codeality-go/internal/stage/duplicates.go:76, packages/codeality-go/internal/scaffold/assets/codeality-go.yaml",
     "Input: `exclude: [\"third/**\"]` with an unformatted `third/a.go`; and two `*.sql.go` files with the \"Code generated ... DO NOT EDIT.\" header.",

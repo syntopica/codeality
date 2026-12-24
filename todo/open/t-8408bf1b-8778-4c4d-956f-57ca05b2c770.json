@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-8408bf1b-8778-4c4d-956f-57ca05b2c770",
   "title": "Skip doc comments in the cargo-baseline no-inline-sql rule",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/rules/sql_visitor.rs:10",
     "Input: `/// Select the best match from the list.` above any item.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-85d4c804-05f6-4924-baa3-4ce3a5e98001",
   "title": "Build a valid GitHub job id from any path in codeality-dart init",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-dart/lib/src/init/project_job_id.dart:8",
     "Input: a project in \"apps/my app\" or \"example.app\", and `codeality-dart init --ci`.",

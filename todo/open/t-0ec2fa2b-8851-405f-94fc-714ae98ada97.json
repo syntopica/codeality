@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0ec2fa2b-8851-405f-94fc-714ae98ada97",
   "title": "Skip main and test-only packages in BGO007 internal-by-default",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/rule/internal_by_default.go:17-38",
     "Input: a module with `cmd/`, plus `tools/gen/main.go` in package main or `test/e2e/` with only _test.go files.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-64c74441-6136-426d-813a-15c69cc00efa",
   "title": "Report codeality-go directory findings when a generated file sorts first",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/rule/input.go (LeadsDirectory), packages/codeality-go/internal/check/run.go:24",
     "Input: `utils/a.pb.go` (generated) beside `utils/zed.go`.",

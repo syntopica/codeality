@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-aaa1cb93-28b5-4a2d-8102-c8a5628f2e41",
   "title": "Apply disabled_rules to lints-inheritance in cargo-baseline",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/commands/check/run.rs:23",
     "Input: `disabled_rules = [\"lints-inheritance\"]` in baseline.toml.",

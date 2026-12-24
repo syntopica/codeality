@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-bbb1cab5-8bd2-4dc0-8eaa-0ffd5560924e",
   "title": "Do not stop codeality-dart init when flutter is not on PATH",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-dart/lib/src/init/local_sdk_version.dart:10-16, packages/codeality-dart/lib/src/cli/init_command.dart:59",
     "Input: a Flutter project set up with FVM, where only `fvm flutter` exists.",

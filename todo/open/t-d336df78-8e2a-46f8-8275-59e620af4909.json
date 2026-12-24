@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d336df78-8e2a-46f8-8275-59e620af4909",
   "title": "Recognise INSERT OR IGNORE, REPLACE INTO and CREATE UNIQUE INDEX as SQL in the inline SQL rules",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/rules/looks_like_sql.py:9-14, packages/codeality-go/internal/rule/looks_like_sql.go:8-16, packages/codeality-dart/lib/src/rules/sql_patterns.dart:4-16, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/SqlPatterns.swift:4-19, packages/cargo-baseline/src/rules/sql_visitor.rs:9-12",
     "Input: a string literal with INSERT OR IGNORE INTO, INSERT OR REPLACE INTO, INSERT IGNORE INTO, REPLACE INTO, CREATE UNIQUE INDEX, CREATE TEMP TABLE, CREATE OR REPLACE VIEW, CREATE MATERIALIZED VIEW, UPDATE users AS u SET, UPDATE ONLY users SET or TRUNCATE TABLE.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c07bc0d3-7645-4b5e-bdc3-b68020e19d32",
   "title": "Do not apply BGO002 to go:build ignore generators",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/source/load.go, packages/codeality-go/internal/source/role_of.go:61-69",
     "Input: `gen.go` with `//go:build ignore`, package main and func main, the usual go generate script.",

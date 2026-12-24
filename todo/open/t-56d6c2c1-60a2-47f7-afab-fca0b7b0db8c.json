@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-56d6c2c1-60a2-47f7-afab-fca0b7b0db8c",
   "title": "Accept an empty codeality-go.yaml as the defaults",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/codeality-go/internal/config/load.go:38",
     "Input: a codeality-go.yaml that is empty or holds only comments.",

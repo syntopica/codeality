@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2af17eae-7c2d-4837-8a08-2b5787d19e64",
   "title": "Look for every accepted config name before cargo baseline init writes its own",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/commands/init/plan_asset.rs:8, packages/cargo-baseline/src/commands/init/plan_init.rs",
     "Input: a project whose cargo-deny policy is in .deny.toml, .cargo/deny.toml, .config/deny.toml or the deny.toml of a parent folder.",

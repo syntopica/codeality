@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0046ab78-10be-4e9a-be3d-316e3f55150c",
   "title": "Skip block comments in the cargo-baseline unwrap-density count",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/engine/production_unwrap_lines.rs",
     "Input: crate documentation in a /*! ... */ block with .unwrap() in its examples.",

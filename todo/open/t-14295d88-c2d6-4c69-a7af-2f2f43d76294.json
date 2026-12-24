@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-14295d88-c2d6-4c69-a7af-2f2f43d76294",
   "title": "Update the Rust adoption guides to what cargo baseline init does",
-  "state": "pending",
+  "state": "in_progress",
   "category": "docs",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: docs/guides/rust-baseline-agent-install.md:15,48-65,70-82, docs/guides/rust-baseline-adoption.md:24-48",
     "Input: a person or an agent who follows the guides with cargo-baseline 0.4.0.",

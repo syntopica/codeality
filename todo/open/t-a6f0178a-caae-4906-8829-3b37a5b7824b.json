@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-a6f0178a-caae-4906-8829-3b37a5b7824b",
   "title": "Accept the platform variants of one item in the cargo-baseline one-primary-unit rule",
-  "state": "pending",
+  "state": "in_progress",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
   "notes": [
     "Where: packages/cargo-baseline/src/rules/one_primary_unit.rs:22-36",
     "Input: open_path.rs with `#[cfg(unix)] pub fn open_path()` and `#[cfg(windows)] pub fn open_path()`.",
