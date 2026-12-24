@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use syn::ext::IdentExt;
+
 use super::is_cfg_test_item::is_cfg_test_item;
 use super::join_module_path::join_module_path;
 use super::module_declaration::ModuleDeclaration;
@@ -21,8 +23,8 @@ pub fn collect_module_declarations(
         };
         let cfg_test = in_cfg_test || is_cfg_test_item(&module.attrs);
         let explicit = path_attribute(&module.attrs);
-        let name = module.ident.to_string();
-        let name = name.trim_start_matches("r#");
+        // `mod r#type;` lives in `type.rs`.
+        let name = &module.ident.unraw().to_string();
         if let Some((_, items)) = &module.content {
             let inner = explicit.map_or_else(
                 || directory.join(name),

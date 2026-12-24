@@ -10,11 +10,10 @@ use crate::engine::is_test_scope_file::is_test_scope_file;
 ///
 /// A file declared that way is compiled only under test, but nothing inside it
 /// says so: read on its own it is ordinary code, and every structural rule
-/// charged it as production. Measured in `~/p/consumer-t`, that counted 23 test
-/// `unwrap()` calls as production and pinned the crate's whole total on one
-/// file. The documented remedy was for the adopter to add `#![cfg(test)]` at
-/// the top of each such file - a tax on every adopter for a limitation of
-/// ours, when the declaring `mod` is already in the ASTs we parsed.
+/// charged it as production, its test `unwrap()` calls included. The adopter
+/// could add `#![cfg(test)]` at the top of each such file, but that is a tax
+/// for a limitation of ours, when the declaring `mod` is already in the ASTs
+/// we parsed.
 ///
 /// `module_declarations` says which files a declaration can name. A path that
 /// no file has simply never matches.
@@ -143,6 +142,16 @@ mod tests {
                 "./src/impl_tests.rs"
             ]
         );
+    }
+
+    #[test]
+    fn a_raw_identifier_names_the_file_without_its_prefix() {
+        let found = found_in(&[
+            ("src/lib.rs", "#[cfg(test)]\nmod r#type;\n"),
+            ("src/type.rs", "mod r#match;\n"),
+            ("src/type/match.rs", ""),
+        ]);
+        assert_eq!(found, ["src/type.rs", "src/type/match.rs"]);
     }
 
     #[test]
