@@ -5,9 +5,9 @@ use super::file_context::FileContext;
 use super::module_declaration::ModuleDeclaration;
 use super::module_declarations::module_declarations;
 
-/// The module declarations of every file, each with the file it is in. Where the modules of a file live depends on
-/// whether another one loads it through `#[path]`, so this repeats until no
-/// new file is loaded that way.
+/// The module declarations of every file, each with the file it is in. Where
+/// the modules of a file live depends on whether another one loads it through
+/// `#[path]`, so this repeats until no new file is loaded that way.
 pub fn crate_module_declarations(files: &[FileContext]) -> Vec<(&FileContext, ModuleDeclaration)> {
     let mut by_path: HashSet<PathBuf> = HashSet::new();
     loop {
