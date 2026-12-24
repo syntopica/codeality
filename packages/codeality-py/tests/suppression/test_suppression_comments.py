@@ -66,3 +66,21 @@ def test_a_marker_chained_after_another_directive_works(check) -> None:
 def test_two_markers_on_one_line_both_count(check) -> None:
     declaration = 'def query(sql="SELECT id FROM users"): ...'
     assert check(f"{declaration}  {_IGNORE}[BPY006]  {_IGNORE}[BPY002]\n") == ([], ())
+
+
+_QUERY = 'def unit(c):\n    c.execute(\n        """\n        SELECT id FROM users\n        """'
+
+
+def test_the_closing_line_of_a_multi_line_query_takes_the_comment(check) -> None:
+    assert check(f"{_QUERY},  {_IGNORE}[BPY006]\n    )\n") == ([], ())
+
+
+def test_the_line_after_a_multi_line_query_does_not(check) -> None:
+    codes, warnings = check(f"{_QUERY}\n    )  {_IGNORE}[BPY006]\n")
+    assert codes == ["BPY006"]
+    assert warnings == ("unused suppression for BPY006",)
+
+
+def test_the_last_line_of_a_class_does_not_answer_for_its_name(check) -> None:
+    codes, _ = check(f"class Misnamed:\n    pass  {_IGNORE}[BPY002]\n")
+    assert codes == ["BPY002"]

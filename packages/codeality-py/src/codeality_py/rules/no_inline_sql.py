@@ -40,7 +40,10 @@ def no_inline_sql(source: SourceFile, config: BaselineConfig) -> tuple[Finding, 
             severity=Severity.ERROR,
             message=f"inline SQL; move this query into {globs} and load it as a resource",
             location=Location(
-                path=source.relative_path, line=node.lineno, column=node.col_offset + 1
+                path=source.relative_path,
+                line=node.lineno,
+                column=node.col_offset + 1,
+                end_line=node.end_lineno,
             ),
             subject=sql_subject(node),
         )
