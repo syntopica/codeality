@@ -3,6 +3,20 @@
 All notable changes to `cargo-baseline` are documented here. A release that
 needs the person upgrading to do something says so under `### Action required`.
 
+## Unreleased
+
+- `file-matches-item` accepts the crate root of a binary under its own name
+  (`src/bin/migrate.rs` with `fn main`). Cargo names the binary after the file.
+- `one-primary-unit` counts the `#[cfg]` variants of one item as one unit, for
+  example one `open_path` for unix and one for windows.
+- `one-primary-unit` no longer reports an unnamed macro invocation
+  (`thread_local! { .. }`) as an extra unit with an empty name.
+- `sync-tauri-command` accepts `#[tauri::command(async)]` on a plain `fn`: Tauri
+  runs it off the main thread.
+- `file-matches-item` expects `match.rs`, not `r#match.rs`, for `fn r#match`.
+- The `unwrap-density` tip no longer counts calls in block comments, trailing
+  comments and strings.
+
 ## 0.4.0
 
 - `cargo baseline test` runs the tests of `cargo test --workspace` with several
