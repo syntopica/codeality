@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-7bf21f00-244c-4a83-87b0-e6b15186743a",
+  "title": "Keep timestamps and changing query values out of the fingerprints of console-error and slow-request",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/consoleError.ts:12 and packages/ui-quality/src/rules/slowRequest.ts:21",
+    "Input: A library that puts the time in its log line, such as '[2026-12-24T12:55:30.408Z] @firebase/firestore: Could not reach the backend', or a slow report request such as /api/slow?to=1798116959414.",
+    "Result: An accepted finding comes back as new on every run, so the baseline can never carry it and check always exits 1. The identity is the whole text, or the path with its full query.",
+    "Evidence: Ran baseline create and then check on an unchanged page, once for each case: both exit 1 with '1 new, 0 known, 1 resolved'.",
+    "Smallest next step: Build the console-error identity from the text with dates and times replaced by a placeholder, and the slow-request identity from the method, the path and the query keys without their values. Keep the full text in the message and the subject.",
+    "Second check: Only the console-error half still holds. A log line with an ISO timestamp: baseline create then check on the unchanged page gives '1 new, 0 known, 1 resolved', exit 1. The slow-request half does NOT reproduce in the current working tree: /api/slow?to=<Date.now()> gave '0 new, 1 known', exit 0, because the uncommitted edit in src/capture/requestTimingOf.ts now masks query values (backlog task in progress: Mask secret query values in slow-request findings). Limit the new task to console-error."
+  ],
+  "done_when": [
+    "Two runs that differ only in the timestamp or the query value give the same fingerprint, and two different messages or paths still give two, with tests"
+  ]
+}

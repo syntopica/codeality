@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-bbce4b36-7655-479b-ac9c-b0b417fb4697",
+  "title": "Do not ask for an icon where the row button already shows a symbol",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/isLabelledButton.ts (used by packages/ui-quality/src/rules/repeatedRowAction.ts)",
+    "Input: A table of five rows, each with `<button aria-label=\"Remove Ada\" title=\"Remove\">×</button>`, or `<button aria-label=\"Actions\" title=\"Actions\">⋯</button>`.",
+    "Result: repeated-row-action (error): \"5 rows carry the button \"×\"; use an icon with a tooltip\". The button is already an icon with a tooltip, so nothing the message asks for can clear it.",
+    "Evidence: Ran the probe and the rule on both tables: one finding each.",
+    "Smallest next step: Require a letter in the button text (`/\\p{L}/u`) before it counts as a label in words.",
+    "Second check: Reproduced for ×, ⋯, ▶ and + buttons that carry aria-label and title: one error each, asking for an icon with a tooltip. The isLabelledButton comment says 'names its action in words', which a symbol does not, so this is against the stated intent. Edit is still reported."
+  ],
+  "done_when": [
+    "Rows with ×, ⋯, ▶ or + buttons give no finding, and four rows with \"Edit\" are still reported."
+  ]
+}

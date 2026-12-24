@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-c1bcd28b-a732-4913-ba98-b8b2f62826ed",
+  "title": "Report a data request that is still open when the screen is measured",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/recordRequests.ts:18 (with SETTLE_TIMEOUT_MS.ts and captureScreen.ts:55)",
+    "Input: A page that shows \"Loading the report\" while its fetch takes 9 seconds, with the default slow-request limit of 1000 ms.",
+    "Result: Settling gives up after 5 seconds and the loading state is measured. Requests are recorded only on `requestfinished`, and recording stops before this one ends. A 3-second endpoint fails the check and a 9-second one passes with no finding, on a screen that never showed its data.",
+    "Evidence: Ran runCheck in repro-capture-flow/a.test.ts. /slow3 gave `slow-request | GET /api/3 took 3003ms while the page loaded and 3011ms again`. /slow9 gave zero findings in 6 s, with a screenshot saved. The comment in src/rules/slowRequest.ts names this exact case (a spinner measured as a clean page) as the reason for the rule.",
+    "Smallest next step: When recording stops, add each fetch, xhr or document request that started during the load and has received no response yet, with the time elapsed so far, so slow-request reports it as not finished. Leave out requests whose response has started (event streams, long polling that already answered).",
+    "Second check: Reproduced: a 3 s fetch gives slow-request, and a 9 s fetch gives zero findings in 6.2 s with only one GET of the endpoint. recordRequests.ts:20 listens only to requestfinished. The README documents measuring after 5 s for widgets that hold a request open, so the early measurement is intended, but dropping the open request contradicts the reason stated in slowRequest.ts. Caution for the fix: the comment in SETTLE_TIMEOUT_MS.ts names a Cloudflare Turnstile blob request that stays open for good. Requests like that (blob: addresses, third-party widgets, long polling) must not become findings."
+  ],
+  "done_when": [
+    "A test page with a 9-second fetch gets a slow-request finding, a page with an open event stream gets none, and the 3-second case still reports as before."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-9f7349ab-f77b-43e4-a2bf-27545faaea69",
+  "title": "Do not report a header row that is taller only because a column name wraps",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/rowHeightFault.ts:25",
+    "Input: A plain table at 390px wide with the headers Invoice number, Client, Due date, Amount due and Payment method, over five one-line rows.",
+    "Result: row-height-scale (error): \"its header row is 57px tall against 37px for the body rows; give the rows one height\". Body rows that wrap are left out, but a wrapped header is not, so ordinary tables fail on the phone viewport.",
+    "Evidence: Ran the probe and the rule: reported at 390px, no finding for the same table at 1280px. The existing test of a 64px header uses a synthetic header with no wrapped text, so it does not decide this case.",
+    "Smallest next step: Skip the header comparison when `head.wraps` is true. TableRow already carries it.",
+    "Second check: Reproduced: 57px header against 37px body rows at 390px is an error, and the same table at 1280px gives none. The README exempts rows with a cell on two lines or more, and the code applies that only to body rows. The message (give the rows one height) does not fit a natural wrap."
+  ],
+  "done_when": [
+    "The 390px table gives no finding, and a one-line header padded to 64px over 40px rows is still reported."
+  ]
+}

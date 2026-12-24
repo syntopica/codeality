@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-d01f5e3a-9ca1-4d69-832a-2f59532fc09b",
+  "title": "Find a disclosure button again when its generated id changes on reload",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/assets/probe/disclosureSelectors.js:24 (used by src/capture/openDisclosure.ts:15)",
+    "Input: A correct disclosure button whose aria-controls id is generated at random on each load, as component libraries based on nanoid do, and server templates that use uniqid or SecureRandom.",
+    "Result: The button is remembered as `button[aria-controls=<random id>]`. After the reload that value no longer exists, so the click times out twice and a working page gets a capture-failed finding. That finding can be neither baselined nor fixed by the user, and each such button adds over 10 seconds per screen.",
+    "Evidence: Ran the 'rand' case of repro-capture-flow/b.test.ts, a page with one working disclosure with a random id: `capture-failed | /rand | the page could not be loaded or measured, twice: locator.click: Timeout 5000ms exceeded.` after 12.6 s. The same button with a fixed id gives no such finding (the 'hash' case).",
+    "Smallest next step: Locate the button by something that survives a reload, such as its position among the disclosure buttons of the main region together with its accessible name, and keep the id only as a hint. When it cannot be found again, skip the disclosure instead of failing the capture.",
+    "Second check: Reproduced: a working disclosure with a random aria-controls id gives capture-failed (locator.click timeout, twice) after 13.2 s. The same page with a fixed id gives no finding in 3.1 s. The selector is built from the id at disclosureSelectors.js:22-23. The CHANGELOG says a capture-failed finding is never known, so the user cannot baseline it. Ids from React useId or a fixed counter are stable, so only libraries or templates with random ids are affected."
+  ],
+  "done_when": [
+    "A test page with a random aria-controls id captures its open state with no capture-failed finding, and the screenshot name is the same on two runs."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-cb619753-cb2a-4af4-aede-3eb4d7237723",
+  "title": "Read the unit of a list from the title of its card",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/namesUnit.ts:15",
+    "Input: A card whose header holds `<h3>Fees (EUR)</h3>` and whose separate body div holds the list of amounts 4,20, 5,20, 6,20 and 7,20. Header and content as sibling boxes is the usual card structure in shadcn, Bootstrap and Material.",
+    "Result: money-without-unit (error): \"no header or caption names one\". The heading is not found, because the search stops at the list's direct parent, the card body.",
+    "Evidence: Ran the probe and the rule on that card: one finding, although the heading names EUR.",
+    "Smallest next step: Widen the scope to the nearest frame around the list (isFrame), looking there only at headings and captions outside the rows.",
+    "Second check: Reproduced: a card with a separate header box holding 'Fees (EUR)' and a body box holding the list still gives money-without-unit, saying no header or caption names a unit, which is false. The search scope is only the list's direct parent. The same card titled 'Fees' is reported too, as it should be."
+  ],
+  "done_when": [
+    "The card above gives no finding, and the same card titled \"Fees\" is still reported."
+  ]
+}

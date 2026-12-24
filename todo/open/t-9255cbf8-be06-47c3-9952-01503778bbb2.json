@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-9255cbf8-be06-47c3-9952-01503778bbb2",
+  "title": "Report a long table whose sticky header cannot stick",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/isStickyHeader.ts:9 and packages/ui-quality/src/rules/stickyTableHeader.ts:20",
+    "Input: A 60-row table about 2,250px tall on a 900px screen, in three forms: (a) every th is `position: sticky; top: 0` inside an `overflow: auto` wrapper, the markup of the shadcn Table and of Bootstrap's table-responsive; (b) only the first th is sticky with `left: 0`, a pinned first column; (c) only the first of two th has `top: 0`.",
+    "Result: sticky-table-header reports nothing for any of the three, so the gate passes. The column names still scroll away, which is the defect the rule exists for. The rule accepts any one header cell with computed `position: sticky`, whatever its axis and whatever scroll container it is tied to.",
+    "Evidence: Ran the built probe and the rules on real pages: no finding for the three forms, while the same table with no sticky cell is reported. In Chromium, after scrolling the window 700px, both header cells of form (a) had moved with the page (top -700, -700). In form (c) the tops were 0 and -700. The left-only form was run through the rule but not scrolled.",
+    "Smallest next step: Require every header cell to be sticky (`every` instead of `some`). Do not count a sticky cell when a box with overflow other than visible sits between it and the page and has no vertical scroll of its own.",
+    "Second check: Reproduced with my own pages. A 2257px table on a 900px screen with no sticky cell is reported; forms (a) with overflow:auto and overflow-x:auto, (b) left-only and (c) first th only give no finding. After scrolling 700px the th tops in Chromium were -700/-700 for (a), -700/-700 for (b, now also scrolled) and 0/-700 for (c). README and docs/rule-candidates.md describe only the computed position check; nothing accepts a header that does not stick. Note that the shadcn and Bootstrap wrappers do not add sticky cells by themselves: the case is a user adding sticky inside them. Cited lines are right."
+  ],
+  "done_when": [
+    "Tests report the three tables above, and still accept a fully sticky header and a header inside a wrapper that really scrolls vertically."
+  ]
+}

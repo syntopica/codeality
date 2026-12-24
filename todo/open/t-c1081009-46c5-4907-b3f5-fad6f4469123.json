@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-c1081009-46c5-4907-b3f5-fad6f4469123",
+  "title": "Do not count the findings of routes that were not run as resolved with --routes",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/commands/checkCommand.ts:47",
+    "Input: A baseline that covers /a and /b, both still broken, and check --routes /a.",
+    "Result: It prints '0 new, 1 known, 1 resolved'. The finding on /b was not measured, not fixed. In a project with many routes the line announces most of the debt as resolved.",
+    "Evidence: Ran baseline create on two routes ('recorded 2 findings') and then check --routes /a: exit 0, '0 new, 1 known, 1 resolved'.",
+    "Smallest next step: In a run with --routes leave the resolved count out, or call it 'not seen in the selected routes'. The baseline records fingerprints only, so it cannot tell the routes apart.",
+    "Second check: Reproduced: baseline on /a and /b, both still broken, then check --routes /a prints '0 new, 1 known, 1 resolved', exit 0. The exit code is not affected and baseline check --check-stale takes no --routes, so it is only a wrong count: low."
+  ],
+  "done_when": [
+    "check --routes on part of the routes no longer says that anything was resolved, with a test"
+  ]
+}

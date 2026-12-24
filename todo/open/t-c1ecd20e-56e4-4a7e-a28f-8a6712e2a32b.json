@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-c1ecd20e-56e4-4a7e-a28f-8a6712e2a32b",
+  "title": "Apply the selector of a disable entry to every element, not only to the first one of a grouped finding",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/config/isDisabled.ts:12 (called after grouping in packages/ui-quality/src/check/findingsFrom.ts:39)",
+    "Input: The README example: disable [{rule: palette, selector: .vendor-widget}]. The page has #b00020 text inside .vendor-widget and, further down, the same #b00020 text in the project's own paragraph.",
+    "Result: check prints 0 findings and exits 0: the project's own off-palette text is hidden. groupRawFindings and mergeFindings keep only the subject of the first element, on the first screen, and the entry is matched against that one. The reverse should also happen, read in the code but not run: when the project's element comes first, the vendor element stays in the count and the entry has no effect. The same applies to every rule whose identity covers several elements (class signature, colour, near-sizes).",
+    "Evidence: Ran the real CLI through runCli against a local server. Without the entry: exit 1, 'text #b00020 is not in the palette ... (and 1 more like it) at main > div.vendor-widget > p'. With the README entry: exit 0, '0 findings'.",
+    "Smallest next step: Filter raw findings by the disable entries before groupRawFindings, with the route known. Keep the filter after the merge for run-wide and sitemap findings. a11y needs the same per node, since a violation carries a list of nodes.",
+    "Second check: Reproduced through runCli with the README entry shape. Vendor element first, then own element of the same colour: '0 findings', exit 0. Own element alone: exit 1. The reverse order, which the finding had only read, was also run: own first gives exit 1 with 'and 1 more like it', so the vendor element is still counted. isDisabled.ts:12 matches one subject after grouping. The README says selector narrows the entry and nothing documents first-element matching."
+  ],
+  "done_when": [
+    "A page with one disabled and one own element of the same colour still reports the own element, in either order, with a test"
+  ]
+}

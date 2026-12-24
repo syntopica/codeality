@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-baab703f-0858-4d5a-89e8-3f172780f5e4",
+  "title": "Show the screen and the values that got worse when an accepted finding is worse than recorded",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/report/mergeFindings.ts:16 and packages/ui-quality/src/baseline/renderClassified.ts:10",
+    "Input: A baseline with an accepted 134px overflow at 390px, the first viewport. A later change makes the page 3000px wide at 1440px.",
+    "Result: The report says '1 worse than recorded' and then 'the page is 524px wide in a 390px viewport', which is the old accepted defect. Neither the 1440px screen that broke nor any recorded or current value is given, so the reader looks at the wrong screen.",
+    "Evidence: Ran baseline create, widened the page only above 600px, ran check: exit 1 with the 390px message, for screens [390x844 light, 1440x900 light].",
+    "Smallest next step: Under a worsened finding print each screen that rose past its tolerance, as 'screen: recorded -> now'.",
+    "Second check: Reproduced: accepted overflow at 390px, then 3000px wide at 1440px. The output is '1 new (1 worse than recorded)' with 'the page is 524px wide in a 390px viewport', and both screens are listed without values. The 1440px width appears nowhere in the text output. The exit code is right; only the message misleads. The per-screen measurements are on the finding object, so they are available to print."
+  ],
+  "done_when": [
+    "The output for a worsened finding names the screen that rose with both values, with a test"
+  ]
+}

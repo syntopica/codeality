@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-2c74ef4f-c27b-4897-a7f0-8dad0c702431",
+  "title": "Accept a \"Show more\" button that disappears once it is pressed",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/openDisclosure.ts:22",
+    "Input: A \"Show more\" button with aria-expanded=\"false\" and aria-controls that reveals the rest of a text and is then removed or hidden.",
+    "Result: The capture waits for the same button to say aria-expanded=\"true\", times out twice and reports capture-failed on a page that works.",
+    "Evidence: Ran the 'more' case of repro-capture-flow/b.test.ts: `capture-failed | /more | the page could not be loaded or measured, twice: locator.waitFor: Timeout 5000ms exceeded.`",
+    "Smallest next step: After the click, also accept that the controlled element has become visible.",
+    "Second check: Reproduced: a button with aria-expanded and aria-controls that reveals its text and removes itself gives capture-failed (locator.waitFor timeout, twice) after 12.7 s, on a page that works. The cause is the wait at openDisclosure.ts:22-24. No comment, test or README line makes it intended. The pattern is less common, since one-way buttons often have no aria-expanded, so low is right."
+  ],
+  "done_when": [
+    "A test page whose button removes itself is captured open with no capture-failed finding, and a button that opens nothing is handled as today."
+  ]
+}

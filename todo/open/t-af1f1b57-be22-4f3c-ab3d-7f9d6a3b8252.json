@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-af1f1b57-be22-4f3c-ab3d-7f9d6a3b8252",
+  "title": "Stop reading version numbers and names such as \"Market 12\" as dates",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/DATE_TEXT.ts:2 and packages/ui-quality/src/rules/MONTH_DATE_TEXT.ts:2",
+    "Input: A table of packages with a Version column holding 1.0.2, 1.1.2, 1.2.2 and 1.3.2, or a list with the items \"Market 12\" and \"Decision 4\".",
+    "Result: time-without-datetime (error) on every cell: \"1.0.2\" is a time with no <time datetime>. \"Market 12\" and \"Decision 4\" are reported too, because the month pattern takes any word that starts with mar, dec and so on.",
+    "Evidence: Ran the probe and the rule on both pages: one finding per version cell, and findings for \"Market 12\" and \"Decision 4\".",
+    "Smallest next step: In DATE_TEXT require one separator used twice, a four-digit year at one end (or two-digit parts throughout), and valid day and month ranges. In MONTH_DATE_TEXT list the full month names instead of `[a-z]*`.",
+    "Second check: Reproduced: one error for each of the version cells 1.0.2 to 1.4.2, and errors for the list items Market 12 and Decision 4. The control item Harbour 9 gave none. A version column is ordinary; the month-prefix names are rarer. The documentation says the text must be wholly a date, so this is not intended."
+  ],
+  "done_when": [
+    "isTimestampText is false for 1.0.2, 10.15.7, \"Market 12\" and \"Decision 4\", and still true for 07/10/2026, 2026-10-07, 7.10.2026, \"Oct 7\" and \"October 7, 2026\"."
+  ]
+}

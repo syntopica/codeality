@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-20634e67-ce55-43e4-95e4-8b818e694f1c",
+  "title": "Accept readable hyphenated names as a first column",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/OPAQUE_ID.ts:2",
+    "Input: A table of eight services whose first column holds names such as ada-notification-service and grace-notification-service, as in a list of services, repositories, branches or packages.",
+    "Result: id-first-column (error): \"the first column shows opaque ids (ada-notification-service); lead with a name a person can scan\". Any run of 20 or more letters, digits, hyphens and underscores counts as opaque, words included.",
+    "Evidence: Ran the probe and the rule on that table: one finding.",
+    "Smallest next step: For the long-token form, leave out a text made of lower-case words joined by hyphens or underscores, for example by requiring a digit or mixed case inside a part.",
+    "Second check: Reproduced on eight rows of names such as ada-notification-service: id-first-column calls them opaque ids. The README and docs do state the form as 20 or more characters of letters, digits, hyphen and underscore, but the purpose stated in the code is an identifier made for a database, not for a person, and nothing records that readable names were considered."
+  ],
+  "done_when": [
+    "A column of hyphenated service names gives no finding, and UUIDs and random 20-character tokens are still reported."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-658da89b-4978-4dd3-be1f-0fefdd55c35d",
+  "title": "Keep the subtotal of a one-item order that has other lines before its total",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/redundantTotal.ts:19",
+    "Input: An order summary with one item: Desk lamp $20.00, then Subtotal $20.00, Shipping $5.00 and Total $25.00.",
+    "Result: redundant-total (error): \"the \"Subtotal\" row repeats the single item above it ($20.00); show a total only under two or more items\". The subtotal starts the sum that leads to $25.00, so it is not redundant.",
+    "Evidence: Ran the probe and the rule on a card with a `ul` for the item and a `dl` for the summary: one finding, on the Subtotal row.",
+    "Smallest next step: Do not judge a total row that is followed, in its own block, by more rows with an amount.",
+    "Second check: Reproduced with a ul of one item and a dl of Subtotal, Shipping and Total: redundant-total on the Subtotal row ($20.00). The README names Subtotal as a judged label, but its reason (a line that adds nothing) does not hold when shipping follows and the total differs."
+  ],
+  "done_when": [
+    "The order summary gives no finding, and a lone Total under one item is still reported."
+  ]
+}

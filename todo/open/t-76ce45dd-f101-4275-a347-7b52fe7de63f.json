@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-76ce45dd-f101-4275-a347-7b52fe7de63f",
+  "title": "Accept a wrapped form label whose value is an input that fills its column",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/labelWrapFindingOf.ts:21",
+    "Input: A horizontal form, as with Bootstrap's col-sm-2 and col-sm-10: a 110px label column (\"Billing contact email\", \"Company legal name\", \"Preferred invoice language\") beside full-width inputs, in a 600px form.",
+    "Result: label-wrap (error) on each row: \"wraps onto 2 lines while its value leaves 490px free\". Nothing is free, because the input takes the whole column. The free space is the value's width less its text, and a value with no text counts as empty. A progress bar in the second column of a table gives the same false finding (\"404px free\").",
+    "Evidence: Ran the probe and the rule: three findings on the form and four on the progress-bar table.",
+    "Smallest next step: Measure the space the value's contents take, counting controls, media and painted boxes, or skip the width check when the value has no text.",
+    "Second check: Reproduced on a 110px label form (three findings, 490px free) and on a Bootstrap-style 16.67/83.33% grid with gutters (three findings, 520px free). The message says the value leaves the space free although a full-width input occupies all of it; textSpanOf counts only text. Existing tests cover only a dd with short text. I did not rerun the progress-bar table."
+  ],
+  "done_when": [
+    "The form and the progress-bar table give no width finding, and a wrapped dt beside a short text dd is still reported."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-148ad027-e5d3-42b3-8b08-82ec1a68828c",
+  "title": "Do not take a picker inside the rows for a value the page already shows, or for an action",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/pageValuesOf.ts (used by redundantColumn.ts) and packages/ui-quality/src/rules/isLabelledButton.ts",
+    "Input: A members table of five rows whose Role cell is an editable picker, `<button role=\"combobox\">Member<svg/></button>` (the shadcn Combobox markup), with every member on the same role.",
+    "Result: Two false errors. redundant-column says the page \"already shows\" Member in its picker and asks to drop the column, but the only pickers are the cells themselves. repeated-row-action asks to turn the picker's value into an icon.",
+    "Evidence: Ran the probe and the rules on that table: both findings appear. The shadcn Select markup, with its value in a span beside the icon, gives neither.",
+    "Smallest next step: In pageValuesOf leave out comboboxes that sit in a table row, and in isLabelledButton leave out role=combobox.",
+    "Second check: Reproduced: five rows with a role=combobox button showing Member and an svg give both redundant-column and repeated-row-action. The only pickers on the page are the cells themselves. It needs an editable cell with the same value on every row, so low priority is right."
+  ],
+  "done_when": [
+    "The members table gives neither finding, and a column that repeats the value of a picker above the table is still reported."
+  ]
+}

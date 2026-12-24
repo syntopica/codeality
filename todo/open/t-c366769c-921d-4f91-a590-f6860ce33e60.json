@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-c366769c-921d-4f91-a590-f6860ce33e60",
+  "title": "Reload the page between captures of hash routes",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/gotoSettled.ts:17",
+    "Input: Routes [{\"path\": \"/#/orders\", \"click\": [\"text=Edit\"]}, \"/#/clients\"] in a hash-routed app, or any route with a hash that has disclosure buttons.",
+    "Result: page.goto to an address that differs only in its hash, or to the same address with a hash, does not load a document. The dialog, open disclosures, filters and scroll of the previous capture stay on the page. Findings are then attributed to the wrong route, and a state can hide the screen behind it. The README says the route is reloaded before each disclosure. Console errors, requests, layout shift and routes[].localStorage are also not taken for the later routes, as nothing loads.",
+    "Evidence: Ran the 'hash' case of repro-capture-flow/a.test.ts. Six screens were captured (two routes, two disclosures each) and the server log shows a single GET of the document. The dialog opened by the click of /#/orders was reported as `empty-dialog | /hash#/clients | div#d`, a route that never opens it.",
+    "Smallest next step: In gotoSettled, go to about:blank first when the current address and the target share everything before the hash and the target has a hash.",
+    "Second check: Reproduced: with routes /h#/orders (click Edit) and /h#/clients there was a single GET of the document, and the dialog opened on orders was reported as empty-dialog on /h#/clients too. /h#/clients on its own gave no finding. The page.goto at gotoSettled.ts:12 only changes the hash. The README says the configured route state is reloaded before each disclosure, so this is not intended. Priority is normal because wrong attribution needs a hash router plus state left on the page."
+  ],
+  "done_when": [
+    "A test with two hash routes sees one document request per capture, and a dialog opened by the first route is absent from the second."
+  ]
+}

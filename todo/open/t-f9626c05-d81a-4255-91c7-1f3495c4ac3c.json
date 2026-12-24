@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-f9626c05-d81a-4255-91c7-1f3495c4ac3c",
+  "title": "Leave out a search or filter box written as a plain text input",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/placeholderAsLabel.ts:19",
+    "Input: A list toolbar with `<input type=\"text\" placeholder=\"Search customers…\">` and no role=\"search\" around it, as many component libraries write a table filter.",
+    "Result: placeholder-as-label (error), although the README says search boxes are left alone. Only type=search, role=searchbox and a role=search ancestor are recognised, and the snapshot keeps only whether a placeholder exists, not its text.",
+    "Evidence: Ran the probe and the rule on that toolbar: one finding on the input.",
+    "Smallest next step: Have the probe mark a field whose placeholder or aria-label opens with a search or filter word (search, filter, buscar, filtrar) and exempt it.",
+    "Second check: Reproduced: a type=text input with the placeholder 'Search customers…' above a table is an error. docs/rule-candidates.md lists only type=search, role=searchbox and a role=search ancestor as exempt, so the narrow detection was written down. But the README says search boxes are left alone, and the package's own searchBoxOf.ts treats a search/buscar/filter/filtrar placeholder as a search box, with the same markup in its table.html fixture. The two readings contradict each other."
+  ],
+  "done_when": [
+    "The toolbar input gives no finding, and a text field with the placeholder \"Email\" is still reported."
+  ]
+}

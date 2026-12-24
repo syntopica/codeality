@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-31c0ff87-14d8-4245-8f54-7f4f8028cac2",
+  "title": "Tell failed requests apart in console-error, so an accepted 404 does not hide new ones",
+  "state": "in_progress",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/recordConsoleErrors.ts:9 and packages/ui-quality/src/rules/consoleError.ts:7",
+    "Input: A baseline recorded while /metrics.js answers 404. Later the page also gets a 404 for its own script /app-chunk.js and for fetch('/api/orders').",
+    "Result: check exits 0 with '0 new, 1 known'. Chromium logs the same text for each one ('Failed to load resource: the server responded with a status of 404') and only message.text() is kept, so all of them share one fingerprint. A disable entry with that message hides them all too, and the report never says which address failed.",
+    "Evidence: Ran baseline create, added the two failing requests to the page, ran check: exit 0, '0 new, 1 known, 0 resolved'.",
+    "Smallest next step: For a 'Failed to load resource' message, append the path of message.location().url without its query to the recorded text. Existing baselines need an Action required note.",
+    "Second check: Reproduced: baseline with /metrics.js answering 404, then a 404 for /app-chunk.js and for fetch('/api/orders') added. check gives '0 new, 1 known, 0 resolved', exit 0. recordConsoleErrors.ts:9 keeps message.text() only, and the address is not in it. No comment or README text makes this intended."
+  ],
+  "done_when": [
+    "A second address that answers 404 is a new finding against a baseline that carries the first, and the message names the address, with a test"
+  ]
+}

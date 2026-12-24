@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-0d2ca210-aa37-4335-8cee-c24e4c65d64f",
+  "title": "Report a baseline that is not valid JSON as a configuration error that names the file",
+  "state": "pending",
+  "category": "gate-kit-ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "notes": [
+    "Where: packages/gate-kit/src/readBaseline.ts:20",
+    "Input: A .codeality-ui-baseline.json left with a merge conflict marker, which is common for a generated file that two branches update.",
+    "Result: After every page has been captured, check prints 'error: Expected double-quoted property name in JSON at position 53' and exits 3, documented as a browser failure. The message does not name the file. Invalid configuration is documented as exit 2.",
+    "Evidence: Put '<<<<<<< HEAD' in a recorded baseline and ran check: exit 3 with that message, after the capture lines.",
+    "Smallest next step: Catch the parse error in readBaseline and throw a ConfigError that names the file. In ui-quality, read the baseline before the capture starts.",
+    "Second check: Reproduced: a conflict marker in .codeality-ui-baseline.json gives, after all four captures, 'error: Expected double-quoted property name in JSON at position 53 (line 4 column 3)' and exit 3, without the file name. README documents 2 for configuration and 3 for browser failure. readBaseline.ts:20 has no catch. The gate still fails, so low."
+  ],
+  "done_when": [
+    "A malformed baseline exits 2, names the file and opens no browser, with a test"
+  ]
+}

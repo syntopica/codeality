@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-be9a2e62-cfb1-4f46-8e92-d3d9ababcae5",
+  "title": "Sign in and check arrival on apps that route by the URL hash",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/samePathname.ts:6 (used by openRoute.ts:32 and assertArrived.ts:21)",
+    "Input: A single-page app with a hash router (Vue or Angular hash mode): baseUrl http://host, auth.loginPath \"/#/login\", routes [\"/#/orders\"]. Without a session the app sets location.hash to #/login.",
+    "Result: Only pathnames are compared, so every hash route counts as the login page. openRoute returns before signing in, and assertArrived accepts the page. The sign-in form is measured as /#/orders on every screen, and the real screen with its defects is never seen. Without `auth`, the redirect to #/login is not reported either, although the README says a private route sent to a sign-in page is never measured as itself.",
+    "Smallest next step: Compare the hash route as well when the asked address or the login address has a hash starting with \"#/\" or \"#!/\". Ignore plain anchors as today. Use the same comparison in openRoute, assertArrived and signInFormStays.",
+    "Second check: Reproduced with my own hash-routed app at the site root, whose sign-in form is well built and gives feedback on failure. With auth.loginPath \"/#/login\" and route \"/#/orders\", and also without auth, runCheck returned zero findings. The server log shows one GET / and no sign-in POST. The orders page has a broken image and its address was never requested, so the login form was measured and the gate passed. The cited lines are right: openRoute.ts:33 returns before signing in because the pathnames are equal, and assertArrived.ts:21 accepts the page. Nothing in the README or CHANGELOG excludes hash routes; the README says only the query string and an end slash do not count, and that a private route sent to a sign-in page is never measured as itself.",
+    "Evidence: Ran runCheck on a synthetic server. The signed-in orders page holds a broken image. With and without `auth`, no broken-image or capture-failed finding came back. The only finding was `action-silent | /#/orders | form submit \"Sign in\"`, which shows the login form was measured. The server log had one GET / and no sign-in request. A variant whose form gives feedback returned zero findings, so the gate passes."
+  ],
+  "done_when": [
+    "A test with a hash-routed site signs in through \"/#/login\" and measures the orders page, and a run without auth reports capture-failed naming both addresses. A route with a plain #anchor still passes."
+  ]
+}

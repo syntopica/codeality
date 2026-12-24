@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-45922d28-14ea-4c1f-8183-43514d89fa40",
+  "title": "Put a time limit on waiting for web fonts before the screenshot",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/screenshotPage.ts:23",
+    "Input: A page whose @font-face file is requested from a host that accepts the connection and never answers, such as a font CDN behind a CI firewall or a stuck font route of a dev server.",
+    "Result: `document.fonts.ready` never resolves and page.evaluate has no timeout. The whole run hangs with no message, and the results of the routes already measured are lost. Settling already has a limit for a stuck image or script, but fonts do not.",
+    "Evidence: Ran the 'font' case of repro-capture-flow/b.test.ts with `font-display: swap` and a woff2 request that is never answered. runCheck was still waiting after 150 seconds, when the test ended and closed the browser. Every other simple page in the same file took 1 to 4 seconds.",
+    "Smallest next step: Race `document.fonts.ready` against SETTLE_TIMEOUT_MS inside the page. page.screenshot also waits for fonts, for up to 30 seconds and then throws, so abort the pending font requests or report a capture-failed that names the font address.",
+    "Second check: Reproduced: with a font-display: swap font whose request is never answered, runCheck was still waiting after 100 s, and the result of the route measured before it was lost. A page with an image that never answers finished in 6 s. The unbounded wait is screenshotPage.ts:19. Priority is normal because it needs a font host that accepts the request and stays silent, which is less common than one that fails at once."
+  ],
+  "done_when": [
+    "A test page with a font request that never answers ends within a fixed time, with either a measured screen or a capture-failed finding that names the font, and the next route is still measured."
+  ]
+}

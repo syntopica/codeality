@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-0267f3e9-c976-4462-85ca-1a106250a929",
+  "title": "Never treat an axe audit that timed out as known in the baseline",
+  "state": "in_progress",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/baseline/classifyRun.ts:18, packages/ui-quality/src/commands/baselineCommand.ts:46 and packages/ui-quality/src/capture/axeTimeoutViolation.ts:4",
+    "Input: baseline create or update on a loaded machine, or on a page with an embed that hangs axe, so a screen reports a11y/axe-timeout.",
+    "Result: The baseline is written with exit 0, and the output only says 'recorded N findings'. From then on every run whose audit times out passes, although no accessibility rule was measured. The timeout has no nodes, so its measured value is 0 and it can never count as worse, even when it spreads to more screens. This is the case already closed for capture-failed: nothing was measured, so it is not debt.",
+    "Evidence: Ran on a page with #aaa text on white and axe.timeoutMs set to 1 to force the timeout: baseline create exit 0 'recorded 2 findings', then check exit 0 '0 new, 2 known'. The contrast failure is never mentioned.",
+    "Smallest next step: Treat a11y/axe-timeout like capture-failed in baseline create, update and classifyRun. A project can still accept it with a disable entry and a reason, or with axe.exclude.",
+    "Second check: Reproduced with axe.timeoutMs 1 on a page with #aaa text: baseline create exit 0 'recorded 1 findings', check exit 0 '0 new, 1 known'. With the normal timeout the same page fails color-contrast. The README says only that the timeout is reported and the run carries on, not that it can be accepted as debt. The timeout was forced, and it needs a slow or hanging page at baseline time, so normal is right."
+  ],
+  "done_when": [
+    "baseline create refuses to write when an audit timed out, and a timeout is new whatever the baseline carries, with tests"
+  ]
+}
