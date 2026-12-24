@@ -161,3 +161,34 @@ func TestCheckOutsideAModule(t *testing.T) {
 		t.Errorf("exit %d outside a module", code)
 	}
 }
+
+func TestCheckJSONCountsTheFilesOfThePaths(t *testing.T) {
+	t.Parallel()
+
+	inner := strings.Replace(greet, "fixture", "inner", 1)
+	dir := module(t, map[string]string{"inner/greet.go": inner, "inner/deep/greet.go": strings.Replace(greet, "fixture", "deep", 1)})
+
+	for _, test := range []struct {
+		paths []string
+		want  int
+	}{
+		{want: 4},
+		{paths: []string{"./..."}, want: 4},
+		{paths: []string{"inner"}, want: 2},
+		{paths: []string{"greet.go"}, want: 1},
+		{paths: []string{"inner", "./inner/deep/..."}, want: 2},
+	} {
+		_, stdout, _ := run(t, dir, &stagetest.Tools{}, append([]string{"check", "--format", "json"}, test.paths...)...)
+
+		var report struct {
+			ScannedFiles int `json:"scanned_files"`
+		}
+		if err := json.Unmarshal([]byte(stdout), &report); err != nil {
+			t.Fatalf("not JSON: %v\n%s", err, stdout)
+		}
+
+		if report.ScannedFiles != test.want {
+			t.Errorf("check %v scanned %d files, want %d", test.paths, report.ScannedFiles, test.want)
+		}
+	}
+}

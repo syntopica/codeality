@@ -52,7 +52,7 @@ func runCheck(app *App, args []string) exitcode.Code {
 
 	text := report.CheckText(findings)
 	if format == formatJSON {
-		text, err = report.CheckJSON(roots(given), len(module.Files), findings)
+		text, err = report.CheckJSON(roots(given), scannedFiles(module, paths), findings)
 	}
 
 	if err != nil {
@@ -93,6 +93,24 @@ func roots(paths []string) []string {
 	}
 
 	return paths
+}
+
+// scannedFiles counts the files of module in or below one of paths: those a
+// finding could be about. No paths counts them all.
+func scannedFiles(module *source.Module, paths []string) int {
+	if len(paths) == 0 {
+		return len(module.Files)
+	}
+
+	count := 0
+
+	for _, file := range module.Files {
+		if slices.ContainsFunc(paths, func(root string) bool { return isWithin(file.Path, root) }) {
+			count++
+		}
+	}
+
+	return count
 }
 
 // under keeps the findings in or below one of paths, which are relative
