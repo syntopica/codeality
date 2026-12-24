@@ -43,23 +43,27 @@ func checkPackageMatchesDirectory(in *Input, file *source.File) []Violation {
 		return report("package " + name + " is not a lower-case word; no underscores or mixed caps")
 	}
 
+	// A directory can also hold the version as a package: "package v2".
+	if file.Dir != "." && majorVersion.MatchString(name) && path.Base(file.Dir) == name {
+		return nil
+	}
+
 	if want := directoryName(in.Module.Path, file.Dir); packageName.MatchString(want) && want != name {
-		return report(fmt.Sprintf("package %s lives in directory %s; they must match", name, want))
+		return report(fmt.Sprintf("package %s does not match its directory; name it %s", name, want))
 	}
 
 	return nil
 }
 
 // directoryName returns the last element of the import path of dir, without
-// the major-version element a module path may end in.
+// the major version a module path or a directory may end in: "api/v2" holds
+// package api.
 func directoryName(modulePath, dir string) string {
-	if dir != "." {
-		return path.Base(dir)
-	}
+	importPath := path.Join(modulePath, dir)
 
-	if base := path.Base(modulePath); !majorVersion.MatchString(base) {
+	if base := path.Base(importPath); !majorVersion.MatchString(base) {
 		return base
 	}
 
-	return path.Base(path.Dir(modulePath))
+	return path.Base(path.Dir(importPath))
 }
