@@ -3,8 +3,10 @@ package check_test
 import (
 	"os"
 	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
+	"unicode/utf8"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/baseline"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/check"
@@ -137,5 +139,57 @@ func TestFindingsAboutAFileHaveNoAlias(t *testing.T) {
 	index := slices.IndexFunc(found, func(one finding.Finding) bool { return one.Subject == "file:helpers" })
 	if index < 0 || found[index].Aliases != nil {
 		t.Errorf("findings = %+v, want file:helpers without aliases", found)
+	}
+}
+
+func TestOverridesOfADirectoryFinding(t *testing.T) {
+	t.Parallel()
+
+	files := utilsModule("utils/a.go", "utils/m.go", "utils/helpers.go")
+
+	for _, test := range []struct {
+		paths string
+		want  []string
+	}{
+		{"utils/m.go", []string{"example.com/demo/utils", "file:helpers"}},
+		{"utils", []string{"example.com/demo/utils", "file:helpers"}},
+		{"utils/**", []string{"example.com/demo/utils"}},
+		{"cmd/**", []string{"directory:utils", "example.com/demo/utils", "file:helpers", "package:utils"}},
+	} {
+		cfg := config.Default()
+		cfg.Overrides = []config.Override{{Paths: []string{test.paths}, Disable: []string{"BGO002", "BGO003"}, Reason: "A test."}}
+
+		module, err := source.Load(files, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		found := check.Run(module, cfg)
+		subjects := make([]string, len(found))
+
+		for index := range found {
+			subjects[index] = found[index].Subject
+		}
+
+		slices.Sort(subjects)
+
+		if !slices.Equal(subjects, test.want) {
+			t.Errorf("override of %s leaves %q, want %q", test.paths, subjects, test.want)
+		}
+	}
+}
+
+func TestSubjectIsNotCutInsideACharacter(t *testing.T) {
+	t.Parallel()
+
+	// The 80 bytes a subject keeps end in the middle of one of the letters.
+	query := strings.Join([]string{"SELECT", "id", "FROM", "jobs", "WHERE", "names", "=", "'"}, " ") + strings.Repeat("\u00e9", 40)
+
+	fsys := utilsModule()
+	fsys["internal/job/lease.go"] = &fstest.MapFile{Data: []byte("package job\n\nconst lease = `" + query + "`\n")}
+
+	found := findingsOf(t, fsys)
+	if len(found) != 1 || !utf8.ValidString(found[0].Subject) {
+		t.Fatalf("findings = %+v, want one with a readable subject", found)
 	}
 }
