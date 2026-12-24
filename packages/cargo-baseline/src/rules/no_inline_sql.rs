@@ -159,4 +159,39 @@ mod tests {
             1
         );
     }
+
+    #[test]
+    fn sql_inside_concat_is_one_literal() {
+        for call in [
+            r#"concat!("SELECT id FROM users", " WHERE id = 1")"#,
+            r#"concat!("DELETE ", "FROM users")"#,
+            r#"concat!("SELECT id FROM ", env!("TABLE"))"#,
+            r#"format!(concat!("SELECT id ", concat!("FROM ", "{}")), table)"#,
+            r#"std::concat!("DELETE FROM users", " LIMIT ", 5)"#,
+        ] {
+            assert_eq!(
+                check(&format!("pub fn q() {{ run({call}); }}")),
+                1,
+                "{call}"
+            );
+        }
+        assert_eq!(
+            check(r#"pub const M: &str = concat!("select a photo", " from the list");"#),
+            0
+        );
+    }
+
+    #[test]
+    fn a_path_built_with_concat_is_not_sql() {
+        let path =
+            r#"include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/sql/DELETE FROM users.sql"))"#;
+        assert_eq!(check(&format!("pub const Q: &str = {path};")), 0);
+        assert_eq!(check(&format!("pub fn q() {{ run!({path}, 1); }}")), 0);
+        assert_eq!(
+            check(&format!(
+                r#"pub fn q() {{ run!({path}, "DELETE FROM users"); }}"#
+            )),
+            1
+        );
+    }
 }

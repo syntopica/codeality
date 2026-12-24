@@ -1,8 +1,8 @@
 use syn::visit::Visit;
 
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
-use crate::engine::is_doc_attribute::is_doc_attribute;
 use crate::rules::looks_like_sql::looks_like_sql;
+use crate::rules::sql_macro_lines::sql_macro_lines;
 
 pub(crate) struct SqlVisitor {
     pub(crate) hits: Vec<usize>,
@@ -30,36 +30,10 @@ impl<'ast> Visit<'ast> for SqlVisitor {
     }
 
     fn visit_macro(&mut self, node: &'ast syn::Macro) {
-        let ident = node.path.segments.last().map(|seg| seg.ident.to_string());
-        let allowlisted = matches!(
-            ident.as_deref(),
-            Some("include_str" | "include_bytes" | "env" | "option_env" | "concat")
-        );
-
-        if !allowlisted {
-            let mut stack: Vec<proc_macro2::TokenStream> = vec![node.tokens.clone()];
-            while let Some(stream) = stack.pop() {
-                for tt in stream {
-                    match tt {
-                        proc_macro2::TokenTree::Group(group) if is_doc_attribute(&group) => {}
-                        proc_macro2::TokenTree::Group(group) => {
-                            stack.push(group.stream());
-                        }
-                        proc_macro2::TokenTree::Literal(lit) => {
-                            if let Ok(lit_str) = syn::parse2::<syn::LitStr>(
-                                std::iter::once(proc_macro2::TokenTree::Literal(lit)).collect(),
-                            ) {
-                                if looks_like_sql(&lit_str.value()) {
-                                    self.hits.push(lit_str.span().start().line);
-                                }
-                            }
-                        }
-                        _ => {}
-                    }
-                }
-            }
-        }
-
+        let name = node.path.segments.last().map(|part| part.ident.to_string());
+        let arguments = node.tokens.clone();
+        self.hits
+            .extend(sql_macro_lines(&name.unwrap_or_default(), arguments));
         syn::visit::visit_macro(self, node);
     }
 }
