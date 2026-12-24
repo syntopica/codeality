@@ -2,8 +2,11 @@ package stage
 
 import (
 	"context"
+	"os"
 	"slices"
 	"strings"
+
+	"github.com/syntopica/codeality/packages/codeality-go/internal/source"
 )
 
 const formatName = "format"
@@ -23,7 +26,12 @@ func runFormat(ctx context.Context, env *Env) Result {
 		return failedToRun(formatName, &run)
 	}
 
-	items = slices.DeleteFunc(items, func(item Item) bool { return isLeftOut(env.Config, item.Path) })
+	// Unlike golangci-lint run, fmt walks into nested modules, which have
+	// their own configuration and their own gate.
+	module := os.DirFS(env.Dir)
+	items = slices.DeleteFunc(items, func(item Item) bool {
+		return isLeftOut(env.Config, item.Path) || source.InNestedModule(module, item.Path)
+	})
 
 	result := Result{Name: formatName, Command: run.Command, Status: StatusPassed, Items: items}
 	if len(items) > 0 {

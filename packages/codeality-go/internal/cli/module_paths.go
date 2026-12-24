@@ -115,11 +115,5 @@ func isLeftOut(dir, name string) bool {
 		return false
 	}
 
-	for parent := path.Dir(name); parent != "."; parent = path.Dir(parent) {
-		if _, err = os.Stat(filepath.Join(dir, filepath.FromSlash(parent), "go.mod")); err == nil {
-			return false
-		}
-	}
-
-	return true
+	return !source.InNestedModule(os.DirFS(dir), name)
 }

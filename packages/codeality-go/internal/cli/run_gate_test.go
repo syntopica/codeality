@@ -98,6 +98,21 @@ func TestGateLeavesOutExcludedAndGeneratedFiles(t *testing.T) {
 	}
 }
 
+func TestGateFormatLeavesNestedModulesToTheirOwnGate(t *testing.T) {
+	t.Parallel()
+
+	dir := module(t, map[string]string{"tools/gen/go.mod": goMod})
+
+	for name, want := range map[string]exitcode.Code{
+		"tools/gen/a.go": exitcode.Clean, "tools/gen/deep/a.go": exitcode.Clean, "tools/a.go": exitcode.Findings, "a.go": exitcode.Findings,
+	} {
+		tools := only("golangci-lint fmt", &stage.ToolRun{ExitCode: 1, Stdout: []byte("+++ " + name + "\n")})
+		if code, stdout, _ := run(t, dir, tools, "gate"); code != want {
+			t.Errorf("unformatted %s = exit %d\n%s", name, code, stdout)
+		}
+	}
+}
+
 func TestGateStructure(t *testing.T) {
 	t.Parallel()
 
