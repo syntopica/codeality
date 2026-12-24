@@ -3,7 +3,8 @@
 # https://github.com/syntopica/codeality/tree/main/packages/codeality-go
 schema-version: 1
 
-# Globs, relative to go.mod, that no stage looks at.
+# Globs, relative to go.mod, of files no stage reports on or counts. Their
+# tests still run.
 # exclude: []
 
 # Extra globs of generated files; files with the standard
