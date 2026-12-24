@@ -53,9 +53,11 @@ DartConfig loadConfig(String projectRoot) {
   return DartConfig(
     schemaVersion: schemaVersion,
     sourceRoots: normalizeRoots(
+      projectRoot,
       read.strings('source-roots', const ['lib', 'bin']),
     ),
     testRoots: normalizeRoots(
+      projectRoot,
       read.strings('test-roots', const ['test', 'integration_test']),
     ),
     respectGitignore: read.boolean('respect-gitignore', true),
