@@ -116,3 +116,24 @@ def test_points_at_the_repository_without_a_shipped_changelog(
     notice = upgrade_notice(tmp_path, "0.3.0")
     assert notice is not None
     assert "no changelog entries shipped" in notice
+
+
+CONFLICT = b"""{
+<<<<<<< HEAD
+  "syntopica-codeality-py": "0.2.0",
+=======
+  "syntopica-codeality-py": "0.2.6",
+>>>>>>> topic
+  "cargo-baseline": "0.3.0"
+}
+"""
+
+
+@pytest.mark.parametrize("content", [CONFLICT, b"", b"[]", b'{"cargo-baseline": 3}', b"\xff{}"])
+def test_a_stamp_that_cannot_be_read_is_kept_and_named(tmp_path: Path, content: bytes) -> None:
+    path = tmp_path / ".baseline-versions.json"
+    path.write_bytes(content)
+    warning = upgrade_notice(tmp_path, "0.3.0")
+    assert path.read_bytes() == content
+    assert warning is not None
+    assert ".baseline-versions.json" in warning

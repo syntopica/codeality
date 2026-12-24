@@ -15,6 +15,6 @@ pub fn announce_upgrade(project_root: &Path) {
     ) {
         Ok(Some(notice)) => eprintln!("{notice}\n"),
         Ok(None) => {}
-        Err(error) => eprintln!("baseline-changes: could not record the version: {error}"),
+        Err(error) => eprintln!("baseline-changes: {error:#}"),
     }
 }

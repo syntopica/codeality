@@ -20,10 +20,17 @@ def upgrade_notice(project_root: Path, installed: str) -> str | None:
 
     Returns the changelog sections in between, `### Action required` first, or
     None when nothing was upgraded. Under `CI` nothing is written, so a pipeline
-    cannot swallow a notice a person has not seen.
+    cannot swallow a notice a person has not seen. A stamp that cannot be read is
+    never replaced: the notice is then a warning that names the file.
     """
     path = version_stamp_path(project_root)
-    stamp = read_version_stamp(path) or {}
+    stamp = read_version_stamp(path)
+    if stamp is None:
+        return (
+            f"baseline-changes: {path.name} is not a JSON object of versions, so it was left "
+            "as it is and no upgrade notes can be shown. Repair it (git conflict markers are "
+            "the usual cause) and run the gate again."
+        )
     recorded = stamp.get(PACKAGE)
     if not os.environ.get("CI") and recorded != installed:
         write_version_stamp(path, stamp, PACKAGE, installed)

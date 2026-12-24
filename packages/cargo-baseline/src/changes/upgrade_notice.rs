@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use anyhow::Context;
+
 use super::format_upgrade_notice::format_upgrade_notice;
 use super::parse_changelog::parse_changelog;
 use super::parse_version::parse_version;
@@ -15,7 +17,8 @@ const LINK: &str =
 /// and records it. Returns the `changelog` sections in between, every
 /// `### Action required` first, or None when nothing was upgraded. With
 /// `read_only` (under CI) nothing is written, so a pipeline cannot swallow a
-/// notice a person has not seen.
+/// notice a person has not seen. A stamp that cannot be read is an error and is
+/// never replaced.
 pub fn upgrade_notice(
     project_root: &Path,
     changelog: &str,
@@ -23,10 +26,11 @@ pub fn upgrade_notice(
     read_only: bool,
 ) -> anyhow::Result<Option<String>> {
     let path = project_root.join(STAMP_FILE);
-    let stamp = read_version_stamp(&path).unwrap_or_default();
+    let stamp = read_version_stamp(&path)?;
     let recorded = stamp.get(PACKAGE).cloned();
     if !read_only && recorded.as_deref() != Some(installed) {
-        write_version_stamp(&path, stamp, PACKAGE, installed)?;
+        write_version_stamp(&path, stamp, PACKAGE, installed)
+            .context("could not record the version")?;
     }
     let Some(old_text) = recorded else {
         return Ok(None);
@@ -98,6 +102,18 @@ mod tests {
         let text = std::fs::read_to_string(dir.path().join(STAMP_FILE)).unwrap();
         assert!(text.contains("\"cargo-baseline\": \"0.3.0\""));
         assert!(text.contains("syntopica-codeality-py"));
+    }
+
+    #[test]
+    fn a_stamp_that_cannot_be_read_is_kept_and_named() {
+        let conflict = "{\n<<<<<<< HEAD\n  \"cargo-baseline\": \"0.2.0\",\n=======\n  \"cargo-baseline\": \"0.2.1\",\n>>>>>>> topic\n  \"syntopica-codeality-py\": \"0.2.6\"\n}\n";
+        for text in [conflict, "", "[]", r#"{"syntopica-codeality-py":3}"#] {
+            let dir = project(Some(text));
+            let error = upgrade_notice(dir.path(), CHANGELOG, "0.3.0", false).unwrap_err();
+            assert!(error.to_string().contains(STAMP_FILE));
+            let kept = std::fs::read_to_string(dir.path().join(STAMP_FILE)).unwrap();
+            assert_eq!(kept, text);
+        }
     }
 
     #[test]
