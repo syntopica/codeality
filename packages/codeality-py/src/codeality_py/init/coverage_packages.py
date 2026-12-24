@@ -23,6 +23,6 @@ def coverage_packages(project_root: Path) -> tuple[str, ...]:
             continue
         for path in walk_root(base, project_root, matcher):
             top = path.relative_to(base).parts[0]
-            if not is_test_directory(top) and not (base / top / "__init__.py").is_file():
+            if not is_test_directory(base / top) and not (base / top / "__init__.py").is_file():
                 return ()
     return first_party_packages(project_root)

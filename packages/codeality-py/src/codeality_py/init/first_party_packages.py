@@ -18,14 +18,15 @@ def first_party_packages(project_root: Path) -> tuple[str, ...]:
     for root in discover_source_roots(project_root):
         base = project_root / root
         if (base / "__init__.py").is_file():
-            names.append(base.name)
+            if not is_test_directory(base):
+                names.append(base.name)
         elif base.is_dir():
             names.extend(
                 sorted(
                     entry.name
                     for entry in base.iterdir()
                     if (entry / "__init__.py").is_file()
-                    and not is_test_directory(entry.name)
+                    and not is_test_directory(entry)
                     and not (root == "." and entry.name in NON_SOURCE_DIRECTORIES)
                 )
             )

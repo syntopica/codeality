@@ -46,3 +46,12 @@ def test_a_package_named_scripts_under_src_is_the_product(tmp_path: Path) -> Non
     config, first_party = _planned(tmp_path, ("src/scripts/__init__.py",))
     assert config["import-package"] == "scripts"
     assert first_party == ["scripts"]
+
+
+@pytest.mark.parametrize("config", ["", "[pytest]\ntestpaths = checks\n"])
+def test_a_test_package_under_another_name_is_not_measured(tmp_path: Path, config: str) -> None:
+    (tmp_path / "pytest.ini").write_text(config, encoding="utf-8")
+    files = ("app/__init__.py", "app/x.py", "checks/__init__.py", "checks/test_a.py")
+    config_file, first_party = _planned(tmp_path, files)
+    assert config_file["import-package"] == "app"
+    assert first_party == ["app"]
