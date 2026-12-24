@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c8c95938-d29b-47d4-8a90-bddc98631a6b",
   "title": "Check which environment ran before measure --node-candidates says a file passes under node",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/commands/nodeCandidateFindings.ts:12-16",
     "Input: a vitest config with `test.projects`, one project on happy-dom or jsdom, and a test that needs the DOM without using any word of DOM_API_PATTERN.",

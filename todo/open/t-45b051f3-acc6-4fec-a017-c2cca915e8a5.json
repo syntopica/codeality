@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-45b051f3-acc6-4fec-a017-c2cca915e8a5",
   "title": "Reject a --top value that is not a positive integer in codeality-test measure",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/commands/measureCommand.ts:56-63, observations/slowestFiles.ts:16, observations/slowestTests.ts:14",
     "Input: `codeality-test measure --top abc`, or `--top -1`.",

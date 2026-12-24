@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-11735527-ff17-429e-bbaf-7e1efe67316c",
   "title": "Do not let codeality-test measure exit 0 when the vitest run failed",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/commands/measureCommand.ts:33-70, packages/test-quality/src/tools/runVitestMeasured.ts:43 (stderr discarded)",
     "Input: a failing assertion, or a test file with an import that does not resolve.",

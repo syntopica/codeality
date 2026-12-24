@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-9fb63ec5-9dbf-4368-a427-99ef391f8357",
   "title": "Skip package manager flags in the script references of codeality-test",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/model/SCRIPT_REFERENCE.ts:2-3",
     "Input: a hook or a script with `pnpm -s test`, `npm run --silent lint` or `yarn --silent test`.",

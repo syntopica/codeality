@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-e0b3abad-101f-4c37-93f9-ea80756c7474",
   "title": "Find obsolete snapshots when the same run also wrote or failed some",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/measure/parseObsoleteSnapshots.ts:11-15",
     "Input: one new toMatchSnapshot and one stale key in the same suite.",

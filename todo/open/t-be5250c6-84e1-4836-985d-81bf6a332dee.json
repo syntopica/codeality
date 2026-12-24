@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-be5250c6-84e1-4836-985d-81bf6a332dee",
   "title": "Run the tests when an existing exports entry of package.json is removed or points to another file",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/tools/readChangedFiles.ts:31-36, tools/changesOnlyExports.ts:8-26",
     "Input: a change whose only edit is `exports[\"./a\"]` from a.ts to b.ts, a file that did not change, or the removal of ./a.",

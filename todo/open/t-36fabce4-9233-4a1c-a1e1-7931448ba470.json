@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-36fabce4-9233-4a1c-a1e1-7931448ba470",
   "title": "Do not count vitest browser instances as duplicate runs",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/rules/duplicateRuns.ts:12-29",
     "Input: vitest browser mode with two instances, chromium and firefox.",

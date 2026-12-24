@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-51f00942-76a8-40c3-b077-68af8b39efb2",
   "title": "Read every form of lefthook command in uncached-hook-lint",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/inventory/hookCommands.ts:19-25, packages/test-quality/src/commands/hookFindings.ts:7-8, packages/test-quality/src/model/UNCACHED_TOOLS.ts:11-17",
     "Input: in lefthook.yml, `jobs:` entries written `- run: pnpm run lint`, a `run: |` block, a comment at column 0 inside the hook block, or a direct `run: pnpm exec eslint {staged_files}`; and a script `NODE_OPTIONS=--max-old-space-size=8192 eslint .`.",

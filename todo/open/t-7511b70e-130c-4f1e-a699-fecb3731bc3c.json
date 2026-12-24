@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7511b70e-130c-4f1e-a699-fecb3731bc3c",
   "title": "Run the mapped tests when a mapped file is deleted in codeality-test affected",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/affected/planAffected.ts:22-29",
     "Input: `map: [{ when: \"sql/**\", to: [\"src/b.test.js\"] }]` and `sql/a.sql` deleted.",

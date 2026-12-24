@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7da8f7e6-7244-4bf4-8f79-4b9118d38a15",
   "title": "Ignore commented-out imports in node-project-dom-setup",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/test-quality/src/model/STATIC_IMPORT.ts:8",
     "Input: a setup file that only holds `// import '@testing-library/jest-dom/vitest'`, which is what remains after following the finding.",
