@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-e6abb87d-231a-4c12-aa3b-0f6463da11f9",
+  "title": "Accept quoted and commented version constraints in the Dart pin checks",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/dart/dartToolPins.mjs:14,22, packages/codeality/src/dart/lintsSection.mjs:11-12",
+    "Input: codeality_lints: \"^0.1.0\", codeality_lints: ^0.1.0 # pinned, or codeality_lints: \">=0.1.0 <0.2.0\" in pubspec.yaml; also `dart pub global activate codeality_dart \"0.2.0\"` in CI.",
+    "Result: the pin reads as null and doctor reports dart-pin-not-released, \"pinned to a source, not a release\", for a constraint on a published version. The quoted CI version is kept with its quotes and never equals a release.",
+    "Evidence: reproduced by calling dartToolPins: ^0.1.0 gives 0.1.0 and the four forms above give null or \"\\\"0.2.0\\\"\". A constraint with spaces has to be quoted in YAML.",
+    "Smallest next step: drop a trailing comment and surrounding quotes before matching, and read the lower bound of a range."
+  ],
+  "done_when": [
+    "The four forms give the same pin as the plain one, with tests"
+  ]
+}

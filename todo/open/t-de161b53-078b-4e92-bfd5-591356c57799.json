@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-de161b53-078b-4e92-bfd5-591356c57799",
+  "title": "Accept platform variants named by a build tag in the codeality-go file-matches-unit rule",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/rule/file_matches_unit.go:36-54, packages/codeality-go/internal/naming/unit_stem.go:11-40",
+    "Input: acquire_linux.go, acquire_unix.go (`//go:build unix && !linux`) and acquire_other.go (`//go:build !unix`), each declaring func Acquire.",
+    "Result: BGO002 tells both acquire_unix.go and acquire_other.go \"file declares function Acquire; name it acquire.go\", so two files in one folder are asked to take the same name.",
+    "Evidence: reproduced with the installed codeality-go on a minimal module (exit 1, 2 findings). Also seen on real code: mem/copy_default.go of segmentio/asm (`//go:build purego || !amd64`) is told to become copy.go, which already exists beside it. Only GOOS and GOARCH suffixes are removed from the stem.",
+    "Smallest next step: when a file has a //go:build line and its stem starts with the snake_case unit name plus an underscore, accept the name."
+  ],
+  "done_when": [
+    "The three files above give no finding, and a file without a build line and with a wrong name still does, with tests"
+  ]
+}

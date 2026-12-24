@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-76972a04-34a1-4876-bb58-eba1cce643c8",
+  "title": "Read the uv.lock of the workspace root for uv workspace members",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/python/loadPythonContext.mjs:20, packages/codeality/src/python/checkLockPin.mjs:17-27",
+    "Input: a repository with [tool.uv.workspace] at the root, one uv.lock at the root pinning syntopica-codeality-py, and a member pkgs/a that depends on it.",
+    "Result: doctor reports the error \"no uv.lock\" for pkgs/a and says to run `uv lock`, which only writes the root lock that already exists, so the error cannot be cleared.",
+    "Evidence: reproduced with doctor on a fixture. uv keeps one lock file for the whole workspace. The workflows are already read from the repository root in the same function, the lock is not.",
+    "Smallest next step: when the project has no uv.lock, look for the uv workspace root above it, up to the repository root, and read its lock."
+  ],
+  "done_when": [
+    "A member of a uv workspace with a current root lock gives no py-lock finding, with a test"
+  ]
+}

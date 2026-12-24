@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-74c6bfd8-4a4c-40e8-b383-297fbe7ff380",
+  "title": "Say that a doctor path is a file instead of outside a git repository",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/cli/resolveRepositories.mjs:47-49",
+    "Input: `codeality doctor go.mod`, or any other path to a file inside a repository.",
+    "Result: \"/.../go.mod is not inside a git repository\" and exit code 2, which is false.",
+    "Evidence: reproduced: resolveRepositories gives that error for package.json of this repository.",
+    "Smallest next step: start the search from the folder of the file, or say that a folder is expected."
+  ],
+  "done_when": [
+    "The message is true for a file inside a repository, with a test"
+  ]
+}

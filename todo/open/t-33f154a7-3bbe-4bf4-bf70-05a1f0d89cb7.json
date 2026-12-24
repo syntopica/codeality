@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-33f154a7-3bbe-4bf4-bf70-05a1f0d89cb7",
+  "title": "Count only visible rows when judging search and pagination",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/tableRowTexts.ts:4-5, packages/ui-quality/src/capture/checkPagination.ts:26",
+    "Input: a table whose search box hides the rows that do not match with row.hidden = true (display: none).",
+    "Result: filter-broken: \"searching for \"Grace\" kept all 10 rows, including those that do not show it; the search does not filter\", for a search that works.",
+    "Evidence: reproduced in Chromium: 1 visible row and 10 texts. innerText of an element that is not rendered gives its whole text, so allInnerTexts() returns the hidden rows too. The comment of the function says \"visible text\". Pagination that hides rows reads the same function; that case was not run.",
+    "Smallest next step: use only visible rows, table.locator(\"tbody tr\").filter({ visible: true }), in both places."
+  ],
+  "done_when": [
+    "A search that hides rows with the hidden attribute gives no finding, and one that does nothing still does, with tests"
+  ]
+}

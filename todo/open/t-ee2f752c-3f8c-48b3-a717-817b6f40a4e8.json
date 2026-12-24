@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-ee2f752c-3f8c-48b3-a717-817b6f40a4e8",
+  "title": "Stop install from replacing git, file, fork and range specifiers with a registry range",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/conformance/rangeFloor.mjs:16-23, packages/codeality/src/conformance/checkVersionRanges.mjs:19-40",
+    "Input: a @syntopica/tsconfig dependency declared as git+https://.../tsconfig.git#v0.1.0, file:../vendor/tsconfig-0.1.0.tgz, npm:@myfork/tsconfig@0.1.0, \"0.1.0 - 0.3.2\" or \"^0.1.0 || ^0.3.0\".",
+    "Result: doctor reports each as an error \"is behind ^0.3.2\" and install plans to write \"^0.3.2\" over it, which drops the fork, the vendored copy or a range that already admits 0.3.2.",
+    "Evidence: reproduced by calling checkVersionRanges with each specifier, and in an install dry run (\"edit package.json: devDependencies.@syntopica/tsconfig = ...\"). rangeFloor takes the first x.y.z anywhere in the text, although its own comment says a git or file specifier returns null.",
+    "Smallest next step: return null unless the text is a plain registry range or an npm: alias of the same package, and judge unions and hyphen ranges by what they admit."
+  ],
+  "done_when": [
+    "None of the five specifiers gives a finding or a planned edit, and ^0.1.0 still does, with tests"
+  ]
+}

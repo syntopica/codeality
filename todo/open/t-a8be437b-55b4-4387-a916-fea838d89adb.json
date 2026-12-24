@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-a8be437b-55b4-4387-a916-fea838d89adb",
+  "title": "Merge install paths that belong to the same repository",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/cli/resolveRepositories.mjs:45-51",
+    "Input: `codeality install apps/a apps/b --write` with both paths in one clean repository.",
+    "Result: the repository is planned twice. apps/a is written, and apps/b is then refused with \"uncommitted changes in package.json\" caused by the first pass. Exit code 3 and half the work done.",
+    "Evidence: reproduced on a fixture. resolveRepositories returns two entries with the same root for two paths of one repository.",
+    "Smallest next step: group the paths by repository root and pass all of them as the focus of one plan."
+  ],
+  "done_when": [
+    "Both projects are applied in one run, with a test"
+  ]
+}

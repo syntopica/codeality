@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b12c8eb9-f821-459b-81be-dc58767aa7d3",
+  "title": "Read the codeality-swift ref when it comes before the repository key",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/swift/swiftToolPin.mjs:6-12",
+    "Input: a checkout step whose with: lists `ref: codeality-swift-v0.1.0` before `repository: syntopica/codeality`.",
+    "Result: the pin is null, so doctor reports swift-pin-not-released instead of the outdated version. If a later step has its own ref, that one is read instead.",
+    "Evidence: reproduced: swiftToolPin gives null for that order and 0.1.0 for the other. The search for ref starts at the repository line.",
+    "Smallest next step: take repository and ref from the same parsed with: map."
+  ],
+  "done_when": [
+    "Both orders give 0.1.0, with a test"
+  ]
+}

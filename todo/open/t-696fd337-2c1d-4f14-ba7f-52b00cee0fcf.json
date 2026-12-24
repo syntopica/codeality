@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-696fd337-2c1d-4f14-ba7f-52b00cee0fcf",
+  "title": "Do not count module-level __getattr__ and __dir__ as units in codeality-py",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/rules/ordinary_unit_findings.py, packages/codeality-py/src/codeality_py/rules/barrel_only_init.py",
+    "Input: fetch_user.py with def fetch_user and a module-level def __getattr__(name) that keeps a deprecated name working (PEP 562).",
+    "Result: BPY001 says \"2 declarations in one module; __getattr__ belong in their own files\". Python calls the hook only when it is defined in that same module, so the advice breaks it, and a module holding only __getattr__ is reported too (\"no public declaration\").",
+    "Evidence: reproduced on both modules with the source of codeality-py. Seen in real packages: click utils.py and core.py, packaging tags.py and utils.py, and BPY005 on zoneinfo/__init__.py. The package does not mention __getattr__, __dir__ or PEP 562 anywhere.",
+    "Smallest next step: leave module-level __getattr__ and __dir__ out of the declarations that both rules count."
+  ],
+  "done_when": [
+    "The module above gives no finding and an __init__.py may define __getattr__, with tests"
+  ]
+}

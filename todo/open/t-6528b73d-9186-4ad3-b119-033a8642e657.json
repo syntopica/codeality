@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-6528b73d-9186-4ad3-b119-033a8642e657",
+  "title": "Accept initials centred in a round avatar in text-cramped",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/rules/textCramped.ts:18-26",
+    "Input: a filled 32px circle with the initials \"MW\" at 12px, centred.",
+    "Result: \"text sits 5px from the edge of its box; keep at least 8px of padding\", which a 32px avatar cannot give.",
+    "Evidence: reproduced in Chromium on two pages (5px and 6px). The lower floor of 6px applies only to boxes under 24px tall.",
+    "Smallest next step: leave out square boxes with a full radius that hold one to three characters."
+  ],
+  "done_when": [
+    "The avatar gives no finding and a filled card with 5px of padding still does, with tests"
+  ]
+}
