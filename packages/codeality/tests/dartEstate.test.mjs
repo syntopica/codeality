@@ -125,6 +125,19 @@ dev_dependencies:
     ])
   })
 
+  it('accepts a release newer than the one this CLI knows', () => {
+    expect(
+      checkDartPins({
+        pubspec: PUBSPEC.replace('^0.1.0', '^9.9.9'),
+        codealityWorkflow: workflow('dart').replace(
+          'codeality_dart 0.1.0',
+          'codeality_dart 9.9.9',
+        ),
+        versions: VERSIONS,
+      }),
+    ).toEqual([])
+  })
+
   it('names a stale release', () => {
     const pubspec = PUBSPEC.replace('^0.1.0', '^0.0.9')
     const [finding] = checkDartPins({

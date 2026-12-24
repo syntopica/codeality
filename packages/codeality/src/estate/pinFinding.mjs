@@ -1,7 +1,10 @@
+import { compareSemver } from '../versions/compareSemver.mjs'
+
 /**
  * A finding for a tool pinned to something other than the current release:
- * `dart-pin-not-released` style when `pinned` is not a version, otherwise
- * `-pin-outdated`.
+ * `dart-pin-not-released` style when `pinned` is not a version, `-pin-outdated`
+ * when it is an older one. A newer pin is fine: each tool is released more
+ * often than the CLI that carries `current`.
  */
 export function pinFinding(prefix, tool, pinned, current) {
   if (pinned === current) return []
@@ -15,6 +18,7 @@ export function pinFinding(prefix, tool, pinned, current) {
       },
     ]
   }
+  if (compareSemver(pinned, current) > 0) return []
   return [
     {
       id: `${prefix}-pin-outdated`,

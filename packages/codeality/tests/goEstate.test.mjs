@@ -70,6 +70,11 @@ describe('checkGoGateJob', () => {
 })
 
 describe('checkGoPin', () => {
+  it('accepts a release newer than the one this CLI knows', () => {
+    const codealityWorkflow = WORKFLOW.replaceAll('@v0.1.0', '@v9.9.9')
+    expect(checkGoPin({ codealityWorkflow, versions: VERSIONS })).toEqual([])
+  })
+
   it('names a stale version', () => {
     const codealityWorkflow = WORKFLOW.replace('@v0.1.0', '@v0.0.9')
     const [finding] = checkGoPin({ codealityWorkflow, versions: VERSIONS })

@@ -1,3 +1,4 @@
+import { compareSemver } from '../versions/compareSemver.mjs'
 import { pythonToolPin } from './pythonToolPin.mjs'
 
 const TOOL = 'syntopica-codeality-py'
@@ -10,6 +11,7 @@ const TOOL = 'syntopica-codeality-py'
  * and 0.1.7 through a sweep that believed it had upgraded everything. A
  * consumer on an old pin runs the old stages silently. An old pin is a warning,
  * as for npm: otherwise each release of the tool fails every consumer at once.
+ * A newer pin than this CLI knows is current.
  */
 export function checkLockPin({ lock, versions }) {
   const expected = versions[TOOL]
@@ -26,7 +28,7 @@ export function checkLockPin({ lock, versions }) {
     ]
   }
   const locked = pythonToolPin({ lock })
-  if (locked === expected) return []
+  if (locked && compareSemver(locked, expected) >= 0) return []
   return [
     {
       id: 'py-lock',

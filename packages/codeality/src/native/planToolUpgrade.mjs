@@ -1,4 +1,6 @@
-import { inProject } from '../install/inProject.mjs'
+import { posix, relative } from 'node:path'
+
+import { findUvLock } from '../python/findUvLock.mjs'
 
 /**
  * Moves the pin of a baseline tool to the release the finding expects: the
@@ -6,7 +8,7 @@ import { inProject } from '../install/inProject.mjs'
  * place. `finding.data` is `{ tool, from, to }`. Null for a pin with no
  * version to move.
  */
-export function planToolUpgrade({ project }, finding) {
+export async function planToolUpgrade({ project }, finding) {
   const base = {
     check: finding.id,
     subject: finding.subject,
@@ -18,12 +20,13 @@ export function planToolUpgrade({ project }, finding) {
       kind: 'command',
       action: 'upgrade',
       argv,
-      touches: files.map((file) => inProject(project.path, file)),
+      touches: files.map((file) => posix.join(project.path, file)),
     },
   ]
   if (project.ecosystem === 'python') {
     const tool = 'syntopica-codeality-py'
-    return command(['uv', 'lock', '--upgrade-package', tool], ['uv.lock'])
+    const lock = relative(project.abs, await findUvLock(project.abs))
+    return command(['uv', 'lock', '--upgrade-package', tool], [lock])
   }
   const { tool, from, to } = finding.data ?? {}
   if (!from || !to) return null

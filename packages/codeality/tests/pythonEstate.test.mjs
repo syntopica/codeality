@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { findPythonConsumers } from '../src/estate/findPythonConsumers.mjs'
 import { formatPythonEstate } from '../src/estate/formatPythonEstate.mjs'
+import { planToolUpgrade } from '../src/native/planToolUpgrade.mjs'
 import { checkGateWorkflow } from '../src/python/checkGateWorkflow.mjs'
 import { checkLockPin } from '../src/python/checkLockPin.mjs'
 import { checkQualityGroup } from '../src/python/checkQualityGroup.mjs'
@@ -110,6 +111,16 @@ describe('checkGateWorkflow', () => {
     expect(checkGateWorkflow({ workflows })).toEqual([])
   })
 
+  it.each(['on: push', 'on: [push, pull_request]'])(
+    'passes the short trigger form %j',
+    (trigger) => {
+      const text = `${trigger}\njobs:\n  g:\n    steps:\n      - run: codeality-py gate\n`
+      expect(
+        checkGateWorkflow({ workflows: [{ name: 'ci.yml', text }] }),
+      ).toEqual([])
+    },
+  )
+
   it('reports a workflow that runs everything but the gate', () => {
     const text =
       'on:\n  push:\njobs:\n  test:\n    steps:\n      - run: pytest\n'
@@ -128,6 +139,11 @@ describe('checkGateWorkflow', () => {
 describe('checkLockPin', () => {
   it('passes a lock on the current release', () => {
     expect(checkLockPin({ lock: LOCK, versions: VERSIONS })).toEqual([])
+  })
+
+  it('accepts a release newer than the one this CLI knows', () => {
+    const lock = LOCK.replace('0.1.9', '0.1.10')
+    expect(checkLockPin({ lock, versions: VERSIONS })).toEqual([])
   })
 
   it('names the stale pin and the current release', () => {
@@ -157,6 +173,46 @@ describe('runPythonConformance', () => {
       VERSIONS,
     )
     expect(findings).toEqual([])
+  })
+
+  it.each([
+    ['a member', '["pkgs/*"]', '[]', []],
+    ['an excluded project', '["pkgs/*"]', '["pkgs/a"]', ['py-lock']],
+    ['a project outside the globs', '["apps/*"]', '[]', ['py-lock']],
+  ])(
+    'reads the lock of the uv workspace root for %s',
+    async (_name, members, exclude, expected) => {
+      await mkdir(join(root, 'repo', '.git'), { recursive: true })
+      await project('repo', {
+        'pyproject.toml': `[tool.uv.workspace]\nmembers = ${members}\nexclude = ${exclude}\n`,
+        'uv.lock': LOCK,
+        '.github/workflows/quality.yml': GATE_WORKFLOW,
+      })
+      await project('repo/pkgs/a', { 'pyproject.toml': PYPROJECT })
+      const member = join(root, 'repo/pkgs/a')
+      const { findings } = await runPythonConformance(member, VERSIONS)
+      expect(findings.map(({ id }) => id)).toEqual(expected)
+    },
+  )
+
+  it('plans the upgrade of a workspace member on the shared lock', async () => {
+    await mkdir(join(root, 'repo', '.git'), { recursive: true })
+    await project('repo', {
+      'pyproject.toml': '[tool.uv.workspace]\nmembers = ["pkgs/*"]\n',
+      'uv.lock': LOCK,
+    })
+    await project('repo/pkgs/a', { 'pyproject.toml': PYPROJECT })
+    const [operation] = await planToolUpgrade(
+      {
+        project: {
+          ecosystem: 'python',
+          path: 'pkgs/a',
+          abs: join(root, 'repo/pkgs/a'),
+        },
+      },
+      { id: 'py-lock', subject: null },
+    )
+    expect(operation.touches).toEqual(['uv.lock'])
   })
 
   it("reads a nested project's workflow from the repository root", async () => {

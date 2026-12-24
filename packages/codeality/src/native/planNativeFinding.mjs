@@ -1,6 +1,7 @@
 import { posix } from 'node:path'
 
 import { inProject } from '../install/inProject.mjs'
+import { compareSemver } from '../versions/compareSemver.mjs'
 import { nativeOperations } from './nativeOperations.mjs'
 import { NATIVE_TOOLS } from './nativeTools.mjs'
 import { planToolUpgrade } from './planToolUpgrade.mjs'
@@ -34,7 +35,12 @@ export async function planNativeFinding(ctx, finding, options) {
         ? tool
         : NATIVE_TOOLS[ctx.project.ecosystem].name,
     )
-    const to = latest.status === 'ok' ? latest.version : finding.data.to
+    const { from } = finding.data
+    let { to } = finding.data
+    if (latest.status === 'ok' && compareSemver(latest.version, to) > 0) {
+      to = latest.version
+    }
+    if (compareSemver(to, from) <= 0) return null
     return planToolUpgrade(ctx, { ...finding, data: { ...finding.data, to } })
   }
   const inWorkflows = (path) => path.startsWith('.github/workflows/')
