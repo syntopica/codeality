@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-1f971d0d-57e2-43fb-9704-81ec7ef79cfd",
+  "title": "Select the tests of a pre-commit run from the staged files, not the whole working tree",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "2026-12-24: codeality-test affected diffs the whole working tree against HEAD, staged or not. In a checkout that several sessions share, a one-line commit of a TOML file (git commit --only) ran the whole suite (67 s) and was refused, because another session had deleted a module without committing it and had tests in progress.",
+    "README documents the working-tree scope as intended for the inner loop, so keep it as the default. Smallest step: a --staged option that reads git diff --cached against HEAD (git commit --only sets GIT_INDEX_FILE, which the hook must keep for that call), and the generated pre-commit step using it."
+  ],
+  "done_when": [
+    "A commit of a file no test reaches runs no test while the tree holds an unstaged deleted module, and a staged deletion still widens to the whole suite."
+  ]
+}
