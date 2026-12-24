@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-0315fb58-3499-40c1-b380-787686254194",
+  "title": "Reject advisory and licence waivers whose expires is not a real ISO date",
+  "state": "pending",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/bin/classifyAuditAdvisories.mjs:18, packages/quality-config/bin/readAuditAllowlist.mjs:21, packages/quality-config/bin/baseline-licenses.mjs:61,178",
+    "Input: a waiver with `expires` set to \"never\", \"30-06-2027\", \"2026-6-1\", \"January 1, 2025\" or the number 20250101.",
+    "Result: the date is compared as a plain string with today, so all five count as not expired: a critical advisory or a rejected licence stays waived for good and the gate passes.",
+    "Evidence: the real classifyAuditAdvisories with today 2026-12-24 returned waived 1, stale 0 for each value. The doctor checks isIsoDate (packages/codeality/src/checks/npm/config/advisoryFindings.mjs:16), but the gate does not.",
+    "Smallest next step: validate `expires` in both readers and exit 2 naming the entry when it is not a real YYYY-MM-DD date."
+  ],
+  "done_when": [
+    "Both commands exit 2 on each of the five values"
+  ]
+}

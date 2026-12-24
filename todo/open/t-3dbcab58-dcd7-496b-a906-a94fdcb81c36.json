@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-3dbcab58-dcd7-496b-a906-a94fdcb81c36",
+  "title": "Keep relative paths working in baseline-dupes --also-ignore",
+  "state": "pending",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/bin/baseline-dupes.mjs:102-105",
+    "Input: `baseline-dupes --config my.json --also-ignore \"x/**\"` where my.json has `\"path\": [\"src\"]`.",
+    "Result: the merged config is written to a temporary directory and jscpd resolves the path there: \"path does not exist: .../baseline-dupes-.../src\", exit 1.",
+    "Evidence: ran it; the same config without --also-ignore scans correctly.",
+    "Smallest next step: make the `path` entries absolute before writing the merged file."
+  ],
+  "done_when": [
+    "The same config reports the same clones with and without --also-ignore"
+  ]
+}

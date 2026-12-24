@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-1bff754e-755a-4622-b24d-e77e3af44b6d",
+  "title": "Make codeality-go init --check and its help text agree about missing files",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/cli/run_init.go:20,45-49",
+    "Input: `codeality-go init --check` in a module with no configuration.",
+    "Result: it lists two files to create and exits 0. The flag help says \"fail when a file differs from what init would write\"; the README says it exits 2 on a conflict only.",
+    "Evidence: ran it: exit 0.",
+    "Smallest next step: choose one behaviour, state it in both texts and cover it with a test."
+  ],
+  "done_when": [
+    "The help, the README and the exit code say the same for a missing file"
+  ]
+}

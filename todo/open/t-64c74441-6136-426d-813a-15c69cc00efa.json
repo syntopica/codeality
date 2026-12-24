@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-64c74441-6136-426d-813a-15c69cc00efa",
+  "title": "Report codeality-go directory findings when a generated file sorts first",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/rule/input.go (LeadsDirectory), packages/codeality-go/internal/check/run.go:24",
+    "Input: `utils/a.pb.go` (generated) beside `utils/zed.go`.",
+    "Result: the first file leads the directory findings, but generated files are skipped, so BGO007 and the directory and package findings of BGO003 are never reported.",
+    "Evidence: with a.pb.go \"no findings\"; without it, 3 findings.",
+    "Smallest next step: choose as leader the first file that is not generated."
+  ],
+  "done_when": [
+    "The fixture gives the same 3 findings with and without the generated file"
+  ]
+}

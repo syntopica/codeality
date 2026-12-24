@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-aaa1cb93-28b5-4a2d-8102-c8a5628f2e41",
+  "title": "Apply disabled_rules to lints-inheritance in cargo-baseline",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/check/run.rs:23",
+    "Input: `disabled_rules = [\"lints-inheritance\"]` in baseline.toml.",
+    "Result: the rule still reports errors, although the README says disabled_rules skips the named rules.",
+    "Evidence: ran check with that configuration.",
+    "Smallest next step: filter this call with the same check run_rules uses."
+  ],
+  "done_when": [
+    "With the rule disabled a crate without inherited lints passes"
+  ]
+}

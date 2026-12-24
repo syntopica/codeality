@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-1c807d86-9036-444a-8b7e-d71cccffe312",
+  "title": "Stop git hooks from starting a full pnpm install through pnpm exec",
+  "state": "pending",
+  "category": "hooks",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: lefthook.yml:25,43; packages/codeality/src/scaffold/lefthookConfig.mjs:38,41,44,53; packages/quality-config/src/lefthook.ts:35,40,45,65",
+    "Input: pnpm 12.28.0 and a commit in a linked worktree that borrows node_modules through a symlink; also any checkout whose node_modules is out of date with the lockfile.",
+    "Result: `pnpm exec` verifies dependencies first (verifyDepsBeforeRun) and installs when they differ, so a commit starts an install of the whole workspace. In the borrowed worktree it rewrote the main checkout's node_modules: 312 links and the .bin shims then pointed into the temporary worktree, and break when it is removed.",
+    "Evidence: seen on 2026-12-24 in the commit-msg hook of this repository. The same trap left 1,126 broken links in node_modules/.pnpm/node_modules, all to /private/tmp/codeality-decisions-20261209, dated 2026-12-09. With `pnpm_config_verify_deps_before_run=false` the same hook ran and installed nothing. `pnpm install --frozen-lockfile --force` in the main checkout clears the old links.",
+    "Smallest next step: set `pnpm_config_verify_deps_before_run: \"false\"` in the `env` of each hook command in the scaffold, the preset and this repository, or call the binaries through node_modules/.bin."
+  ],
+  "done_when": [
+    "A commit in a worktree with borrowed node_modules leaves the state file of the main checkout unchanged"
+  ]
+}

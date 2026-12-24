@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-2b489f52-78b9-490f-b9e2-7eab1729039b",
+  "title": "Stop the duplicates stage passing with nothing scanned when a parent directory is called build, vendor or dist",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/stage/duplicates.go:75-76; packages/codeality-dart/lib/src/gate/jscpd_config.dart:13-18 with jscpd_defaults.dart:18-22; packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:10-11 with JscpdDefaults.swift:18-22",
+    "Input: a checkout whose absolute path has a directory named like one of the ignore globs (`build`, `dist`, `target`, `coverage`, `vendor`, `testdata`...): a module at `tools/build/`, or a CI path such as `/home/runner/work/build/build`.",
+    "Result: jscpd runs with `absolute: true`, so `**/build/**` matches the parent directories, no file is analysed, and the stage reports 0.00% duplicated and passes.",
+    "Evidence: jscpd 5.4.3 with the settings of each stage: the same two files give 44.1% under `plain/mod` and \"jscpd analyzed no files\", exit 0, under `build/mod`; with `absolute: false` the clone is found again. Same result for the Dart and Swift stages. Nothing reads `statistics.total.sources`.",
+    "Smallest next step: anchor the ignore globs to the project root (or run with `absolute: false`, which the Go parser already accepts), and fail the stage when jscpd analysed 0 files while the project has sources."
+  ],
+  "done_when": [
+    "In each tool a duplicated fixture under a directory named build still fails the stage"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-9b99ee99-aede-49e4-aef9-a021746f91e2",
+  "title": "Make codeality-go init report a conflict when another golangci config file exists",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/scaffold/plan_lint_config.go:11-14",
+    "Input: a repository with `.golangci.yaml`, then `codeality-go init --apply`. The .toml and .json names follow the same code and were not tried.",
+    "Result: init says \"create .golangci.yml (not present)\" and exits 0, but golangci-lint keeps reading `.golangci.yaml`. The lint and format stages run without the strict set and can pass.",
+    "Evidence: after init, `golangci-lint config path` prints .golangci.yaml.",
+    "Smallest next step: plan a conflict when any other `.golangci.*` file exists."
+  ],
+  "done_when": [
+    "init on a repository with .golangci.yaml reports a conflict and writes no second file"
+  ]
+}

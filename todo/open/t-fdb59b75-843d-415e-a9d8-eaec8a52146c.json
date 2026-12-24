@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fdb59b75-843d-415e-a9d8-eaec8a52146c",
+  "title": "Stop the inline-SQL rules flagging ordinary English such as \"Delete from favorites\"",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/rules/looks_like_sql.py:10-13, packages/cargo-baseline/src/rules/sql_visitor.rs:18, packages/codeality-go/internal/rule/looks_like_sql.go, packages/codeality-dart/lib/src/rules/sql_patterns.dart:7-12, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/SqlPatterns.swift",
+    "Input: user-facing strings and error messages: \"Delete from favourites?\", \"Could not update record set\", \"Select photo from gallery\", `fmt.Errorf(\"failed to delete from cache: %w\", err)`, \"create index: %w\", \"Select a file from the menu\" (Rust).",
+    "Result: each is reported as SQL in a string literal and the author is told to move a button label into a .sql file. Only SELECT has a prose guard, and a single word between SELECT and FROM passes it.",
+    "Evidence: ran each tool on those strings and got the finding. The comments of looks_like_sql in Python and Go say that prose must not match.",
+    "Smallest next step: anchor the match to the start of the statement and ask for a second SQL signal (a clause, a placeholder, a semicolon or an uppercase keyword) for DELETE FROM, UPDATE ... SET, CREATE/DROP INDEX and a one-word SELECT. Keep one shared list of cases for the five ports."
+  ],
+  "done_when": [
+    "The same table of prose and SQL strings passes in the tests of the five tools"
+  ]
+}

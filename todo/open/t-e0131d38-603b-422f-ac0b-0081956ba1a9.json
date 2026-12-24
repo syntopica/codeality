@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-e0131d38-603b-422f-ac0b-0081956ba1a9",
+  "title": "Make cargo-baseline check scan every workspace member and honour workspace.exclude",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/engine/crate_info.rs:22-66, skip at :39",
+    "Input: a virtual workspace with `members = [\"crates/app-*\"]`, or `members = [\"crates/*\"]` with `exclude = [\"crates/old\"]`.",
+    "Result: a pattern whose last segment is not exactly `*` is skipped without a word, so a member with violations gives \"0 errors\", exit 0. An excluded crate is scanned anyway and gets errors, including lints-inheritance, although `init` honours the exclude. Path dependencies that Cargo makes members automatically are not scanned either (by reading).",
+    "Evidence: ran cargo-baseline 0.4.0 on both fixtures. Only a code comment (\"v1\") mentions the limit; the README does not.",
+    "Smallest next step: take the members from `cargo metadata --no-deps`, as read_workspace_packages already does for affected."
+  ],
+  "done_when": [
+    "Fixtures with `crates/app-*` and with an exclude report exactly the members Cargo reports"
+  ]
+}

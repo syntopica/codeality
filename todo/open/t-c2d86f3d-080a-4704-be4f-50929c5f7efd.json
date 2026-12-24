@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c2d86f3d-080a-4704-be4f-50929c5f7efd",
+  "title": "Keep cargo-baseline test working when Cargo colours its output",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/test/record_binaries.rs:19,40",
+    "Input: `CARGO_TERM_COLOR=always`, which GitHub's Rust starter workflow sets, or `term.color = \"always\"` in the Cargo config.",
+    "Result: the stderr lines begin with ANSI codes, `starts_with(\"Running \")` never matches, and the command always fails with \"cargo announced 0 test binaries and 1 were recorded\".",
+    "Evidence: real cargo under that variable prints `ESC[1mESC[92m    Creating`; with a stand-in cargo that prints Running in the same shape the command exits 1 with that error. Not run against a real test build.",
+    "Smallest next step: pass `--color never` to the listing command."
+  ],
+  "done_when": [
+    "A test runs the listing with CARGO_TERM_COLOR=always and counts the binaries"
+  ]
+}

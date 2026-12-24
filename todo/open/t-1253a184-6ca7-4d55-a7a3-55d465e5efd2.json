@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-1253a184-6ca7-4d55-a7a3-55d465e5efd2",
+  "title": "Fail check when a path argument matches no file (codeality-go, codeality-dart, codeality-swift)",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/cli/run_check.go:96-116 (`under`); packages/codeality-dart/lib/src/traversal/is_within_any.dart:3-9 with packages/codeality-dart/lib/src/engine/check_project.dart:22-26; packages/codeality-swift/Sources/CodealitySwiftCore/Engine/IsWithinAny.swift:2-8 with packages/codeality-swift/Sources/CodealitySwiftCore/Engine/CheckProject.swift",
+    "Input: a project with violations and a path spelled differently from the project-relative one: `codeality-go check ./...`, `./internal/...` or `$PWD/internal`; `codeality_dart check ./lib`, the absolute path or a typo; `codeality-swift check ./Sources` or `Source`.",
+    "Result: the argument is compared as a plain string prefix, no file matches, and the command prints \"no findings\" (or \"0 findings in 0 files\") and exits 0. A hook or script using these spellings checks nothing and stays green. `./...` is the normal Go spelling.",
+    "Evidence: ran the three CLIs on fixtures: without arguments each reports the violations and exits 1, with each spelling above it exits 0. The Swift run used the 0.2.0 binary; the code at HEAD is the same.",
+    "Smallest next step: normalise each argument to a project-relative path (strip `./`, a trailing `/...`, resolve absolute paths), and exit 2 when one matches no collected file."
+  ],
+  "done_when": [
+    "In each tool a test passes `./<root>` and an absolute path and gets the findings, and a path that matches nothing exits 2"
+  ]
+}

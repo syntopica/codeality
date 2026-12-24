@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-12a26cfb-54c3-4d1a-98cc-9012c72a05a8",
+  "title": "Normalise moduleRoots so a trailing slash does not switch the boundary rule off",
+  "state": "pending",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/src/moduleBoundaryRules.ts:11-20",
+    "Input: `moduleRoots: [\"src/features/\"]` or `[\"./src/features\"]`.",
+    "Result: the pattern becomes `^src/features//` or `^\\./src/features/`, which no resolved path matches, so the rule never reports anything.",
+    "Evidence: by reading the pattern; dependency-cruiser was not run.",
+    "Smallest next step: strip a leading `./` and trailing slashes from each root."
+  ],
+  "done_when": [
+    "The three spellings produce the same rule"
+  ]
+}

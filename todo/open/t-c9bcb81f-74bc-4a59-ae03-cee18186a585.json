@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c9bcb81f-74bc-4a59-ae03-cee18186a585",
+  "title": "Scan source modules named target in cargo-baseline",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/engine/collect_rust_files.rs:17",
+    "Input: a module at `src/target/thing.rs` with two public functions.",
+    "Result: every directory named target is skipped, so check prints \"0 errors\" and exits 0.",
+    "Evidence: ran check on that layout.",
+    "Smallest next step: skip `target` only beside a Cargo.toml or when it holds CACHEDIR.TAG."
+  ],
+  "done_when": [
+    "A violation in src/target/thing.rs is reported and the build directory stays skipped"
+  ]
+}

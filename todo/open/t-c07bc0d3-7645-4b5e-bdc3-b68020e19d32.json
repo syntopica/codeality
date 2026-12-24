@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c07bc0d3-7645-4b5e-bdc3-b68020e19d32",
+  "title": "Do not apply BGO002 to go:build ignore generators",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/source/load.go, packages/codeality-go/internal/source/role_of.go:61-69",
+    "Input: `gen.go` with `//go:build ignore`, package main and func main, the usual go generate script.",
+    "Result: BGO002 \"the file that declares func main is main.go\".",
+    "Evidence: ran check on internal/t/gen.go. The comment on Load says it parses the files \"the go command would build\".",
+    "Smallest next step: skip files constrained by the ignore tag."
+  ],
+  "done_when": [
+    "The generator reports nothing"
+  ]
+}

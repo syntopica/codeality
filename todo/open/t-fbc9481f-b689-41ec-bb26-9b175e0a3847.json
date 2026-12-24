@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fbc9481f-b689-41ec-bb26-9b175e0a3847",
+  "title": "Do not overwrite a .baseline-versions.json that cannot be parsed",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/bin/readVersionStamp.mjs and packages/quality-config/bin/baseline-changes.mjs:48; packages/cargo-baseline/src/changes/upgrade_notice.rs:26; packages/codeality-py/src/codeality_py/changes/read_version_stamp.py:9-13 with changes/upgrade_notice.py:26-29",
+    "Input: a committed `.baseline-versions.json` with git conflict markers, which is likely because three tools write it, and a local gate run.",
+    "Result: a parse error is treated as \"nothing recorded yet\": the file is replaced with only the running tool's key. The other tools lose their entry, and neither side of the conflict shows its upgrade notes, including `### Action required`.",
+    "Evidence: ran baseline-changes and cargo-baseline on such a file: only their own key remained. The Python reader returns None on ValueError and the caller writes `{} + own key` (by reading).",
+    "Smallest next step: treat only a missing file as absent; on a parse error print a warning naming the file and do not write."
+  ],
+  "done_when": [
+    "In the three tools a stamp with conflict markers is left byte-identical and a warning is printed"
+  ]
+}

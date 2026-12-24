@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f1470e7d-8832-474d-99a1-64cf7c39d370",
+  "title": "Parse tsconfig files with the TypeScript parser instead of stripping comments by regex",
+  "state": "pending",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/bin/baseline-type-coverage.mjs:142, packages/codeality/src/conformance/loadContext.mjs:117 (parseTsconfig) with the same expression",
+    "Input: a solution tsconfig with `files: []`, references, `paths: {\"@/*\": [...]}` and a later `/* comment */`.",
+    "Result: the `/*` inside \"@/*\" is read as the start of a comment and the text up to the next `*/` is dropped, so the parse fails. baseline-type-coverage then measures the root itself, \"0 / 0\", and fails whatever the code is. The doctor reads the same file as unparseable.",
+    "Evidence: the same fixture without the comment measured the referenced project (40%). The doctor half is by reading.",
+    "Smallest next step: use `ts.parseConfigFileTextToJson` where typescript is available, or one shared stripper that skips strings."
+  ],
+  "done_when": [
+    "A tsconfig with \"@/*\" and a later block comment parses in both places"
+  ]
+}

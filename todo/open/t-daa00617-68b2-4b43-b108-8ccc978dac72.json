@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-daa00617-68b2-4b43-b108-8ccc978dac72",
+  "title": "Resolve #[path] on cfg(test) modules in cargo-baseline",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/engine/cfg_test_module_paths.rs:45",
+    "Input: `#[cfg(test)] #[path = \"store_tests.rs\"] mod tests;`",
+    "Result: store_tests.rs is treated as production code: a file-matches-item error, and one-primary-unit errors from its second #[test] on.",
+    "Evidence: ran check on that layout. The README documents the cfg(test) handling and no limit about #[path].",
+    "Smallest next step: when the declaration has #[path], resolve its value against the directory of the declaring file."
+  ],
+  "done_when": [
+    "A test file declared through #[path] under cfg(test) gets no production findings"
+  ]
+}

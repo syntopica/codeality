@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-0ec2fa2b-8851-405f-94fc-714ae98ada97",
+  "title": "Skip main and test-only packages in BGO007 internal-by-default",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/rule/internal_by_default.go:17-38",
+    "Input: a module with `cmd/`, plus `tools/gen/main.go` in package main or `test/e2e/` with only _test.go files.",
+    "Result: \"package ... is importable by other modules\", which is false for both: Go refuses to import a main package, and a directory with only tests has nothing to import.",
+    "Evidence: ran check; both are reported.",
+    "Smallest next step: skip directories whose package is main or that have no non-test file."
+  ],
+  "done_when": [
+    "Both layouts report nothing and an ordinary public package still does"
+  ]
+}

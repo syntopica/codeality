@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-caa9cc80-5faa-4086-a7a7-68102febd2d5",
+  "title": "Include optional dependencies and every installed version in the baseline-licenses closure",
+  "state": "pending",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/bin/baseline-licenses.mjs:125 (dependencies only), :121 (`seen` keyed by name)",
+    "Input: an app that depends on an MIT package whose optionalDependencies hold an LGPL package, which is how sharp ships libvips.",
+    "Result: one dependency, 0 unreviewed, exit 0, although the package reaches users. A second installed version of a name is never checked, nor are its dependencies (by reading).",
+    "Evidence: ran it on that fixture. The header comment names sharp-libvips as a copyleft case, and no README documents the exclusion.",
+    "Smallest next step: walk installed optionalDependencies, skipping only the ones absent on this platform, and key `seen` by resolved directory."
+  ],
+  "done_when": [
+    "The fixture reports the LGPL package, and two versions of one name are both checked"
+  ]
+}

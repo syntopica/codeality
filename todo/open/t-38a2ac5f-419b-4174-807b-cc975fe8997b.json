@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-38a2ac5f-419b-4174-807b-cc975fe8997b",
+  "title": "Do not count unnamed macro invocations as extra units in cargo-baseline",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/rules/one_primary_unit.rs:30",
+    "Input: `pub struct Counter;` followed by `thread_local! { ... }`, `bitflags! { ... }` or `impl_x!(Counter);`.",
+    "Result: check reports \"error[one-primary-unit]: extra unit ``\" with an empty name on correct code.",
+    "Evidence: ran check on that file. file_matches_item already skips items with an empty name; this rule does not.",
+    "Smallest next step: `if name.is_empty() { continue; }` in the loop."
+  ],
+  "done_when": [
+    "A test with a struct and a thread_local! block reports nothing"
+  ]
+}
