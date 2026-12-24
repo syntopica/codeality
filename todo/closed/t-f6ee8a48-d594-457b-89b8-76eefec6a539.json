@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f6ee8a48-d594-457b-89b8-76eefec6a539",
   "title": "Remove the old version from the first step of the codeality-db adoption table",
-  "state": "in_progress",
+  "state": "done",
   "category": "docs",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The table installs the current version"
+  ],
+  "closed": "2026-12-24",
+  "result": "Remove the old version from the first step of the codeality-db adoption table",
+  "evidence": [
+    "packages/db-quality/README.md phase 0 installs the package without a version; prettier clean"
   ]
 }
