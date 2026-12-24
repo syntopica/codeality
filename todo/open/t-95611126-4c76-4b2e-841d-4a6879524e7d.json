@@ -13,7 +13,8 @@
     "Input: `const meta = {...}; export default meta satisfies Meta` (the Storybook form), or `export = thing`.",
     "Result: the constant is reported as a hidden declaration although it is the export.",
     "Evidence: built plugin and preset run through ESLint on a small fixture for both forms.",
-    "Smallest next step: unwrap `satisfies` and `as` on a default export, and collect the name of a TSExportAssignment."
+    "Smallest next step: unwrap `satisfies` and `as` on a default export, and collect the name of a TSExportAssignment.",
+    "2026-12-24: `module.exports = release` in a .cjs file is not seen as an export either: `function release() {}` is reported (reproduced)."
   ],
   "done_when": [
     "Both forms pass"

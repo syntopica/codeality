@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c41e8f5d-eb9f-42cd-b408-8fb8530a768f",
+  "title": "Reject unknown keys inside the sections of the three JSON configurations",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/config/sqliteSectionFrom.ts:9-25 (and perf, kysely, supabase, audit, drizzle and postgrest beside it), packages/ui-quality/src/config/configFromDocument.ts:19-46, ruleOptionsFrom.ts:8-28 and numericOptions.ts, packages/test-quality/src/affected/readAffectedConfig.ts:21-37",
+    "Input: a typing error in a key: `sqlite.querys`, `perf.ingate`, `supabase.appliedthrough` in codeality-db.json; `palete` or `rules.content-widht` in the codeality-ui configuration; `widens` in codeality-test.json.",
+    "Result: the key is ignored and the check it configures does not run, or runs with its default value, with exit 0. With `widens`, affected runs fewer tests than the project asked for.",
+    "Evidence: reproduced for sqlite.querys: 0 findings and exit 0, and BDB404 with exit 1 when the key is written right. The others by reading: no code compares the keys with a known list. codeality-db already rejects an unknown key at the top level, so the strict reading is intended.",
+    "Smallest next step: compare the keys of each section with the ones it reads and raise ConfigError with the unknown name. Start with codeality-db, then the other two."
+  ],
+  "done_when": [
+    "A mistyped key in each configuration ends with exit 2 and its name, with tests"
+  ]
+}

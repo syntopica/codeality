@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c70651c2-842b-4467-816e-270fb0727078",
+  "title": "Update the stale numbers and settings in quality-gates.md",
+  "state": "pending",
+  "category": "docs",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: docs/standards/quality-gates.md:106,426,495,597,617,641",
+    "Input: a reader who uses the standard to understand a gate.",
+    "Result: line 597 gives 60 as the mutation threshold and packages/eslint-plugin-code-policy/stryker.config.mjs:42 has 89. Lines 617 and 641 say seven conformance checks and conformanceChecks.mjs has nine (tsconfig projects and tsconfig presets are missing). Line 106 says includeEntryExports is true, but knip-framework.ts sets it to false for most frameworks. Line 426 names gitleaks-action@v2, and ci.yml:359-369 installs the binary because the action needs a licence. Line 495 says six published packages.",
+    "Evidence: each line compared with the code it describes.",
+    "Smallest next step: correct the lines, and name the source file instead of repeating a number where possible."
+  ],
+  "done_when": [
+    "The six lines agree with the code"
+  ]
+}

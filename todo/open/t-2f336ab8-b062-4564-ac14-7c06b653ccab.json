@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-2f336ab8-b062-4564-ac14-7c06b653ccab",
+  "title": "Keep the window mean of a statement that had no calls in the last window",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/perf/withWindowMeans.ts:12-17",
+    "Input: a snapshot with windowMeanMs 30 for a monthly report. `perf snapshot` runs again in a week without calls, and later `perf diff` reads 31 ms.",
+    "Result: the second snapshot drops windowMeanMs, so the diff compares with the cumulative mean (16.7 ms in the case of the package test) and BDB901 reports +86% for a query that did not change.",
+    "Evidence: by reading: window.calls === 0 returns the new reading, which never carries windowMeanMs. README lists only three cases without a window mean (first snapshot, new statement, reset) and this is not one of them. The test at tests/perf/withWindowMeans.test.ts:33 covers only a statement with no earlier window mean.",
+    "Smallest next step: when the window has no calls, copy windowMeanMs from the previous snapshot."
+  ],
+  "done_when": [
+    "A window without calls keeps the earlier mean, with a test"
+  ]
+}

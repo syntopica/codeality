@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-126472e9-881b-46a0-8252-e412b5e7e35c",
+  "title": "Exempt .mts and .cts configuration and declaration files in the hidden-declaration and inline-type rules",
+  "state": "pending",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/no-hidden-top-level-declarations.ts:31-35, rules/no-inline-types-in-runtime-files.ts:34-38",
+    "Input: vite.config.mts with a top-level const, or env.d.mts with an interface.",
+    "Result: both are reported, and vite.config.ts passes. one-primary-unit already accepts these names through isExemptEntryFilename.",
+    "Evidence: reproduced with the built plugin through ESLint; the control case passes.",
+    "Smallest next step: use the two patterns of utils/is-exempt-entry-filename.ts in the three rules."
+  ],
+  "done_when": [
+    "The .mts and .cts names pass, with tests"
+  ]
+}

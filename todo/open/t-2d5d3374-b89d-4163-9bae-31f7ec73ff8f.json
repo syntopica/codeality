@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-2d5d3374-b89d-4163-9bae-31f7ec73ff8f",
+  "title": "Exempt Storybook story files from one-primary-unit",
+  "state": "pending",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/one-primary-unit.ts:37",
+    "Input: Button.stories.tsx with `export default meta` and `export const Primary`.",
+    "Result: every story is reported as an extra unit. The story format needs the default export and the stories in one file.",
+    "Evidence: reproduced with the built plugin through ESLint; the control case passes. No document or template mentions stories.",
+    "Smallest next step: skip *.stories.[jt]sx? in one-primary-unit, and in no-hidden-top-level-declarations if it needs it."
+  ],
+  "done_when": [
+    "A story file with several stories passes, with a test"
+  ]
+}

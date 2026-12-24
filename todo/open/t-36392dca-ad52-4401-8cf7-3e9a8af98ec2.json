@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-36392dca-ad52-4401-8cf7-3e9a8af98ec2",
+  "title": "Do not report the index of a unique constraint as never scanned",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/adapters/supabase/parseIndexStats.ts:14-18",
+    "Input: a table with `email text unique` that only receives inserts: users_email_key has index_scans 0.",
+    "Result: BDB601 fails the audit with \"index has never been scanned\". The index enforces the constraint and cannot be removed without losing it; only names that end in _pkey are skipped.",
+    "Evidence: by reading the rule and the query of `supabase inspect db index-stats` in the 3.8.0 binary: unused is idx_scans = 0 with no filter on unique indexes, and the output has no uniqueness column. A plain insert does not count as a scan.",
+    "Smallest next step: read pg_index.indisunique for the reported indexes, or skip the names that the migrations declare as unique (and the _key suffix) and document the rest."
+  ],
+  "done_when": [
+    "An unscanned index of a unique constraint gives no BDB601, with a test"
+  ]
+}

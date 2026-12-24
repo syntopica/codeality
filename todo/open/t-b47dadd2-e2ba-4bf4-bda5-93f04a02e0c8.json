@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b47dadd2-e2ba-4bf4-bda5-93f04a02e0c8",
+  "title": "Do not judge a table of another schema with the indexes of public",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/postgrest/isBounded.ts:12, postgrest/unboundedList.ts:13, postgrest/filterWithoutIndex.ts:11",
+    "Input: `supabase.schema('internal').from('jobs').select('id')` in a project that also has public.jobs.",
+    "Result: the query is checked against the row limit, keys and indexes of public.jobs, although README says a table in another schema is exempt.",
+    "Evidence: reproduced with BDB802.",
+    "Smallest next step: read the schema() call in the chain and skip the chain when it is not public."
+  ],
+  "done_when": [
+    "A chain with schema('internal') gives no finding, with a test"
+  ]
+}

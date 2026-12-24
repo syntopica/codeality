@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-71b6f40b-60a6-4203-8146-8bc1099169ba",
+  "title": "Keep interface in declaration files and module augmentations",
+  "state": "pending",
+  "category": "eslint-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-config/src/base.ts:111",
+    "Input: vite-env.d.ts with `interface ImportMetaEnv`, or a .ts file with `declare module 'express-serve-static-core' { interface Request { user: string } }`, in a project that uses the base, next, astro or nestjs preset.",
+    "Result: consistent-type-definitions reports both and --fix rewrites them to `type`. A type does not merge with the original interface, so the augmentation stops working.",
+    "Evidence: reproduced: the fixed output is `type ImportMetaEnv = {` and `type Request = {` inside declare module. `declare global` is reported without a fix. The vite-react, vue, nuxt and tauri templates turn the rule off for .d.ts by themselves; the preset does not.",
+    "Smallest next step: turn the rule off for **/*.d.ts in the base preset and remove the four template overrides, and document a disable comment for augmentations in .ts files."
+  ],
+  "done_when": [
+    "An interface in a .d.ts file passes with the base preset alone, with a test"
+  ]
+}

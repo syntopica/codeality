@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7b30410b-5aaa-4013-9ad1-3bedc2cff7b7",
+  "title": "Reject an unknown --only value in codeality install",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/cli/runInstall.mjs:47-58, compared with runDoctor.mjs:42-54",
+    "Input: `codeality install --only npm:libaries`, with a typing error in the check name.",
+    "Result: it prints \"nothing to do\" and exits 0, so the repository looks adopted. doctor with the same value says that it names no check or ecosystem and exits 2. The README says --only works as in doctor.",
+    "Evidence: reproduced on a fixture, where --only npm:adoption plans files.",
+    "Smallest next step: move the check of runDoctor to one function and call it from both."
+  ],
+  "done_when": [
+    "install exits 2 for an unknown value, with a test"
+  ]
+}

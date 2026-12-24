@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-2cccbd24-9e86-4c76-a4f6-ed71c13b25dc",
+  "title": "Keep the shared import boundaries when a Next.js project uses the template architecture file",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/nextjs-app/eslint.architecture.ts:28-70, packages/codeality/templates/nextjs-app/eslint.architecture.ts.template (written by `codeality install`)",
+    "Input: a project made from the template, or adopted by install, with src/components/a.ts importing ../services/s and src/formatters/f.ts importing ../components/a.",
+    "Result: both files lint clean. The file is spread last and replaces boundaries/elements and the rule options of the preset with default: allow, so every shared boundary is off. Its own rule does not run either: with partialMatch: false the pattern src/formatters/**/* matches nothing in eslint-plugin-boundaries 7.",
+    "Evidence: reproduced with ESLint on a small fixture: the preset alone reports components/a.ts; with the architecture file there is no error. With the patterns changed to src/formatters and src/components its own rule fires, but the preset boundary stays off.",
+    "Smallest next step: use folder patterns and the policies option, and add the restriction to the elements and policies of createFrontendBoundariesConfig instead of replacing them. Then run the template sync script."
+  ],
+  "done_when": [
+    "A fixture with both imports fails with two errors when the template configuration is used"
+  ]
+}

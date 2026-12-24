@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f6ee8a48-d594-457b-89b8-76eefec6a539",
+  "title": "Remove the old version from the first step of the codeality-db adoption table",
+  "state": "pending",
+  "category": "docs",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/README.md:576",
+    "Input: a project that follows the table from phase 0.",
+    "Result: `pnpm add -D @syntopica/db-quality@0.2` installs 0.2.x and the package is at 0.9.1, so the later sections of the same README describe keys that version does not have.",
+    "Evidence: compared with the version in package.json.",
+    "Smallest next step: write the command without a version."
+  ],
+  "done_when": [
+    "The table installs the current version"
+  ]
+}

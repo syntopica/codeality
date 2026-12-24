@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-df91f9d2-7348-442a-b5bf-05660606bcae",
+  "title": "Report local declarations that a barrel exports by name in a list",
+  "state": "pending",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/no-mixed-barrel.ts:43-73",
+    "Input: index.ts with `export * from './a'; const one = 1; function two() {}; export { one, two }`.",
+    "Result: no rule reports it. `export const one = 1` in the same file is reported, and the rule document says a barrel must not declare and export its own code.",
+    "Evidence: reproduced with the built plugin through ESLint; the control case passes. one-primary-unit exempts index files, and no-hidden-top-level-declarations sees the names as exported.",
+    "Smallest next step: also report specifiers without a source whose name is declared in the file; imported names stay allowed."
+  ],
+  "done_when": [
+    "The example is reported and a list of imported names is not, with tests"
+  ]
+}
