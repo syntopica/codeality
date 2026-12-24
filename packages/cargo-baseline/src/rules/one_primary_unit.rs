@@ -1,9 +1,12 @@
+use std::collections::HashSet;
+
 use crate::config::BaselineConfig;
 use crate::engine::diagnostic::Diagnostic;
 use crate::engine::diagnostics_for_lines::diagnostics_for_lines;
 use crate::engine::file_context::FileContext;
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
 use crate::engine::named_item::named_item;
+use crate::engine::namespace::Namespace;
 use crate::engine::rule::Rule;
 use crate::engine::severity::Severity;
 
@@ -20,11 +23,20 @@ impl Rule for OnePrimaryUnit {
             return Vec::new();
         }
         let mut units: Vec<(String, usize)> = Vec::new();
+        // The names of the units that exist only under some cfg.
+        let mut conditional: HashSet<(Namespace, String)> = HashSet::new();
         for item in &ctx.ast.items {
             let Some((name, attrs, span)) = named_item(item) else {
                 continue;
             };
             if is_cfg_test_item(attrs) {
+                continue;
+            }
+            // `#[cfg(unix)] fn open` and `#[cfg(windows)] fn open` are one item:
+            // two of a name only compile when no build has both.
+            if attrs.iter().any(|a| a.path().is_ident("cfg"))
+                && !conditional.insert((Namespace::of(item), name.clone()))
+            {
                 continue;
             }
             units.push((name, span.start().line));
@@ -81,6 +93,45 @@ mod tests {
             OnePrimaryUnit
                 .check(&ctx, &BaselineConfig::default())
                 .is_empty()
+        );
+    }
+
+    fn extra_units(src: &str) -> Vec<String> {
+        OnePrimaryUnit
+            .check(&parse_dummy_file(src), &BaselineConfig::default())
+            .into_iter()
+            .map(|d| d.message.split('`').nth(1).unwrap().to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn platform_variants_of_one_item_are_one_unit() {
+        assert!(
+            extra_units("#[cfg(unix)] pub fn open() {} #[cfg(windows)] pub fn open() {}")
+                .is_empty()
+        );
+        assert!(
+            extra_units("#[cfg(unix)] pub struct Handle; #[cfg(windows)] pub type Handle = u32;")
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn second_name_beside_platform_variants_is_flagged_once() {
+        let src = "#[cfg(unix)] pub fn open() {} #[cfg(windows)] pub fn open() {} \
+                   #[cfg(unix)] fn helper() {} #[cfg(windows)] fn helper() {}";
+        assert_eq!(extra_units(src), ["helper"]);
+    }
+
+    #[test]
+    fn same_name_without_cfg_or_of_another_kind_is_flagged() {
+        assert_eq!(
+            extra_units("#[cfg(unix)] pub struct Open; #[cfg(unix)] pub fn Open() {}"),
+            ["Open"]
+        );
+        assert_eq!(
+            extra_units("#[cfg(unix)] pub fn open() {} pub fn open() {}"),
+            ["open"]
         );
     }
 }

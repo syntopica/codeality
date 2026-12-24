@@ -15,6 +15,7 @@ pub mod hook_git_variables;
 pub mod is_cfg_test_item;
 pub mod is_test_scope_file;
 pub mod named_item;
+pub mod namespace;
 pub mod nextest_available;
 pub mod package_target;
 pub(crate) mod parse_dummy_file;
