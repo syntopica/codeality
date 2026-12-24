@@ -72,6 +72,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `gate` no longer fails ruff on a test root that does not exist: it warns on
   stderr and runs the stages without it. If your test folder was renamed,
   correct `test-roots`, or its files are not linted.
+- A `[!a]` class in a glob of `codeality-py.toml` negates, as in `.gitignore`.
+  Before, `src/[!a].py` matched `src/a.py` or `src/!.py` only. A class no longer
+  matches `/`. Check the globs that use one.
 
 ### Added
 
@@ -144,10 +147,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A test package under another name, such as `checks`, is no longer read as
   source when `testpaths` names it and it holds only tests, and `init` does not
   write it as `import-package` or first party.
+- A module whose only declaration is the fallback of an import, such as
+  `except ImportError: def loads(s)` in `loads.py`, is clean. Before, `BPY001`
+  said that it declares nothing.
 
 ### Changed
 
 - The generated CI workflow uses setup-uv v10.4.2.
+- `check` takes about half the time on a large project: each syntax tree is
+  walked once, and only a file longer than its line cap is tokenized.
 
 ## [0.4.4] - 2026-12-17
 
