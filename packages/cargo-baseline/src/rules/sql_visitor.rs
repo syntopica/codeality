@@ -1,15 +1,8 @@
-use std::sync::LazyLock;
-
-use regex::Regex;
 use syn::visit::Visit;
 
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
 use crate::engine::is_doc_attribute::is_doc_attribute;
-
-static SQL: LazyLock<Regex> = LazyLock::new(|| {
-    #[allow(clippy::unwrap_used)] // pattern is a compile-time constant
-    Regex::new(r"(?is)\b(SELECT\s+.+\s+FROM|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE\s+(TABLE|INDEX|VIEW)|ALTER\s+TABLE|DROP\s+(TABLE|INDEX))\b").unwrap()
-});
+use crate::rules::looks_like_sql::looks_like_sql;
 
 pub(crate) struct SqlVisitor {
     pub(crate) hits: Vec<usize>,
@@ -17,7 +10,7 @@ pub(crate) struct SqlVisitor {
 
 impl<'ast> Visit<'ast> for SqlVisitor {
     fn visit_lit_str(&mut self, lit: &'ast syn::LitStr) {
-        if SQL.is_match(&lit.value()) {
+        if looks_like_sql(&lit.value()) {
             self.hits.push(lit.span().start().line);
         }
     }
@@ -56,7 +49,7 @@ impl<'ast> Visit<'ast> for SqlVisitor {
                             if let Ok(lit_str) = syn::parse2::<syn::LitStr>(
                                 std::iter::once(proc_macro2::TokenTree::Literal(lit)).collect(),
                             ) {
-                                if SQL.is_match(&lit_str.value()) {
+                                if looks_like_sql(&lit_str.value()) {
                                     self.hits.push(lit_str.span().start().line);
                                 }
                             }

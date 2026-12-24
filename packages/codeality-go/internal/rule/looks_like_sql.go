@@ -5,23 +5,75 @@ import (
 	"strings"
 )
 
+// The patterns behind looksLikeSQL, the same text in every codeality tool. A
+// <word> stands for the fragment of that name. A change here belongs in the
+// other tools as well, with a new row in sql_strings.json.
 var (
-	sqlSelect = regexp.MustCompile("\\bselect\\b(.+?)\\bfrom\\b\\s+[\\w.\"`\\[]+")
-	sqlShapes = regexp.MustCompile(
-		"\\binsert\\s+into\\b\\s+[\\w.\"`\\[]+" +
-			"|\\bupdate\\b\\s+[\\w.\"`\\[]+\\s+set\\b" +
-			"|\\bdelete\\s+from\\b\\s+[\\w.\"`\\[]+" +
-			"|\\b(create|alter|drop)\\s+(table|index|view|trigger)\\b")
-	sqlClauses = regexp.MustCompile(`\b(where|join|group\s+by|order\s+by|having|limit|union|returning)\b`)
+	// sqlCased holds statements matched with their case: uppercase keywords,
+	// or a list of columns after a lowercase verb. "Select photos, videos from
+	// gallery" is a label.
+	sqlCased = regexp.MustCompile(expandSQL(`\b<INSERT> \S` +
+		"|" + `\bUPDATE (?:OR [A-Z]+ |ONLY )?<name>(?: (?:AS |as )?\w+)? SET\b` +
+		"|" + `\bUPDATE .+? SET <name> ?=` +
+		"|" + `\bDELETE FROM \S` +
+		"|" + `\b(?:CREATE|ALTER|DROP) <OBJECT> \S` +
+		"|" + `\bTRUNCATE TABLE \S` +
+		"|" + `^(?:<INSERT>|DELETE FROM|(?:CREATE|ALTER|DROP) <OBJECT>|TRUNCATE TABLE)$` +
+		"|" + `<start>(?:select|SELECT) (?:distinct )?<column>(?:, ?<column>)+ from <name><alias>(?:$| ?[;,)])` +
+		"|" + `<start>(?:select|SELECT) (?:distinct )?<column>(?:, ?<column>)+ from <name><alias> <clause>`))
+
+	// sqlAnyCase holds statements matched in any case, so each asks for more
+	// than its verb: a clause, a placeholder, a column type, a snake_case name
+	// or a closing semicolon.
+	sqlAnyCase = regexp.MustCompile("(?i)" + expandSQL(`<start>select .+? from <name><tail>`+
+		"|"+`\bselect (?:distinct |all )?(?:[^\s,]+\.)?\*(?:,.+?)? from \S`+
+		"|"+`\bselect (?:.*?[ (])?(?:count|sum|avg|min|max|coalesce)\(.*? from \S`+
+		"|"+`<start>(?:select [\w.]+|delete) from <snake> ?;?$`+
+		"|"+`<start>select <snake> from <name> ?;?$`+
+		"|"+`(?:\bin|\bexists|=|\bfrom|\bjoin) ?\( ?select .+? from \S`+
+		"|"+`\bwith (?:recursive )?<name> ?(?:\([^)]*\) )?as (?:(?:not )?materialized )?\( ?(?:select|insert|update|delete|values|with)\b`+
+		"|"+`<start><insert> <name><alias> ?\([^)]*\) ?(?:values|select)\b`+
+		"|"+`<start><insert> <name><alias> (?:values ?<param>|select .+? from \S|default values|set <name> ?=)`+
+		"|"+`<start>update (?:or [a-z]+ |only )?<name><alias> set <name> ?=`+
+		"|"+`<start>delete from (?:only )?<name><tail>`+
+		"|"+`<start>(?:create|alter|drop) <object> (?:concurrently )?if (?:not )?exists <name>`+
+		"|"+`<start>create (?:<modifier> )*table <name> ?\( ?<name> <type>`+
+		"|"+`<start>create (?:<modifier> )*(?:table|view) <name> as \(?(?:select|with)\b`+
+		"|"+`<start>create virtual table <name> using \w+ ?\(`+
+		"|"+`<start>create (?:unique )?index (?:concurrently )?<name> on <name> ?(?:\(|using )`+
+		"|"+`<start>create (?:<modifier> )*trigger <name> (?:before|after|instead of) (?:insert|update|delete)\b`+
+		"|"+`<start>alter table (?:only )?<name> (?:add|drop|alter|rename|modify|change) (?:column|constraint|to)\b`+
+		"|"+`<start>alter table (?:only )?<name> (?:enable|disable|force) row level security`+
+		"|"+`<start>(?:(?:create|alter|drop) <object>|truncate table) (?:<snake> ?;?$|<name>(?: cascade)? ?;$)`))
+
+	// sqlSelect matches an uppercase SELECT ... FROM, with the text between the two captured.
+	sqlSelect = regexp.MustCompile(`\bSELECT (.+?) FROM(?:$|[ (])`)
+
+	// sqlColumns matches text between SELECT and FROM that names columns: a list, a call or one item.
+	sqlColumns = regexp.MustCompile(`[*,(|]|^(?:DISTINCT |ALL )?\S+(?: (?:AS|as) \S+)?$|^CASE `)
+
+	// sqlClause matches a clause that backs up an uppercase SELECT whose columns do not read as such.
+	sqlClause = regexp.MustCompile(`(?i)\b(?:where|join|group by|order by|having|limit|union|returning)\b`)
+
+	// sqlLaidOut matches a lowercase select whose FROM starts a line of its own, matched on raw text.
+	sqlLaidOut = regexp.MustCompile(`(?:^|\n)[^\S\n]*select\s+(?:distinct\s+)?[^\s,]+[^\S\n]*\n\s*from\s+\S`)
+
+	// sqlComment matches SQL comments, which would hide the start of a statement.
+	sqlComment = regexp.MustCompile(`/\*[\s\S]*?\*/|(?:^|\n)[^\S\n]*--[^\n]*`)
 )
 
 // looksLikeSQL reports whether text is a SQL statement rather than prose
-// about one. Substring matching would flag "Select an option from the menu
-// below", so a SELECT needs a column list that reads as one, or another SQL
-// clause to back it up. The detector is the one every codeality tool uses.
+// about one. "Delete from favorites" is a label and "DELETE FROM users" a
+// statement, so uppercase keywords are enough, and a statement in any other
+// case has to start the text and show a second sign of SQL, such as a clause.
 func looksLikeSQL(text string) bool {
-	normalised := strings.ToLower(strings.Join(strings.Fields(text), " "))
-	if sqlShapes.MatchString(normalised) {
+	raw := sqlComment.ReplaceAllString(text, "\n")
+	if sqlLaidOut.MatchString(raw) {
+		return true
+	}
+
+	normalised := strings.Join(strings.Fields(raw), " ")
+	if sqlCased.MatchString(normalised) || sqlAnyCase.MatchString(normalised) {
 		return true
 	}
 
@@ -30,16 +82,5 @@ func looksLikeSQL(text string) bool {
 		return false
 	}
 
-	return sqlClauses.MatchString(normalised) || isColumnList(match[1])
-}
-
-// isColumnList reports whether the text between SELECT and FROM names
-// columns: a star, a comma-separated list or a single identifier.
-func isColumnList(columns string) bool {
-	columns = strings.TrimSpace(columns)
-	if columns == "" {
-		return false
-	}
-
-	return strings.ContainsAny(columns, "*,") || len(strings.Fields(columns)) == 1
+	return sqlColumns.MatchString(match[1]) || sqlClause.MatchString(normalised)
 }

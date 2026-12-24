@@ -1,5 +1,8 @@
 // codeality-dart: ignore-file[BDT006] reason: SQL samples are the input under test.
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:codeality_dart/src/model/rule_code.dart';
 import 'package:codeality_dart/src/rules/looks_like_sql.dart';
 import 'package:codeality_dart/src/rules/no_inline_sql.dart';
@@ -15,17 +18,19 @@ void main() {
   int findings(String text, [String path = 'lib/a.dart']) =>
       NoInlineSql().check(project.file(path, text), project.loaded).length;
 
-  test('prose that mentions select and from is not SQL', () {
-    expect(looksLikeSql('Select an option from the menu below'), isFalse);
+  // The table every codeality tool is tested with.
+  final table = jsonDecode(
+    File('test/rules/sql_strings.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+
+  test('every statement of the shared table is SQL', () {
+    final statements = (table['sql'] as List<dynamic>).cast<String>();
+    expect(statements.where((text) => !looksLikeSql(text)), isEmpty);
   });
 
-  test('statement shapes are SQL', () {
-    expect(looksLikeSql('SELECT id, name FROM users WHERE id = ?'), isTrue);
-    expect(looksLikeSql('select\n  id\nfrom\n  users'), isTrue);
-    expect(looksLikeSql('INSERT INTO users (id) VALUES (?)'), isTrue);
-    expect(looksLikeSql('UPDATE users SET name = ?'), isTrue);
-    expect(looksLikeSql('DELETE FROM users WHERE id = ?'), isTrue);
-    expect(looksLikeSql('CREATE TABLE users (id INTEGER)'), isTrue);
+  test('no prose of the shared table is SQL', () {
+    final prose = (table['prose'] as List<dynamic>).cast<String>();
+    expect(prose.where(looksLikeSql), isEmpty);
   });
 
   test('a SQL string literal is a finding with the rule code', () {

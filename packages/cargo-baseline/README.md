@@ -227,6 +227,11 @@ let user = conn.query_row(sql, [id], |row| {
 
 This works with rusqlite as-is and matches sqlx's `query_file!` convention.
 
+A string is SQL when its keywords are uppercase, or when it starts like a
+statement and shows a second sign of one: a clause, a placeholder, a column
+type, a `snake_case` name or a closing semicolon. "Delete from favorites" is a
+label and stays. Doc comments are not read.
+
 ## Test exemptions
 
 `check` walks `<crate>/src` and `<crate>/tests`, skipping any nested crate (a

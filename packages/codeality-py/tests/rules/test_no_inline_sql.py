@@ -1,27 +1,40 @@
 """BPY006 matches SQL by token shape, never by substring."""
 
+import json
+from pathlib import Path
+
+import pytest
+
 from codeality_py.config.module_role import ModuleRole
 from codeality_py.rules.looks_like_sql import looks_like_sql
 from codeality_py.rules.no_inline_sql import no_inline_sql
 
-
-def test_prose_containing_select_is_not_sql() -> None:
-    assert not looks_like_sql("Select an option from the menu below")
-
-
-def test_a_real_query_is_sql() -> None:
-    assert looks_like_sql("SELECT id, name FROM users WHERE id = ?")
-
-
-def test_case_and_whitespace_are_normalised() -> None:
-    assert looks_like_sql("select\n  id\nfrom\n  users")
+TABLE = Path(__file__).with_name("sql_strings.json")
+STRINGS = json.loads(TABLE.read_text(encoding="utf-8"))
+PACKAGES = Path(__file__).parents[3]
+COPIES = (
+    "cargo-baseline/tests/fixtures/sql_strings.json",
+    "codeality-dart/test/rules/sql_strings.json",
+    "codeality-go/internal/rule/testdata/sql_strings.json",
+)
 
 
-def test_the_four_statement_shapes_are_recognised() -> None:
-    assert looks_like_sql("INSERT INTO users (id) VALUES (?)")
-    assert looks_like_sql("UPDATE users SET name = ?")
-    assert looks_like_sql("DELETE FROM users WHERE id = ?")
-    assert looks_like_sql("CREATE TABLE users (id INTEGER)")
+@pytest.mark.parametrize("text", STRINGS["sql"])
+def test_a_statement_is_sql(text: str) -> None:
+    assert looks_like_sql(text)
+
+
+@pytest.mark.parametrize("text", STRINGS["prose"])
+def test_prose_with_sql_words_is_not_sql(text: str) -> None:
+    assert not looks_like_sql(text)
+
+
+@pytest.mark.parametrize("copy", COPIES)
+def test_every_tool_is_tested_with_the_same_strings(copy: str) -> None:
+    path = PACKAGES / copy
+    if not path.is_file():
+        pytest.skip("the other tools are only here in the codeality repository")
+    assert path.read_bytes() == TABLE.read_bytes()
 
 
 def test_a_query_in_a_module_is_reported(make_source, config) -> None:

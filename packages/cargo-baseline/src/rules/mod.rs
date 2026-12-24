@@ -1,10 +1,14 @@
 pub mod barrel_only_mod;
 pub mod check_lints_inheritance;
+pub mod compile_sql_pattern;
+pub mod compile_sql_set;
 pub mod file_matches_item;
+pub mod looks_like_sql;
 pub mod max_file_lines;
 pub mod max_trait_methods;
 pub mod no_inline_sql;
 pub mod one_primary_unit;
+pub mod sql_patterns;
 pub mod sql_visitor;
 pub mod sync_tauri_command;
 pub mod tauri_command_placement;

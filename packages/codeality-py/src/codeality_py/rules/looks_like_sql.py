@@ -2,30 +2,40 @@
 
 import re
 
-from codeality_py.rules.is_column_list import is_column_list
-
-_NORMALISE = re.compile(r"\s+")
-_SELECT = re.compile(r"\bselect\b(?P<columns>.+?)\bfrom\b\s+(?P<source>[\w.\"`\[]+)")
-_OTHER_SHAPES = (
-    re.compile(r"\binsert\s+into\b\s+[\w.\"`\[]+"),
-    re.compile(r"\bupdate\b\s+[\w.\"`\[]+\s+set\b"),
-    re.compile(r"\bdelete\s+from\b\s+[\w.\"`\[]+"),
-    re.compile(r"\b(create|alter|drop)\s+(table|index|view|trigger)\b"),
+from codeality_py.rules.compile_sql_patterns import compile_sql_patterns
+from codeality_py.rules.sql_patterns import (
+    ANY_CASE_SQL,
+    CASED_SQL,
+    SQL_CLAUSE,
+    SQL_COLUMNS,
+    SQL_COMMENT,
+    SQL_LAID_OUT,
+    SQL_SELECT,
 )
-_CLAUSES = re.compile(r"\b(where|join|group\s+by|order\s+by|having|limit|union|returning)\b")
+
+_CASED = compile_sql_patterns(CASED_SQL, re.NOFLAG)
+_ANY_CASE = compile_sql_patterns(ANY_CASE_SQL, re.IGNORECASE)
+_SELECT = re.compile(SQL_SELECT)
+_COLUMNS = re.compile(SQL_COLUMNS)
+_CLAUSE = re.compile(SQL_CLAUSE, re.IGNORECASE)
+_LAID_OUT = re.compile(SQL_LAID_OUT)
+_COMMENT = re.compile(SQL_COMMENT)
 
 
 def looks_like_sql(text: str) -> bool:
     """Return whether the text is a SQL statement.
 
-    Substring matching would flag "Select an option from the menu below", so a
-    SELECT needs a column list that reads as one, or another SQL clause to
-    back it up.
+    "Delete from favorites" is a label and "DELETE FROM users" a statement, so
+    uppercase keywords are enough, and a statement in any other case has to
+    start the text and show a second sign of SQL, such as a clause.
     """
-    normalised = _NORMALISE.sub(" ", text).strip().lower()
-    if any(shape.search(normalised) for shape in _OTHER_SHAPES):
+    raw = _COMMENT.sub("\n", text)
+    if _LAID_OUT.search(raw):
         return True
-    match = _SELECT.search(normalised)
-    if match is None:
+    normalised = " ".join(raw.split())
+    if _CASED.search(normalised) or _ANY_CASE.search(normalised):
+        return True
+    select = _SELECT.search(normalised)
+    if select is None:
         return False
-    return _CLAUSES.search(normalised) is not None or is_column_list(match.group("columns"))
+    return bool(_COLUMNS.search(select[1]) or _CLAUSE.search(normalised))

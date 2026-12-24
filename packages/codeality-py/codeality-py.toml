@@ -14,6 +14,7 @@ test-max-file-lines = 300
 data = [
   "src/codeality_py/traversal/default_excludes.py",
   "src/codeality_py/rules/grab_bag_names.py",
+  "src/codeality_py/rules/sql_patterns.py",
   "src/codeality_py/roles/test_file_patterns.py",
   "src/codeality_py/config/default_generated_globs.py",
   "src/codeality_py/engine/rule_registry.py",
