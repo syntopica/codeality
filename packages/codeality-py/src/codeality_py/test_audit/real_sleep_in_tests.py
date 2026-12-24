@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from codeality_py.affected.printable_name import printable_name
 from codeality_py.affected.relative_posix import relative_posix
 from codeality_py.test_audit.audit_finding import AuditFinding
 from codeality_py.test_audit.literal_sleeps import literal_sleeps
@@ -17,7 +18,7 @@ def real_sleep_in_tests(tests: tuple[Path, ...], root: Path) -> tuple[AuditFindi
     every run. A computed duration is not read: only a literal is certain.
     """
     hits = [
-        (relative_posix(test, root), line, seconds)
+        (printable_name(relative_posix(test, root)), line, seconds)
         for test in tests
         for line, seconds in literal_sleeps(test)
         if seconds >= _MIN_SECONDS

@@ -9,6 +9,7 @@ from codeality_py.affected.affected_headline import affected_headline
 from codeality_py.affected.affected_outcome import affected_outcome
 from codeality_py.affected.affected_pytest_args import affected_pytest_args
 from codeality_py.affected.plan_affected import plan_affected
+from codeality_py.affected.printable_name import printable_name
 from codeality_py.affected.read_changed_files import read_changed_files
 from codeality_py.affected.related_tests import related_tests
 from codeality_py.affected.relative_posix import relative_posix
@@ -55,7 +56,7 @@ def affected_command(
     settings = read_pytest_config(root)
     plan = plan_affected(changed, config.affected, root)
     if plan.kind != "full" and plan.ignored:
-        names = ", ".join(relative_posix(path, root) for path in plan.ignored)
+        names = ", ".join(printable_name(relative_posix(path, root)) for path in plan.ignored)
         click.echo(f"not traced by the import graph: {names}")
     if plan.kind == "none":
         click.echo(f"affected: no Python file changed since {base}; no test run")
@@ -67,7 +68,7 @@ def affected_command(
     args = affected_pytest_args(tests, pytest_args, settings, root)
     click.echo(affected_headline(plan, base, len(tests)))
     if plan_only:
-        click.echo(f"pytest {' '.join(args)}")
+        click.echo(printable_name(f"pytest {' '.join(args)}"))
         sys.exit(ExitCode.OK)
     code = run_pytest(root, args)
     if code is None:
