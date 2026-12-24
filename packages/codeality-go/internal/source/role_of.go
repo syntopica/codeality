@@ -1,6 +1,7 @@
 package source
 
 import (
+	"bytes"
 	"go/ast"
 	"go/token"
 	"regexp"
@@ -45,7 +46,8 @@ func isGenerated(file *File, cfg *config.Config) bool {
 		header = file.Src[:file.Fset.Position(file.Syntax.Package).Offset]
 	}
 
-	return generatedMarker.Match(header)
+	// A byte order mark may open the file. The go command skips it.
+	return generatedMarker.Match(bytes.TrimPrefix(header, []byte("\ufeff")))
 }
 
 func isEntrypoint(file *File) bool {
