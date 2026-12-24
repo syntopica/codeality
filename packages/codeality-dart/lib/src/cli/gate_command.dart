@@ -9,6 +9,7 @@ import '../gate/run_gate.dart';
 import '../report/render_gate_json.dart';
 import '../report/render_gate_text.dart';
 import 'project_root.dart';
+import 'reject_arguments.dart';
 
 /// `codeality-dart gate`: every stage, all by default.
 final class GateCommand extends Command<int> {
@@ -34,6 +35,7 @@ final class GateCommand extends Command<int> {
 
   @override
   Future<int> run() async {
+    rejectArguments(this);
     final results = argResults!;
     final root = projectRoot(results);
     final config = loadConfig(root);

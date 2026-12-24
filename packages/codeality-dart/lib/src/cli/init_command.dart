@@ -11,6 +11,7 @@ import '../init/plan_init.dart';
 import '../init/render_plan_json.dart';
 import '../report/exit_code.dart';
 import 'project_root.dart';
+import 'reject_arguments.dart';
 
 /// `codeality-dart init`: plan by default, merge on request, never shadow.
 final class InitCommand extends Command<int> {
@@ -47,6 +48,7 @@ final class InitCommand extends Command<int> {
 
   @override
   Future<int> run() async {
+    rejectArguments(this);
     final results = argResults!;
     final root = projectRoot(results);
     final profile =

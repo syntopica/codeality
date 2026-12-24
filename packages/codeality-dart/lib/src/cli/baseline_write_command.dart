@@ -10,6 +10,7 @@ import '../baseline/write_baseline.dart';
 import '../config/config_error.dart';
 import '../report/exit_code.dart';
 import 'project_root.dart';
+import 'reject_arguments.dart';
 
 /// `baseline create` (refuses to overwrite) and `baseline update`.
 final class BaselineWriteCommand extends Command<int> {
@@ -36,6 +37,7 @@ final class BaselineWriteCommand extends Command<int> {
 
   @override
   Future<int> run() async {
+    rejectArguments(this);
     final root = projectRoot(argResults!);
     final existing = readBaseline(root);
     if (existing != null && !_overwrite) {

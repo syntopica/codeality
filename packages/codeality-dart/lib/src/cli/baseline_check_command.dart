@@ -11,6 +11,7 @@ import '../engine/check_project.dart';
 import '../report/exit_code.dart';
 import '../report/render_finding_line.dart';
 import 'project_root.dart';
+import 'reject_arguments.dart';
 
 /// `baseline check`: fail only on findings beyond the recorded debt.
 final class BaselineCheckCommand extends Command<int> {
@@ -28,6 +29,7 @@ final class BaselineCheckCommand extends Command<int> {
 
   @override
   Future<int> run() async {
+    rejectArguments(this);
     final root = projectRoot(argResults!);
     final baseline = readBaseline(root) ?? const BaselineFile(sections: {});
     final result = checkProject(root, loadConfig(root));
