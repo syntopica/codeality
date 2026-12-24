@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c916bbae-3bea-415d-8a3d-de85d62d7d7c",
   "title": "Accept content-sized tab lists and avatars in ragged-column",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/hasContentSizedWidth.ts:4-8, packages/ui-quality/src/rules/isRaggedCandidate.ts:17",
     "Input: in a flex column, a filled role=\"tablist\" with display: inline-flex and align-self: flex-start (the shadcn TabsList), or a 40px round avatar with initials.",

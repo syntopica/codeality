@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-73e1f339-9cd0-4b59-beb9-7f44b27b9f87",
   "title": "Measure the text and not the box in line-length",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/lineLength.ts:14; assets/probe.js:371-372",
     "Input: an address in a 1200px wide paragraph, three short lines split by <br>.",

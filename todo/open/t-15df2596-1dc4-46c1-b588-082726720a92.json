@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-15df2596-1dc4-46c1-b588-082726720a92",
   "title": "Resolve start and end alignment on right-to-left pages in numeric-alignment",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/LEFT_TEXT_ALIGNS.ts:2-7, src/rules/isLeftAligned.ts:17-20, assets/probe.js:659",
     "Input: a table on a page with dir=\"rtl\" whose numeric cells have the default text-align start, or an explicit end.",

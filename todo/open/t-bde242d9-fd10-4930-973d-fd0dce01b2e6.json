@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-bde242d9-fd10-4930-973d-fd0dce01b2e6",
   "title": "Do not report carousel slides that are fully out of view as clipped text",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/textClipped.ts:46-50",
     "Input: a 400px carousel with overflow hidden and its second slide at x=400, as translate-based carousels lay it out.",

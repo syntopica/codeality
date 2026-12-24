@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-9bd9c079-9511-4255-913a-50778453688c",
   "title": "Exit 2 on a storageState file that is not valid JSON",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/screenContextOptions.ts:25",
     "Input: auth.storageState names a file with broken JSON.",

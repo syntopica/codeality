@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-37028ec9-b1fa-48a3-b65d-f13bf498ae2f",
   "title": "Measure the colour an icon is painted with in icon-contrast",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/iconContrast.ts:28",
     "Input: an icon-only link with an svg whose fill is fixed (#fff on a dark footer) while the inherited `color` is dark.",

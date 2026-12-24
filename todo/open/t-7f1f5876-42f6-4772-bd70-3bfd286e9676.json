@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7f1f5876-42f6-4772-bd70-3bfd286e9676",
   "title": "Stop the run when the login is rejected instead of retrying it on every screen",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/captureWithRetry.ts:20-28, packages/ui-quality/src/capture/submitLogin.ts:26",
     "Input: a wrong password with a login page that stays on the form after a failed submit, as single-page applications do.",

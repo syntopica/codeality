@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-6519fce5-cf50-4646-ad77-71346289527a",
   "title": "Read the color-scheme meta tag in dark-scheme-incomplete",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/darkSchemeIncomplete.ts:19; assets/probe.js:957",
     "Input: a dark page with `<meta name=\"color-scheme\" content=\"dark\">` and no CSS color-scheme.",

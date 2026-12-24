@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-6473d498-5ffd-42f2-93c9-c018986f9fe0",
   "title": "Leave the route out of the fingerprint of run-wide ui-quality findings",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/check/schemeDuplicateFinding.ts:36-45, packages/ui-quality/src/check/textScaleIgnoredFinding.ts:32-41",
     "Input: a baseline that accepts dark-scheme-ignored for the routes /a and /b, then check --routes /b, or a new first route in the configuration.",

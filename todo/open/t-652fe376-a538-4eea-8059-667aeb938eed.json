@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-652fe376-a538-4eea-8059-667aeb938eed",
   "title": "Resolve light-dark() palette tokens in the colour scheme of the capture",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/assets/probe.js:41-61,880-888",
     "Input: palette.variablePrefixes with a token such as `--brand-bg: light-dark(#fff, #111)`, on the dark capture.",

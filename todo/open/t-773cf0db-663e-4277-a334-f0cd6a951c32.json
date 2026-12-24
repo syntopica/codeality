@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-773cf0db-663e-4277-a334-f0cd6a951c32",
   "title": "Ignore an off-screen skip link when edge-misaligned looks for the left edge",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/alignmentEdgesOf.ts:34, packages/ui-quality/src/rules/inkEdgesOf.ts:18",
     "Input: a header with a skip link at left:-9999px and a real 24px misalignment.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-be2b159a-7055-4706-b23c-171a1ffb5c42",
   "title": "Read the accessible name of a close button in the empty-dialog rule",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/CLOSE_CONTROL_NAME.ts:2-3, src/rules/isCloseControl.ts:5-7, assets/probe.js:103-110,734",
     "Input: an empty dialog whose only button is an icon with `<span class=\"sr-only\">Close</span>`, or one labelled in a language that is not in the list, such as Schließen.",

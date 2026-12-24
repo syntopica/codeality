@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-b83a8659-05da-4c33-99d8-572d69c4ed96",
   "title": "Do not count an invisible wrapper as the container in control-inset",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/controlInset.ts:23, packages/ui-quality/src/rules/drawnSides.ts:12",
     "Input: a white div on a white page around a full-width bordered input.",

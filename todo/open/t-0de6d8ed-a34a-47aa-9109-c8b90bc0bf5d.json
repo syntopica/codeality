@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0de6d8ed-a34a-47aa-9109-c8b90bc0bf5d",
   "title": "Match sitemap pages by path so route coverage works against localhost",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/sitemap/uncoveredRouteFindings.ts:18",
     "Input: CI runs with baseUrl http://localhost:3000 and sitemap.xml lists https://www.example.com/... addresses, which is how a framework writes it.",

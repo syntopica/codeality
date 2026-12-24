@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-9442b770-2cda-443d-876c-c81891b02511",
   "title": "Give each route its own screenshot file when the path has no Latin letters",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/screenshotName.ts:6-9",
     "Input: the routes /, /カート and /ログイン, or /a/b and /a?b.",

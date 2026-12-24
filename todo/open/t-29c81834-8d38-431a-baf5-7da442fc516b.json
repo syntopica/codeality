@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-29c81834-8d38-431a-baf5-7da442fc516b",
   "title": "Do not take the Next button of a wizard for a table pager",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/checkPagination.ts:23, packages/ui-quality/src/capture/NEXT_PAGE_NAME.ts:2-3",
     "Input: a checkout step with an order summary table of 5 rows and a \"Next\" button that goes to the next step; or a docs page with an options table and \"Previous\" and \"Next\" links.",

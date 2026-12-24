@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-8de48fc9-62b5-4102-889c-2b9e341581cf",
   "title": "Write the localStorage of a route whose path has accents or spaces",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/storageInitScript.ts:10",
     "Input: {\"path\": \"/búsqueda\", \"localStorage\": {\"view\": \"sales\"}}.",

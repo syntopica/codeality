@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-fa2ad9d6-d718-4e62-ab82-ece8b5506c0e",
   "title": "Count open shadow root content in blank-route",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/assets/probe.js (the walk of document.body), packages/ui-quality/src/rules/blankRoute.ts:20",
     "Input: a page whose main region holds a web component (Lit, Stencil) that renders its content in an open shadow root.",

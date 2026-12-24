@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-b27b1e94-e00c-4e7c-b809-6b9740794683",
   "title": "Use where the digits are in numeric-alignment when a cell is a flex box",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/isLeftAligned.ts:15-19",
     "Input: amount cells with `display: flex; justify-content: flex-end` and tabular-nums.",

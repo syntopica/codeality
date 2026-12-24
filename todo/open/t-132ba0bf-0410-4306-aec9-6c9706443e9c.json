@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-132ba0bf-0410-4306-aec9-6c9706443e9c",
   "title": "Require a path boundary after the base address in route-uncovered",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/sitemap/uncoveredRouteFindings.ts:18-19",
     "Input: a baseUrl https://x.com/es and a sitemap that also lists https://x.com/escuelas/madrid.",
