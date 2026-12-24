@@ -25,4 +25,18 @@ describe('createLefthookConfig', () => {
       run: 'tadu doctor .',
     })
   })
+  it('lets no pnpm command install dependencies from a hook', () => {
+    const config = createLefthookConfig() as Record<
+      string,
+      { commands: Commands }
+    >
+    const pnpm = Object.values(config)
+      .flatMap((hook) => Object.values(hook.commands))
+      .filter((command) => String(command.run).startsWith('pnpm '))
+    expect(pnpm).toHaveLength(4)
+    for (const command of pnpm)
+      expect(command.env).toEqual({
+        pnpm_config_verify_deps_before_run: 'false',
+      })
+  })
 })

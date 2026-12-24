@@ -16,12 +16,18 @@
   "ignorePatterns": [
     "**/node_modules/**",
     "**/dist/**",
-    "**/build/**",
-    "**/coverage/**",
+    "/build/**",
+    "packages/*/build/**",
+    "apps/*/build/**",
+    "/coverage/**",
+    "packages/*/coverage/**",
+    "apps/*/coverage/**",
     "**/.next/**",
     "**/.astro/**",
     "**/.nuxt/**",
     "**/.output/**",
-    "**/out/**"
+    "/out/**",
+    "packages/*/out/**",
+    "apps/*/out/**"
   ]
 }

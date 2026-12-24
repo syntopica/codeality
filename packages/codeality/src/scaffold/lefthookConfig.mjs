@@ -30,17 +30,25 @@ export function lefthookConfig({ tadu = false } = {}) {
 `
     : ''
   return `# Mirrors createLefthookConfig() in @syntopica/quality-config/lefthook.
+# pnpm exec installs first when node_modules and the lockfile differ, and a hook
+# must not start an install: the env of each command turns that off.
 pre-commit:
   parallel: true
   commands:
     lint:fast:
       glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs}'${exclude}
-      run: pnpm exec oxlint --deny-warnings {staged_files}
+      env:
+        pnpm_config_verify_deps_before_run: 'false'
+      run: pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
     lint:
       glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs}'${exclude}
+      env:
+        pnpm_config_verify_deps_before_run: 'false'
       run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
     format:
       glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs,json,md,css,yml,yaml}'${exclude}
+      env:
+        pnpm_config_verify_deps_before_run: 'false'
       run: pnpm exec prettier --check {staged_files}${backlog}
 
 # The release tooling reads the commit type to pick the semver bump and to
@@ -50,6 +58,8 @@ pre-commit:
 commit-msg:
   commands:
     commitlint:
+      env:
+        pnpm_config_verify_deps_before_run: 'false'
       run: pnpm exec commitlint --edit {1}
 
 pre-push:

@@ -4,6 +4,10 @@ import { TADU_BACKLOG_PATHS } from './TADU_BACKLOG_PATHS'
 /** Shape of a lefthook.yml configuration document. */
 type LefthookConfig = Record<string, unknown>
 
+// `pnpm exec` installs first when node_modules and the lockfile differ, and a
+// hook must not start an install.
+const NO_INSTALL = { pnpm_config_verify_deps_before_run: 'false' }
+
 /**
  * Git hook configuration.
  *
@@ -32,16 +36,19 @@ export const createLefthookConfig = ({
         'lint:fast': {
           glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs}',
           ...exclude,
-          run: 'pnpm exec oxlint --deny-warnings {staged_files}',
+          env: NO_INSTALL,
+          run: 'pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}',
         },
         lint: {
           glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs}',
           ...exclude,
+          env: NO_INSTALL,
           run: 'pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}',
         },
         format: {
           glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs,json,md,css,yml,yaml}',
           ...exclude,
+          env: NO_INSTALL,
           run: 'pnpm exec prettier --check {staged_files}',
         },
         ...(tadu
@@ -62,6 +69,7 @@ export const createLefthookConfig = ({
     'commit-msg': {
       commands: {
         commitlint: {
+          env: NO_INSTALL,
           run: 'pnpm exec commitlint --edit {1}',
         },
       },
