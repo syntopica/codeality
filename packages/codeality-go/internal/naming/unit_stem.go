@@ -22,19 +22,3 @@ func UnitStem(stem string) string {
 
 	return strings.Join(parts, "_")
 }
-
-// knownOS lists the GOOS values the go command accepts as a file suffix.
-func knownOS() []string {
-	return []string{
-		"aix", "android", "darwin", "dragonfly", "freebsd", "illumos", "ios", "js", "linux",
-		"netbsd", "openbsd", "plan9", "solaris", "wasip1", "windows",
-	}
-}
-
-// knownArch lists the GOARCH values the go command accepts as a file suffix.
-func knownArch() []string {
-	return []string{
-		"386", "amd64", "arm", "arm64", "loong64", "mips", "mips64", "mips64le", "mipsle",
-		"ppc64", "ppc64le", "riscv64", "s390x", "wasm",
-	}
-}

@@ -40,11 +40,7 @@ func ordinaryFileName(in *Input, file *source.File, stem string) []Violation {
 		return nil
 	}
 
-	wanted := make([]string, 0, len(primary.Names))
-	for _, name := range primary.Names {
-		wanted = append(wanted, naming.Snake(name))
-	}
-
+	wanted := primary.FileStems()
 	if slices.Contains(wanted, stem) {
 		return nil
 	}
@@ -62,12 +58,16 @@ func methodsFileName(in *Input, file *source.File, stem string) []Violation {
 
 	receiver := orphans[0].Receiver
 
-	prefix := naming.Snake(receiver) + "_"
-	if strings.HasPrefix(stem, prefix) && len(stem) > len(prefix) {
+	stems := naming.FileStems(receiver)
+	if slices.ContainsFunc(stems, func(typeStem string) bool {
+		topic, found := strings.CutPrefix(stem, typeStem+"_")
+
+		return found && topic != ""
+	}) {
 		return nil
 	}
 
-	message := fmt.Sprintf("file holds methods of %s; name it %s<topic>.go", receiver, prefix)
+	message := fmt.Sprintf("file holds methods of %s; name it %s_<topic>.go", receiver, stems[0])
 
 	return []Violation{at(file, orphans[0].Pos, receiver, message)}
 }

@@ -6,6 +6,7 @@ import (
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/naming"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/source"
+	"github.com/syntopica/codeality/packages/codeality-go/internal/unit"
 )
 
 // subjectStem returns the part of the file stem that names its unit. A file
@@ -32,11 +33,7 @@ func subjectStem(in *Input, file *source.File) string {
 
 // declares reports whether a unit of file has the name that stem spells.
 func declares(in *Input, file *source.File, stem string) bool {
-	for _, candidate := range in.Units(file).Units {
-		if slices.ContainsFunc(candidate.Names, func(name string) bool { return naming.Snake(name) == stem }) {
-			return true
-		}
-	}
-
-	return false
+	return slices.ContainsFunc(in.Units(file).Units, func(candidate unit.Unit) bool {
+		return slices.Contains(candidate.FileStems(), stem)
+	})
 }

@@ -18,6 +18,12 @@ func TestUnitStem(t *testing.T) {
 		"lease_linux_amd64_test": "lease",
 		"host_state_darwin":      "host_state",
 		"linux":                  "linux",
+		"windows":                "windows",
+		"test":                   "test",
+		"foo_linux_server":       "foo_linux_server",
+		"foo_unix":               "foo_unix",
+		"foo_sparc":              "foo",
+		"foo_zos_s390":           "foo",
 		"complete_attempt":       "complete_attempt",
 	}
 

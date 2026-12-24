@@ -3,10 +3,12 @@ package rule_test
 import (
 	"slices"
 	"testing"
+	"testing/fstest"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/config"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/rule"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/ruletest"
+	"github.com/syntopica/codeality/packages/codeality-go/internal/source"
 )
 
 func TestFileMatchesUnit(t *testing.T) {
@@ -67,4 +69,77 @@ func TestFileMatchesUnitAcceptsBuildVariants(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("violations = %q\nwant %q", got, want)
 	}
+}
+
+// Go gives a meaning to the last word of a file name, and to doc.go, so the
+// snake case of some units names a file it does not build.
+func TestFileMatchesUnitProposesNamesGoBuilds(t *testing.T) {
+	t.Parallel()
+
+	const (
+		abTest, renderJS = "package job\n\ntype ABTest struct{}\n", "package job\n\nfunc RenderJS() {}\n"
+		docType, docFunc = "package job\n\ntype Doc struct{}\n", "package job\n\nfunc Doc() {}\n"
+	)
+
+	files := map[string]string{
+		"internal/a/abtest.go":             abTest,
+		"internal/a/abtest_test.go":        "package job\n",
+		"internal/a/renderjs.go":           renderJS,
+		"internal/a/doc_type.go":           docType,
+		"internal/b/doc_function.go":       docFunc,
+		"internal/b/doc_linux.go":          docFunc,
+		"internal/b/ab_test_linux.go":      abTest,
+		"internal/b/abtest_linux.go":       abTest,
+		"internal/b/render_js_linux.go":    renderJS,
+		"internal/b/foo_linux_server.go":   "package job\n\ntype FooLinuxServer struct{}\n",
+		"internal/b/windows.go":            "package job\n\ntype Windows struct{}\n",
+		"internal/b/test.go":               "package job\n\ntype Test struct{}\n",
+		"internal/b/renderjs_draw.go":      "package job\n\nfunc (r RenderJS) Draw() {}\n",
+		"internal/b/render_js_draw.go":     "package job\n\nfunc (r RenderJS) Draw() {}\n",
+		"internal/wrong/render_js.go":      renderJS,
+		"internal/wrong/foo_sparc.go":      "package job\n\ntype FooSparc struct{}\n",
+		"internal/wrong/doc_function.go":   docType,
+		"internal/wrong/manual.go":         docType,
+		"internal/wrong/draw.go":           "package job\n\nfunc (r RenderJS) Draw() {}\n",
+		"internal/wrong/linux_amd64_js.go": "package job\n\ntype LinuxAMD64JS struct{}\n",
+	}
+	want := []string{
+		"internal/wrong/doc_function.go: file declares type Doc; name it doc_type.go",
+		"internal/wrong/draw.go: file holds methods of RenderJS; name it renderjs_<topic>.go",
+		"internal/wrong/foo_sparc.go: file declares type FooSparc; name it foosparc.go",
+		"internal/wrong/linux_amd64_js.go: file declares type LinuxAMD64JS; name it linux_amd64js.go",
+		"internal/wrong/manual.go: file declares type Doc; name it doc_type.go",
+		"internal/wrong/render_js.go: file declares function RenderJS; name it renderjs.go",
+	}
+
+	if got := messages(t, files); !slices.Equal(got, want) {
+		t.Errorf("violations = %q\nwant %q", got, want)
+	}
+}
+
+// messages returns what BGO002 says about files, one "path: message" each.
+func messages(t *testing.T, files map[string]string) []string {
+	t.Helper()
+
+	fsys := fstest.MapFS{"go.mod": {Data: []byte("module example.com/demo\n")}}
+	for name, content := range files {
+		fsys[name] = &fstest.MapFile{Data: []byte(content)}
+	}
+
+	module, err := source.Load(fsys, config.Default())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	in := rule.NewInput(module, config.Default())
+
+	var said []string
+
+	for _, file := range module.Files {
+		for _, violation := range rule.FileMatchesUnit().Check(in, file) {
+			said = append(said, file.Path+": "+violation.Message)
+		}
+	}
+
+	return said
 }
