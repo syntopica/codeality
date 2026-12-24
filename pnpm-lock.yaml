@@ -696,6 +696,9 @@ importers:
       '@babel/types':
         specifier: ^8.1.6
         version: 8.1.6
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       '@syntopica/gate-kit':
         specifier: workspace:*

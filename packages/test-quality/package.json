@@ -44,7 +44,8 @@
   },
   "dependencies": {
     "@babel/parser": "^8.1.6",
-    "@babel/types": "^8.1.6"
+    "@babel/types": "^8.1.6",
+    "yaml": "^2.9.1"
   },
   "peerDependencies": {
     "vitest": ">=3.0.0"
