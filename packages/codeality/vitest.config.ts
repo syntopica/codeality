@@ -10,6 +10,9 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['tests/**/*.test.mjs'],
+    // Many tests build real repositories with dozens of git processes, which
+    // takes over the default 5 s on a loaded machine.
+    testTimeout: 30_000,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.mjs'],
