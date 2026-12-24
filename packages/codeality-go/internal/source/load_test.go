@@ -2,6 +2,7 @@ package source_test
 
 import (
 	"errors"
+	"slices"
 	"testing"
 	"testing/fstest"
 
@@ -83,6 +84,39 @@ func TestLoadAssignsRoles(t *testing.T) {
 
 	if len(module.ByDir()["internal/job"]) != 8 {
 		t.Errorf("ByDir grouped %d files in internal/job, want 8", len(module.ByDir()["internal/job"]))
+	}
+}
+
+func loadedPaths(t *testing.T, files map[string]string) []string {
+	t.Helper()
+
+	module, err := source.Load(moduleFS(files), config.Default())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	paths := make([]string, 0, len(module.Files))
+	for _, file := range module.Files {
+		paths = append(paths, file.Path)
+	}
+
+	return paths
+}
+
+func TestLoadReadsVendorPackageBelowRoot(t *testing.T) {
+	t.Parallel()
+
+	got := loadedPaths(t, map[string]string{
+		"internal/vendor/lib/lib.go":            "package lib\n",
+		"internal/vendor/stuff.go":              "package vendor\n",
+		"internal/x/vendor/example.com/y/y.go":  "package y\n",
+		"vendor/example.com/dep/dep.go":         "package dep\n",
+		"vendor/example.com/dep/vendor/deep.go": "package vendor\n",
+		"vendor/root.go":                        "package vendor\n",
+	})
+
+	if want := []string{"internal/vendor/stuff.go"}; !slices.Equal(got, want) {
+		t.Errorf("loaded %q, want %q", got, want)
 	}
 }
 

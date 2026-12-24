@@ -68,8 +68,14 @@ func dirVerdict(fsys fs.FS, name string) error {
 		return nil
 	}
 
+	// A vendor directory at the module root holds dependencies. One further
+	// down is an ordinary package, whose subdirectories the go command skips.
+	if name == "vendor" || path.Base(path.Dir(name)) == "vendor" {
+		return fs.SkipDir
+	}
+
 	base := path.Base(name)
-	if base == "vendor" || base == "testdata" || strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_") {
+	if base == "testdata" || strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_") {
 		return fs.SkipDir
 	}
 
