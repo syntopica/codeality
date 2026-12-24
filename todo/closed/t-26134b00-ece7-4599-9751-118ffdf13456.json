@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-26134b00-ece7-4599-9751-118ffdf13456",
+  "title": "Report squawk findings on the right line and with a fingerprint of their own statement",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/squawk/parseSquawkReport.ts:26,31",
+    "Input: `select 1;`, a blank line, then `alter table t add column c int not null;`, run through squawk 2.75.0, whose JSON lines are 0-based.",
+    "Result: every BDB100 finding is reported one line too low, and statementAtLine picks the previous statement (or none on the first line). The fingerprint is built from that wrong statement, so two different violations got the same fingerprint and a new one passes a recorded baseline. Kysely squawk findings use the same parser.",
+    "Evidence: ran the tool with squawk 2.75.0: two different violating statements after `select 1;` both got fingerprint 1d08935374f83fbb. The existing fixture uses arbitrary line numbers.",
+    "Smallest next step: use `entry.line + 1` for the lookup and the report. Existing BDB100 baseline entries change, so the release needs an `### Action required` note."
+  ],
+  "done_when": [
+    "A test with real squawk output reports the statement line and gives two violations two fingerprints"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report squawk findings on the right line and with a fingerprint of their own statement",
+  "evidence": [
+    "fixed in bb4fc11c, 0c78d3af, 81b0918f and 70480d6f with tests; package suites, tsc and lint clean; GitHub CI run 51575067754 on a230da14 green in every job"
+  ]
+}

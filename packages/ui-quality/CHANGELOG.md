@@ -8,8 +8,40 @@
   that names it, in every section. It used to be ignored: a mistyped `selector`
   in a `disable` entry turned the rule off on every element. Correct or remove
   the key.
+- Playwright 1.57 or later is required. Earlier versions do not let the writes
+  of a service worker be blocked.
+- A route that ends on another path is now a `capture-failed` finding that names
+  both addresses. A private route sent to a sign-in page used to be measured,
+  and passed, under its own name. Set the new `routes[].redirectsTo` (a path or
+  a glob) on a route that redirects on purpose, or list the page it leads to.
+- A known finding that spreads to a screen the baseline has no value for is now
+  new: an overflow accepted at 390px hid one of 1720px at 1280px. After adding a
+  viewport or a colour scheme, run `codeality-ui baseline update`.
+- `baseline create` and `baseline update` exit 3 and write nothing when a screen
+  could not be loaded, and a `capture-failed` finding is never known. A baseline
+  recorded with the server down made every later check pass. Run
+  `codeality-ui baseline update` if yours carries one.
 
 ### Changes
+
+- Fix: signing in no longer fills and submits a form of the app. A signed-in
+  page with an email and a password field, such as "new user", received the
+  credentials of the run on every capture.
+- Fix: `action-silent` keeps every write off the server: one sent late, one from
+  a window the form opens, and one from a service worker. Windows it opened are
+  closed.
+- Fix: a sort header that is disabled or cannot be clicked no longer hides a
+  `sort-broken` found on another one.
+- Fix: `sort-broken` reads "1,200" as twelve hundred. A correct column of $950,
+  $1,200 and $3,000 was reported as out of order. In a column that writes
+  decimals with a comma, "1,234" stays a decimal.
+- Fix: rows hidden by CSS no longer count when judging search and paging.
+- Fix: a toggle group is left as it was, also when several options or none were
+  on.
+- Fix: the Tab pass goes on past a date or time field, whose parts each take a
+  Tab.
+- Fix: `slow-request` times a GET again at the address it was sent to, and an
+  error answer no longer counts as a fast one.
 
 - Fix: text is measured in its real font when the page sets
   `font-feature-settings`. Line heights, placeholder widths, the height of a

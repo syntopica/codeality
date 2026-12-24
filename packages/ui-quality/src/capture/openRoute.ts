@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 import type { Page } from 'playwright'
@@ -15,9 +15,11 @@ import { expectConfig } from '@/config/expectConfig.js'
  * Opens a route, signing in when it bounces to the login page or shows the
  * sign-in form in place: either is the only reliable sign that a route needs a
  * session, since the first route of a run may be public. The session is saved
- * for the contexts that follow. A session the project minted itself cannot be
- * renewed here, so its bounce stops the run instead of measuring the login page
- * as the route.
+ * for the contexts that follow, and once there is one only a bounce asks for a
+ * login: a signed-in page such as "new user" has an email and a password field
+ * of its own, and filling it created users with the run's credentials. A session
+ * the project minted itself cannot be renewed here, so either sign stops the run
+ * instead of measuring the login page as the route.
  */
 export const openRoute = async (
   page: Page,
@@ -30,7 +32,8 @@ export const openRoute = async (
   const loginUrl = baseUrl + auth.loginPath
   if (samePathname(url, loginUrl)) return
   const bounced = samePathname(page.url(), loginUrl)
-  if (!bounced && !(await hasVisibleLoginForm(page, auth))) return
+  const signedIn = !auth.storageState && existsSync(statePath)
+  if (!bounced && (signedIn || !(await hasVisibleLoginForm(page, auth)))) return
   expectConfig(
     !auth.storageState,
     `${path} asked for a sign-in: the session in auth.storageState ${statePath} has expired; mint it again`,

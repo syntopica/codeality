@@ -1,5 +1,6 @@
 import type { Page } from 'playwright'
 
+import { assertArrived } from '@/capture/assertArrived.js'
 import { LAYOUT_SHIFT_TOTAL } from '@/capture/LAYOUT_SHIFT_TOTAL.js'
 import { openRoute } from '@/capture/openRoute.js'
 import type { RouteRequest } from '@/capture/RouteRequest.js'
@@ -21,5 +22,6 @@ export const openRouteFresh = async (
       storageInitScript(request.baseUrl + route.path, route.localStorage),
     )
   await openRoute(page, route.path, request)
+  assertArrived(page, route, request)
   return page.evaluate(LAYOUT_SHIFT_TOTAL)
 }

@@ -23,6 +23,7 @@ pnpm exec codeality-ui init
 ```
 
 `init` writes `codeality-ui.json` and adds `/.codeality-ui/` to `.gitignore`.
+Playwright 1.57 or later is needed.
 
 ## Configure
 
@@ -55,10 +56,13 @@ pnpm exec codeality-ui init
 ```
 
 - `auth` fills a username and password form when a route bounces to `loginPath`,
-  so public and private routes can share one run, and caches the session in
-  `.codeality-ui/state.json`. The credentials come from the environment
-  variables it names, never from the file; a missing one fails the run before
-  the browser starts.
+  so public and private routes can share one run, and keeps the session in
+  `.codeality-ui/state.json` for the rest of the run. A sign-in form shown in
+  place, with no redirect, is filled only while the run has no session yet: once
+  signed in, a page with an email and a password field is a page of the app. A
+  field with `autocomplete="new-password"` is never taken for a sign-in. The
+  credentials come from the environment variables it names, never from the file;
+  a missing one fails the run before the browser starts.
 - `auth.storageState` is for a login no form can perform (a magic link, SSO):
   the path, absolute or from the project root, of a Playwright storageState file
   the project mints with its own setup. It is read as is, no credentials are
@@ -67,6 +71,11 @@ pnpm exec codeality-ui init
 - Each route is measured once its network goes idle, or 5 seconds after the load
   event when a widget (Cloudflare Turnstile, a chat embed) keeps a request open
   for good.
+- `routes[].redirectsTo` says that a route leads to another page on purpose, as
+  a path or a glob: `"/en"`, `"/orders/*"`. Without it, a route that ends on any
+  other path is a `capture-failed` finding that names both, so a private route
+  sent to a sign-in page is never measured as itself. The query string and a
+  slash at the end do not count, and `auth.loginPath` may be listed as a route.
 - `routes[].main` is the main content region (`main` by default); `waitFor` is a
   selector to wait for before measuring.
 - `routes[].localStorage` is written before the route's own scripts run, for an
@@ -240,7 +249,7 @@ finding kept on purpose goes under `disable`.
 | `pagination-broken`      | an enabled "next page" leaves the same rows or cards, repeats over half of them, or "previous page" does not bring them back                                                                                                                                                                                                                                                                                              |
 | `pagination-missing`     | the main table renders over 300 body rows, or its largest repeated list or card grid over 150 items, with no pager and no virtual scrolling                                                                                                                                                                                                                                                                               |
 | `action-silent`          | the first form of the main region, submitted while every write fails, changes nothing the user can see                                                                                                                                                                                                                                                                                                                    |
-| `interaction-shift`      | a toggle group (`role=group` of `aria-pressed` buttons) whose sticky or surface bar changes height by over 4px as each option is pressed, moving everything below it; the option on before is pressed again after                                                                                                                                                                                                         |
+| `interaction-shift`      | a toggle group (`role=group` of `aria-pressed` buttons) whose sticky or surface bar changes height by over 4px as each option is pressed, moving everything below it; every option is put back as it was after                                                                                                                                                                                                            |
 | `modal-dismiss`          | a dialog or drawer left open by the route's clicks that stays open after a click on its backdrop (the widest band of overlay outside the panel, when one covers the window) or after Escape; it is reopened with the route's clicks between the two tries and after them; alert dialogs are not judged                                                                                                                    |
 
 For `searchable-dropdown`, Codeality measures the rendered route state. Use
@@ -311,9 +320,11 @@ items. The route's address is restored afterwards.
 
 `action-silent` answers every request other than GET, HEAD and OPTIONS with HTTP
 500 before it leaves the browser, so the form's own write never reaches the
-server, then submits the form. GET requests, WebSocket messages and the other
-interactions of a capture are not blocked, so point captures with side effects
-at a disposable environment rather than production. Any new text, a new
+server, then submits the form. Writes from a service worker or from a window the
+form opens are answered the same way, and the block stays until the page is
+left, so a late write is caught too. GET requests, WebSocket messages and the
+other interactions of a capture are not blocked, so point captures with side
+effects at a disposable environment rather than production. Any new text, a new
 `role="alert"` or `aria-invalid` field, a dialog or a change of address counts
 as telling the user; a form the browser refuses for its own validation passes.
 Console errors and requests from that step are not recorded, since the failure
@@ -342,12 +353,16 @@ baseline does not carry, or carries at a better value. Two rules are measured:
 `horizontal-overflow` (excess width in px, tolerance 1) and the `a11y/*` axe
 rules (affected elements, exact). `baseline create|update` records each value
 per screen under `measurements`, and a carried finding that rises past its
-tolerance on any screen is reported as new, `worse than recorded`. The
+tolerance on any screen is reported as new, `worse than recorded`. A screen the
+record does not name, such as a viewport added later, is compared with 0. The
 comparison is always against the recorded value, so it cannot creep. A baseline
 written without measurements is compared by count until it is updated; an older
 `codeality-ui` rewriting the file drops them. Exit codes: 0 passed, 1 findings,
 2 invalid usage or configuration, 3 browser failure. A single page that fails
-twice is a `capture-failed` finding, not an exit 3.
+twice is a `capture-failed` finding, not an exit 3, except under
+`baseline create|update`: those exit 3 and leave the file alone, since a
+baseline needs every screen. A `capture-failed` finding is always new, whatever
+the baseline carries.
 
 `--routes <glob>` measures only the configured routes whose path matches
 (`/admin/**`, or `'/!(admin)**'` for everything else). A full run with `auth`

@@ -1,14 +1,13 @@
-import { assertCredentials } from '@/capture/assertCredentials.js'
 import { captureRouteStates } from '@/capture/captureRouteStates.js'
 import type { CaptureRun } from '@/capture/CaptureRun.js'
 import { ensureScreensDir } from '@/capture/ensureScreensDir.js'
 import { initScriptsOf } from '@/capture/initScriptsOf.js'
 import { loadPlaywright } from '@/capture/loadPlaywright.js'
 import { openScreenPage } from '@/capture/openScreenPage.js'
+import { prepareSession } from '@/capture/prepareSession.js'
 import { probeSource } from '@/capture/probeSource.js'
 import { scaleDefaultFont } from '@/capture/scaleDefaultFont.js'
 import { screenContextOptions } from '@/capture/screenContextOptions.js'
-import { statePathOf } from '@/capture/statePathOf.js'
 import type { UiQualityConfig } from '@/config/UiQualityConfig.js'
 import { screenLabel } from '@/model/screenLabel.js'
 
@@ -24,8 +23,7 @@ export const captureScreens = async (
   log: (text: string) => void,
   assertSession = true,
 ): Promise<CaptureRun> => {
-  const statePath = statePathOf(root, config.auth)
-  if (assertSession) assertCredentials(config.auth, statePath)
+  const statePath = prepareSession(root, config.auth, assertSession)
   const session = config.auth && statePath
   const { chromium, devices } = await loadPlaywright()
   const screensDir = ensureScreensDir(root)

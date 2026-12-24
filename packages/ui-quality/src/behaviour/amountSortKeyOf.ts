@@ -5,7 +5,8 @@ import { numberOf } from '@/behaviour/numberOf.js'
 export const amountSortKeyOf = (
   original: string,
   normalized: string,
+  decimalComma: boolean,
 ): number | string =>
   hasMultipleNumericLines(original)
     ? normalized
-    : (numberOf(normalized) ?? normalized)
+    : (numberOf(normalized, decimalComma) ?? normalized)

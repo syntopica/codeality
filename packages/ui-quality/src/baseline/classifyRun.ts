@@ -1,0 +1,24 @@
+import { UI_MEASUREMENT_POLICY } from '@/baseline/UI_MEASUREMENT_POLICY.js'
+import { isCaptureFailure } from '@/check/isCaptureFailure.js'
+import type { Finding } from '@/model/Finding.js'
+import type { BaselineFile } from '@syntopica/gate-kit/BaselineFile'
+import type { ClassifiedFindings } from '@syntopica/gate-kit/ClassifiedFindings'
+import { classifyFindings } from '@syntopica/gate-kit/classifyFindings'
+
+/**
+ * The findings of a run against the baseline. A screen that did not load is
+ * never known debt, whatever an older baseline recorded: nothing was measured,
+ * so accepting it passed a run with the server down.
+ */
+export const classifyRun = (
+  findings: Finding[],
+  baseline: BaselineFile,
+): ClassifiedFindings<Finding> => {
+  const classified = classifyFindings(
+    findings.filter((finding) => !isCaptureFailure(finding)),
+    baseline,
+    UI_MEASUREMENT_POLICY,
+  )
+  classified.new.unshift(...findings.filter(isCaptureFailure))
+  return classified
+}

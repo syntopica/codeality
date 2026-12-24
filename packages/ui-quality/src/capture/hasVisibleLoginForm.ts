@@ -8,13 +8,17 @@ import type { AuthConfig } from '@/config/AuthConfig.js'
  * it in place at any address, so the address never bounces to the login path.
  * A password field alone is not one: a signed-in account page that changes
  * the password has one and no username field, and filling it as a login timed
- * out the whole route.
+ * out the whole route. Nor is a form that asks for a new password, such as a
+ * sign-up page.
  */
 export const hasVisibleLoginForm = async (
   page: Page,
   auth: AuthConfig,
-): Promise<boolean> =>
-  (await (
-    await firstInSelectorOrder(page, auth.passwordSelector)
-  ).isVisible()) &&
-  (await (await firstInSelectorOrder(page, auth.usernameSelector)).isVisible())
+): Promise<boolean> => {
+  const password = await firstInSelectorOrder(page, auth.passwordSelector)
+  if (!(await password.isVisible())) return false
+  if ((await password.getAttribute('autocomplete'))?.includes('new-password'))
+    return false
+  const username = await firstInSelectorOrder(page, auth.usernameSelector)
+  return username.isVisible()
+}

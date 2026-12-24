@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { columnOrderOf } from '@/behaviour/columnOrderOf.js'
+import { hasDecimalComma } from '@/behaviour/hasDecimalComma.js'
 import { sortKeyOf } from '@/behaviour/sortKeyOf.js'
 
 describe('sortKeyOf', () => {
@@ -34,17 +35,32 @@ describe('sortKeyOf', () => {
   })
   it('orders counts with secondary year lists without concatenating their digits', () => {
     const cells = ['1\n2026', '2\n2024, 2025', '10\n2017, 2018, 2019']
-    expect(columnOrderOf(cells.map(sortKeyOf))).toBe('asc')
-    expect(columnOrderOf(cells.toReversed().map(sortKeyOf))).toBe('desc')
+    expect(columnOrderOf(cells.map((cell) => sortKeyOf(cell)))).toBe('asc')
+    expect(
+      columnOrderOf(cells.toReversed().map((cell) => sortKeyOf(cell))),
+    ).toBe('desc')
   })
   it('keeps a single amount numeric when its currency or unit is on another line', () => {
     const amounts = ['-2\n€', '-1\n€', '0\n€']
     const percentages = ['1,05\n%', '1,25\n%', '1,5\n%']
-    expect(amounts.map(sortKeyOf)).toEqual([-2, -1, 0])
-    expect(percentages.map(sortKeyOf)).toEqual([1.05, 1.25, 1.5])
-    expect(columnOrderOf(amounts.map(sortKeyOf))).toBe('asc')
-    expect(columnOrderOf(percentages.map(sortKeyOf))).toBe('asc')
+    expect(amounts.map((cell) => sortKeyOf(cell))).toEqual([-2, -1, 0])
+    expect(percentages.map((cell) => sortKeyOf(cell))).toEqual([
+      1.05, 1.25, 1.5,
+    ])
+    expect(columnOrderOf(amounts.map((cell) => sortKeyOf(cell)))).toBe('asc')
+    expect(columnOrderOf(percentages.map((cell) => sortKeyOf(cell)))).toBe(
+      'asc',
+    )
     expect(sortKeyOf('USD\n1 234,50')).toBe(1234.5)
     expect(sortKeyOf('USD \n\n 1 234,50')).toBe(1234.5)
+  })
+  it('reads a comma before three digits as grouping unless the column says otherwise', () => {
+    const keysOf = (cells: string[]) =>
+      cells.map((cell) => sortKeyOf(cell, cells.some(hasDecimalComma)))
+    expect(keysOf(['$950', '$1,200', '$3,000'])).toEqual([950, 1200, 3000])
+    expect(keysOf(['1,234,567', '-1,200 %'])).toEqual([1_234_567, -1200])
+    expect(keysOf(['1,05 %', '1,234 %'])).toEqual([1.05, 1.234])
+    expect(keysOf(['0,950', '1,200'])).toEqual([0.95, 1.2])
+    expect(keysOf(['0.950', '1.5'])).toEqual([0.95, 1.5])
   })
 })

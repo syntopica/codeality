@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { slowRequest } from '@/rules/slowRequest.js'
+import { requestTiming } from '@tests/requestTiming.js'
 import { ruleContext } from '@tests/ruleContext.js'
 import { snapshotOf } from '@tests/snapshotOf.js'
 
@@ -9,13 +10,18 @@ describe('slowRequest', () => {
     const findings = slowRequest(
       snapshotOf([], {
         requests: [
-          {
+          requestTiming({
             method: 'POST',
             path: '/app?view=reports',
             action: '7f3a9c21b4e8d0aa',
             durationMs: 2480,
-          },
-          { method: 'GET', path: '/api/me', action: null, durationMs: 120 },
+          }),
+          requestTiming({
+            method: 'GET',
+            path: '/api/me',
+            action: null,
+            durationMs: 120,
+          }),
         ],
       }),
       ruleContext(),
@@ -31,7 +37,12 @@ describe('slowRequest', () => {
       slowRequest(
         snapshotOf([], {
           requests: [
-            { method: 'GET', path: '/', action: null, durationMs: 1000 },
+            requestTiming({
+              method: 'GET',
+              path: '/',
+              action: null,
+              durationMs: 1000,
+            }),
           ],
         }),
         ruleContext(),
@@ -43,13 +54,13 @@ describe('slowRequest', () => {
       slowRequest(
         snapshotOf([], {
           requests: [
-            {
+            requestTiming({
               method: 'GET',
               path: '/api/fiscal/trays',
               action: null,
               durationMs: 3177,
               retimedMs: 62,
-            },
+            }),
           ],
         }),
         ruleContext(),
@@ -60,13 +71,13 @@ describe('slowRequest', () => {
     const findings = slowRequest(
       snapshotOf([], {
         requests: [
-          {
+          requestTiming({
             method: 'GET',
             path: '/api/reports',
             action: null,
             durationMs: 2600,
             retimedMs: 2400,
-          },
+          }),
         ],
       }),
       ruleContext(),

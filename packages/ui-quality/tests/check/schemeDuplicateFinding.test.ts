@@ -12,6 +12,7 @@ const capture = (
 ): CapturedScreen => ({
   route: {
     path: route,
+    redirectsTo: null,
     main: 'main',
     waitFor: null,
     localStorage: {},

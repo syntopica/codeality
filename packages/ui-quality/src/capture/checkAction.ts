@@ -4,6 +4,7 @@ import { actionFailureOf } from '@/behaviour/actionFailureOf.js'
 import { CLICK_TIMEOUT_MS } from '@/capture/CLICK_TIMEOUT_MS.js'
 import { failWrites } from '@/capture/failWrites.js'
 import { feedbackCount } from '@/capture/feedbackCount.js'
+import { parkPage } from '@/capture/parkPage.js'
 import { sawFeedback } from '@/capture/sawFeedback.js'
 import { submitControlOf } from '@/capture/submitControlOf.js'
 import { visibleTextLines } from '@/capture/visibleTextLines.js'
@@ -12,7 +13,9 @@ import type { BehaviourFailure } from '@/model/BehaviourFailure.js'
 /**
  * Submits the first form of the main region with every write failing, and
  * checks the user is told. A form the browser itself refuses (a required
- * field left empty) is told by the browser, so it passes.
+ * field left empty) is told by the browser, so it passes. The page is left on
+ * about:blank: the block on writes is lifted only once nothing is open that
+ * could still send one.
  */
 export const checkAction = async (
   page: Page,
@@ -35,15 +38,26 @@ export const checkAction = async (
     dialogShown = true
     void dialog.dismiss()
   }
+  const opened: Page[] = []
+  const onOpened = (window: Page): void => {
+    opened.push(window)
+  }
+  const context = page.context()
   page.on('dialog', onDialog)
-  const writes = await failWrites(page)
+  context.on('page', onOpened)
+  const writes = await failWrites(context)
   try {
     await submit.click({ timeout: CLICK_TIMEOUT_MS })
-    const informed = (await sawFeedback(page, before)) || dialogShown
+    const informed =
+      (await sawFeedback(page, before)) || dialogShown || opened.length > 0
     const failure = actionFailureOf(subject, informed, writes.attempted())
     return failure ? [failure] : []
   } finally {
-    await writes.stop()
+    // Off first: dismissing a "leave this page?" prompt would keep it open.
     page.off('dialog', onDialog)
+    await parkPage(page)
+    await Promise.allSettled(opened.map(async (window) => window.close()))
+    context.off('page', onOpened)
+    await writes.stop()
   }
 }

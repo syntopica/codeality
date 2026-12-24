@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-b4046182-62e8-42e5-9f22-6db5583ae020",
+  "title": "Say that typescript 7 is not supported instead of crashing in the PostgREST rules",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/postgrest/loadTypeScript.ts:16-24, postgrest/collectPostgrestChains.ts:13-19, packages/db-quality/package.json",
+    "Input: a project with plain typescript 7 installed. The peer range >=5.0.0 accepts it.",
+    "Result: the run ends with \"TypeError: Cannot read properties of undefined (reading 'Latest')\", which does not say what to install.",
+    "Evidence: reproduced with a typescript 7 fixture. docs/typescript-7-migration.md describes the alias that works.",
+    "Smallest next step: check that the loaded module has createSourceFile, raise a ToolMissingError that names the alias, and limit the peer range."
+  ],
+  "done_when": [
+    "A project with typescript 7 gets an error that says what to install, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Say that typescript 7 is not supported instead of crashing in the PostgREST rules",
+  "evidence": [
+    "fixed in bb4fc11c, 0c78d3af, 81b0918f and 70480d6f with tests; package suites, tsc and lint clean; GitHub CI run 51575067754 on a230da14 green in every job"
+  ]
+}

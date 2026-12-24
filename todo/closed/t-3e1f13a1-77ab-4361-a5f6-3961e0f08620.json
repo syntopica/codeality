@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-3e1f13a1-77ab-4361-a5f6-3961e0f08620",
+  "title": "Resolve --project to an absolute path in codeality-db",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/cli/runCli.ts:19-22",
+    "Input: `codeality-db --project packages/db check` or `--project .`.",
+    "Result: with postgrest configured it crashes with \"The argument 'filename' must be ... absolute path string\" (exit 3). Without it, the relative node_modules/.bin goes on PATH while the child already runs in that folder, so the project's own squawk, prisma-lint or supabase is not found and another copy is used silently.",
+    "Evidence: ran the CLI on a fixture; the README does not ask for an absolute path and the integration tests only pass absolute ones.",
+    "Smallest next step: `root = resolve(io.root, args[1] ?? \"\")`, keeping the usage error when the value is missing."
+  ],
+  "done_when": [
+    "An integration test runs check with a relative --project"
+  ],
+  "closed": "2026-12-24",
+  "result": "Resolve --project to an absolute path in codeality-db",
+  "evidence": [
+    "fixed in bb4fc11c, 0c78d3af, 81b0918f and 70480d6f with tests; package suites, tsc and lint clean; GitHub CI run 51575067754 on a230da14 green in every job"
+  ]
+}
