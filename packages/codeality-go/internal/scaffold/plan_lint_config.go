@@ -7,7 +7,18 @@ import (
 
 // planLintConfig plans .golangci.yml. Init owns the file down to the
 // "local overrides" marker and never touches what follows it.
+//
+// Beside a configuration under another name the file would never be read, so
+// that is a conflict not even --force can write away: what the other file
+// holds is the module's own, and only a person can merge it.
 func planLintConfig(root *os.Root, name string) PlannedFile {
+	if other, found := shadowingLintConfig(root, name); found {
+		return PlannedFile{
+			Path: name, Disposition: Conflict,
+			Detail: "golangci-lint reads " + other + " instead; move what it adds below the local overrides line and delete it",
+		}
+	}
+
 	existing, found := readText(root, name)
 	if !found {
 		return created(name, lintConfig)

@@ -7,6 +7,7 @@ type PlannedFile struct {
 	Disposition Disposition
 	Detail      string
 	// Content is what apply writes; for a conflict, what --force writes.
-	// It is empty when there is nothing to write.
+	// It is empty when there is nothing to write, which for a conflict means
+	// that --force does not solve it.
 	Content string
 }

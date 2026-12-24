@@ -36,6 +36,17 @@ func TestInit(t *testing.T) {
 	}
 }
 
+func TestInitForceKeepsAConflictItCannotSolve(t *testing.T) {
+	t.Parallel()
+
+	dir := module(t, map[string]string{".golangci.yaml": "version: \"2\"\n"})
+
+	code, stdout, _ := run(t, dir, &stagetest.Tools{}, "init", "--apply", "--force")
+	if code != exitcode.Config || !strings.Contains(stdout, "wrote 1 files") {
+		t.Errorf("exit %d\n%s", code, stdout)
+	}
+}
+
 func TestInitNeedsAModule(t *testing.T) {
 	t.Parallel()
 
