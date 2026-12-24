@@ -1,0 +1,5 @@
+# Tests tagged `integration` start real tools (dart, npx, git), which pass the
+# default 30 seconds on a loaded machine.
+tags:
+  integration:
+    timeout: 2m

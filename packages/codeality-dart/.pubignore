@@ -1,0 +1,5 @@
+# Replaces .gitignore for `dart pub publish`, so its entries are repeated.
+.dart_tool/
+coverage/
+build/
+dart_test.yaml
