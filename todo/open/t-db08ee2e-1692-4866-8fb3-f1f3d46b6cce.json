@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-db08ee2e-1692-4866-8fb3-f1f3d46b6cce",
   "title": "Limit repeated-row-action to table rows",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/repeatedRowAction.ts:14-18, packages/ui-quality/src/rules/rowTablesOf.ts:13-29",
     "Input: a list of 8 product cards, each with an \"Add to cart\" button, at 390px, where the cards stack in one column.",

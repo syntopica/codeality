@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f2ad1c48-5d0c-448d-a70c-25a5133fc0cd",
   "title": "Time slow cross-origin requests again at their own address",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/requestTimingOf.ts:15, packages/ui-quality/src/capture/retimeSlowRequests.ts:25",
     "Input: a page that calls a slow API on another origin.",

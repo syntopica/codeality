@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f05b780d-a64e-4845-903e-be21561fba46",
   "title": "Restore every toggle after the interaction-shift check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/checkInteractionShift.ts:35-43",
     "Input: a group of independent aria-pressed buttons, for example three notification switches that each send a POST, or filter chips where none pressed means all rows.",

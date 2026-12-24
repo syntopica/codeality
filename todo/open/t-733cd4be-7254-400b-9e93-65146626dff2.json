@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-733cd4be-7254-400b-9e93-65146626dff2",
   "title": "Report a route that was redirected instead of judging the page it landed on",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/openRoute.ts:28-29,42",
     "Input: a private route in `routes` with no `auth` configured, or a login that did not take.",

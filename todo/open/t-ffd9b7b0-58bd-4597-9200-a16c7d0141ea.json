@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ffd9b7b0-58bd-4597-9200-a16c7d0141ea",
   "title": "Leave a hidden label out of the tap area of its control",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/assets/probe.js:433-436",
     "Input: a phone capture of a 16x16 checkbox whose label has display: none at that width.",

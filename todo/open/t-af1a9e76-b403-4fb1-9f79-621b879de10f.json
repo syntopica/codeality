@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-af1a9e76-b403-4fb1-9f79-621b879de10f",
   "title": "Read a comma before three digits as grouping in the sort check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/behaviour/numberOf.ts:13-19",
     "Input: a column that sorts correctly and shows $950, $1,200 and $3,000.",

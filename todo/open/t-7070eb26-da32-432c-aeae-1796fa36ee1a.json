@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7070eb26-da32-432c-aeae-1796fa36ee1a",
   "title": "Fail a baselined measured defect that appears on a new viewport",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/gate-kit/src/isWorsened.ts:13-24, packages/ui-quality/src/baseline/UI_MEASUREMENT_POLICY.ts",
     "Input: a baseline that accepts a horizontal overflow of 30 px at 390 px, and later an overflow of 1720 px at 1280 px on the same route.",

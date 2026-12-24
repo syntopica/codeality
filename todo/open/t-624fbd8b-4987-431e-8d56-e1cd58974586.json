@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-624fbd8b-4987-431e-8d56-e1cd58974586",
   "title": "Stop the login step from filling and submitting signed-in forms",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/openRoute.ts:32-42, packages/ui-quality/src/capture/hasVisibleLoginForm.ts:13-20, packages/ui-quality/src/capture/submitLogin.ts:13-28",
     "Input: form auth configured, the session signed in, and a route such as /users/new whose form has an email and a password field.",

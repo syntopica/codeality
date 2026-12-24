@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-314a9564-ed67-4aee-9e03-54fa1b21e559",
   "title": "Leave rows that wrap inside a child element out of row-height-scale",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/rowHeightFault.ts:19; assets/probe.js:331-354",
     "Input: a table with `td > a` where one long name wraps to two lines, or with a name and an e-mail stacked in one cell.",

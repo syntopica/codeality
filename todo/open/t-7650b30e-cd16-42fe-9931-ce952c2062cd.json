@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7650b30e-cd16-42fe-9931-ce952c2062cd",
   "title": "Keep the focus walk going past a date or time input",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/tabThroughPage.ts:21",
     "Input: a page with <input type=\"date\"> or <input type=\"time\"> followed by controls without a visible focus style.",

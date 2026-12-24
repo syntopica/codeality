@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d3fcf190-a258-4619-b038-fad3e463b81f",
   "title": "Read pinned elements against the window on routes that scroll",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/pinnedHiddenOf.ts:14, packages/ui-quality/src/rules/isOnScreen.ts:13, packages/ui-quality/src/rules/scrollsClearOf.ts:20-22; assets/probe.js:597",
     "Input: a route with `scroll`, for example \"bottom\", and a fixed sidebar exactly as tall as the window.",

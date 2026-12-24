@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d0457a26-2fb1-4ddd-93a3-b6a3418c2a3a",
   "title": "Keep writes blocked until the page is gone after the submit check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/checkAction.ts:41-48, packages/ui-quality/src/capture/failWrites.ts, packages/ui-quality/src/capture/sawFeedback.ts",
     "Input: a form whose submit handler shows \"Sending...\" at once and writes later, for example after await fetch(\"/csrf\") or a 900 ms timer.",

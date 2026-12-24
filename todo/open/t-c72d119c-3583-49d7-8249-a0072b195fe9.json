@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c72d119c-3583-49d7-8249-a0072b195fe9",
   "title": "Keep the sort failures already found when a later header cannot be clicked",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/checkSorting.ts:14-29, packages/ui-quality/src/capture/exerciseScreen.ts:50, packages/ui-quality/src/capture/sortTargetOf.ts",
     "Input: a table whose first column sorts wrongly and whose later sortable header is a disabled button, or a header whose click throws.",

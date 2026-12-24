@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-6ab6f6b7-3bae-4db8-af52-21c4365a7ee5",
   "title": "Keep the failed write of action-silent off the server when a service worker is active",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/failWrites.ts:27, packages/ui-quality/src/capture/screenContextOptions.ts",
     "Input: an installed-app site whose service worker answers with `fetch(event.request)`, and a POST form in main, with `action-silent` on.",
