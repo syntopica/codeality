@@ -19,6 +19,13 @@ schema-version: 1
 # module; every other package belongs under internal/ (BGO007).
 # public-packages: []
 
+# Files that may hold SQL: add a Go file to allow it in its strings (BGO006).
+# sql-globs: ['**/*.sql']
+
+# Test files about no single file, such as '**/lease_flow_test.go'. Any other
+# sits beside the file it tests (BGO009).
+# test-files: []
+
 # limits:
 #   max-file-lines: 200
 #   test-max-file-lines: 400
