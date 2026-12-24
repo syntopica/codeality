@@ -18,10 +18,11 @@ export const findingsFromLiveDatabase = ({
   ref,
   dialect,
   dbUrl,
+  camelCase,
   databaseTypeIgnores,
   disabled,
 }: FindingsFromLiveDatabaseOptions): Finding[] => {
-  runKyselyCodegen(runner, scratch, dialect, dbUrl)
+  runKyselyCodegen(runner, scratch, { dialect, dbUrl, camelCase })
   const probe = writeDriftProbe(root, scratch, ref)
   const ts = loadTypeScript(
     [packageJsonPathOf(root), import.meta.url],

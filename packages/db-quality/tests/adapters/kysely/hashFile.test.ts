@@ -53,6 +53,18 @@ describe('the Kysely hash file', () => {
     ])
     expect(editedFindings([both], next, [])).toEqual([])
   })
+  it('refuses a deleted or renamed migration until it is accepted, then forgets it', () => {
+    const released = updatedHashFile(undefined, [v1, other], [])
+    const renamed = { ...v1, name: 'c_account' }
+    expect(() => updatedHashFile(released, [other, renamed], [])).toThrow(
+      /deleted or renamed: b_account; restore them, or pass --accept-edit b_account/,
+    )
+    expect(
+      Object.keys(
+        updatedHashFile(released, [other, renamed], ['b_account']).migrations,
+      ),
+    ).toEqual(['a_other', 'c_account'])
+  })
   it('migration-edited fires only on a released migration whose SQL changed', () => {
     const released = updatedHashFile(undefined, [v1], [])
     expect(editedFindings([v1, other], released, [])).toEqual([])

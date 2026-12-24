@@ -14,6 +14,13 @@
 - The Soda, Drizzle and Kysely lint stages now fail (exit 3) where they used to
   pass without a verdict: a Soda check that could not be evaluated, a source
   file ESLint cannot parse.
+- `check` and `baseline update` now stop on a released Kysely migration that was
+  deleted or renamed. Restore it, or accept it with
+  `codeality-db baseline update --accept-edit <name>`.
+- The hash of a Kysely migration that inserts generated values changes once.
+  Accept it the same way.
+- `BDB310/dynamic-raw-sql`, `BDB320/float-money` and `BDB330/column-type-drift`
+  can report problems the previous release missed.
 
 ### Minor Changes
 
@@ -27,6 +34,10 @@
 - feat: `BDB802` and `BDB803` know the keys that `alter table ... add column`
   and a second action of one `alter table` add, and forget the ones a migration
   drops.
+- feat: `BDB320/migration-missing` reports a released Kysely migration that was
+  deleted or renamed, which Kysely's migrator refuses at deploy time.
+- feat: `kysely.camelCase` compares the live schema with a type written for
+  Kysely's `CamelCasePlugin`.
 
 ### Patch Changes
 
@@ -69,6 +80,14 @@
   in the header of the loop.
 - fix: a `typescript` without a compiler API (7) stops with the package to
   install instead of a `TypeError`. The peer range is `>=5.0.0 <7`.
+- fix: a Kysely migration that inserts `new Date()` or `randomUUID()` is no
+  longer reported as edited on every run.
+- fix: what a Kysely migration prints no longer breaks the compiler's JSON.
+- fix: `BDB320/float-money` reads `alter column ... type`.
+- fix: `BDB330` reports a nullable column declared as non-null when the root
+  `tsconfig.json` does not set `strict`.
+- fix: `BDB310/dynamic-raw-sql` does not trust a literal object or array that a
+  later statement changes, nor an empty one.
 
 ## 0.9.1
 

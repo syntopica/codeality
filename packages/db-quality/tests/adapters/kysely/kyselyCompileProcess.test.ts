@@ -5,6 +5,7 @@ import { locatedMigrations } from '@/adapters/kysely/locatedMigrations.js'
 import { runKyselyCompile } from '@/adapters/kysely/runKyselyCompile.js'
 import type { CommandRunner } from '@/tools/CommandRunner.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
+import { kyselyTempProject } from '@tests/adapters/kysely/kyselyTempProject.js'
 
 const FIXTURE = new URL('../../fixtures/kysely', import.meta.url).pathname
 const request = {
@@ -31,6 +32,26 @@ describe('the compiler process', () => {
     expect(
       (JSON.parse(out.join('')) as { name: string }[]).map((m) => m.name),
     ).toEqual(['2026_01_01_first', '2026_01_02_second'])
+  })
+  it('keeps what the migrations print out of the JSON', async () => {
+    const root = kyselyTempProject({
+      'migrations/a.ts':
+        "console.log('loading')\nexport const up = async () => { console.info('up'); process.stdout.write('raw') }\n",
+    })
+    const out: string[] = []
+    const err: string[] = []
+    vi.spyOn(process.stdout, 'write').mockImplementation((text) => {
+      out.push(String(text))
+      return true
+    })
+    vi.spyOn(process.stderr, 'write').mockImplementation((text) => {
+      err.push(String(text))
+      return true
+    })
+    const argument = JSON.stringify({ ...request, root, folder: 'migrations' })
+    expect(await kyselyCompileMain([argument])).toBe(0)
+    expect(JSON.parse(out.join(''))).toHaveLength(1)
+    expect(err.join('')).toContain('raw')
   })
   it('exits 2 on a configuration error and 3 on anything else', async () => {
     const err: string[] = []

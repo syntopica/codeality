@@ -26,6 +26,7 @@ describe('kyselySectionFrom', () => {
         objectNames: ['conn'],
         databaseType: 'src/db/Database.ts#Database',
         databaseTypeIgnores: ['session'],
+        camelCase: true,
         migrations: {
           folder: 'migrations',
           export: 'ignored',
@@ -38,6 +39,7 @@ describe('kyselySectionFrom', () => {
       objectNames: ['conn'],
       databaseType: 'src/db/Database.ts#Database',
       databaseTypeIgnores: ['session'],
+      camelCase: true,
       migrations: {
         folder: 'migrations',
         export: 'ignored',
@@ -66,6 +68,7 @@ describe('kyselySectionFrom', () => {
   it.each([
     [{}, /kysely.roots/],
     [{ roots: ['src'], objectNames: 'db' }, /kysely.objectNames/],
+    [{ roots: ['src'], camelCase: 'yes' }, /kysely.camelCase/],
     [{ roots: ['src'], databaseType: 1 }, /kysely.databaseType/],
     [{ roots: ['src'], databaseType: '#Database' }, /invalid value/],
     [{ roots: ['src'], databaseType: 'src/db/Database.ts#' }, /invalid value/],

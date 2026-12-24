@@ -1,8 +1,9 @@
 import { existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { CodegenDriverOf } from '@/adapters/kysely/drift/CodegenDriverOf.js'
+import { codegenArguments } from '@/adapters/kysely/drift/codegenArguments.js'
 import { codegenWorkspace } from '@/adapters/kysely/drift/codegenWorkspace.js'
+import type { FindingsFromLiveDatabaseOptions } from '@/adapters/kysely/drift/FindingsFromLiveDatabaseOptions.js'
 import { redactedDbUrl } from '@/adapters/kysely/drift/redactedDbUrl.js'
 import type { CommandRunner } from '@/tools/CommandRunner.js'
 import { ToolMissingError } from '@/tools/ToolMissingError.js'
@@ -15,36 +16,20 @@ import { ToolMissingError } from '@/tools/ToolMissingError.js'
 export const runKyselyCodegen = (
   runner: CommandRunner,
   scratch: string,
-  dialect: 'postgres' | 'mysql',
-  dbUrl: string,
+  {
+    dialect,
+    dbUrl,
+    camelCase,
+  }: Pick<FindingsFromLiveDatabaseOptions, 'dialect' | 'dbUrl' | 'camelCase'>,
 ): string => {
   const outFile = join(scratch, 'db.d.ts')
   const workspace = codegenWorkspace()
   const result = (() => {
     try {
-      return runner(
-        'npx',
-        [
-          '--yes',
-          '--package',
-          'kysely-codegen@0.20.0',
-          '--package',
-          'kysely@0',
-          '--package',
-          CodegenDriverOf[dialect],
-          'kysely-codegen',
-          '--dialect',
-          dialect,
-          '--url',
-          'env(CODEALITY_DB_URL)',
-          '--out-file',
-          outFile,
-          '--log-level',
-          'error',
-          ...(dialect === 'postgres' ? ['--include-pattern', 'public.*'] : []),
-        ],
-        { cwd: workspace, env: { CODEALITY_DB_URL: dbUrl } },
-      )
+      return runner('npx', codegenArguments(outFile, dialect, camelCase), {
+        cwd: workspace,
+        env: { CODEALITY_DB_URL: dbUrl },
+      })
     } finally {
       rmSync(workspace, { recursive: true, force: true })
     }

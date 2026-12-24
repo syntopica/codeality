@@ -19,6 +19,9 @@ export const programFromProbe = (
     rootNames: [probe],
     options: {
       ...options,
+      // Without it `string | null` equals `string`, and a root tsconfig.json
+      // that only has references does not say the project is strict.
+      strictNullChecks: true,
       noEmit: true,
       skipLibCheck: true,
       incremental: false,

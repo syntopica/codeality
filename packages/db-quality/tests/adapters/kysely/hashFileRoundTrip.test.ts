@@ -11,6 +11,7 @@ import { kyselyTempProject } from '@tests/adapters/kysely/kyselyTempProject.js'
 import { commandIoFor } from '@tests/commands/commandIoFor.js'
 
 const NAME = '2026_01_01_account'
+const ACCEPT_EDIT = ['update', '--accept-edit', NAME]
 const CONFIG = JSON.stringify({
   schemaVersion: 2,
   kysely: {
@@ -80,10 +81,25 @@ describe('the Kysely hash file round trip', () => {
     expect(baselineCommand(['update'], retyped)).toBe(2)
     expect(retyped.err.join('')).toMatch(`pass --accept-edit ${NAME}`)
     expect(baselineCommand(['check', '--accept-edit', NAME], retyped)).toBe(2)
-    expect(baselineCommand(['update', '--accept-edit', NAME], retyped)).toBe(0)
+    expect(baselineCommand(ACCEPT_EDIT, retyped)).toBe(0)
     retyped.out.length = 0
     expect(checkCommand([], retyped)).toBe(0)
     expect(baselineCommand(['check'], retyped)).toBe(0)
+  }, 30_000)
+  it('reports a released migration that was renamed, until it is accepted', async () => {
+    const created = await version(V1)
+    expect(baselineCommand(['create'], created)).toBe(0)
+    const renamed = await version(
+      V1.replace(NAME, '2026_01_02_account'),
+      created.root,
+    )
+    expect(checkCommand([], renamed)).toBe(1)
+    expect(renamed.out.join('')).toMatch(
+      /\.codeality-db-kysely\.json:4: BDB320\/migration-missing released migration "2026_01_01_account" was deleted or renamed/,
+    )
+    expect(baselineCommand(['update'], renamed)).toBe(2)
+    expect(baselineCommand(ACCEPT_EDIT, renamed)).toBe(0)
+    expect(checkCommand([], renamed)).toBe(0)
   }, 30_000)
   it('refuses --accept-edit on a project without kysely.migrations', () => {
     const root = kyselyTempProject({
@@ -98,7 +114,7 @@ describe('the Kysely hash file round trip', () => {
       stderr: '',
       missing: false,
     }))
-    expect(baselineCommand(['update', '--accept-edit', NAME], io)).toBe(2)
+    expect(baselineCommand(ACCEPT_EDIT, io)).toBe(2)
     expect(io.err.join('')).toMatch(
       /--accept-edit needs a kysely.migrations section/,
     )

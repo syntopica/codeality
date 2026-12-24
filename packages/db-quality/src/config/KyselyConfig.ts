@@ -6,7 +6,8 @@ import type { KyselyMigrationsConfig } from '@/config/KyselyMigrationsConfig.js'
  * "Database"); when set, `codeality-db audit` compares it against the live
  * schema (BDB330). `databaseTypeIgnores` lists tables that exist in the
  * database on purpose but are not in that type, for example tables owned by
- * an auth library.
+ * an auth library. `camelCase` is for a project with Kysely's CamelCasePlugin:
+ * the live names are read in camelCase, as the type writes them.
  */
 export type KyselyConfig = {
   roots: string[]
@@ -14,4 +15,5 @@ export type KyselyConfig = {
   migrations?: KyselyMigrationsConfig
   databaseType?: string
   databaseTypeIgnores?: string[]
+  camelCase?: boolean
 }

@@ -5,7 +5,7 @@ import type { Severity } from '@/model/Severity.js'
 export type KyselyFindingInput = {
   rule: string
   severity: Severity
-  migration: LocatedMigration
+  migration: Pick<LocatedMigration, 'name' | 'path' | 'line'>
   message: string
   context: string
 }

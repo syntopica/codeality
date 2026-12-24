@@ -121,21 +121,28 @@ describe('runKyselyTypeDrift', { timeout: DRIFT_TEST_TIMEOUT_MS }, () => {
     expect(findings).toEqual([])
   })
 
-  it('reports column-type-drift when a live column is nullable but declared non-null', () => {
-    const dbTypes = DB_D_TS.replace('name: string', 'name: string | null')
-    const findings = runKyselyTypeDrift({
-      runner: runnerWriting(dbTypes),
-      root,
-      kysely: kyselyConfig(),
-      dbUrl: DB_URL,
-      disabled: [],
-    })
-    expect(findings).toHaveLength(1)
-    expect(findings[0]).toMatchObject({
-      code: 'BDB330/column-type-drift',
-      subject: 'event.name',
-    })
-  })
+  it.each([true, false])(
+    'reports column-type-drift when a live column is nullable but declared non-null, with strict %s in the root tsconfig.json',
+    (strict) => {
+      writeFileSync(
+        join(root, 'tsconfig.json'),
+        JSON.stringify({ files: [], compilerOptions: { strict } }),
+      )
+      const dbTypes = DB_D_TS.replace('name: string', 'name: string | null')
+      const findings = runKyselyTypeDrift({
+        runner: runnerWriting(dbTypes),
+        root,
+        kysely: kyselyConfig(),
+        dbUrl: DB_URL,
+        disabled: [],
+      })
+      expect(findings).toHaveLength(1)
+      expect(findings[0]).toMatchObject({
+        code: 'BDB330/column-type-drift',
+        subject: 'event.name',
+      })
+    },
+  )
 
   it('drops column-type-drift for a column a disable entry names as its subject', () => {
     const dbTypes = DB_D_TS.replace('name: string', 'name: string | null')

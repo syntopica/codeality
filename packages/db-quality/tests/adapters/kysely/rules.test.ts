@@ -70,7 +70,15 @@ describe('Kysely migration rules', () => {
       postgres: [
         'create table "o" ("price" real, "fee" numeric(10), "total" decimal(10, 2), "unit_amount" double precision, "count" real)',
       ],
-      mysql: ['create table `o` (`price` float, `tax_amount` decimal)'],
+      mysql: [
+        'create table `o` (`price` float, `tax_amount` decimal)',
+        'alter table `o` modify column `grand_total` double',
+      ],
+      sqlite: [
+        'alter table "o" alter column "net_price" type double precision',
+        'alter table "o" alter column "gross_price" set data type real',
+        'alter table "o" alter column "type_fee" set default 1',
+      ],
     })
     expect(
       floatMoneyFindings([migration], []).map((f) => f.message.split(':')[0]),
@@ -79,6 +87,9 @@ describe('Kysely migration rules', () => {
       'money column "fee" is typed numeric',
       'money column "unit_amount" is typed double precision',
       'money column "tax_amount" is typed decimal',
+      'money column "grand_total" is typed double',
+      'money column "net_price" is typed double precision',
+      'money column "gross_price" is typed real',
     ])
   })
   it('inline-references flags a column-level references in the MySQL SQL only', () => {

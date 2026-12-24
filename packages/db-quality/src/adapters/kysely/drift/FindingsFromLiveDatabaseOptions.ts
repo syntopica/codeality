@@ -10,6 +10,7 @@ export type FindingsFromLiveDatabaseOptions = {
   ref: DatabaseTypeRef
   dialect: 'postgres' | 'mysql'
   dbUrl: string
+  camelCase: boolean
   databaseTypeIgnores: string[]
   disabled: DisableEntry[]
 }

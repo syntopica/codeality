@@ -268,16 +268,17 @@ and returns no rows. A missing `kysely` exits 3. Then:
 - **MySQL/MariaDB**: no static linter exists; the SQL is hashed and checked by
   the rules below.
 
-| Code                                | What it proves                                                                                                                                                    |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BDB320/migration-without-down`     | a migration with no `down`                                                                                                                                        |
-| `BDB320/migration-order`            | a name that does not sort after the one declared before it, or a new migration sorting before a released one                                                      |
-| `BDB320/migration-edited`           | a released migration whose compiled SQL no longer matches `.codeality-db-kysely.json`                                                                             |
-| `BDB320/native-enum`                | `create type ... as enum` or an `enum(` column type, when more than one dialect is configured                                                                     |
-| `BDB320/float-money`                | with `"moneyColumns": true`: a column named `*amount*`, `*price*`, `*total*` or `*fee*` typed `real`, `float`, `double`, or `numeric`/`decimal` without a scale   |
-| `BDB320/inline-references`          | with `mysql` configured: a column-level `.references()` in a `create table` or `alter table`, which MySQL 8.4 parses and ignores; use `addForeignKeyConstraint()` |
-| `BDB320/migration-fails-on-sqlite`  | SQLite refuses the compiled SQL, or the migration throws while compiling for SQLite                                                                               |
-| `BDB320/migration-does-not-compile` | the migration throws while compiling for PostgreSQL or MySQL                                                                                                      |
+| Code                                | What it proves                                                                                                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BDB320/migration-without-down`     | a migration with no `down`                                                                                                                                                                                    |
+| `BDB320/migration-order`            | a name that does not sort after the one declared before it, or a new migration sorting before a released one                                                                                                  |
+| `BDB320/migration-edited`           | a released migration whose compiled SQL no longer matches `.codeality-db-kysely.json`                                                                                                                         |
+| `BDB320/migration-missing`          | a migration recorded in `.codeality-db-kysely.json` that was deleted or renamed: Kysely's migrator refuses to run on a database that already ran it                                                           |
+| `BDB320/native-enum`                | `create type ... as enum` or an `enum(` column type, when more than one dialect is configured                                                                                                                 |
+| `BDB320/float-money`                | with `"moneyColumns": true`: a column named `*amount*`, `*price*`, `*total*` or `*fee*` typed `real`, `float`, `double`, or `numeric`/`decimal` without a scale, when it is added or when its type is changed |
+| `BDB320/inline-references`          | with `mysql` configured: a column-level `.references()` in a `create table` or `alter table`, which MySQL 8.4 parses and ignores; use `addForeignKeyConstraint()`                                             |
+| `BDB320/migration-fails-on-sqlite`  | SQLite refuses the compiled SQL, or the migration throws while compiling for SQLite                                                                                                                           |
+| `BDB320/migration-does-not-compile` | the migration throws while compiling for PostgreSQL or MySQL                                                                                                                                                  |
 
 The findings carry the path of the module (or the migration's file) and the line
 that names the migration; the `subject` is the migration's name.
@@ -286,9 +287,15 @@ that names the migration; the `subject` is the migration's name.
 what it compiles to, per dialect, so reformatting the TypeScript never trips
 `migration-edited` and changing what runs always does. `baseline create` and
 `baseline update` write it alongside the baseline: a new migration is added, a
-newly configured dialect is added to a released one, and an edited migration is
-refused (exit 2) unless it is named with
+newly configured dialect is added to a released one, and an edited, deleted or
+renamed migration is refused (exit 2) unless it is named with
 `baseline update --accept-edit <name>[,<name>]`.
+
+The migrations are compiled twice, the second time from freshly loaded modules
+and with the clock moved forward. A query parameter that differs between the two
+(`new Date()`, `randomUUID()`) is generated on each run, so the hash leaves its
+value out. A value generated into the SQL text itself is not recognized and
+still reads as an edit. What a migration prints goes to stderr.
 
 The capturing driver returns no rows unless `queryResponses` declares them. A
 migration that checks schema metadata or a session setting before it alters
@@ -329,6 +336,9 @@ Configuration:
 - `kysely.databaseTypeIgnores`: table names that exist in the live database on
   purpose but are deliberately absent from the hand-written type, for example
   tables owned by an auth library. Defaults to `[]`.
+- `kysely.camelCase`: `true` for a project that uses Kysely's `CamelCasePlugin`,
+  whose type says `createdAt` for the column `created_at`. The live names are
+  then read in camelCase. Defaults to `false`.
 
 Run it with `codeality-db audit --db-url <url>` against a database with every
 migration applied, such as the one a CI job migrates before its tests. The first

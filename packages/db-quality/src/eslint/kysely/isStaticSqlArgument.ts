@@ -1,7 +1,7 @@
 import type { Scope } from 'eslint'
 import type { Expression, SpreadElement } from 'estree'
 
-import { constInitializer } from '@/eslint/kysely/constInitializer.js'
+import { constCollection } from '@/eslint/kysely/constCollection.js'
 import { isLiteralCollection } from '@/eslint/kysely/isLiteralCollection.js'
 import { isLiteralValue } from '@/eslint/kysely/isLiteralValue.js'
 import { isStaticBinding } from '@/eslint/kysely/isStaticBinding.js'
@@ -24,6 +24,6 @@ export const isStaticSqlArgument = (
   if (node.type !== 'MemberExpression') return false
   const object = unwrapped(node.object)
   if (object.type !== 'Identifier') return false
-  const init = constInitializer(object, scope)
+  const init = constCollection(object, scope)
   return init !== undefined && isLiteralCollection(init)
 }

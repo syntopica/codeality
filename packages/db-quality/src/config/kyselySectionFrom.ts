@@ -8,7 +8,7 @@ export const kyselySectionFrom = (
   kysely: Record<string, unknown>,
 ): KyselyConfig => {
   const { roots, objectNames } = kyselyRequiredFieldsOf(kysely)
-  const { databaseType, databaseTypeIgnores } =
+  const { databaseType, databaseTypeIgnores, camelCase } =
     kyselyDatabaseTypeFieldsOf(kysely)
   const migrations = configSection(kysely, 'migrations')
   return {
@@ -19,5 +19,6 @@ export const kyselySectionFrom = (
       : {}),
     ...(databaseType === undefined ? {} : { databaseType }),
     ...(databaseTypeIgnores === undefined ? {} : { databaseTypeIgnores }),
+    ...(camelCase === undefined ? {} : { camelCase }),
   }
 }

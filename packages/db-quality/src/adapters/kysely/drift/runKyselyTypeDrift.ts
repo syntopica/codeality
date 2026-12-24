@@ -33,6 +33,7 @@ export const runKyselyTypeDrift = ({
       ref,
       dialect,
       dbUrl,
+      camelCase: kysely.camelCase ?? false,
       databaseTypeIgnores: kysely.databaseTypeIgnores ?? [],
       disabled,
     })

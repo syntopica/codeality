@@ -39,8 +39,31 @@ tester.run('dynamic-raw-sql', dynamicRawSql, {
     "const PREFIX = 'app'; sql.raw(`${PREFIX}_person`)",
     "for (const t of ['a', 'b']) sql.raw(`delete from ${t}`)",
     "for (const t of ['a', 'b']) { const name = `${t}_fk`; sql.id(name) }",
+    "const o = { dir: 'asc' }; log(o, o.dir); other[o.dir] = input; if (o.dir === input) sql.raw(o.dir)",
+    "const cols = ['b', 'a']; list.push(cols); cols.includes(input); for (const c of cols) sql.ref(c)",
   ],
   invalid: [
+    ...[
+      'o.dir = input',
+      '(o as any).dir = input',
+      'o.dir += input',
+      '[o.dir] = input',
+      '({ a: o.dir } = input)',
+      'for (o.dir of input) f()',
+      'Object.assign(o, input)',
+    ].map((change) => ({
+      code: `const o = { dir: 'asc' }; ${change}; sql.raw(o.dir)`,
+      errors: errorFor('raw'),
+    })),
+    {
+      code: 'const cols = []; cols.push(input); for (const c of cols) sql.ref(c)',
+      errors: errorFor('ref'),
+    },
+    {
+      code: "const cols = ['a']; cols.push(input); for (const c of cols) sql.ref(c)",
+      errors: errorFor('ref'),
+    },
+    { code: 'const cols = []; sql.ref(cols[0])', errors: errorFor('ref') },
     { code: 'sql.raw(input)', errors: errorFor('raw') },
     { code: 'sql.raw(`order by ${column}`)', errors: errorFor('raw') },
     { code: 'sql.lit(value)', errors: errorFor('lit') },

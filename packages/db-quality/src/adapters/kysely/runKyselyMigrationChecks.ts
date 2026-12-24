@@ -6,6 +6,7 @@ import { compileErrorFindings } from '@/adapters/kysely/rules/compileErrorFindin
 import { editedFindings } from '@/adapters/kysely/rules/editedFindings.js'
 import { floatMoneyFindings } from '@/adapters/kysely/rules/floatMoneyFindings.js'
 import { inlineReferencesFindings } from '@/adapters/kysely/rules/inlineReferencesFindings.js'
+import { missingFindings } from '@/adapters/kysely/rules/missingFindings.js'
 import { nativeEnumFindings } from '@/adapters/kysely/rules/nativeEnumFindings.js'
 import { orderFindings } from '@/adapters/kysely/rules/orderFindings.js'
 import { withoutDownFindings } from '@/adapters/kysely/rules/withoutDownFindings.js'
@@ -37,6 +38,7 @@ export const runKyselyMigrationChecks = (
     ...(config.moneyColumns ? floatMoneyFindings(migrations, disabled) : []),
     ...inlineReferencesFindings(migrations, disabled),
     ...editedFindings(migrations, hashFile, disabled),
+    ...missingFindings(root, migrations, hashFile, disabled),
     ...compileErrorFindings(migrations, disabled),
     ...(dialects.includes('postgres')
       ? kyselySquawkFindings(runner, root, migrations, {
