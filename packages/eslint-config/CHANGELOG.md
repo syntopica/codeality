@@ -35,6 +35,8 @@
 - fix: `interface` is allowed in declaration files, where a `type` cannot merge.
 - fix: `/vite-vue` accepts a label joined to its field by `for`; it asked for
   nesting as well.
+- fix: `/tailwind` no longer makes `eslint .` read HTML pages. No parser is set
+  for them, so an `index.html` was a parsing error.
 - fix: `/nestjs` no longer reports a plain object passed or spread as a DTO.
 - fix: `code-policy/view-logic-separation` is off in test files.
 
