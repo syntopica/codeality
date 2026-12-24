@@ -21,6 +21,9 @@ def max_file_lines(source: SourceFile, config: BaselineConfig) -> tuple[Finding,
         if source.role is ModuleRole.TEST
         else config.limits.max_file_lines
     )
+    # No more code lines than lines: most files need no tokenizing to pass.
+    if source.text.count("\n") < limit:
+        return ()
     counted = count_code_lines(source)
     if counted <= limit:
         return ()
