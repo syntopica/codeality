@@ -5,7 +5,10 @@
 # file is inside the project.
 WIDEN_FILE_NAMES: tuple[str, ...] = (
     "conftest.py",
+    "pytest.toml",
+    ".pytest.toml",
     "pytest.ini",
+    ".pytest.ini",
     "tox.ini",
     "setup.cfg",
     "setup.py",

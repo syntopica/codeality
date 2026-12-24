@@ -35,21 +35,23 @@ skipping it.
 
 `codeality-py affected` runs pytest on the test files that import, directly or
 transitively, a Python file changed since `--base` (default `HEAD`: committed
-since, staged, unstaged and untracked). It builds a static import graph with
-`ast`, so there is no state to keep, no first full run and no new dependency.
-`pytest-testmon` was rejected for the opposite reasons: it keeps a
-`.testmondata` database, traces coverage on every run and needs a full run
+since, staged, unstaged and untracked). The test files are the ones a bare
+`pytest` collects: what `testpaths` matches, or the whole project when it is not
+set or matches nothing, plus the `test-roots` you configured. It builds a static
+import graph with `ast`, so there is no state to keep, no first full run and no
+new dependency. `pytest-testmon` was rejected for the opposite reasons: it keeps
+a `.testmondata` database, traces coverage on every run and needs a full run
 first. `--plan` prints the pytest command without running it, and everything
 after `--` goes to pytest. When `addopts` collects coverage, `--no-cov` is
 added, because a subset would fail the coverage threshold.
 
 The whole suite runs when a change can reach every test without an import: a
-`conftest.py`, `pytest.ini`, `tox.ini`, `setup.cfg`, `pyproject.toml`, a
-lockfile, an `.env*` file, or a deleted module. When no test reaches the changed
-files, the command says they are untested and never reports a pass. Every run
-ends by saying the full gate has not run. Git runs without `GIT_DIR`,
-`GIT_WORK_TREE` and `GIT_INDEX_FILE`, so it works inside a hook of a linked
-worktree.
+`conftest.py`, `pytest.toml`, `pytest.ini`, `tox.ini`, `setup.cfg`,
+`pyproject.toml`, a lockfile, an `.env*` file, or a deleted module. When no test
+reaches the changed files, the command says they are untested and never reports
+a pass. Every run ends by saying the full gate has not run. Git runs without
+`GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`, so it works inside a hook of a
+linked worktree.
 
 Dynamic imports are followed only for a literal `importlib.import_module("x")`
 or `__import__("x")`. Declare the rest in `codeality-py.toml`:

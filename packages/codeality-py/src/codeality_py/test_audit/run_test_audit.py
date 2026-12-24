@@ -1,7 +1,7 @@
 """Run every audit check against one project."""
 
 from codeality_py.config.baseline_config import BaselineConfig
-from codeality_py.imports.find_test_files import find_test_files
+from codeality_py.imports.collected_tests import collected_tests
 from codeality_py.pytest_config.read_pytest_config import read_pytest_config
 from codeality_py.test_audit.audit_report import AuditReport
 from codeality_py.test_audit.coverage_in_addopts import coverage_in_addopts
@@ -15,7 +15,7 @@ def run_test_audit(config: BaselineConfig) -> AuditReport:
     """Return the findings and observations for the project."""
     root = config.project_root.resolve()
     settings = read_pytest_config(root)
-    tests = find_test_files(root, config.test_roots, settings.python_files, settings.norecursedirs)
+    tests = collected_tests(config, settings)
     return AuditReport(
         findings=(
             *coverage_in_addopts(settings),

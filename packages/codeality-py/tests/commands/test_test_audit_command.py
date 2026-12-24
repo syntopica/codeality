@@ -129,3 +129,9 @@ def test_an_environment_folder_is_not_walked(tmp_path: Path) -> None:
         _write(tmp_path, f"py312/lib/p{number}/m.py", "")
         _write(tmp_path, f"src/p{number}/__pycache__/m.pyc", "") if number < 40 else None
     assert "missing-testpaths" not in _run(tmp_path).output
+
+
+def test_a_sleep_in_a_test_inside_the_package_is_found(tmp_path: Path) -> None:
+    _write(tmp_path, "tests/test_a.py", "def test_a():\n    pass\n")
+    _write(tmp_path, "blog/test_b.py", "import time\n\n\ndef test_b():\n    time.sleep(2)\n")
+    assert "blog/test_b.py:5: sleep(2)" in _run(tmp_path).output
