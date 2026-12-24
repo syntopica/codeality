@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7f651939-77e4-4698-8508-e2160e2645fa",
   "title": "Do not replace the git hooks a project already has during adoption",
-  "state": "pending",
+  "state": "in_progress",
   "category": "hooks",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/install/planAdoption.mjs:147-149, packages/codeality/src/scaffold/wiringFiles.mjs:28",
     "Input: a repository that uses the pre-commit framework (.pre-commit-config.yaml and .git/hooks/pre-commit) or a hand-written hook in .git/hooks.",

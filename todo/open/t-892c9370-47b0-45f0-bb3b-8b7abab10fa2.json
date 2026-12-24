@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-892c9370-47b0-45f0-bb3b-8b7abab10fa2",
   "title": "Report an installed cargo-baseline older than the hooks need",
-  "state": "pending",
+  "state": "in_progress",
   "category": "hooks",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-23",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "2026-12-23: a Rust consumer's pre-commit hook runs 'cargo baseline affected src-tauri', but the machine still had cargo-baseline 0.1.0, which has only check and init. Every commit that staged Rust files failed with \"unrecognized subcommand 'affected'\". Reinstalling 0.4.0 from packages/cargo-baseline fixed it."
   ],

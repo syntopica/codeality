@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-40832d75-48d6-4c73-badf-87d00527dac7",
   "title": "Look for release tags on the remote in release:check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "release",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: scripts/release-check.mjs:149-152 (readGitTags)",
     "Input: a codeality-go or codeality-swift tag that was created and never pushed.",

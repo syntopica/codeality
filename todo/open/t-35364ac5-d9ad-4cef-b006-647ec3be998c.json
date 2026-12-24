@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-35364ac5-d9ad-4cef-b006-647ec3be998c",
   "title": "Read lint-staged and the other lefthook forms in the hooks check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "hooks",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality/src/hooks/readLefthookCommands.mjs:17-46, packages/codeality/src/checks/hooks/hooksCheck.mjs:58-70",
     "Input: a pre-commit hook that runs lint-staged, whose configuration runs eslint --fix and prettier; hooks under `scripts:` instead of commands or jobs; or a lefthook.json or lefthook.toml.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2d40ec8a-9e16-4ee2-804e-c3b6f0334026",
   "title": "Run the package checks before publish.yml uploads to npm",
-  "state": "pending",
+  "state": "in_progress",
   "category": "release",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: .github/workflows/publish.yml:47-73",
     "Input: `gh workflow run publish.yml -f package=quality-config` while CI for that commit is red or still running, or from another ref.",
