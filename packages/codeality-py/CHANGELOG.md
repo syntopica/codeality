@@ -65,6 +65,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   it found. The gate then measures every source root. An existing
   `codeality-py.toml` is not rewritten: remove an `import-package` that names
   the tests or misses part of the code, because the gate passes on the rest.
+- Without `source-roots`, a project with modules at its root, no `src` and no
+  package is checked whole, also when a pytest `pythonpath` or a hatch wheel
+  names a folder. Before, only that folder was read. Set `source-roots` to
+  narrow it.
+- `gate` no longer fails ruff on a test root that does not exist: it warns on
+  stderr and runs the stages without it. If your test folder was renamed,
+  correct `test-roots`, or its files are not linted.
 
 ### Added
 
@@ -130,6 +137,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `init` keeps the CRLF line endings of a `pyproject.toml`.
 - `affected` reads changed files whose names are not UTF-8 and prints them
   escaped, instead of stopping with a traceback.
+- A project without any test file still fails the pytest stage, and the report
+  now says that there is no test and where to add one.
+- `check` and `baseline` report findings in files whose names are not UTF-8,
+  with the name escaped, instead of stopping with a traceback.
+- A test package under another name, such as `checks`, is no longer read as
+  source when `testpaths` names it and it holds only tests, and `init` does not
+  write it as `import-package` or first party.
 
 ### Changed
 
