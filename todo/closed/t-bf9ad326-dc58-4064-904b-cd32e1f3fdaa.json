@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-bf9ad326-dc58-4064-904b-cd32e1f3fdaa",
+  "title": "Do not judge a table the migrations only index or alter in BDB802 and BDB803",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/applyCreateIndex.ts, packages/db-quality/src/rules/indexedColumns.ts",
+    "Input: The only migration that names public.legacy is `create index on public.legacy (created_at)`; `.from('legacy').select('id').eq('id', id).single()`.",
+    "Result: BDB803 on legacy.id, a primary key lookup.",
+    "Evidence: codeality-db check printed it; the README exempts a table the migrations never created.",
+    "Smallest next step: Keep only the tables with a create table in the knowledge the rules get."
+  ],
+  "done_when": [
+    "No finding for a table known only by an index or a constraint; a renamed created table is still judged"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not judge a table the migrations only index or alter in BDB802 and BDB803",
+  "evidence": [
+    "fixed in 95daa15; test that failed without the fix: packages/db-quality/tests/postgrest/indexCoverage.test.ts > the tables the rules judge > leave out one the migrations never created (create index and alter table); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

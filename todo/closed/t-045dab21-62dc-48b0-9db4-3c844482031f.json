@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-045dab21-62dc-48b0-9db4-3c844482031f",
+  "title": "Follow yarn run, bun run and pre and post scripts in uncached-hook-lint",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/inventory/toolCall.ts:14, packages/test-quality/src/inventory/scriptsReachedFrom.ts:18",
+    "Input: `yarn run eslint .` or `bun run prettier --check .` without a script of that name; `npm test` with `\"pretest\": \"eslint .\"`.",
+    "Result: no finding.",
+    "Evidence: yarn 1.22 and bun fall back to the installed binary; npm, pnpm 10, yarn 1 and bun run pretest and posttest around test.",
+    "Smallest next step: read `run` after yarn or bun as a runner, and add the pre and post scripts of each script reached."
+  ],
+  "done_when": [
+    "Tests report all three, and `npm run eslint` still names a script"
+  ],
+  "closed": "2026-12-24",
+  "result": "Follow yarn run, bun run and pre and post scripts in uncached-hook-lint",
+  "evidence": [
+    "fixed in e8af60d; test that failed without the fix: packages/test-quality/tests/rules/uncachedHookLint.test.ts: 'flags `...`, which starts the installed binary' (2 cases), 'reads the scripts around the one a hook runs, without its arguments', 'reads `run eslint` as the pa; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-759396bb-433a-4d2d-907d-eb0a2dac9f3e",
+  "title": "Keep codeality-db init running when a folder cannot be read",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/config/findSqliteFiles.ts:11",
+    "Input: a project with docker/pgdata owned by another user with mode 700, such as a PostgreSQL volume; `codeality-db init --check`.",
+    "Result: `error: EACCES: permission denied, scandir`, exit 3 and no plan, even when a valid codeality-db.json exists.",
+    "Evidence: reproduced as another uid; the gate in the same project gives exit 0.",
+    "Smallest next step: skip a subfolder that gives EACCES, EPERM or ENOENT, and keep the error for the project folder itself."
+  ],
+  "done_when": [
+    "init prints its plan in that project, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep codeality-db init running when a folder cannot be read",
+  "evidence": [
+    "fixed in 1e138fd; test that failed without the fix: tests/config/findSqliteFiles.test.ts. The error is simulated, because tests may run as root. A bundle of the current source, run as uid 65534 with a root-owned 0700 docker/pgdata, printed its plan.; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

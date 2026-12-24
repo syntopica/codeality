@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-23e6261f-62e0-4d4d-b345-f64d3bd3182c",
+  "title": "Say that no check ran when no stack is configured or detected",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/commands/gateCommand.ts, packages/db-quality/src/commands/initCommand.ts, packages/db-quality/src/commands/checkCommand.ts",
+    "Input: a project that depends only on `pg`; run `init --apply`, then `gate`.",
+    "Result: init says nothing about finding no stack, and the gate prints `passed check` although no rule ran.",
+    "Evidence: reproduced; `{\"schemaVersion\":2}` alone gives the same.",
+    "Smallest next step: Mark the check stage skipped with a reason, and print the reason in init and check; keep exit 0, because a project may adopt only the audit or perf stage."
+  ],
+  "done_when": [
+    "The gate shows the check stage as skipped-not-applicable with a reason, init says no stack was detected, and a recorded baseline is still honoured"
+  ],
+  "closed": "2026-12-24",
+  "result": "Say that no check ran when no stack is configured or detected",
+  "evidence": [
+    "fixed in 4025e06; test that failed without the fix: packages/db-quality/tests/commands/gateCommand.test.ts, initCommand.test.ts and checkCommand.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

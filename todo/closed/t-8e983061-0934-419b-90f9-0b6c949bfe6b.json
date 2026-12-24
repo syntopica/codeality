@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-8e983061-0934-419b-90f9-0b6c949bfe6b",
+  "title": "Report an unguarded Drizzle delete or update that follows a property named where",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/assets/drizzle-eslint.config.mjs:18",
+    "Input: `if (options.where === undefined) await db.delete(sessions)`.",
+    "Result: no finding: eslint-plugin-drizzle 0.2.3 keeps the last member name visited in a module-level variable and skips the report when it is `where`.",
+    "Evidence: codeality-db check reports the same delete without the preceding read.",
+    "Smallest next step: judge the where on the chain of the reported call."
+  ],
+  "done_when": [
+    "A test with a preceding `.where` read reports the delete and the update"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report an unguarded Drizzle delete or update that follows a property named where",
+  "evidence": [
+    "fixed in 1170fa3; test that failed without the fix: tests/adapters/drizzle/runDrizzleLint.integration.test.ts > judges the where on the chain of the call it belongs to; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

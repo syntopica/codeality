@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-1b69f364-0f3c-410e-99d3-e5f2947694e3",
+  "title": "Match files whose name or folder starts with a dot in the widen, map and ignore globs",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/affected/widenReason.ts, mappedSources.ts, planAffected.ts",
+    "Input: `{\"widen\":[\"test/fixtures/**\"]}` and a change to test/fixtures/repo/.github/ci.yml.",
+    "Result: `not traced by the module graph`, no test run, exit 0. `./test/fixtures/**` matches nothing at all.",
+    "Evidence: ran it; node's path.matchesGlob('a/.b/c', 'a/**') is false.",
+    "Smallest next step: one shared matcher for the three lists."
+  ],
+  "done_when": [
+    "A widen glob of test/fixtures/** covers test/fixtures/repo/.github/ci.yml, and a leading ./ matches"
+  ],
+  "closed": "2026-12-24",
+  "result": "Match files whose name or folder starts with a dot in the widen, map and ignore globs",
+  "evidence": [
+    "fixed in 5b94cee; test that failed without the fix: tests/affected/planAffected.test.ts 'matches dotfiles and a leading ./ in every glob list'; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-ab2f74f3-6096-433f-93d6-97af5660dbe0",
+  "title": "Order Kysely migrations by code unit, as Kysely's migrator does",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/rules/orderFindings.ts:14, 18 and 22",
+    "Input: module mode with `20260105_users` released, then `202601051200_orders` added after it. Folder mode with 001_init.ts and 001B_fix.ts.",
+    "Result: the first gives no finding, although Kysely's migrator refuses the set on every database that ran the released migration. The second says that Kysely runs migrations in name order, not declaration order, in a folder that declares no order.",
+    "Evidence: kysely 0.29.9 sorts with `Object.keys(allMigrations).sort()`; the real Migrator with better-sqlite3 answered 'corrupted migrations' for the first case.",
+    "Smallest next step: compare names by code unit in the sort and in both comparisons."
+  ],
+  "done_when": [
+    "Tests cover a new migration that sorts before a released one only by code unit, and a folder in code-unit order"
+  ],
+  "closed": "2026-12-24",
+  "result": "Order Kysely migrations by code unit, as Kysely's migrator does",
+  "evidence": [
+    "fixed in c5e7548; test that failed without the fix: tests/adapters/kysely/rules.test.ts: migration-order compares names by code unit, as the migrator does; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

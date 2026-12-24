@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-3e343e92-f693-4ad4-8910-b8225ea708af",
+  "title": "Accept a db:gate script that runs codeality-db gate through a wrapper",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/init/planPackageScript.ts",
+    "Input: `\"db:gate\": \"dotenv -- codeality-db gate\"`; run `codeality-db init --apply`.",
+    "Result: the script is a conflict (exit 2), so nothing is written, the schemaVersion upgrade included, unless --force replaces the correct script.",
+    "Evidence: reproduced; the plan compares the script with the exact text `codeality-db gate`.",
+    "Smallest next step: accept a script whose last command is codeality-db gate behind a known wrapper or an && chain, also under --force."
+  ],
+  "done_when": [
+    "Wrapped scripts are left alone, while an echo, a masked failure or another subcommand is still a conflict, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept a db:gate script that runs codeality-db gate through a wrapper",
+  "evidence": [
+    "fixed in 1e138fd; test that failed without the fix: tests/init/planPackageScript.test.ts: 5 accepted scripts, also under --force, and 10 scripts that stay conflicts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

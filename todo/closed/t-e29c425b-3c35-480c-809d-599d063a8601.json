@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-e29c425b-3c35-480c-809d-599d063a8601",
+  "title": "Accept an optional-parameter guard in a CASE condition, a SET list or a SELECT list in BDB404",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/sqlite/optionalParameterGuard.ts:16",
+    "Input: `UPDATE jobs SET status = CASE WHEN ?1 IS NULL OR ?1 = '' THEN status ELSE ?1 END WHERE id = ?2` without a database.",
+    "Result: BDB404 says the guard hides the index, but it filters nothing. The project passes with the local database and fails in CI without it.",
+    "Evidence: with the database the plan is SEARCH jobs USING INTEGER PRIMARY KEY and nothing is reported.",
+    "Smallest next step: find the clause each guard sits in and report the first one that filters."
+  ],
+  "done_when": [
+    "Tests cover the exempt places, a real guard after an exempt one, and guards in a CTE, a subquery inside SET and a parenthesised group"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept an optional-parameter guard in a CASE condition, a SET list or a SELECT list in BDB404",
+  "evidence": [
+    "fixed in 6fad751; test that failed without the fix: tests/adapters/sqlite/optionalParameterGuard.test.ts 'accepts a guard that computes a value: a CASE condition, a SET list, a SELECT list' and 'still reports a guard that filters, after an accepted one or inside a subquer; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

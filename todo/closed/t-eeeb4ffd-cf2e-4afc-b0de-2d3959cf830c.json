@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-eeeb4ffd-cf2e-4afc-b0de-2d3959cf830c",
+  "title": "Match perf.ignore and the noise patterns on the whole statement text",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/perf/readStatementStats.ts:26",
+    "Input: perf.ignore: [\"nightly_report\"] and a statement that has the word after character 200.",
+    "Result: the SQL cuts the text before the match, so the ignored statement stays in the snapshot and can fail the gate.",
+    "Evidence: perf snapshot with that entry recorded the statement.",
+    "Smallest next step: match on the server against the whole text and cut only what is stored."
+  ],
+  "done_when": [
+    "A fragment after character 200 excludes the statement, quotes in a fragment are safe, and the stored text stays 200 characters"
+  ],
+  "closed": "2026-12-24",
+  "result": "Match perf.ignore and the noise patterns on the whole statement text",
+  "evidence": [
+    "fixed in 9e7d2de; test that failed without the fix: packages/db-quality/tests/perf/statementStatsSql.test.ts (whole text, platform noise, quoted fragment); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

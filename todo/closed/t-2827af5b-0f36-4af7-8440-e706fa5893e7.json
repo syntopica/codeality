@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-2827af5b-0f36-4af7-8440-e706fa5893e7",
+  "title": "Report the cause of a Supabase CLI failure when the error document starts with the target",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/supabase/parseCliError.ts:8",
+    "Input: a failing `supabase db advisors --db-url` or `--linked` with CLI 3.8.0, which prints `{\"target\":{...},\"_tag\":\"Error\",\"error\":{...}}`.",
+    "Result: the document is searched by the literal `{\"_tag\":\"Error\"`, so it is not found and the message holds only the deprecation notice of stderr.",
+    "Evidence: reproduced with the real CLI against a closed port and against a database without the Supabase roles.",
+    "Smallest next step: read each complete JSON object of the output and look at its own `_tag`."
+  ],
+  "done_when": [
+    "The code and message of such a document are in the audit's error, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report the cause of a Supabase CLI failure when the error document starts with the target",
+  "evidence": [
+    "fixed in f2be1c8; test that failed without the fix: tests/adapters/supabase/parseCliError.test.ts (finds the error when other keys come before its tag; does not take a finding that mentions or holds an error tag for a failure); tests/adapters/supabase/runAdvisors.test.ts ; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

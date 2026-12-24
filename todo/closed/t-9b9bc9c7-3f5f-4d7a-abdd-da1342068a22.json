@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-9b9bc9c7-3f5f-4d7a-abdd-da1342068a22",
+  "title": "Accept equality on every column of a composite key in BDB802 and BDB803",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/indexedColumns.ts",
+    "Input: members with primary key (org_id, user_id); `.select('role').eq('org_id', o).eq('user_id', u)`.",
+    "Result: BDB802 on members and BDB803 on members.user_id, though at most one row returns.",
+    "Evidence: codeality-db check printed both.",
+    "Smallest next step: Keep whole keys in the index knowledge and compare them with the equalities of the query."
+  ],
+  "done_when": [
+    "No finding in either column order; equality on part of the key is still reported"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept equality on every column of a composite key in BDB802 and BDB803",
+  "evidence": [
+    "fixed in 95daa15; test that failed without the fix: packages/db-quality/tests/postgrest/indexCoverage.test.ts > a unique key of several columns; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

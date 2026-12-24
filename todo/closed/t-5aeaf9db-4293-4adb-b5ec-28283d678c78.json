@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-5aeaf9db-4293-4adb-b5ec-28283d678c78",
+  "title": "Accept a BDB803 filter that another filter or a composite index already serves",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/postgrest/filterWithoutIndex.ts",
+    "Input: orders (id primary key, org_id, status, created_at) with an index on (org_id, status); `.eq('id', id).eq('created_at', t).single()` and `.eq('org_id', o).eq('status', 'x').limit(10)`.",
+    "Result: BDB803 on created_at and on status, with the false message \"a sequential scan on every call\".",
+    "Evidence: codeality-db check on a fixture printed both; EXPLAIN on PostgreSQL 16 uses the primary key and both columns of the composite index.",
+    "Smallest next step: Keep whole column lists in the index knowledge and judge each filter with the equalities beside it."
+  ],
+  "done_when": [
+    "No finding for both queries; a filter on a later index column alone, and an unindexed filter beside a non-unique one, are still reported"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept a BDB803 filter that another filter or a composite index already serves",
+  "evidence": [
+    "fixed in 95daa15; test that failed without the fix: packages/db-quality/tests/postgrest/indexCoverage.test.ts > BDB803 beside other filters; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

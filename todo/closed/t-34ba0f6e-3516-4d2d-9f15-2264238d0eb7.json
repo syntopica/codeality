@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-34ba0f6e-3516-4d2d-9f15-2264238d0eb7",
+  "title": "Set VITEST before the inventory probe loads the project's config",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/assets/vitest-inventory.mjs",
+    "Input: a config with plugins: [!process.env.VITEST && frameworkPlugin()].",
+    "Result: the probe loads the plugin that the suite leaves out. A green suite fails check with inventory-unavailable, or the listed files and environments are not the ones the suite uses.",
+    "Evidence: reproduced on vitest 3, 4 and 5. The Vitest CLI sets TEST, VITEST and NODE_ENV before it loads the config; createVitest does not.",
+    "Smallest next step: set TEST and VITEST to 'true' and NODE_ENV to 'test' when it is unset, before createVitest."
+  ],
+  "done_when": [
+    "check lists the suite of a config that depends on VITEST, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Set VITEST before the inventory probe loads the project's config",
+  "evidence": [
+    "fixed in 5cbe08c; test that failed without the fix: tests/tools/inventoryProbe.test.ts > loads the config with the variables the vitest CLI sets; > keeps a NODE_ENV the caller chose; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

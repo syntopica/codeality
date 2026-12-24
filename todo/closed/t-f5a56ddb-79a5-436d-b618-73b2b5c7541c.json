@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-f5a56ddb-79a5-436d-b618-73b2b5c7541c",
+  "title": "Write the database workflow for the package manager the lockfile names",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/assets/db-quality.yml:20, packages/db-quality/src/init/planWorkflow.ts",
+    "Input: a Supabase project with package-lock.json; `codeality-db init --apply`.",
+    "Result: the workflow uses pnpm/action-setup, `cache: pnpm` and `pnpm install --frozen-lockfile`, so the job stops before the gate. After a correction to npm, `init --check` reports a conflict.",
+    "Evidence: `CI=true pnpm install --frozen-lockfile` in that project gives ERR_PNPM_NO_LOCKFILE; the conflict was reproduced.",
+    "Smallest next step: render the setup, cache, install and run steps for npm, Yarn and Bun, and keep the pnpm file byte for byte."
+  ],
+  "done_when": [
+    "Each lockfile gets a workflow for its manager that a second init calls unchanged, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Write the database workflow for the package manager the lockfile names",
+  "evidence": [
+    "fixed in 1e138fd; test that failed without the fix: tests/init/workflowVariants.test.ts 'the workflow and the package manager'. The install and gate commands for npm, Yarn 1, Yarn 4 and Bun were also run by hand on a small synthetic project and worked. The generated workf; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

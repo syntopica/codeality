@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-62caa60a-501c-484c-a5a6-0b948908c1a4",
+  "title": "Report a boolean or Date parameter that better-sqlite3 cannot bind",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/sqliteLiteral.ts:5, packages/db-quality/src/adapters/kysely/jsonSafeParameter.ts",
+    "Input: dialects sqlite, an up() that inserts `{ id: 1, enabled: true, at: new Date(0) }`.",
+    "Result: no finding: the scratch run writes true as 1 and the date as text. In production the migration throws at that insert.",
+    "Evidence: the real Migrator with better-sqlite3 throws 'SQLite3 can only bind numbers, strings, bigints, buffers, and null' for both.",
+    "Smallest next step: carry the original type beside the hashed parameters and report a type the driver refuses."
+  ],
+  "done_when": [
+    "A boolean and a Date parameter are BDB320/migration-fails-on-sqlite, the recorded hashes are unchanged, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report a boolean or Date parameter that better-sqlite3 cannot bind",
+  "evidence": [
+    "fixed in c5e7548; test that failed without the fix: tests/adapters/kysely/applyOnSqlite.test.ts: reports a boolean and a Date, which better-sqlite3 cannot bind; names what SQLite refuses before the parameter, and rolls the migration back; keeps the recorded hash of a stat; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

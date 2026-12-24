@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-797faaae-01c8-4f18-add9-d6ec8d4e9085",
+  "title": "Say why a Soda scan failed instead of only that it finished with errors",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/soda/assertSodaEvaluated.ts:14",
+    "Input: `codeality-db audit --db-url` with a wrong password, a mistyped section header in checks.yml, or a check on a missing table.",
+    "Result: the message is `soda scan finished with errors` or a list of checks, and the results that name the cause are deleted.",
+    "Evidence: Soda 3.5.6 writes each cause as an `error` entry of `logs` in the results file.",
+    "Smallest next step: add those entries to the thrown message, without the password and with a bounded length."
+  ],
+  "done_when": [
+    "The message names the cause and holds no password, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Say why a Soda scan failed instead of only that it finished with errors",
+  "evidence": [
+    "fixed in f2be1c8; test that failed without the fix: tests/adapters/soda/parseSodaResults.test.ts (names the cause Soda logged, bounded and without the secrets); tests/adapters/soda/runSoda.test.ts (hands the root certificate over and keeps the password out of a failure); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

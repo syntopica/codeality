@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-cfee324b-1adb-426d-abeb-b0305a4378c0",
+  "title": "Accept coverage options in the Vitest arguments of measure --coverage-overhead",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/commands/coverageOverheadObservations.ts:27 and packages/test-quality/src/tools/runVitestMeasured.ts",
+    "Input: measure --coverage-overhead -- --coverage.enabled=true, or --coverage --coverage.reportsDirectory=cc.",
+    "Result: the rerun repeats the option, Vitest exits 1 at once, and the report says that the runs exited differently.",
+    "Evidence: reproduced on vitest 5.1.2; the error is 'Expected a single value for option'.",
+    "Smallest next step: drop the earlier value of the three coverage options that the rerun sets."
+  ],
+  "done_when": [
+    "the overhead is measured when the arguments hold coverage.enabled, coverage.reportsDirectory or coverage.thresholds.autoUpdate, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept coverage options in the Vitest arguments of measure --coverage-overhead",
+  "evidence": [
+    "fixed in 5cbe08c; test that failed without the fix: tests/measure/latestCoverageOptions.test.ts (6 replacement cases) and tests/tools/runVitestMeasured.test.ts > gives vitest the last value of a coverage option a rerun repeats; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-fe0f149d-a6eb-4f46-936b-0c8559aed8b3",
+  "title": "Put the reported code in the fingerprint of a Drizzle or Kysely lint finding",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/eslint/parseEslintReport.ts",
+    "Input: baseline `db.deleteFrom('sessions').execute()`, then replace it with `db.deleteFrom('orders').execute()` in the same file; the same with `db.delete(users)` and `db.delete(orders)` in Drizzle.",
+    "Result: `baseline check --check-stale` prints 0 new, 1 known, 0 resolved; the fingerprint context is ESLint's message, a constant per rule.",
+    "Evidence: reproduced with the real ESLint for both stacks.",
+    "Smallest next step: Use the source text of the reported range, plus the call arguments after it because the Drizzle plugin reports only `db.delete`; fall back to the message without a range."
+  ],
+  "done_when": [
+    "Both swaps give 1 new, 0 known, 1 resolved, a line inserted above keeps the fingerprint, and the changelog tells users to run baseline update"
+  ],
+  "closed": "2026-12-24",
+  "result": "Put the reported code in the fingerprint of a Drizzle or Kysely lint finding",
+  "evidence": [
+    "fixed in 0f9bbcb; test that failed without the fix: the tests in the commit; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-a97726ce-0e1e-4e5b-9298-6a18a7f762f7",
+  "title": "Do not report a bad row estimate below an EXISTS subquery or a merge join that stops early",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/bench/stopsChildEarly.ts:5",
+    "Input: a bench file with select exists(select 1 from big where k = 3), a correlated EXISTS, or a join planned as a Merge Join.",
+    "Result: BDB913 reports right estimates as off by 9091x to 14544x and asks for ANALYZE, which changes nothing.",
+    "Evidence: EXPLAIN ANALYZE on PostgreSQL 16 shows an InitPlan Seq Scan with 28493 planned rows and 1 actual row, and a Merge Join input with 200000 and 21.",
+    "Smallest next step: treat these children as possibly cut short, as Limit already is."
+  ],
+  "done_when": [
+    "Tests cover InitPlan, SubPlan and Merge Join; underestimates, CTEs, hashed subplans and preserved outer join sides are still judged"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not report a bad row estimate below an EXISTS subquery or a merge join that stops early",
+  "evidence": [
+    "fixed in 9e7d2de; test that failed without the fix: packages/db-quality/tests/bench/estimateStoppedEarly.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

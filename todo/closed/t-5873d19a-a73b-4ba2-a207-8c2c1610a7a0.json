@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-5873d19a-a73b-4ba2-a207-8c2c1610a7a0",
+  "title": "Read the filters a later statement adds in BDB803",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/postgrest/filterWithoutIndex.ts, packages/db-quality/src/postgrest/chainSelectCall.ts",
+    "Input: `let q = db.from('tokens').select('id').limit(10); if (s) q = q.eq('archived', s)` and `const t = db.from('tokens'); await t.select('*').eq('archived', true)`.",
+    "Result: No BDB803 for the first; no BDB801, BDB802 or BDB803 for the second.",
+    "Evidence: codeality-db check gave no finding for either; the README says such a query is read whole.",
+    "Smallest next step: Judge later calls in BDB803 when the variable holds one query, and read each query started from a bare from() variable."
+  ],
+  "done_when": [
+    "Both forms are reported; a reassigned or shadowed variable gives no finding on the wrong table"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read the filters a later statement adds in BDB803",
+  "evidence": [
+    "fixed in 95daa15; test that failed without the fix: packages/db-quality/tests/postgrest/laterStatements.test.ts > BDB803 on a filter added later; > a query started from a bare from(); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

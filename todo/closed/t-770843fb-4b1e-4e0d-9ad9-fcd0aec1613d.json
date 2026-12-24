@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-770843fb-4b1e-4e0d-9ad9-fcd0aec1613d",
+  "title": "Pass the sslmode of --db-url to Soda",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/soda/renderSodaConfiguration.ts:12",
+    "Input: `codeality-db audit --db-url 'postgresql://...?sslmode=require'` with audit.soda set, against a server without TLS.",
+    "Result: the generated configuration has no sslmode, so Soda uses `prefer`, connects in plaintext and sends the password.",
+    "Evidence: runSoda passed 1/1 checks where psql with the same URL refused with `server does not support SSL, but SSL was required`.",
+    "Smallest next step: write sslmode for postgres when the URL has it, and hand sslrootcert over through PGSSLROOTCERT, which Soda has no setting for."
+  ],
+  "done_when": [
+    "Soda refuses the connection that psql refuses, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Pass the sslmode of --db-url to Soda",
+  "evidence": [
+    "fixed in f2be1c8; test that failed without the fix: tests/adapters/soda/renderSodaConfiguration.test.ts (hands over the sslmode of a postgres URL ...); tests/adapters/soda/runSoda.test.ts (hands the root certificate over ...); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

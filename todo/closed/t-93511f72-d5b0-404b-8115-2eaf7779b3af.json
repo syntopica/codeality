@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-93511f72-d5b0-404b-8115-2eaf7779b3af",
+  "title": "Do not count a limit on an embedded table as a bound on the parent query",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/postgrest/isBounded.ts",
+    "Input: `.from('tokens').select('id, orders(id)').limit(5, { referencedTable: 'orders' })` or `.range(0, 9, { foreignTable: 'orders' })`.",
+    "Result: No BDB802 and no BDB805, though every parent row is returned.",
+    "Evidence: codeality-db check gave no finding for either line.",
+    "Smallest next step: Read the options of limit and range; options that are not literal stay a bound."
+  ],
+  "done_when": [
+    "BDB802 and BDB805 are reported unless a plain limit or range is there too"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not count a limit on an embedded table as a bound on the parent query",
+  "evidence": [
+    "fixed in 95daa15; test that failed without the fix: packages/db-quality/tests/postgrest/laterStatements.test.ts > a limit on an embedded table; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

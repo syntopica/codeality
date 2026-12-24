@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-87eae458-5a58-4151-a15c-a2b9ced2d65a",
+  "title": "Resolve an alias that names several tables or a CTE in one statement for BDB406",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/sqlite/statementTableAliases.ts:17",
+    "Input: `SELECT x.id FROM jobs x ... UNION ALL SELECT x.id FROM small x ...`, and a materialized CTE `busy` read as `FROM busy j` beside `FROM jobs j`.",
+    "Result: the last alias wins: the scan of jobs passes silently in the UNION, and the scan of the CTE is reported as a full scan of jobs.",
+    "Evidence: EXPLAIN QUERY PLAN shows two `SCAN x` rows in the first case and `SEARCH j USING INDEX` plus `SCAN j` in the second.",
+    "Smallest next step: keep every candidate of an alias, CTEs included, and match them to the plan rows."
+  ],
+  "done_when": [
+    "Tests cover the UNION in both orders, the UNION whose large arm uses an index, and the CTE"
+  ],
+  "closed": "2026-12-24",
+  "result": "Resolve an alias that names several tables or a CTE in one statement for BDB406",
+  "evidence": [
+    "fixed in 6fad751; test that failed without the fix: tests/adapters/sqlite/queryPlanScans.integration.test.ts 'reports the large arm of a UNION whose arms share an alias' and 'does not blame a table for the scan of a CTE under the same alias'; scannedTables.test.ts 'matche; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

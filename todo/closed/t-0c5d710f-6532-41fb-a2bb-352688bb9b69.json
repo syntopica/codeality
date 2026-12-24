@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-0c5d710f-6532-41fb-a2bb-352688bb9b69",
+  "title": "Apply binary and bigint parameters to SQLite with their own type",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/sqliteLiteral.ts:7",
+    "Input: dialects sqlite, a STRICT table with a blob column and an insert of `Buffer.from('ab')`.",
+    "Result: 'cannot store TEXT value in BLOB column': the bytes are written as quoted text. A bigint is written as quoted text too.",
+    "Evidence: reproduced with codeality-db check; better-sqlite3 accepts buffers.",
+    "Smallest next step: carry the literal beside the hashed parameter."
+  ],
+  "done_when": [
+    "Bytes and bigint reach SQLite as blob and integer, a string that looks like a blob literal stays text, and hashes are unchanged, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Apply binary and bigint parameters to SQLite with their own type",
+  "evidence": [
+    "fixed in c5e7548; test that failed without the fix: tests/adapters/kysely/applyOnSqlite.test.ts: gives SQLite bytes and bigint as such, and a string that looks like bytes as text; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-f9b958bc-7871-4ab1-b51f-ecec90601a04",
+  "title": "Report sql.raw of a const that got its literal type from an as cast",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/eslint/kysely/hasLiteralType.ts:19",
+    "Input: `const dir = req.query['dir'] as 'asc' | 'desc'` followed by sql.raw(dir).",
+    "Result: no finding, while the inline cast is reported; the README says a cast does not silence the rule.",
+    "Evidence: codeality-db check on a file the tsconfig includes.",
+    "Smallest next step: follow the const to its initializer and reject a cast of a value that is not fixed."
+  ],
+  "done_when": [
+    "Typed rule tests report the const, also through a second const, and accept `as const` and narrowed values"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report sql.raw of a const that got its literal type from an as cast",
+  "evidence": [
+    "fixed in 1170fa3; test that failed without the fix: tests/eslint/kysely/dynamicRawSql.test.ts, 'dynamic-raw-sql (typed)' invalid cases; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

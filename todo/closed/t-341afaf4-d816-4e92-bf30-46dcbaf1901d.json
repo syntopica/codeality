@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-341afaf4-d816-4e92-bf30-46dcbaf1901d",
+  "title": "Recognise the database workflow after Prettier or a CRLF checkout reformats it",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/init/planWorkflow.ts:18, packages/db-quality/src/init/SHIPPED_WORKFLOW_HASHES.ts",
+    "Input: a Supabase project with Prettier and `{\"tabWidth\":4}` or `{\"endOfLine\":\"crlf\"}`; `codeality-db init --apply`, then `init --check`.",
+    "Result: init formats the workflow it wrote with the project's Prettier and then compares it byte for byte, so --check reports a conflict and the next --apply stops with exit 2. An older workflow in this form is never upgraded.",
+    "Evidence: reproduced with prettier 3.10.2 for both settings; the diff is only indentation or line ends.",
+    "Smallest next step: compare and hash a form without line endings and indentation width."
+  ],
+  "done_when": [
+    "A second init reports unchanged, a reformatted older workflow is upgraded and an edited step or comment is still a conflict, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Recognise the database workflow after Prettier or a CRLF checkout reformats it",
+  "evidence": [
+    "fixed in 1e138fd; test that failed without the fix: tests/init/workflowVariants.test.ts 'the workflow after a formatter or a checkout': real Prettier with tabWidth 4 and endOfLine crlf, an upgrade of the 0.9.1 file, and edits of a step, a comment and the nesting that stay; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

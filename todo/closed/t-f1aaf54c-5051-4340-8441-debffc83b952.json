@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-f1aaf54c-5051-4340-8441-debffc83b952",
+  "title": "Read affected --base as a revision when a folder has the same name",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/tools/trackedChanges.ts",
+    "Input: `codeality-test affected --base test` in a repository with a test/ folder.",
+    "Result: without a ref `test` it says no module changed and exits 0; with a branch `test` it exits 2.",
+    "Evidence: ran both cases.",
+    "Smallest next step: pass `--` after the revision."
+  ],
+  "done_when": [
+    "An unknown ref exits 2 and an existing branch works, whatever folders exist"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read affected --base as a revision when a folder has the same name",
+  "evidence": [
+    "fixed in 5b94cee; test that failed without the fix: tests/tools/readChangedFiles.test.ts 'reads the base as a revision when a folder has the same name'; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

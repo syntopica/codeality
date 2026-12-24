@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-361c9b25-3e11-47b4-9311-469f7113a170",
+  "title": "Match PostgREST tables with a mixed-case name to the migrations",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/postgrest/chainTable.ts",
+    "Input: `create table \"Users\" (\"Id\" int primary key, \"Name\" text)` and `.from('Users').select('Id').eq('Name', s)`.",
+    "Result: No BDB802 and no BDB803: the migrations store public.users, the chain looks up public.Users.",
+    "Evidence: codeality-db check gave nothing; the same query on a lower-case table gives both.",
+    "Smallest next step: Lower-case the lookup key only."
+  ],
+  "done_when": [
+    "Both findings are reported and keep the spelling of the source"
+  ],
+  "closed": "2026-12-24",
+  "result": "Match PostgREST tables with a mixed-case name to the migrations",
+  "evidence": [
+    "fixed in 95daa15; test that failed without the fix: packages/db-quality/tests/postgrest/indexCoverage.test.ts > the tables the rules judge > match a mixed-case name, reported as the source writes it; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

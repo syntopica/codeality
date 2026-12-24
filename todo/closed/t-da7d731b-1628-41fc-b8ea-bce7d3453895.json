@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-da7d731b-1628-41fc-b8ea-bce7d3453895",
+  "title": "Skip a file without up() in the Kysely migrations folder",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/loadFolderMigrations.ts:29",
+    "Input: `kysely.migrations.folder` with 001_a.ts and a helpers.ts that exports no up().",
+    "Result: a configuration error, exit 2, and nothing is checked.",
+    "Evidence: Kysely's FileMigrationProvider skips a module that is not a migration; the README says folder mode follows it.",
+    "Smallest next step: skip the file in folder mode and name it in a notice on stderr."
+  ],
+  "done_when": [
+    "A helper file is skipped with a notice and the other migrations are checked, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Skip a file without up() in the Kysely migrations folder",
+  "evidence": [
+    "fixed in c5e7548; test that failed without the fix: tests/adapters/kysely/folderHelpers.test.ts; tests/adapters/kysely/kyselyCompileProcess.test.ts: passes the notices of a successful compilation on to stderr, each once; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

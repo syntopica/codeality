@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-3f4e9295-980d-4de6-8e8d-8eca33145f97",
+  "title": "Do not report a Prisma relation covered by @@id or by a composite index on the same fields",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/assets/prisma-lint.json:3",
+    "Input: a relation on tenantId with `@@id([tenantId, id])`; a relation on [tenantId, authorId] with `@@index([tenantId, authorId])`.",
+    "Result: a false BDB200/require-field-index on tenantId and on authorId: prisma-lint never reads @@id and keeps only the first field of an index.",
+    "Evidence: codeality-db check output on that schema.",
+    "Smallest next step: drop a violation when every relation on the field is the leading prefix of an index, @@id or @@unique."
+  ],
+  "done_when": [
+    "Tests accept both and still report a relation on the second field of @@id or of an index"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not report a Prisma relation covered by @@id or by a composite index on the same fields",
+  "evidence": [
+    "fixed in 1170fa3; test that failed without the fix: tests/adapters/prisma/runPrismaLint.integration.test.ts > accepts a relation an @@id or a composite index serves, and still reports the others; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

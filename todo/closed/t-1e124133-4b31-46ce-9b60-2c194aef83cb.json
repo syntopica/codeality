@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-1e124133-4b31-46ce-9b60-2c194aef83cb",
+  "title": "Detect coverage in measure --coverage-overhead without a terminal coverage report",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/measure/ranWithCoverage.ts:3",
+    "Input: coverage enabled in the config with reporter ['json', 'html'], then measure --coverage-overhead.",
+    "Result: the first run is labelled 'without coverage' and the rerun turns coverage on again, so the reported overhead is noise.",
+    "Evidence: reproduced on vitest 3.2.7, 4 and 5.1.2. 'Coverage report from' is printed only with a terminal reporter; 'Coverage enabled with' is printed always.",
+    "Smallest next step: also match the 'Coverage enabled with' line."
+  ],
+  "done_when": [
+    "a run that prints only 'Coverage enabled with v8' is rerun with coverage off, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Detect coverage in measure --coverage-overhead without a terminal coverage report",
+  "evidence": [
+    "fixed in 5cbe08c; test that failed without the fix: tests/measure/ranWithCoverage.test.ts > the provider line alone / the provider line in colour; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

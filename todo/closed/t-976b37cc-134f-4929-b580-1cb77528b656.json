@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-976b37cc-134f-4929-b580-1cb77528b656",
+  "title": "Read unquoted column names in the float-money rule",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/rules/MONEY_COLUMN_PATTERN.ts:5",
+    "Input: moneyColumns true and a raw `create table orders (id integer primary key, price real, total double precision)`.",
+    "Result: no finding: the pattern needs a quote or a backtick around the name.",
+    "Evidence: reproduced with codeality-db check; the README names no such limit.",
+    "Smallest next step: read the column definitions of create table and alter table, and match the bare name at the start of each."
+  ],
+  "done_when": [
+    "Tests cover bare names in create and alter table, and no finding in strings, casts and queries"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read unquoted column names in the float-money rule",
+  "evidence": [
+    "fixed in c5e7548; test that failed without the fix: tests/adapters/kysely/rules.test.ts: float-money reads the unquoted names of raw SQL; float-money ignores money words that define no column (guard); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

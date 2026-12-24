@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-5a9af64c-e0f6-4c09-ab2f-95f77ed674d3",
+  "title": "Accept every auth call inside an uncorrelated scalar select in BDB004",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/UNWRAPPED_AUTH_CALL.ts:3",
+    "Input: `using ((select (auth.jwt() ->> 'org_id')::uuid) = owner)` and `using ((select has_role(auth.uid())))`, also as pg_dump writes them.",
+    "Result: a false BDB004: only a call directly after `(select` counts as wrapped.",
+    "Evidence: EXPLAIN on PostgreSQL 16 shows an InitPlan for both.",
+    "Smallest next step: judge the closest enclosing select: wrapped when it has no FROM and names no column."
+  ],
+  "done_when": [
+    "Tests cover both forms and the dump form, and calls in a select with FROM are still reported"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept every auth call inside an uncorrelated scalar select in BDB004",
+  "evidence": [
+    "fixed in e612af2; test that failed without the fix: packages/db-quality/tests/rules/wrappedAuthCalls.test.ts (accepts ...); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-3f853481-d141-41c2-b593-6f36d5fc2af5",
+  "title": "Do not call a file movable when its node rerun ended with an unhandled error",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "notes": [
+    "Where: packages/test-quality/src/commands/nodeCandidateReport.ts:30",
+    "Input: a jsdom test that imports a module which sets document.title in a promise callback.",
+    "Result: under node Vitest marks the file as passed, prints an unhandled ReferenceError and exits 1. measure still lists the file under dom-environment-unused.",
+    "Evidence: reproduced on vitest 5.1.2; following the finding breaks the suite.",
+    "Smallest next step: when the rerun prints an Unhandled Errors section, report the failed rerun with its error text and no movable file."
+  ],
+  "done_when": [
+    "a rerun with an unhandled error reports the error and no movable file, while a rerun with only failed tests still lists the files that pass, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not call a file movable when its node rerun ended with an unhandled error",
+  "evidence": [
+    "fixed in b4181c3; test that failed without the fix: the tests in the commit; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

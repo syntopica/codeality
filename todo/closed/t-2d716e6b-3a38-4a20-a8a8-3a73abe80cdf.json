@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-2d716e6b-3a38-4a20-a8a8-3a73abe80cdf",
+  "title": "Apply a Kysely statement that starts with a comment to SQLite",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/applyOnSqlite.ts:31",
+    "Input: dialects sqlite, `sql.raw('-- Create the users table\\ncreate table users (id integer primary key)')`.",
+    "Result: 'migration fails on SQLite: sqlite3: Error: unknown option', because the statement is a command line argument that starts with a dash.",
+    "Evidence: reproduced with codeality-db check; the same statement runs in the real Migrator with better-sqlite3.",
+    "Smallest next step: make sure that no statement reaches sqlite3 as an option."
+  ],
+  "done_when": [
+    "A leading comment gives no finding and the table is created, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Apply a Kysely statement that starts with a comment to SQLite",
+  "evidence": [
+    "fixed in c5e7548; test that failed without the fix: tests/adapters/kysely/applyOnSqlite.test.ts: applies a statement that starts with a comment, and runs no shell command; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-a147ba53-25e2-4580-add0-5259f94f49b4",
+  "title": "Judge a package script with the arguments the hook gives it",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/inventory/scriptsReachedFrom.ts:20",
+    "Input: `\"lint\": \"eslint\"` with `run: pnpm lint {staged_files}`; `\"lint\": \"eslint .\"` with `npm run lint -- --cache`.",
+    "Result: both fail with `uncached-hook-lint`: only the name of the script is read.",
+    "Evidence: npm and pnpm append the arguments to the script; `check --json` on both fixtures exits 1.",
+    "Smallest next step: append the arguments to the end of the script body, per call, before the rule reads it."
+  ],
+  "done_when": [
+    "Tests accept both forms, still report `eslint .` with staged files, and a cached call does not hide an uncached one"
+  ],
+  "closed": "2026-12-24",
+  "result": "Judge a package script with the arguments the hook gives it",
+  "evidence": [
+    "fixed in e8af60d; test that failed without the fix: packages/test-quality/tests/rules/uncachedHookLint.test.ts: 'passes `...` over `...`' (6 cases), 'flags `...` over `...`' (6 cases), 'reads the arguments one script gives another, and ends on a loop'; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

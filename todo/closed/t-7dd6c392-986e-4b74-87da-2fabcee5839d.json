@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-7dd6c392-986e-4b74-87da-2fabcee5839d",
+  "title": "Say in the gate that the linked audit left out Soda or the type drift check",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/gate/auditStage.ts:24",
+    "Input: a linked Supabase project with audit.soda or kysely.databaseType set, running `codeality-db gate`.",
+    "Result: the linked target cannot run them and auditPlan says so, but the gate drops the reasons and shows a plain `passed`.",
+    "Evidence: runGate on such a project gave status passed with an empty detail; `codeality-db audit --linked` prints the reasons.",
+    "Smallest next step: carry the reasons in the stage outcome and print them under a passed stage too."
+  ],
+  "done_when": [
+    "The gate report names each check that did not run and the stage stays passed, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Say in the gate that the linked audit left out Soda or the type drift check",
+  "evidence": [
+    "fixed in f2be1c8; test that failed without the fix: tests/gate/gateStages.test.ts (names the configured checks the linked audit cannot run, and stays passed); tests/gate/runStage.test.ts (keeps the notices next to the findings of the stage); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

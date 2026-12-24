@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-5c966152-7fde-43c6-b277-f062b43a4e8c",
+  "title": "Tell restrictive policies from permissive ones in BDB001 and BDB002",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/applyPolicyChange.ts:20",
+    "Input: a table whose only policy is `as restrictive`; also a restrictive policy with `using (true)`.",
+    "Result: no BDB002 for the first, although nobody can read the table; a false BDB001 for the second, although it grants nothing.",
+    "Evidence: pg_policy.polpermissive is false for both on PostgreSQL 16, and a granted role reads 0 of 1000 rows.",
+    "Smallest next step: read `as restrictive` from the policy header and keep it through alter and rename."
+  ],
+  "done_when": [
+    "Tests cover both cases, and BDB004 still applies to restrictive policies"
+  ],
+  "closed": "2026-12-24",
+  "result": "Tell restrictive policies from permissive ones in BDB001 and BDB002",
+  "evidence": [
+    "fixed in e612af2; test that failed without the fix: packages/db-quality/tests/rules/restrictivePolicies.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

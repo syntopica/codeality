@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-9037349a-178f-4016-b40f-323c703927f4",
+  "title": "Name the row in BDB402 when the table is WITHOUT ROWID",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/sqlite/foreignKeyFindings.ts:28",
+    "Input: a WITHOUT ROWID child table with a dangling row in the baseline; that row is deleted and another dangling row is inserted.",
+    "Result: every violation reads `row null references missing p` with one fingerprint, so the new row passes as the known one.",
+    "Evidence: `baseline check` prints `0 new, 1 known, 0 resolved` and exits 0.",
+    "Smallest next step: look the rows up by primary key when foreign_key_check gives no rowid; leave rowid tables unchanged."
+  ],
+  "done_when": [
+    "Tests cover two rows, two foreign keys, a composite key, a missing parent and the unchanged text of a rowid table"
+  ],
+  "closed": "2026-12-24",
+  "result": "Name the row in BDB402 when the table is WITHOUT ROWID",
+  "evidence": [
+    "fixed in 6fad751; test that failed without the fix: tests/adapters/sqlite/foreignKeyFindings.integration.test.ts (own message and fingerprint per row and per key, composite and quoted keys, missing parent, long keys; rowid tables unchanged); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

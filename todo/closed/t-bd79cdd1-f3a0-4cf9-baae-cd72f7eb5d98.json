@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-bd79cdd1-f3a0-4cf9-baae-cd72f7eb5d98",
+  "title": "Fail check when squawk stops with an error instead of reporting zero findings",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "urgent",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/squawk/runSquawkWith.ts:28 and parseSquawkReport.ts:17",
+    "Input: a Supabase project with real hazards plus one migration that is not valid UTF-8, or a .squawk.toml with an unknown rule name or a syntax error.",
+    "Result: `0 findings` and exit 0. squawk exits 1 both for violations and for its own errors; empty stdout was read as a clean report and stderr was dropped, so one bad file hides the BDB100 findings of every migration.",
+    "Evidence: reproduced with squawk 2.75: 3 findings without the bad file, 0 with it. A clean run prints `[]`, so empty stdout is never a clean result.",
+    "Smallest next step: throw with squawk's stderr when files were passed and stdout is empty."
+  ],
+  "done_when": [
+    "A squawk run without a report makes check exit 3 with squawk's own message, with a test on the real binary"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail check when squawk stops with an error instead of reporting zero findings",
+  "evidence": [
+    "fixed in 6fad751; test that failed without the fix: tests/adapters/squawk/runSquawk.integration.test.ts 'fails with the message of squawk on a file or a configuration it cannot read' (real binary, Latin-1 file and unknown rule name); runSquawk.test.ts 'fails when squawk e; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

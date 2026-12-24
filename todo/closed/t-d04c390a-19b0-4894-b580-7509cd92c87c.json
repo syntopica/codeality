@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-d04c390a-19b0-4894-b580-7509cd92c87c",
+  "title": "Read Database types built with Record, key remapping or Drizzle's Kyselify in the type drift audit",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/drift/declaredSchemaFromType.ts:26",
+    "Input: `Database { ev: Kyselify<typeof ev> }`, or `Record<'active_users' | 'mu', NameRow> & { users: Users }`.",
+    "Result: exit 3: `declared column \"ev.id\" has no declaration` or `declared table \"active_users\" has no declaration`.",
+    "Evidence: ran the audit on both types; a homomorphic mapped type works.",
+    "Smallest next step: fall back to the location of the enclosing table, then of the exported type."
+  ],
+  "done_when": [
+    "Tests compare both kinds of type and check the location of the finding"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read Database types built with Record, key remapping or Drizzle's Kyselify in the type drift audit",
+  "evidence": [
+    "fixed in 1170fa3; test that failed without the fix: tests/adapters/kysely/drift/declaredLocations.test.ts (remapped columns, Record tables, dependency type); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-e73022d2-2ecc-45cc-9017-04727201a5f2",
+  "title": "Accept unfiltered LIMIT and EXISTS queries that stop after a few rows in BDB406",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/sqlite/queryPlanFindings.ts:43",
+    "Input: `SELECT id, status FROM jobs ORDER BY created DESC LIMIT 20` with an index on created, the same by primary key, and `SELECT EXISTS(SELECT 1 FROM jobs)`, on 20000 rows.",
+    "Result: three errors saying the whole index or table is read; there is no filter to index.",
+    "Evidence: SQLite reports 19 fullscan steps for each LIMIT 20 query and 0 for EXISTS.",
+    "Smallest next step: skip the scan of a single table with a LIMIT, no filter, no aggregate, no OFFSET and no sort in the plan; keep it as a scan for BDB404."
+  ],
+  "done_when": [
+    "Tests cover the three accepted forms and the WHERE, OFFSET, negative LIMIT, DISTINCT, aggregate and sorted forms that stay reported"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept unfiltered LIMIT and EXISTS queries that stop after a few rows in BDB406",
+  "evidence": [
+    "fixed in 6fad751; test that failed without the fix: tests/adapters/sqlite/queryPlanScans.integration.test.ts 'accepts a read that stops after its rows' (4 queries) and 'reports a read that LIMIT or EXISTS does not bound' (11 queries); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

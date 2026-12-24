@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-09953513-3841-4f39-9a0d-1a346dd31178",
+  "title": "Match functions by argument types and ignore argument names in BDB005",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/isSameFunction.ts:15, SQL_TYPE_ALIASES.ts",
+    "Input: `create function g(p_a int) ... security definer` then `alter function g(a int) set search_path = ''`; also float and double precision, char(3) and character, and `drop function k(value int)`.",
+    "Result: BDB005 stays on functions that are pinned or dropped.",
+    "Evidence: PostgreSQL 16 accepts every statement; pg_proc shows the pinned search_path, or no function.",
+    "Smallest next step: reduce each argument to its type before the comparison and add the missing aliases."
+  ],
+  "done_when": [
+    "Tests cover other argument names, both aliases and the drop, and overloads stay distinct"
+  ],
+  "closed": "2026-12-24",
+  "result": "Match functions by argument types and ignore argument names in BDB005",
+  "evidence": [
+    "fixed in e612af2; test that failed without the fix: packages/db-quality/tests/rules/functionTypes.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

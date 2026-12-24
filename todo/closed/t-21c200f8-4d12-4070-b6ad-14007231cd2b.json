@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-21c200f8-4d12-4070-b6ad-14007231cd2b",
+  "title": "Tell squawk that each migration runs inside one transaction",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/squawk/runSquawkWith.ts:20",
+    "Input: a migration that creates a table and then adds a foreign key and a unique constraint to it; another with `create index concurrently` beside other statements.",
+    "Result: three blocking errors on a brand-new empty table, and nothing on the CONCURRENTLY that PostgreSQL refuses in a transaction.",
+    "Evidence: with `--assume-in-transaction` the three disappear, the same constraint on a table created elsewhere stays, and ban-concurrent-index-creation-in-transaction appears. The flag also silences prefer-robust-stmts, which the Kysely profile keeps on purpose.",
+    "Smallest next step: pass the flag, and judge prefer-robust-stmts without it where the profile keeps it."
+  ],
+  "done_when": [
+    "Tests on the real binary cover the new table, the existing table, CONCURRENTLY and prefer-robust-stmts under Kysely"
+  ],
+  "closed": "2026-12-24",
+  "result": "Tell squawk that each migration runs inside one transaction",
+  "evidence": [
+    "fixed in 6fad751; test that failed without the fix: tests/adapters/squawk/runSquawk.integration.test.ts 'judges a migration as one transaction'; runSquawk.test.ts 'passes the Supabase excludes and every file'; 'keeps prefer-robust-stmts for a profile that does not exclude; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

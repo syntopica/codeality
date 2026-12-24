@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-10340f02-11ef-4fb7-ba45-2188b49a7e14",
+  "title": "Leave the other --db-url parameters as given when the password is taken out",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/postgres/takeUrlPassword.ts:12",
+    "Input: `codeality-db perf diff --db-url 'postgresql://...?options=-c%20search_path%3Dapp'`.",
+    "Result: deleting the password parameter rewrites the whole query as form encoding, `%20` becomes `+` and psql fails with `unrecognized configuration parameter \"+search_path\"`.",
+    "Evidence: reproduced with targetFromUrl and psql 16; psql with the original URL printed `app`.",
+    "Smallest next step: edit the raw query pair by pair and drop only the password pairs."
+  ],
+  "done_when": [
+    "The other parameters reach psql byte for byte, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Leave the other --db-url parameters as given when the password is taken out",
+  "evidence": [
+    "fixed in f2be1c8; test that failed without the fix: tests/postgres/resolvePostgresTarget.test.ts (leaves the other parameters byte for byte as given; prefers the user-info password over the parameter, and removes both); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

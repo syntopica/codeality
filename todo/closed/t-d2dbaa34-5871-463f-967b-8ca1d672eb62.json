@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-d2dbaa34-5871-463f-967b-8ca1d672eb62",
+  "title": "Run the whole suite in affected when an untraced setup, shared config or mock file changes on Vitest 3 and 4",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/affected/widenReason.ts, src/model/WIDEN_FILE_NAMES.ts",
+    "Input: on Vitest 3 or 4, change test/global.ts (globalSetup), test/helpers/matchers.ts (imported by the setup file), vitest.shared.ts (imported by vitest.config.ts) or src/__mocks__/db.ts, then run `codeality-test affected`.",
+    "Result: `no test reaches <file>; these changes are untested`, exit 0, although the full run fails. These Vitest versions do not link such files to tests.",
+    "Evidence: ran the current source on Vitest 4.1.12, and on 5.1.2 where every case exits 1.",
+    "Smallest next step: read the config statically, follow what it, the setup and the global setup import, and widen when Vitest is older than 5.1."
+  ],
+  "done_when": [
+    "On Vitest 4, breaking a globalSetup file, a file imported by the setup or by vitest.config, or a __mocks__ file runs the whole suite"
+  ],
+  "closed": "2026-12-24",
+  "result": "Run the whole suite in affected when an untraced setup, shared config or mock file changes on Vitest 3 and 4",
+  "evidence": [
+    "fixed in 5b94cee; test that failed without the fix: tests/affected/suiteWideFiles.test.ts; tests/commands/affectedCommand.test.ts 'widens for what the setup imports when vitest does not trace it'; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

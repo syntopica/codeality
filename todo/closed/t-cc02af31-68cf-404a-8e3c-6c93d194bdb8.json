@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-cc02af31-68cf-404a-8e3c-6c93d194bdb8",
+  "title": "Do not judge a hook command for another package by the root scripts",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/inventory/scriptsReachedFrom.ts, packages/test-quality/src/inventory/nestedRuns.ts",
+    "Input: `cd web && npm run lint` in a husky hook, or a lefthook job with `root: web/`.",
+    "Result: the script `lint` of the root is reported, which the hook never runs.",
+    "Evidence: `check --json` on both fixtures exits 1 although the script in web has `--cache`.",
+    "Smallest next step: follow `cd`, `root:`, `--prefix`, `-C`, `--dir`, `--cwd` and `--filter`, and take no script from the root manifest there."
+  ],
+  "done_when": [
+    "Tests cover each form, a `cd` back to the root and a subshell"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not judge a hook command for another package by the root scripts",
+  "evidence": [
+    "fixed in e8af60d; test that failed without the fix: packages/test-quality/tests/rules/uncachedHookLint.test.ts: \"does not read the root's script for `...`\" (10 cases), \"reads the root's script for `...`\" (7 cases), 'flags a tool run directly in another directory'; package; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

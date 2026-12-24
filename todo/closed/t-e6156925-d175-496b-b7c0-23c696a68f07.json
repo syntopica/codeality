@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-e6156925-d175-496b-b7c0-23c696a68f07",
+  "title": "Accept a Drizzle update with from() between set() and where()",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/assets/drizzle-eslint.config.mjs:19",
+    "Input: `db.update(orders).set({...}).from(customers).where(...)`.",
+    "Result: a false BDB300/enforce-update-with-where: the plugin accepts `.where` only directly after `.set(...)`.",
+    "Evidence: codeality-db check output on that statement.",
+    "Smallest next step: accept a where anywhere later in the same chain."
+  ],
+  "done_when": [
+    "A test accepts where after from and joins, and still reports from without where"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept a Drizzle update with from() between set() and where()",
+  "evidence": [
+    "fixed in 1170fa3; test that failed without the fix: tests/adapters/drizzle/runDrizzleLint.integration.test.ts > judges the where on the chain of the call it belongs to; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

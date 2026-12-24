@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-a4094209-b1f9-44ec-94fc-cdbfa680aa42",
+  "title": "Fail perf snapshot and diff when the connecting role may not read the statements of perf.roles",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/perf/statementStatsSql.ts:15, packages/db-quality/src/perf/readStatementStats.ts",
+    "Input: perf snapshot, then perf diff, with a login role that has only SELECT on the tables and no pg_read_all_stats.",
+    "Result: 0 statements recorded, 0 findings and exit 0. BDB901, BDB902 and BDB904 can never fire.",
+    "Evidence: PostgreSQL 16 returns <insufficient privilege> and a null queryid for the rows of other roles; a superuser diff over the same counters reports BDB902.",
+    "Smallest next step: return the hidden rows of the configured roles and fail with a configuration error that asks for grant pg_read_all_stats."
+  ],
+  "done_when": [
+    "Tests cover a wholly and a partly hidden result; roles without statements and perf bench still pass"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail perf snapshot and diff when the connecting role may not read the statements of perf.roles",
+  "evidence": [
+    "fixed in 9e7d2de; test that failed without the fix: packages/db-quality/tests/perf/readStatementStats.test.ts; packages/db-quality/tests/perf/statementStatsSql.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

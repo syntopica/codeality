@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-80aec7bb-0848-45eb-97d4-777eb9483361",
+  "title": "Apply a large Kysely seed migration to SQLite",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/applyOnSqlite.ts:31",
+    "Input: dialects sqlite, one insert of 4000 rows, or 60 inserts of 1000 rows in one migration.",
+    "Result: 'migration fails on SQLite:' with an empty reason: the arguments are over the system limit, sqlite3 never starts, and that is read as a refusal.",
+    "Evidence: reproduced with codeality-db check; the real Migrator with better-sqlite3 runs it.",
+    "Smallest next step: send a large migration on stdin, and make a process that never started a tool error."
+  ],
+  "done_when": [
+    "A large migration gives no finding, a refused statement in one is named, and a process that never started is a tool error, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Apply a large Kysely seed migration to SQLite",
+  "evidence": [
+    "fixed in c5e7548; test that failed without the fix: tests/adapters/kysely/applyOnSqlite.test.ts: applies a seed too large for the command line; names the statement a large migration fails on, and rolls it back; is a tool error when sqlite3 never ran; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

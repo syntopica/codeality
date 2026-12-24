@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-485c2335-e57a-4fcf-b9f0-a2a8995c91fd",
+  "title": "Do not apply whole-suite coverage thresholds to a narrowed affected run",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/affected/affectedArgs.ts",
+    "Input: coverage `{enabled: true, thresholds: {lines: 100}}`, two modules each fully covered by its own test, one comment line added to one of them.",
+    "Result: the related test passes and the run exits 1 with `Coverage for lines (50%) does not meet global threshold (100%)`.",
+    "Evidence: ran it; the full run exits 0.",
+    "Smallest next step: pass `--coverage.enabled=false` for a related plan unless the user asked for coverage."
+  ],
+  "done_when": [
+    "A project with coverage enabled and thresholds exits 0 when the related tests pass"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not apply whole-suite coverage thresholds to a narrowed affected run",
+  "evidence": [
+    "fixed in 5b94cee; test that failed without the fix: tests/commands/affectedCommand.test.ts 'leaves coverage alone for the whole suite and when the caller sets it' and 'runs the related tests and says the full gate has not run'; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

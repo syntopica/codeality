@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-e8acef9d-c7b5-48fa-936a-b5cd97f92db9",
+  "title": "Name the Prisma model in a BDB200 fingerprint so a new unindexed relation fails the baseline",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/prisma/parsePrismaLintReport.ts",
+    "Input: baseline a Post model with an unindexed `userId` relation, then index it and add a Comment model with the same unindexed relation.",
+    "Result: `baseline check --check-stale` prints 0 new, 1 known, 0 resolved and the gate passes; prisma-lint's message names the field and not the model, and it is the whole fingerprint context.",
+    "Evidence: reproduced with the real prisma-lint; check reports the line in the new model.",
+    "Smallest next step: Read the model name from the schema at the reported line and put it in the fingerprint context; fall back to the message when the file or the block is missing."
+  ],
+  "done_when": [
+    "The swap gives 1 new, 0 known, 1 resolved, a line inserted above keeps the fingerprint, and the changelog tells users to run baseline update"
+  ],
+  "closed": "2026-12-24",
+  "result": "Name the Prisma model in a BDB200 fingerprint so a new unindexed relation fails the baseline",
+  "evidence": [
+    "fixed in 0f9bbcb; test that failed without the fix: the tests in the commit; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

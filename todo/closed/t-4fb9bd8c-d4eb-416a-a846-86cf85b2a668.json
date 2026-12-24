@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-4fb9bd8c-d4eb-416a-a846-86cf85b2a668",
+  "title": "Ignore a pg_stat_statements reset when BDB903 computes the window of a table",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/perf/windowTables.ts:11",
+    "Input: a snapshot, then a pg_stat_statements reset, then perf diff without new traffic on the table.",
+    "Result: the lifetime scan counters are judged as the window, so BDB903 fails the gate for old scans.",
+    "Evidence: changing only statsReset in the snapshot file turned no finding into 235 sequential scans against 59 index scans.",
+    "Smallest next step: use the table counters alone; that reset does not touch pg_stat_user_tables."
+  ],
+  "done_when": [
+    "A test changes only statsReset and gets the delta; new tables and fallen counters still use absolute values"
+  ],
+  "closed": "2026-12-24",
+  "result": "Ignore a pg_stat_statements reset when BDB903 computes the window of a table",
+  "evidence": [
+    "fixed in 9e7d2de; test that failed without the fix: packages/db-quality/tests/perf/diffSnapshots.test.ts ('keeps the delta when only pg_stat_statements was reset'); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

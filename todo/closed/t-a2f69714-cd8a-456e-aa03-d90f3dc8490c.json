@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-a2f69714-cd8a-456e-aa03-d90f3dc8490c",
+  "title": "Load .js and .mjs Kysely migrations afresh for the second compilation",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/forgetProjectModules.ts:10",
+    "Input: folder mode with 001_a.mjs that has a module-level `const now = new Date().toISOString()` inserted by up(); `baseline create`, then `check`.",
+    "Result: BDB320/migration-edited on every run with no edit. The same file as .ts gives no finding.",
+    "Evidence: reproduced with codeality-db check. Only jiti's own cache is cleared; a file loaded as a native ES module stays in Node's module cache.",
+    "Smallest next step: resolve the project's own native modules to a new URL during the second compilation."
+  ],
+  "done_when": [
+    "An .mjs migration and an .mjs file it imports give the same hash on every run, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Load .js and .mjs Kysely migrations afresh for the second compilation",
+  "evidence": [
+    "fixed in c5e7548; test that failed without the fix: tests/adapters/kysely/nativeModules.test.ts (.mjs, .js, and .ts that imports .mjs; top-level await included); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-1f971d0d-57e2-43fb-9704-81ec7ef79cfd",
   "title": "Select the tests of a pre-commit run from the staged files, not the whole working tree",
-  "state": "in_progress",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "high",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "A commit of a file no test reaches runs no test while the tree holds an unstaged deleted module, and a staged deletion still widens to the whole suite."
+  ],
+  "closed": "2026-12-24",
+  "result": "Select the tests of a pre-commit run from the staged files, not the whole working tree",
+  "evidence": [
+    "affected --staged added in 5b94cee; integration tests commit through a real pre-commit hook with git commit --only; db-quality 968 and test-quality 270 tests pass, tsc and eslint clean"
   ]
 }

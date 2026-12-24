@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-fda15719-f469-4147-939c-f40f55d57c73",
+  "title": "Accept any spelling of the supabase.migrations directory without losing the squawk statement",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/check/runCheck.ts, through packages/db-quality/src/sql/readMigrationSet.ts",
+    "Input: `supabase.migrations` set to `supabase/migrations/`; baseline a dropped column, then drop a column of another table instead.",
+    "Result: 0 new, 1 known, 0 resolved; squawk reports a normalised path that matches no file of the set, so the fingerprint falls back to its constant message.",
+    "Evidence: reproduced with the real squawk; without the slash the same steps give 1 new and 1 resolved.",
+    "Smallest next step: Normalise the path of every file of the set."
+  ],
+  "done_when": [
+    "A trailing slash, a leading ./ and a double slash give the same findings and fingerprints as the plain spelling, and the plain spelling keeps its fingerprints"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept any spelling of the supabase.migrations directory without losing the squawk statement",
+  "evidence": [
+    "fixed in 4025e06; test that failed without the fix: packages/db-quality/tests/check/migrationSetOf.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

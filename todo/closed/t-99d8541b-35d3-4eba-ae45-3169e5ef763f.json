@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-99d8541b-35d3-4eba-ae45-3169e5ef763f",
+  "title": "Accept .in() on a unique column as a bound in BDB802",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/postgrest/isBounded.ts",
+    "Input: `.from('orders').select('id').in('id', ids)` with id the primary key.",
+    "Result: BDB802 says it returns the whole table, though BDB804 tells the user to write exactly this.",
+    "Evidence: codeality-db check printed the finding.",
+    "Smallest next step: Count in like eq on a unique key."
+  ],
+  "done_when": [
+    "No BDB802 on a unique column; still reported on another column; BDB805 unchanged"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept .in() on a unique column as a bound in BDB802",
+  "evidence": [
+    "fixed in 95daa15; test that failed without the fix: packages/db-quality/tests/postgrest/indexCoverage.test.ts > .in() on a unique column; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

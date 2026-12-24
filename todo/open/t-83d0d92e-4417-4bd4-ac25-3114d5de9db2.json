@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-83d0d92e-4417-4bd4-ac25-3114d5de9db2",
+  "title": "Add authenticated and anon to the default perf.roles",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "notes": [
+    "Where: packages/db-quality/src/config/PERF_DEFAULTS.ts:12",
+    "Input: a Supabase project with the default perf section; PostgREST logs in as authenticator and switches to authenticated or anon for each request.",
+    "Result: pg_stat_statements stores the statements under the switched-to role, which the default leaves out, so slow API queries never enter the snapshot.",
+    "Evidence: reproduced on PostgreSQL 16 with synthetic roles and set role; not run against a real PostgREST.",
+    "Smallest next step: add both roles to the default, correct the README and add an Action required note to take a new snapshot."
+  ],
+  "done_when": [
+    "The default holds the five roles, an explicit perf.roles is kept, and README, sample config and init agree"
+  ]
+}

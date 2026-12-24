@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-a8e16f58-9e55-4f5c-9e65-f7c069e9bfcd",
+  "title": "Do not report a bad row estimate for a set-returning function",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/bench/estimateRatio.ts:9",
+    "Input: a bench file select * from rpc('x') where rpc is a plpgsql function that returns 5 rows and has no ROWS clause.",
+    "Result: BDB913 reports the estimate as off by 167x and asks for ANALYZE, which cannot change it.",
+    "Evidence: EXPLAIN on PostgreSQL 16 plans the Function Scan at the fixed 1000 rows.",
+    "Smallest next step: leave out function scans and the nodes that only read them."
+  ],
+  "done_when": [
+    "Tests cover a Function Scan, a Sort above it and a join with a table that is still judged"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not report a bad row estimate for a set-returning function",
+  "evidence": [
+    "fixed in 9e7d2de; test that failed without the fix: packages/db-quality/tests/bench/estimateOfFunction.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

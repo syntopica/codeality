@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-22dce1ed-625a-42d2-8c39-e3f9da33cc39",
+  "title": "Do not report a bad row estimate for the outer side of a hash join with an empty inner side",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "discovered_from": "t-a97726ce-0e1e-4e5b-9298-6a18a7f762f7",
+  "notes": [
+    "Where: packages/db-quality/src/bench/stopsChildEarly.ts",
+    "Input: a bench query planned as a Hash Join whose inner side returns no row, such as select b.id from big b join small s on s.id = b.k where s.id > 100.",
+    "Result: PostgreSQL reads one outer row, finds the hash table empty and stops; BDB913 reports the right estimate of 200000 rows as off by 100001x.",
+    "Evidence: perf bench on PostgreSQL 16.16, exit 1; EXPLAIN ANALYZE shows the outer Seq Scan with 200000 planned rows and 1 actual row.",
+    "Smallest next step: treat the outer side as cut short when the Hash below the join returned no row, except for the join types that keep outer rows."
+  ],
+  "done_when": [
+    "An empty inner side gives no BDB913, and a left or anti join still judges its outer side, with tests"
+  ]
+}

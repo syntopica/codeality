@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-c015d554-7472-43d6-8c38-688b7a18f73f",
+  "title": "Keep BDB404 when the plan scans a name that cannot be resolved to a table",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/sqlite/scannedTables.ts:21 and planScansNothing.ts:17",
+    "Input: a guard on a view defined as `SELECT ... FROM jobs j`, or on `main.jobs j` or `[jobs] j`, with 20000 rows.",
+    "Result: the plan says `SCAN j`, nothing resolves j, and that counts as proof that nothing is scanned: BDB404 is dropped and BDB406 is silent. The gate is weaker with a database than without.",
+    "Evidence: reproduced with the built CLI; the same queries directly on `jobs j` are reported.",
+    "Smallest next step: tell an unresolved scan from no scan, read the aliases of the views a statement uses, and accept qualified and bracketed names."
+  ],
+  "done_when": [
+    "Tests cover the view, the schema-qualified and the bracketed name, and a CTE, a subquery and json_each still count as no table read"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep BDB404 when the plan scans a name that cannot be resolved to a table",
+  "evidence": [
+    "fixed in 6fad751; test that failed without the fix: tests/adapters/sqlite/queryPlanScans.integration.test.ts 'reads the scan of ... as one of jobs, and keeps the guard' (view, nested view, aliased view, main.jobs j, [jobs] j) and 'keeps the guard when a scan cannot be res; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

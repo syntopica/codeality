@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-b0c632bd-6a51-426f-ba4f-ca87147fd844",
+  "title": "Finish codeality-test measure where ps is missing or rejects its options",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/tools/startRssSampler.ts and packages/test-quality/src/tools/runVitestMeasured.ts",
+    "Input: codeality-test measure in an image without procps, or with the BusyBox ps.",
+    "Result: exit 3 with 'spawnSync ps ENOENT' or 'Command failed: ps'. No timing or finding is printed and the temporary folder stays behind.",
+    "Evidence: reproduced with a PATH that holds only node, and with a stub ps that rejects -axo.",
+    "Smallest next step: treat an unreadable process table as no sample and remove the temporary folder in a finally."
+  ],
+  "done_when": [
+    "measure prints its report without memory-use and worker-processes when ps cannot be read, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Finish codeality-test measure where ps is missing or rejects its options",
+  "evidence": [
+    "fixed in 5cbe08c; test that failed without the fix: tests/tools/runVitestMeasured.test.ts > finishes the run without samples when ps is missing / rejects its options / prints another format; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

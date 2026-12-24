@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-4e885341-7596-4e40-8609-6844b46f5785",
+  "title": "Report only the rerun candidates in measure --node-candidates",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "notes": [
+    "Where: packages/test-quality/src/commands/nodeCandidateReport.ts:33",
+    "Input: environment jsdom, with src/a.test.js next to src/a.test.jsx that keeps a jsdom docblock.",
+    "Result: dom-environment-unused says '2 of 1 candidate files' and lists a.test.jsx. Vitest file filters match substrings, so the rerun also runs the .jsx file.",
+    "Evidence: reproduced on vitest 5.1.2.",
+    "Smallest next step: keep only the passing files that are in the verifiable list."
+  ],
+  "done_when": [
+    "a passing file of the rerun that was no candidate is not reported, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report only the rerun candidates in measure --node-candidates",
+  "evidence": [
+    "fixed in b4181c3; test that failed without the fix: the tests in the commit; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-dcaa47e8-044d-4a4e-9bd5-d8f81f65e141",
+  "title": "Do not write the database workflow into a workspace package's own .github folder",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/init/planWorkflow.ts:10",
+    "Input: a git repository with apps/web/supabase/migrations; `codeality-db --project apps/web init --apply`.",
+    "Result: init creates apps/web/.github/workflows/db-quality.yml and says that it runs on push and pull request. GitHub reads workflows only at the repository root, so it never runs, and `init --check` calls it identical.",
+    "Evidence: reproduced; the path is a constant joined to the project folder.",
+    "Smallest next step: below the git top level write no file and say where the workflow has to live."
+  ],
+  "done_when": [
+    "init in a package writes no workflow, says why and `init --check` reaches exit 0, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not write the database workflow into a workspace package's own .github folder",
+  "evidence": [
+    "fixed in 1e138fd; test that failed without the fix: tests/init/workflowVariants.test.ts 'the workflow in a workspace package' (2 tests, one through a symbolic link); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

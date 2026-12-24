@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-184972d7-fabd-470a-a6ac-fa0b2bf52543",
+  "title": "Exempt only the written table of an UPDATE or DELETE without its own WHERE from BDB406",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/sqlite/isWholeTableWrite.ts:11",
+    "Input: `UPDATE jobs SET n = (SELECT count(*) FROM runs WHERE runs.job_id = jobs.id)` with an index on runs(job_id).",
+    "Result: a full scan of jobs is reported with the advice to index the filter, because the regex finds the WHERE of the subquery.",
+    "Evidence: reproduced with the built CLI; the README says an UPDATE or DELETE with no WHERE is not reported.",
+    "Smallest next step: look for the WHERE outside parentheses, and exempt the scan of the target alone."
+  ],
+  "done_when": [
+    "Tests cover the subquery WHERE, a large table scanned inside the subquery and a top-level WHERE"
+  ],
+  "closed": "2026-12-24",
+  "result": "Exempt only the written table of an UPDATE or DELETE without its own WHERE from BDB406",
+  "evidence": [
+    "fixed in 6fad751; test that failed without the fix: tests/adapters/sqlite/queryPlanScans.integration.test.ts 'exempts the written table alone from a write with no WHERE of its own'; isWholeTableWrite.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

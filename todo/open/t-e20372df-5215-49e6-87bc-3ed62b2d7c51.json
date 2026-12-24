@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-e20372df-5215-49e6-87bc-3ed62b2d7c51",
+  "title": "Do not say test files passed in affected when every selected test was skipped",
+  "state": "in_progress",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/tools/runVitestSelected.ts, src/affected/affectedOutcome.ts",
+    "Input: the only test of a changed module is `test.skip`, or `affected -- -t zzz` matches no name.",
+    "Result: `affected: 1 test file(s) passed; the full gate has not run`.",
+    "Evidence: ran both on Vitest 5.1.2; Vitest printed `Test Files 1 skipped (1)`.",
+    "Smallest next step: count a file only when one of its assertionResults passed or failed."
+  ],
+  "done_when": [
+    "A run whose only test is skipped ends with the untested line"
+  ]
+}

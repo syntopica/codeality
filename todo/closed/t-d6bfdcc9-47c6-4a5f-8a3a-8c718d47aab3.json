@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-d6bfdcc9-47c6-4a5f-8a3a-8c718d47aab3",
+  "title": "Pass the baseline and the Kysely hash file through the project's Prettier",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/baseline/recordBaseline.ts, packages/db-quality/src/baseline/recordKyselyStep.ts",
+    "Input: `baseline create` in a project with one finding, then the project's `prettier --check`.",
+    "Result: Prettier flags .codeality-db-baseline.json, because it puts a short array on one line.",
+    "Evidence: reproduced with Prettier 3.",
+    "Smallest next step: Call runProjectPrettier after writing each file, as init and perf do."
+  ],
+  "done_when": [
+    "A baseline with one entry passes `prettier --check` as written, and a project without Prettier still gets its baseline"
+  ],
+  "closed": "2026-12-24",
+  "result": "Pass the baseline and the Kysely hash file through the project's Prettier",
+  "evidence": [
+    "fixed in 4025e06; test that failed without the fix: packages/db-quality/tests/baseline/recordBaseline.prettier.integration.test.ts and packages/db-quality/tests/baseline/recordKyselyStep.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

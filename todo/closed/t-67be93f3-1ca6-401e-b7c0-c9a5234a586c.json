@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-67be93f3-1ca6-401e-b7c0-c9a5234a586c",
+  "title": "Keep the case of quoted names in the policy and table rules",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/normalizedStatements.ts, packages/db-quality/src/sql/qualifiedName.ts:5",
+    "Input: policy \"Public Read\" with `using (true)`, then `drop policy if exists \"Public read\"`; also \"Orders\" with row level security beside `orders` without it.",
+    "Result: no BDB001 and no BDB003: names that differ only in case are taken for one object.",
+    "Evidence: PostgreSQL 16 skips the drop with a notice and keeps the open policy.",
+    "Smallest next step: fold only the unquoted text for the policy, table and function rules; fingerprints and the index rules keep the lower-case text."
+  ],
+  "done_when": [
+    "Tests cover both cases, quoted and unquoted `orders` still match, and fingerprints do not change"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep the case of quoted names in the policy and table rules",
+  "evidence": [
+    "fixed in e612af2; test that failed without the fix: packages/db-quality/tests/rules/quotedNames.test.ts, tests/sql/qualifiedName.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

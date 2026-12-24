@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-395649d5-0644-4ef0-b4b6-0ef126f30219",
+  "title": "Report a floating fast-check property behind void",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/inventory/floatingAssert.ts:18",
+    "Input: `void fc.assert(fc.asyncProperty(...))` as a statement.",
+    "Result: no `floating-property` finding.",
+    "Evidence: the same statement without `void` is reported; `void` does not wait for the promise.",
+    "Smallest next step: read through a `void` operator in statement position."
+  ],
+  "done_when": [
+    "Tests report the void form and accept void over a synchronous property"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report a floating fast-check property behind void",
+  "evidence": [
+    "fixed in e8af60d; test that failed without the fix: packages/test-quality/tests/rules/floatingProperties.test.ts: 'reports a property behind void once, with its line', plus silent cases for void over a synchronous property, a chained call and another operator; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

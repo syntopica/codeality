@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-a4edca6f-76bd-4363-96eb-3356600d6ff3",
+  "title": "Read statements that start with a comment or a parenthesis in perf snapshot and diff",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/perf/statementStatsSql.ts:15",
+    "Input: -- name: CountBig :one followed by a select on the next line, /* leading */ select ..., and (select ...) union all (select ...).",
+    "Result: the rows are dropped without a notice, so slow statements of these forms get no BDB901, BDB902 or BDB904.",
+    "Evidence: PostgreSQL 16 kept all three texts in pg_stat_statements; perf diff reported only the equivalent plain select.",
+    "Smallest next step: skip leading comments and parentheses on the raw text before the keyword is matched; utility text must never pass."
+  ],
+  "done_when": [
+    "Tests cover line comments, nested block comments and parentheses, and utility statements behind a comment stay out"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read statements that start with a comment or a parenthesis in perf snapshot and diff",
+  "evidence": [
+    "fixed in 9e7d2de; test that failed without the fix: packages/db-quality/tests/perf/plannableStatement.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

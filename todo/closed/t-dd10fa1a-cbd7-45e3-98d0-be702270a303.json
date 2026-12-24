@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-dd10fa1a-cbd7-45e3-98d0-be702270a303",
+  "title": "End the Vitest inventory probe when the config leaves a timer or watcher open",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/assets/vitest-inventory.mjs, run by packages/test-quality/src/tools/collectInventory.ts without a timeout",
+    "Input: a vitest.config.js whose plugin starts a setInterval or a watcher in configureServer().",
+    "Result: the probe prints the inventory and never exits, so check and measure hang. vitest run ends after its 10 s close timeout.",
+    "Evidence: reproduced on vitest 3.2.7, 4.1.12 and 5.1.2: check was still running after 40 s with no output.",
+    "Smallest next step: bound vitest.close() by the teardown timeout and exit once stdout is flushed."
+  ],
+  "done_when": [
+    "check returns its report for a config that keeps a handle open or whose close never ends, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "End the Vitest inventory probe when the config leaves a timer or watcher open",
+  "evidence": [
+    "fixed in 5cbe08c; test that failed without the fix: tests/tools/inventoryProbe.test.ts > ends although the config leaves a timer open and never closes; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

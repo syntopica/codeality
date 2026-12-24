@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-2a2580be-9ed8-4e2d-b556-c87e0b3a849b",
+  "title": "Read lefthook extends files and .lefthook.yml in codeality-test",
+  "state": "pending",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "notes": [
+    "Where: packages/test-quality/src/commands/hookReaches.ts:14, packages/test-quality/src/inventory/lefthookRuns.ts",
+    "Input: `extends: [cfg/base.yml]` with the hook in cfg/base.yml, or the hook in `.lefthook.yml`.",
+    "Result: no finding, no observation and no word that a hook was not read.",
+    "Evidence: the same hook in lefthook.yml is reported.",
+    "Smallest next step: find and merge the files in hookReaches as packages/codeality/src/hooks/readLefthookConfig.mjs does, and hand the merged config to lefthookRuns."
+  ],
+  "done_when": [
+    "Tests cover extends, a cycle, a missing file and the other config names; invalid YAML names its file and exits 2"
+  ]
+}

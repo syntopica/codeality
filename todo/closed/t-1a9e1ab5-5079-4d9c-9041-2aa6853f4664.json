@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-1a9e1ab5-5079-4d9c-9041-2aa6853f4664",
+  "title": "Name a deleted module of a sibling package in affected instead of saying no module changed",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/affected/planAffected.ts",
+    "Input: delete packages/core/src/x.ts, which apps/web tests import, then run `codeality-test --project apps/web affected`.",
+    "Result: `no module changed since HEAD; no test run`, exit 0; the deleted path is never named.",
+    "Evidence: ran it; the full run exits 1. Not widening here is deliberate since 0.6.1.",
+    "Smallest next step: list the deleted module as untraced and change the closing line."
+  ],
+  "done_when": [
+    "Deleting a sibling package's module names its path in the output"
+  ],
+  "closed": "2026-12-24",
+  "result": "Name a deleted module of a sibling package in affected instead of saying no module changed",
+  "evidence": [
+    "fixed in 5b94cee; test that failed without the fix: tests/commands/affectedCommand.test.ts 'names the deleted modules of a sibling package'; tests/affected/planAffected.test.ts 'widens only on deleted modules of the root, never on deleted tests' (its expectation now also ; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-1c447744-66d6-438b-8072-10cecd71e505",
+  "title": "Report an auth call wrapped together with a column of the row in BDB004",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/UNWRAPPED_AUTH_CALL.ts:3",
+    "Input: `create policy a on t using ((select auth.uid() = owner));`",
+    "Result: no finding, although the subquery depends on the row and runs once per row.",
+    "Evidence: EXPLAIN ANALYZE on PostgreSQL 16 shows a SubPlan with loops=1000 for 1000 rows.",
+    "Smallest next step: look for a column in the closest enclosing select; aliases, types, strings and function names are not columns."
+  ],
+  "done_when": [
+    "Tests report the correlated form and accept aliases, casts and functions of constants"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report an auth call wrapped together with a column of the row in BDB004",
+  "evidence": [
+    "fixed in e612af2; test that failed without the fix: packages/db-quality/tests/rules/wrappedAuthCalls.test.ts (reports ...); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

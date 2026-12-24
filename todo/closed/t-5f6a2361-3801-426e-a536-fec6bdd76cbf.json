@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-5f6a2361-3801-426e-a536-fec6bdd76cbf",
+  "title": "Count the rows of one pass in BDB912, not the sum over nested-loop rescans",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/bench/summarizeExplain.ts:29",
+    "Input: a bench query that looks up a 20-row table in a subquery for each of 1000 rows.",
+    "Result: BDB912 reports a sequential scan over 20,000 rows of a 20-row table.",
+    "Evidence: perf bench on PostgreSQL 16, exit 1.",
+    "Smallest next step: multiply by loops only for a parallel-aware scan, and divide by the loops of its Gather."
+  ],
+  "done_when": [
+    "Tests cover a rescanned small table and a parallel scan, also when the Gather is rescanned"
+  ],
+  "closed": "2026-12-24",
+  "result": "Count the rows of one pass in BDB912, not the sum over nested-loop rescans",
+  "evidence": [
+    "fixed in 9e7d2de; test that failed without the fix: packages/db-quality/tests/bench/seqScansIn.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

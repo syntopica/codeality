@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-6a6ca746-c3dd-4d2c-8bd1-038f063c6580",
+  "title": "Leave BDB404 unjudged when the configured SQLite query database is absent",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/check/runCheck.ts, packages/db-quality/src/check/sqliteQueriesNotice.ts, packages/db-quality/src/baseline/unjudgedEntries.ts",
+    "Input: `sqlite.queries.database` set to a local file, and `select id from jobs where id = ?2 and (?1 is null or a = ?1)`; run the gate with the file, then without it.",
+    "Result: green with the database, exit 1 on BDB404 without it, while the notice says only BDB406 was skipped; a baseline recorded without it is stale on the machine that has it.",
+    "Evidence: reproduced with the real sqlite3.",
+    "Smallest next step: Drop BDB404 from a run whose configured database cannot be read, name it in the notice, and keep its baseline entries as unjudged."
+  ],
+  "done_when": [
+    "The gate and `baseline check --check-stale` give the same exit code with and without the database, BDB405 still runs, and BDB404 is still reported when no database is configured"
+  ],
+  "closed": "2026-12-24",
+  "result": "Leave BDB404 unjudged when the configured SQLite query database is absent",
+  "evidence": [
+    "fixed in 4025e06; test that failed without the fix: packages/db-quality/tests/baseline/withoutQueryDatabase.integration.test.ts (judges the guard rule the same way with and without the database); packages/db-quality/tests/commands/checkCommand.test.ts; notice text in pack; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-733c42f5-090b-457c-aba8-8c9213636dc4",
+  "title": "Follow a migration's own set search_path for unqualified names",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/sql/qualifiedName.ts:6",
+    "Input: `set search_path = private; create table jobs(id int primary key);`",
+    "Result: a false BDB003 for public.jobs, a table that does not exist.",
+    "Evidence: PostgreSQL 16 has private.jobs only.",
+    "Smallest next step: resolve unqualified names against the search_path in force at that point of the file; the next file starts at public."
+  ],
+  "done_when": [
+    "Tests cover the setting, its reset, the next file, and lookups through the whole path"
+  ],
+  "closed": "2026-12-24",
+  "result": "Follow a migration's own set search_path for unqualified names",
+  "evidence": [
+    "fixed in e612af2; test that failed without the fix: packages/db-quality/tests/rules/searchPath.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

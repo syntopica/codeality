@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-099f37e9-6052-4834-bfca-d4d986a898db",
+  "title": "Find the drift check probe by its path, not by a name ending in check.ts",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/drift/exportSymbol.ts:15",
+    "Input: a Database type that imports from './healthcheck.js', and a drifted column.",
+    "Result: exit 3, `check probe did not export L0`: the lookup matches src/healthcheck.ts, loaded before the probe.",
+    "Evidence: ran the audit with that import; renaming the file gives the expected finding.",
+    "Smallest next step: use the source file findColumnTypeDrifts already has."
+  ],
+  "done_when": [
+    "A test with a healthcheck.ts import gets the column-type-drift finding"
+  ],
+  "closed": "2026-12-24",
+  "result": "Find the drift check probe by its path, not by a name ending in check.ts",
+  "evidence": [
+    "fixed in 1170fa3; test that failed without the fix: tests/adapters/kysely/drift/declaredLocations.test.ts > finds the check probe when the project has a file named healthcheck.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

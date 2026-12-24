@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-657c34d9-3d1b-44d2-93b9-8344473550cd",
+  "title": "Ask the Supabase CLI for INFO advisors, which the audit never sees",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/supabase/runAdvisors.ts:23",
+    "Input: `codeality-db audit` with Supabase CLI 3.8.0 on a project with a table that has row level security and no policy, and a table without a primary key.",
+    "Result: The CLI's default is `--level warn`, so INFO lints are dropped, the audit returns nothing and the stage passes, although the README says there is no warning level.",
+    "Evidence: Ran the CLI on a scratch PostgreSQL 16: no results without a level; no_primary_key, unused_index and rls_enabled_no_policy with `--level info`.",
+    "Smallest next step: pass `--level info`, and leave out the unused_index advisor because BDB601 reports the same index."
+  ],
+  "done_when": [
+    "INFO advisors are reported and an unused index is reported once, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Ask the Supabase CLI for INFO advisors, which the audit never sees",
+  "evidence": [
+    "fixed in f2be1c8; test that failed without the fix: tests/adapters/supabase/runAdvisors.test.ts (passes --linked or --db-url); tests/adapters/supabase/parseAdvisorReport.test.ts (leaves unused indexes to BDB601 and reports the other INFO lints); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

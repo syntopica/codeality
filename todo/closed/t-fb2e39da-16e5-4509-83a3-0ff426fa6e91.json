@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-fb2e39da-16e5-4509-83a3-0ff426fa6e91",
+  "title": "Nest PostgreSQL block comments in the migrations",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/sql/stripSqlComments.ts:19",
+    "Input: a block comment that holds another block comment, then text with an apostrophe, then a policy with `using (true)`.",
+    "Result: the comment ends at the inner `*/`: BDB001 names a policy that is commented out, and the rest of the file is read as a string, so the real open policy is missed.",
+    "Evidence: codeality-db check compared with pg_policy on PostgreSQL 16.",
+    "Smallest next step: count the depth for migrations; SQLite comments do not nest, so its query files keep the first `*/`."
+  ],
+  "done_when": [
+    "A test reports the policy after a nested comment and not the one inside it, and a flat comment still ends at its first `*/`"
+  ],
+  "closed": "2026-12-24",
+  "result": "Nest PostgreSQL block comments in the migrations",
+  "evidence": [
+    "fixed in e612af2; test that failed without the fix: packages/db-quality/tests/rules/nestedComments.test.ts, tests/sql/stripSqlComments.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

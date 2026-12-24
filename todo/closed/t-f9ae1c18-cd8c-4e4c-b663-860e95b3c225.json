@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-f9ae1c18-cd8c-4e4c-b663-860e95b3c225",
+  "title": "Detect a Prisma schema folder and drizzle.config.json in codeality-db init",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/config/detectStacks.ts:28",
+    "Input: (a) prisma/schema/schema.prisma and prisma/schema/user.prisma with `\"prisma\":{\"schema\":\"prisma/schema\"}` in package.json; (b) drizzle.config.json and `db.delete(users)` in src/x.ts.",
+    "Result: init writes no prisma or drizzle section and does not say so, so the gate checks neither.",
+    "Evidence: reproduced; with prisma.schema set by hand to prisma/schema the same gate reports BDB200 on user.prisma. drizzle-kit 0.31.11 falls back to drizzle.config.json.",
+    "Smallest next step: read package.json prisma.schema, look for a prisma/schema folder that holds .prisma files, and accept the json config name."
+  ],
+  "done_when": [
+    "init proposes both sections, and nothing for an empty folder, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Detect a Prisma schema folder and drizzle.config.json in codeality-db init",
+  "evidence": [
+    "fixed in 1e138fd; test that failed without the fix: tests/config/detectProjectLayouts.test.ts. Difference from the fix note: a package.json prisma.schema that names an existing path inside the project comes before prisma/schema.prisma, because it can name the whole prisma; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

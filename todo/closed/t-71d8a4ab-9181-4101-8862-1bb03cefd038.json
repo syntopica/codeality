@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-71d8a4ab-9181-4101-8862-1bb03cefd038",
+  "title": "Install typescript next to kysely-codegen so the Kysely type drift audit can run",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/kysely/drift/codegenArguments.ts:9",
+    "Input: `codeality-db audit --db-url postgres://...` with kysely.databaseType set, typescript installed in the project, PostgreSQL 16.",
+    "Result: exit 3 before any comparison: \"Cannot find module 'typescript'\". kysely-codegen 0.20.0 requires typescript but declares it in neither dependencies nor peerDependencies.",
+    "Evidence: ran the built CLI against a real database in an npm and a pnpm project; adding `--package typescript@5` to the npx call makes it work.",
+    "Smallest next step: pass `--package typescript@5` in the npx arguments."
+  ],
+  "done_when": [
+    "A test shows typescript 5 among the npx packages for both dialects; the audit completes against a real PostgreSQL"
+  ],
+  "closed": "2026-12-24",
+  "result": "Install typescript next to kysely-codegen so the Kysely type drift audit can run",
+  "evidence": [
+    "fixed in 1170fa3; test that failed without the fix: tests/adapters/kysely/drift/codegenArguments.test.ts (postgres and mysql cases); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

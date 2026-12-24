@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-e5fcf34d-8087-4f58-b4ab-6dd06728d79b",
+  "title": "Keep the project's own report file when its Vitest config sets outputFile as a string",
+  "state": "in_progress",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/tools/runVitestSelected.ts, src/tools/runVitestMeasured.ts",
+    "Input: `reporters: ['default','junit'], outputFile: 'junit.xml'`, then `codeality-test affected` or `measure`.",
+    "Result: the added json reporter writes over junit.xml, because the string wins over `--outputFile.json`. affected then says the changes are untested, and measure drops slowest-files and slowest-tests without a message.",
+    "Evidence: ran both on Vitest 5.1.2; junit.xml held JSON afterwards.",
+    "Smallest next step: write the report with a private reporter module, as assets/vitest-retries.mjs does, and say so when it is missing."
+  ],
+  "done_when": [
+    "After affected and measure the project's report file is unchanged and both read their own JSON report"
+  ]
+}

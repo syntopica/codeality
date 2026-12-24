@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-b6a378c9-b20f-4abb-b4da-d5752ecf0f61",
+  "title": "Propose server, lib and db as roots of the PostgREST rules",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/config/detectStacks.ts:20",
+    "Input: a Next.js project without src/: app/page.tsx, and lib/q.ts with `for (const i of [1,2]) await supabase.from(\"a\").select(\"*\")`.",
+    "Result: init writes `postgrest.roots: [\"app\"]` and says nothing about lib; check reports 0 findings.",
+    "Evidence: with lib added by hand the same check reports BDB801 and BDB804 on lib/q.ts. queryRootsOf.ts already has these folders for Drizzle and Kysely.",
+    "Smallest next step: add server, lib and db to the candidates."
+  ],
+  "done_when": [
+    "init proposes lib when it holds TypeScript source, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Propose server, lib and db as roots of the PostgREST rules",
+  "evidence": [
+    "fixed in 1e138fd; test that failed without the fix: tests/config/detectProjectLayouts.test.ts 'proposes lib, server and db for the PostgREST rules too'; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

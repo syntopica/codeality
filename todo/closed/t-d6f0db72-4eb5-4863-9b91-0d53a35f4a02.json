@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-d6f0db72-4eb5-4863-9b91-0d53a35f4a02",
+  "title": "Keep the project's coverage report when measure --node-candidates reruns files",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "notes": [
+    "Where: packages/test-quality/src/commands/nodeCandidateReport.ts:24",
+    "Input: coverage.enabled: true in the config, then measure --node-candidates.",
+    "Result: the rerun over the candidates replaces the project's coverage folder with the numbers of a part of the suite.",
+    "Evidence: reproduced on vitest 5.1.2: coverage-summary.json went from 100% to 50% of the branches.",
+    "Smallest next step: pass --coverage.enabled=false to the rerun."
+  ],
+  "done_when": [
+    "the candidate rerun collects no coverage, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep the project's coverage report when measure --node-candidates reruns files",
+  "evidence": [
+    "fixed in b4181c3; test that failed without the fix: the tests in the commit; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

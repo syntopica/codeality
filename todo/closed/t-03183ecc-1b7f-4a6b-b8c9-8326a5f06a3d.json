@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-03183ecc-1b7f-4a6b-b8c9-8326a5f06a3d",
+  "title": "Do not count the column of a partial unique index as unique in BDB802",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/applyCreateIndex.ts",
+    "Input: `create unique index on orders (org_id) where is_default` and `.from('orders').select('id').eq('org_id', id)`.",
+    "Result: No BDB802, though the query returns every order of the organisation.",
+    "Evidence: codeality-db check gave nothing; PostgreSQL 16 returned 200 rows for that equality.",
+    "Smallest next step: Record the WHERE clause of the index and require a filter on its column."
+  ],
+  "done_when": [
+    "BDB802 is reported; the soft-delete query that filters the predicate column is not; uniqueIndexNames still lists the index"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not count the column of a partial unique index as unique in BDB802",
+  "evidence": [
+    "fixed in 95daa15; test that failed without the fix: packages/db-quality/tests/postgrest/indexCoverage.test.ts > a partial unique index; packages/db-quality/tests/rules/uniqueIndexNames.test.ts guards that such an index still counts as unique for the unused-index audit; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

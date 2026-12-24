@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-2138d260-1538-410e-b519-7174f32d5cac",
+  "title": "Read a separator inside quotes as text in uncached-hook-lint",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/inventory/uncachedTools.ts:10",
+    "Input: `eslint \"src/**/*.+(ts|tsx)\" --cache` in a script a hook reaches.",
+    "Result: `eslint without --cache`: the command is cut at the quoted `|`.",
+    "Evidence: `check --json` on the fixture exits 1.",
+    "Smallest next step: split only at separators outside quotes; an unbalanced quote is a plain character."
+  ],
+  "done_when": [
+    "Tests accept quoted globs in both quote kinds and still split unquoted separators"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read a separator inside quotes as text in uncached-hook-lint",
+  "evidence": [
+    "fixed in e8af60d; test that failed without the fix: packages/test-quality/tests/rules/uncachedHookLint.test.ts: 'reads what is quoted or commented out in `...` as text' (4 cases), 'still splits at an unquoted ...' (6 cases), 'reads the commands inside a quoted script'; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

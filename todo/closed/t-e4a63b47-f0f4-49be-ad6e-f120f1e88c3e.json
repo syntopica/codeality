@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-e4a63b47-f0f4-49be-ad6e-f120f1e88c3e",
+  "title": "Do not report a file that one project runs and type-checks",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/rules/duplicateRuns.ts:18",
+    "Input: a vitest config with `typecheck` enabled whose `include` matches a test that also runs.",
+    "Result: `duplicate-file-run ... a.test.ts (, )`: one project is listed twice.",
+    "Evidence: vitest 5.1.2 lists the file once per pool; the second pass only checks types.",
+    "Smallest next step: count a project once per file; vitest project names are unique."
+  ],
+  "done_when": [
+    "Tests accept one project listed twice and still report two projects"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not report a file that one project runs and type-checks",
+  "evidence": [
+    "fixed in e8af60d; test that failed without the fix: packages/test-quality/tests/rules/duplicateRuns.test.ts: 'counts a file one project runs and type-checks once'; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

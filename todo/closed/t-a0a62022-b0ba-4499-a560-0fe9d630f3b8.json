@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-a0a62022-b0ba-4499-a560-0fe9d630f3b8",
+  "title": "Do not call the database gate passed when the configuration names no stack",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/check/runCheck.ts:17, packages/db-quality/src/commands/gateCommand.ts, packages/db-quality/src/init/planConfigFile.ts",
+    "Input: a monorepo root without a database of its own (packages/db/prisma/schema.prisma, packages/db/drizzle.config.ts); `codeality-db init --apply`, then `codeality-db gate`.",
+    "Result: init writes a configuration with only schemaVersion and perf and says \"from the detected stacks\". The gate prints `passed  check` and exits 0, although no file was read.",
+    "Evidence: reproduced with bin/codeality-db.mjs; every adapter in runCheck is behind a section that is not there.",
+    "Smallest next step: report check as skipped-not-applicable with the reason, and let init say that it found no stack."
+  ],
+  "done_when": [
+    "gate names check as skipped and init says that no stack was detected, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not call the database gate passed when the configuration names no stack",
+  "evidence": [
+    "fixed in 1e138fd; test that failed without the fix: tests/init/planConfigFile.test.ts 'says that nothing was detected instead of naming detected stacks' and tests/init/applyInit.test.ts (mine). The gate, check and init notice was already in the working tree from another a; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

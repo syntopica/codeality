@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-e2bf1d80-f7aa-4f92-8ced-357cc40e67ea",
+  "title": "Read the static statements inside a DO block in the policy and row security rules",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/effectivePolicies.ts, tableStates.ts, definerWithoutSearchPath.ts (all read normalizedStatements)",
+    "Input: `do $$ begin create policy \"read all\" on t for select using (true); exception when duplicate_object then null; end $$;`, and `alter table u enable row level security` inside a DO block.",
+    "Result: no BDB001 for the open policy; a false BDB003 for the protected table and a false BDB002 for a table whose only policy is created in a DO block.",
+    "Evidence: codeality-db check compared with pg_policy and pg_class.relrowsecurity on PostgreSQL 16.",
+    "Smallest next step: open the body of a top-level DO statement, never a function body or a dynamic execute, and keep a drop inside an IF from hiding an open policy."
+  ],
+  "done_when": [
+    "Tests cover an open policy, row security and a definer function created in a DO block, with the right line, and a drop inside an IF"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read the static statements inside a DO block in the policy and row security rules",
+  "evidence": [
+    "fixed in e612af2; test that failed without the fix: packages/db-quality/tests/rules/doBlocks.test.ts; db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-8b70c0c7-3618-4b1b-96be-5f23951c3d45",
+  "title": "Read the @jest-environment docblock as vitest does",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/inventory/effectiveEnvironment.ts",
+    "Input: a file with `/** @jest-environment node */` in a jsdom project.",
+    "Result: `measure --node-candidates` fails with `dom-environment-unused` for a file that already runs in node.",
+    "Evidence: vitest 5.1.2 reads `@(?:vitest|jest)-environment`.",
+    "Smallest next step: accept both spellings, the first one in the file wins."
+  ],
+  "done_when": [
+    "Tests cover both spellings, their order and `@jest-environment-options`"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read the @jest-environment docblock as vitest does",
+  "evidence": [
+    "fixed in e8af60d; test that failed without the fix: packages/test-quality/tests/inventory/effectiveEnvironment.test.ts (new); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}

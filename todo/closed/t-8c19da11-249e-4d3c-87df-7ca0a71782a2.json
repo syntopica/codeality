@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-8c19da11-249e-4d3c-87df-7ca0a71782a2",
+  "title": "Fail the Soda stage when the scan evaluated zero checks",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/adapters/soda/assertSodaEvaluated.ts:10",
+    "Input: a checks.yml whose `for each` pattern matches no table, or whose checks are all commented out.",
+    "Result: `checks` is empty and hasErrors is false, so the audit exits 0 without having measured anything.",
+    "Evidence: Soda 3.5.6 printed `No valid checks found, 0 checks evaluated.` with status 0 and runSoda returned [].",
+    "Smallest next step: throw when the list is empty, after the hasErrors guard."
+  ],
+  "done_when": [
+    "An empty scan fails to run and names the reason, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail the Soda stage when the scan evaluated zero checks",
+  "evidence": [
+    "fixed in f2be1c8; test that failed without the fix: tests/adapters/soda/parseSodaResults.test.ts (fails on a scan that evaluated no checks, but not on one whose checks are disabled); db-quality 968 and test-quality 270 tests pass, tsc, eslint and prettier clean"
+  ]
+}
