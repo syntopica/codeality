@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-38f5cbbd-3251-474a-b3d2-e33db57224ad",
   "title": "Use the baseline.toml of the workspace when cargo baseline check starts in a member",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
   "done_when": [
     "check in a member without a baseline.toml gives the errors the root run gives for it and writes no second stamp, with a test",
     "A member with its own file keeps it, and the root run prints a notice that names that file, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Use the baseline.toml of the workspace when cargo baseline check starts in a member",
+  "evidence": [
+    "check_in_a_member_follows_the_configuration_of_the_workspace"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a44f0562-6ab5-4746-9ead-2dab64f3d227",
   "title": "Check the affected globs of baseline.toml and let them reach above the workspace",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -24,5 +24,10 @@
   "done_when": [
     "An invalid glob fails check and affected at once and is named, with a test",
     "A `../proto/**` entry selects its package, and `**/*.proto` does not match a file above the root, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Check the affected globs of baseline.toml and let them reach above the workspace",
+  "evidence": [
+    "an_invalid_glob_fails_before_any_file_changes and a_glob_reaches_above_the_workspace_only_with_two_dots"
   ]
 }

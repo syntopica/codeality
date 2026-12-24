@@ -42,6 +42,21 @@ needs the person upgrading to do something says so under `### Action required`.
   where `check` was started. Move what is now reported to `src/commands/`.
 - `no-inline-sql` reads `concat!`, as the one string it makes, so a statement
   cut between two literals is reported once. Move it to `sql/*.sql`.
+- `check` reads a library or binary whose `path` lies outside `src`, such as
+  `lib/lib.rs` or a `main.rs` beside the manifest. Before, such a crate passed
+  without one file being read, so new errors may appear. A target whose file
+  cannot be read, and a crate Cargo cannot describe, now fail the check.
+- `check` started in a workspace member without a `baseline.toml` uses the one
+  of the workspace root and applies `lints-inheritance` to that member. Before,
+  it used the defaults. Delete the `.baseline-versions.json` such a run left in
+  the member.
+- `check` judges test scope inside the crate: a crate below a directory called
+  `tests` is production code like any other.
+- An entry of `disabled_rules` or `disabled_tips` that names no rule or tip is
+  an error. It switched nothing off; correct or remove it. `parse-error` cannot
+  be disabled.
+- An invalid glob in `affected_widen` or `affected_map` fails every command that
+  reads `baseline.toml`, not only `affected` once a file changed.
 
 ### Changes
 
@@ -119,6 +134,21 @@ needs the person upgrading to do something says so under `### Action required`.
   command, on a `//` line of its own before the `fn`.
 - `no-inline-sql` no longer reads the path of an `include_str!` that is an
   argument of another macro.
+- `check` at the workspace root names on stderr each `baseline.toml` of a member
+  that it does not read.
+- `check` names on stderr the linked source directories it does not enter.
+- `check` no longer reports a `parse-error` for a file below `tests` that no
+  target compiles, such as a compile-fail case of `trybuild`.
+- `affected` traces path dependencies outside the workspace and the path
+  dependencies those have, crates behind `[patch]`, also when a registry crate
+  stands in between, and crates in a changed submodule. Changes to them left out
+  the tests they break.
+- A glob of `affected_widen` or `affected_map` that starts with `../` matches
+  files above the workspace root, for example `../proto/**`.
+- `affected --base develop` no longer reads `develop` as a path when a directory
+  has that name. It found no change, or refused the word as ambiguous.
+- `check`, `audit` and `affected` end quietly when the reader closes the pipe
+  (`| head -1`) and keep their exit code. They panicked with exit code 101.
 
 ## 0.4.0
 

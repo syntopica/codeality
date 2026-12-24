@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d311e93b-648a-4f6b-9712-cadb3f386449",
   "title": "Do not panic when the reader of cargo baseline check or audit closes the pipe",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "With a closed stdout check prints no panic and exits 1 with errors and 0 without, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not panic when the reader of cargo baseline check or audit closes the pipe",
+  "evidence": [
+    "check_keeps_its_verdict_when_the_reader_closes_the_pipe and a_reader_that_closes_the_pipe_does_not_fail_the_audit"
   ]
 }

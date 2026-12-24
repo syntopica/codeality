@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-da6ac44f-5482-4a69-8507-c675525f8ac2",
   "title": "Trace path dependencies outside the workspace, patched crates and submodules in cargo baseline affected",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
     "The three inputs name `a` or `x` and their dependents, with tests",
     "A path dependency of the outside crate is traced as well, with a test",
     "A change to a file outside every crate still selects nothing, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Trace path dependencies outside the workspace, patched crates and submodules in cargo baseline affected",
+  "evidence": [
+    "Three affected tests: outside path dependencies, patched crates and submodules select the packages that need them"
   ]
 }

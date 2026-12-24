@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-97a84c7b-3d2f-4825-98dd-472e44e44d78",
   "title": "Never read the --base of cargo baseline affected as a path",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "Without the branch the command fails and names the base, and with branch and directory it diffs against the branch, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Never read the --base of cargo baseline affected as a path",
+  "evidence": [
+    "a_base_that_names_a_directory_is_read_as_a_revision"
   ]
 }
