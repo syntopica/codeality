@@ -1,5 +1,8 @@
+use quote::ToTokens;
+
 use crate::config::BaselineConfig;
 use crate::engine::cfg_test_line_ranges::cfg_test_line_ranges;
+use crate::engine::code_lines::code_lines;
 use crate::engine::diagnostic::Diagnostic;
 use crate::engine::file_context::FileContext;
 use crate::engine::rule::Rule;
@@ -19,35 +22,18 @@ impl Rule for MaxFileLines {
         // reach this rule at all - `run_rules` filters them out.
         let test_ranges = cfg_test_line_ranges(&ctx.ast);
 
-        // Count code lines: blank lines, comment-only lines, and block comment lines don't count
-        let mut count = 0;
-        let mut in_block_comment = false;
-
-        for (index, line) in ctx.source.lines().enumerate() {
-            let number = index + 1;
-            if test_ranges.iter().any(|&(a, b)| number >= a && number <= b) {
-                continue;
-            }
-            let t = line.trim();
-
-            if in_block_comment {
-                if t.contains("*/") {
-                    in_block_comment = false;
-                }
-                // Line doesn't count
-            } else if t.is_empty() || t.starts_with("//") {
-                // Blank and comment lines don't count
-            } else if t.starts_with("/*") {
-                // Block comment start
-                if !t.contains("*/") {
-                    in_block_comment = true;
-                }
-                // Line doesn't count
-            } else {
-                // Count this line
-                count += 1;
-            }
-        }
+        let code = code_lines(ctx.ast.to_token_stream());
+        let count = ctx
+            .source
+            .lines()
+            .zip(1..)
+            .filter(|(text, number)| {
+                // A blank line inside a string is still a blank line.
+                !text.trim().is_empty()
+                    && code.contains(number)
+                    && !test_ranges.iter().any(|(a, b)| number >= a && number <= b)
+            })
+            .count();
 
         if count <= cfg.max_file_lines {
             return Vec::new();
@@ -112,5 +98,43 @@ mod tests {
         let d = MaxFileLines.check(&ctx(&body), &cfg);
         assert_eq!(d.len(), 1);
         assert_eq!(d[0].rule, "max-file-lines");
+    }
+
+    fn counts(src: &str) -> usize {
+        let cfg = BaselineConfig {
+            max_file_lines: 0,
+            ..BaselineConfig::default()
+        };
+        MaxFileLines
+            .check(&ctx(src), &cfg)
+            .first()
+            .map_or(0, |d| d.message.split(' ').nth(2).unwrap().parse().unwrap())
+    }
+
+    #[test]
+    fn comment_markers_inside_a_string_do_not_open_a_comment() {
+        let src = "fn a() {\n    let _ = \"\n/* glob\n\n// url\";\n    b();\n}\n";
+        assert_eq!(counts(src), 6);
+    }
+
+    #[test]
+    fn code_that_shares_a_line_with_a_comment_counts() {
+        assert_eq!(
+            counts("fn a() {\n    /* why */ b();\n/* x\n*/ c();\n}\n"),
+            4
+        );
+    }
+
+    #[test]
+    fn comments_of_every_form_do_not_count() {
+        let src = "//! crate\n/*! more\n/* nested */\ncrate */\n/// doc\n/** doc\n * doc\n */\n\
+                   fn a() { // trailing\n    // plain\n    b(); /* open\n    close */\n}\n";
+        assert_eq!(counts(src), 3);
+    }
+
+    #[test]
+    fn attributes_and_macro_bodies_count() {
+        let src = "#[doc = \"x\"]\nfn a() {\n    m! {\n        /// doc\n        x / y\n    }\n}\n";
+        assert_eq!(counts(src), 6);
     }
 }
