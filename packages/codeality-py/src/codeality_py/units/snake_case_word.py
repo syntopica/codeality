@@ -2,21 +2,17 @@
 
 import re
 
-from codeality_py.units.merge_stray_letters import merge_stray_letters
+from codeality_py.units.split_at_capitals import split_at_capitals
 
-_PLURAL_ACRONYM = re.compile(r"([A-Z]{2,})s(?=[A-Z0-9]|$)")
-_ACRONYM_THEN_WORD = re.compile(r"([A-Z]+)([A-Z][a-z])")
-_WORD_THEN_CAPITAL = re.compile(r"([a-z0-9])([A-Z])")
+# UUIDv4, TLSv1: the v belongs to the acronym, not to the number's own word.
+_VERSIONED_ACRONYM = re.compile(r"([A-Z]{2,})v(?=\d)")
+# 2D, B2B: one capital after a digit, with no word of its own behind it. The
+# C of HTTP2Client starts a word and the U of Base64URL an acronym.
+_DIGIT_AND_LETTER = re.compile(r"(?<=\d)[A-Z](?=\d|$|[A-Z][a-z])")
 
 
 def snake_case_word(word: str) -> str:
-    """Return the snake_case form of a word holding no underscore.
-
-    A plural acronym (URLs, IDs) is one word, so it is marked off before the
-    case-boundary split would cut it into ur and ls.
-    """
-    separated = _PLURAL_ACRONYM.sub(lambda match: f"_{match.group(1).lower()}s_", word)
-    separated = _ACRONYM_THEN_WORD.sub(r"\1_\2", separated)
-    separated = _WORD_THEN_CAPITAL.sub(r"\1_\2", separated)
-    segments = [segment for segment in separated.lower().split("_") if segment]
-    return "_".join(merge_stray_letters(segments)) if segments else word.lower()
+    """Return the snake_case form of a word holding no underscore."""
+    joined = _VERSIONED_ACRONYM.sub(lambda match: f"_{match.group(1).lower()}v", word)
+    joined = _DIGIT_AND_LETTER.sub(lambda match: match.group().lower(), joined)
+    return split_at_capitals(joined)

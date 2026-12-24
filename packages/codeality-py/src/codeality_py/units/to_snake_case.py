@@ -8,7 +8,8 @@ def to_snake_case(name: str) -> str:
 
     One algorithm, pinned by fixtures: HTTP2Client to http2_client,
     OAuthClient to oauth_client, IPv6Address to ipv6_address, HTTPServer to
-    http_server, DownloadedURLsSQL to downloaded_urls_sql. An underscore the
+    http_server, DownloadedURLsSQL to downloaded_urls_sql, Vector2D to
+    vector2d, UUIDv4 to uuidv4. An underscore the
     name already has is kept, so is_a_step stays is_a_step.
     """
     return "_".join(snake_case_word(word) for word in name.split("_"))
