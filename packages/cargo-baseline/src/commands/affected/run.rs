@@ -6,6 +6,7 @@ use super::plan_affected::plan_affected;
 use super::read_changed_files::read_changed_files;
 use super::run_selected_tests::run_selected_tests;
 use crate::config::BaselineConfig;
+use crate::engine::print_lines::print_lines;
 use crate::engine::read_workspace::read_workspace;
 use crate::engine::workspace::Workspace;
 
@@ -18,12 +19,12 @@ pub fn run(path: &Path, base: &str, plan_only: bool, extra: &[String]) -> anyhow
     let cfg = BaselineConfig::load(&root)?;
     let changed = read_changed_files(&root, base)?;
     let plan = plan_affected(&changed, &packages, &cfg, &root)?;
-    println!("{}", affected_headline(&plan));
+    print_lines([affected_headline(&plan)])?;
     let passed = plan_only || run_selected_tests(&root, &plan, &packages, extra)?;
     if plan_only {
-        println!("affected: plan only, no test ran");
+        print_lines(["affected: plan only, no test ran"])?;
     } else {
-        println!("{}", affected_closing(&plan));
+        print_lines([affected_closing(&plan)])?;
     }
     if !passed {
         std::process::exit(1);

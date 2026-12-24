@@ -1,5 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use std::path::Path;
 use std::process::Command;
 
 #[test]
@@ -85,21 +86,30 @@ fn check_scans_exactly_the_members_cargo_reports() {
     }
 }
 
-/// `check` on one crate made of `files`.
-fn check_crate(files: &[(&str, &str)]) -> String {
+/// A crate named `one`, made of `files`, which may bring its own manifest.
+fn crate_of(files: &[(&str, &str)]) -> tempfile::TempDir {
     let dir = tempfile::tempdir().expect("temp dir");
     let manifest = ("Cargo.toml", "[package]\nname = \"one\"\n");
-    for (path, text) in files.iter().chain([&manifest]) {
+    for (path, text) in [&manifest].into_iter().chain(files) {
         let path = dir.path().join(path);
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("create dir");
         std::fs::write(path, text).expect("write fixture");
     }
-    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
-        .env("CI", "1")
-        .args(["baseline", "check"])
-        .current_dir(dir.path())
-        .output()
-        .expect("binary runs");
+    dir
+}
+
+/// `check` started in `dir`.
+fn check_in(dir: &Path) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"));
+    command.env("CI", "1").args(["baseline", "check"]);
+    command.current_dir(dir);
+    command
+}
+
+/// `check` on one crate made of `files`.
+fn check_crate(files: &[(&str, &str)]) -> String {
+    let dir = crate_of(files);
+    let out = check_in(dir.path()).output().expect("binary runs");
     String::from_utf8(out.stdout).expect("utf-8")
 }
 
@@ -148,4 +158,26 @@ fn check_skips_lints_inheritance_when_it_is_disabled() {
     let stdout = check_workspace(manifest, &["a"], disabled);
     assert!(!stdout.contains("lints-inheritance"), "{stdout}");
     assert!(stdout.contains("error[one-primary-unit]"), "{stdout}");
+}
+
+#[cfg(unix)]
+#[test]
+fn check_keeps_its_verdict_when_the_reader_closes_the_pipe() {
+    use std::os::fd::OwnedFd;
+    use std::os::unix::net::UnixStream;
+
+    for (source, code) in [("pub fn a() {}\npub fn b() {}\n", 1), ("", 0)] {
+        let dir = crate_of(&[("src/lib.rs", source)]);
+        let (reader, writer) = UnixStream::pair().expect("a pair");
+        drop(reader);
+        let out = check_in(dir.path())
+            .stdout(OwnedFd::from(writer))
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .and_then(std::process::Child::wait_with_output)
+            .expect("binary runs");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(code), "{stderr}");
+        assert_eq!(stderr, "");
+    }
 }

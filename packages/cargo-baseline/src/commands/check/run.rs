@@ -31,7 +31,7 @@ pub fn run(path: &Path) -> anyhow::Result<()> {
     }
 
     let (errors, tips) = partition_by_severity(diagnostics);
-    print_diagnostics(&errors, &tips);
+    print_diagnostics(&errors, &tips)?;
 
     if !errors.is_empty() {
         std::process::exit(1);

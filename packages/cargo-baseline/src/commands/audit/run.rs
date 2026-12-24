@@ -5,6 +5,7 @@ use super::hook_suites::hook_suites;
 use super::sqlite_memstatus::sqlite_memstatus;
 use super::test_binaries::test_binaries;
 use crate::config::BaselineConfig;
+use crate::engine::print_lines::print_lines;
 use crate::engine::read_workspace::read_workspace;
 use crate::engine::workspace::Workspace;
 
@@ -19,9 +20,7 @@ pub fn run(path: &Path) -> anyhow::Result<()> {
     found.extend(dev_debug_info(&root, &manifest));
     found.extend(hook_suites(&root, packages.len() == 1)?);
     found.extend(sqlite_memstatus(&root));
-    for observation in &found {
-        println!("{observation}");
-    }
-    println!("audit: {} observations", found.len());
-    Ok(())
+    let total = format!("audit: {} observations", found.len());
+    let observations = found.iter().map(ToString::to_string);
+    Ok(print_lines(observations.chain([total]))?)
 }

@@ -34,6 +34,7 @@ pub mod parse_metadata;
 pub mod parse_package;
 pub mod parse_target;
 pub mod path_attribute;
+pub mod print_lines;
 pub mod production_unwrap_lines;
 pub mod read_workspace;
 pub mod read_workspace_packages;
