@@ -33,16 +33,6 @@ export default await withNuxt(
       },
     },
   },
-  // Declaration files require `interface` for module augmentation and mirror
-  // upstream `any` generics — language constraints, not authored code.
-  {
-    files: ['**/*.d.ts'],
-    rules: {
-      '@typescript-eslint/consistent-type-definitions': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-empty-object-type': 'off',
-    },
-  },
   // `<script setup>` top-level bindings are the component's reactive state, not
   // module-level helpers — the hidden-declaration rule does not apply to SFCs.
   {

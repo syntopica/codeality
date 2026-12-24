@@ -8,9 +8,7 @@
 // a variable that is not here is a typo, which is the point of the flag.
 declare namespace NodeJS {
   // `interface`, not `type`, and it has to be: this augments Node's own
-  // ProcessEnv by declaration merging, which only interfaces do. The
-  // consistent-type-definitions rule is right everywhere else.
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  // ProcessEnv by declaration merging, which only interfaces do.
   interface ProcessEnv {
     NEXT_PUBLIC_SITE_URL?: string
     SENTRY_DSN?: string

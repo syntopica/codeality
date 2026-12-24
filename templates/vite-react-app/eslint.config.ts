@@ -30,16 +30,6 @@ export default [
       'code-policy/atomic-file': 'off',
     },
   },
-  // Declaration files require `interface` for module augmentation (Vite env,
-  // vitest matchers) and mirror upstream `any` generics — language constraints.
-  {
-    files: ['**/*.d.ts'],
-    rules: {
-      '@typescript-eslint/consistent-type-definitions': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-empty-object-type': 'off',
-    },
-  },
   // Disable formatting rules that conflict with Prettier. Must be last.
   prettier,
 ]
