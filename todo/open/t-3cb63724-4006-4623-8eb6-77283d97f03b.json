@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-3cb63724-4006-4623-8eb6-77283d97f03b",
+  "title": "Mask secret query values in slow-request findings",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/requestTimingOf.ts:15, packages/ui-quality/src/rules/slowRequest.ts:16",
+    "Input: a slow request whose query holds a token or a signed-URL signature.",
+    "Result: the value is printed in the message, so it reaches the CI log and report.json.",
+    "Evidence: by reading: the finding text carries pathname plus search without any filter.",
+    "Smallest next step: print the parameter names and replace the values. This changes the fingerprints of slow-request, so say it in the CHANGELOG."
+  ],
+  "done_when": [
+    "The finding shows the parameter names and no values"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-37028ec9-b1fa-48a3-b65d-f13bf498ae2f",
+  "title": "Measure the colour an icon is painted with in icon-contrast",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/rules/iconContrast.ts:28",
+    "Input: an icon-only link with an svg whose fill is fixed (#fff on a dark footer) while the inherited `color` is dark.",
+    "Result: it reports 1.00:1 for a white icon on near-black. By the same path a pale fixed fill with a dark `color` passes (not run).",
+    "Evidence: real probe in headless Chromium on a small page, then the real rule for the false report. The rule assumes currentColor, as its comment says.",
+    "Smallest next step: have the probe record the computed fill or stroke of the shapes, or skip an icon that does not use currentColor."
+  ],
+  "done_when": [
+    "The white logo on the dark footer passes"
+  ]
+}

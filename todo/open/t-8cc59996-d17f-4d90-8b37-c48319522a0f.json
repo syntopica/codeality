@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-8cc59996-d17f-4d90-8b37-c48319522a0f",
+  "title": "Reject an empty viewports list in the ui-quality configuration",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/config/configFromDocument.ts:31",
+    "Input: `viewports: []`.",
+    "Result: no screen is captured and check exits 0 with no findings.",
+    "Evidence: ran it. Empty `routes` and empty `colorSchemes` are rejected in the same file.",
+    "Smallest next step: reject the empty list with the same message shape as routes."
+  ],
+  "done_when": [
+    "viewports: [] is a configuration error"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-ac5b74f5-3918-495a-a380-606e83a3132a",
+  "title": "Refuse to write a ui-quality baseline when a capture failed",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/commands/baselineCommand.ts:40,51, packages/ui-quality/src/commands/checkCommand.ts:48",
+    "Input: `codeality-ui baseline create` or `update` while the site is down or one route fails to load.",
+    "Result: `capture-failed` is stored as an accepted finding. From then on `check` exits 0 with the server down. An `update` during an outage also drops the real entries of the screens that did not load.",
+    "Evidence: ran it with baseUrl on a closed port: \"recorded 2 findings\", then check printed \"0 new, 2 known\" and exited 0.",
+    "Smallest next step: when any capture failed, exit 3 and leave the baseline file alone; in check, never treat a capture-failed finding as known."
+  ],
+  "done_when": [
+    "create and update against a closed port exit non-zero and write nothing"
+  ]
+}

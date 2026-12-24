@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-6519fce5-cf50-4646-ad77-71346289527a",
+  "title": "Read the color-scheme meta tag in dark-scheme-incomplete",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/rules/darkSchemeIncomplete.ts:19; assets/probe.js:957",
+    "Input: a dark page with `<meta name=\"color-scheme\" content=\"dark\">` and no CSS color-scheme.",
+    "Result: \"sets no color-scheme: dark, so scrollbars and native controls stay light\", which is false.",
+    "Evidence: real probe in headless Chromium on a small page, then the real rule. The computed color-scheme of html is normal, yet a native input was painted rgb(59, 59, 59).",
+    "Smallest next step: have the probe fall back to the content of the meta tag when the computed value is normal."
+  ],
+  "done_when": [
+    "A dark page with only the meta tag gives no color-scheme finding"
+  ]
+}

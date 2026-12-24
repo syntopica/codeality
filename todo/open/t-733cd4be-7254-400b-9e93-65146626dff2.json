@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-733cd4be-7254-400b-9e93-65146626dff2",
+  "title": "Report a route that was redirected instead of judging the page it landed on",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/openRoute.ts:28-29,42",
+    "Input: a private route in `routes` with no `auth` configured, or a login that did not take.",
+    "Result: the server redirects to /login, the login page is measured under the name of the private route, and the run is green. Nobody learns the private screen was never seen.",
+    "Evidence: ran `/private` answering 302 to `/login` without auth: exit 0, 0 findings. For the case after a login attempt, by reading: the address is not checked again once the login ends.",
+    "Smallest next step: after the last navigation compare the final pathname with the requested one and report a capture failure when they differ, with an option for routes that redirect on purpose."
+  ],
+  "done_when": [
+    "A route that redirects to the login page fails the run and names both addresses"
+  ]
+}

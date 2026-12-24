@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c48a6e0d-0c8e-44ab-975f-43fee66a3311",
+  "title": "Record the layout size of an animated dot in pulsing-decoration",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/assets/probe.js:931, packages/ui-quality/src/rules/pulsingDecoration.ts:13-14",
+    "Input: a 12px dot with a ping animation that scales it from 1 to 2.",
+    "Result: the size comes from getBoundingClientRect with the current scale applied, so it is between 12 and 24px depending on the moment. The finding can come and go between runs, and the size is part of the message.",
+    "Evidence: by reading: freeAnimationsOf neither pauses nor rewinds the animation. Not run.",
+    "Smallest next step: use offsetWidth and offsetHeight, with the rect as fallback for svg."
+  ],
+  "done_when": [
+    "The recorded size is the same at any moment of the animation"
+  ]
+}

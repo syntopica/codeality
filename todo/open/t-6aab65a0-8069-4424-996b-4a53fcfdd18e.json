@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-6aab65a0-8069-4424-996b-4a53fcfdd18e",
+  "title": "Count role-based items and checkboxes as content in empty-dialog",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/rules/emptyDialog.ts:16",
+    "Input: an open drawer whose entries are `div role=\"button\"` or `role=\"menuitem\"`, or a filter drawer with only checkboxes and a close button.",
+    "Result: \"offers no link, button or field besides closing it\" for both.",
+    "Evidence: real probe in headless Chromium on a small page, then the real rule. Only a, button and isControl count, and the probe leaves checkboxes and radios out of isControl.",
+    "Smallest next step: also accept `element.tappable` and `input`, still without the close control."
+  ],
+  "done_when": [
+    "Both drawers pass and a drawer with only its close button fails"
+  ]
+}

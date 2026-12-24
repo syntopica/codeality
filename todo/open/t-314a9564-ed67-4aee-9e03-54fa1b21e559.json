@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-314a9564-ed67-4aee-9e03-54fa1b21e559",
+  "title": "Leave rows that wrap inside a child element out of row-height-scale",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/rules/rowHeightFault.ts:19; assets/probe.js:331-354",
+    "Input: a table with `td > a` where one long name wraps to two lines, or with a name and an e-mail stacked in one cell.",
+    "Result: `cell.lines` counts only the text nodes of the td itself, so it is 0 there. The row counts as plain and the table fails with \"its body rows run from 40px to 60px tall\".",
+    "Evidence: real rule on small fact objects. The README says rows with a cell on two lines or more are left out.",
+    "Smallest next step: decide it from the cell and its descendants: any of them on two lines, or several texts stacked."
+  ],
+  "done_when": [
+    "A table whose link wraps in one row passes"
+  ]
+}

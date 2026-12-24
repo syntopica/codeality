@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f2ad1c48-5d0c-448d-a70c-25a5133fc0cd",
+  "title": "Time slow cross-origin requests again at their own address",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/requestTimingOf.ts:15, packages/ui-quality/src/capture/retimeSlowRequests.ts:25",
+    "Input: a page that calls a slow API on another origin.",
+    "Result: only path and query are kept, so the retry goes to the page origin. That answers fast, usually with a 404 or the app shell, and the slow request is cleared. The query string, tokens included, is also sent to the wrong host.",
+    "Evidence: ran it with the API on another port: 0 findings, exit 0, and the page origin received the retry with its query. Any status counts as a good retry.",
+    "Smallest next step: keep the full URL for the retry, show the short one in the message, and require `response.ok()`."
+  ],
+  "done_when": [
+    "A slow API on a second port is reported by slow-request"
+  ]
+}

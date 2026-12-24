@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fa64246f-c61c-4f73-abe7-765115202df1",
+  "title": "Accept \"No\" as a native word on Catalan and Galician pages",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/rules/ENGLISH_UI_WORDS.ts:39",
+    "Input: `<html lang=\"ca\">` with the text \"No\".",
+    "Result: untranslated-text reports it as English.",
+    "Evidence: ran isEnglishLeak('No', 'ca'): true. The list has it, pt and es only. Galician uses the same word.",
+    "Smallest next step: add ca and gl to that entry."
+  ],
+  "done_when": [
+    "The word passes on ca and gl pages"
+  ]
+}
