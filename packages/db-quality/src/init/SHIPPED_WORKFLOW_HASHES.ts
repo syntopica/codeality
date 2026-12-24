@@ -1,8 +1,11 @@
-/** SHA-256 of every workflow asset ever shipped, by the version it shipped with. */
+// Recorded without formatting, because the project's Prettier or a CRLF checkout
+// rewrites the file. A change of the workflow adds the hash of every variant
+// the last release could write, one for each package manager.
+/** SHA-256 of the unformatted text (withoutYamlFormatting) of every workflow ever shipped, by the version it shipped with. */
 export const SHIPPED_WORKFLOW_HASHES: Record<string, string> = {
-  '4845c1f1cd3c179701d4a143cb34400c8a6225b73e6e86418408e8f3ae1581c0': '0.1.0',
-  '7ac0761566c39ae1e470ccd4901baca697fac72234ee35459a583e7bff28f736': '0.2.1',
-  '5c89ed6d69a9ed9f8e5b53080f5defe1a05bd9ecb144150329312bb1122a8f29': '0.6.1',
-  '074b3acba8ff25eca653fe295bd686dfb163d8cfd13a74e11be387d2ee88278d': '0.8.0',
-  d7ac623728b554f5783ca42185d84bf19e273cd8f662eadec8720993799c5a96: '0.9.1',
+  '89c7ff07ed5163503bac1d7de8627e25cafc5f4f0a74a2cbd816dc35b79645a8': '0.1.0',
+  f3e7f73da47620f900c0a26eec9646ebfcfd42f5a4b9cf3f3382e958818ea341: '0.2.1',
+  c3fc6ec71a8ceefb3d6efc169bbf08dadbf13db2ca3ca090288459f9329f27c5: '0.6.1',
+  ac494d84f958d4bf1906868855d52cdfdb7becd72b7b2f8daf7cee750f862dc1: '0.8.0',
+  a680bb5d8a2fc4adb735ce5d6847bd5763098a051fa566ee5b7a2483f467e3b7: '0.9.1',
 }

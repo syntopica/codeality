@@ -14,7 +14,7 @@ describe('applyInit', () => {
     mkdirSync(join(root, 'supabase'))
     const plan = planInit(root, false)
     expect(renderInitPlan(plan).split('\n')[0]).toBe(
-      'create     codeality-db.json  from the detected stacks',
+      'create     codeality-db.json  without a stack: none was detected',
     )
     applyInit(root, plan)
     expect(readFileSync(join(root, 'codeality-db.json'), 'utf8')).toContain(

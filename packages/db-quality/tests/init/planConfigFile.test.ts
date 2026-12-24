@@ -13,11 +13,20 @@ describe('planConfigFile', () => {
     mkdirSync(join(root, 'supabase/migrations'), { recursive: true })
     const plan = planConfigFile(root, false)
     expect(plan.disposition).toBe('create')
+    expect(plan.detail).toBe('from the detected stacks')
     expect(JSON.parse(plan.content ?? '')).toEqual({
       schemaVersion: 2,
       supabase: { migrations: 'supabase/migrations' },
       perf: PERF_INIT_SECTION,
     })
+  })
+  it('says that nothing was detected instead of naming detected stacks', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dbq-'))
+    mkdirSync(join(root, 'packages/db/prisma'), { recursive: true })
+    writeFileSync(join(root, 'packages/db/prisma/schema.prisma'), '')
+    expect(planConfigFile(root, false).detail).toBe(
+      'without a stack: none was detected',
+    )
   })
   it('upgrades a valid schemaVersion 1 file to 2, objectifying disable entries', () => {
     const root = mkdtempSync(join(tmpdir(), 'dbq-'))

@@ -1,15 +1,28 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { assetPath } from '@/assetPath.js'
 import type { ManagedFile } from '@/init/ManagedFile.js'
-import { sha256Of } from '@/init/sha256Of.js'
-import { SHIPPED_WORKFLOW_HASHES } from '@/init/SHIPPED_WORKFLOW_HASHES.js'
+import { pathInRepository } from '@/init/pathInRepository.js'
+import { shippedWorkflowOrigin } from '@/init/shippedWorkflowOrigin.js'
+import { withoutYamlFormatting } from '@/init/withoutYamlFormatting.js'
+import { workflowFor } from '@/init/workflowFor.js'
+import { workflowManagerOf } from '@/init/workflowManagerOf.js'
 
 export const planWorkflow = (root: string, force: boolean): ManagedFile => {
   const relative = '.github/workflows/db-quality.yml'
-  const content = readFileSync(assetPath('db-quality.yml'), 'utf8')
   const path = join(root, relative)
+  const inRepository = pathInRepository(root)
+  // GitHub never runs a workflow of a package's own .github folder, and init
+  // writes nothing outside the project, so it says what is left to do.
+  if (inRepository !== '') {
+    const dead = existsSync(path) ? 'this file never runs, delete it' : 'none'
+    return {
+      path: relative,
+      disposition: 'unchanged',
+      detail: `${dead}: GitHub runs only the workflows at the repository root; add one there that runs codeality-db gate in ${inRepository}`,
+    }
+  }
+  const content = workflowFor(workflowManagerOf(root))
   if (!existsSync(path)) {
     const detail = 'runs codeality-db gate on push and pull request'
     return { path: relative, disposition: 'create', detail, content }
@@ -18,12 +31,16 @@ export const planWorkflow = (root: string, force: boolean): ManagedFile => {
   if (existing === content) {
     return { path: relative, disposition: 'unchanged', detail: 'identical' }
   }
-  const shippedVersion = SHIPPED_WORKFLOW_HASHES[sha256Of(existing)]
-  if (shippedVersion !== undefined) {
+  if (withoutYamlFormatting(existing) === withoutYamlFormatting(content)) {
+    const detail = 'identical but for its formatting'
+    return { path: relative, disposition: 'unchanged', detail }
+  }
+  const origin = shippedWorkflowOrigin(existing)
+  if (origin !== undefined) {
     return {
       path: relative,
       disposition: 'merge',
-      detail: `upgraded from the ${shippedVersion} workflow`,
+      detail: `upgraded from the ${origin} workflow`,
       content,
     }
   }

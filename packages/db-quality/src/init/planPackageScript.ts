@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { ManagedFile } from '@/init/ManagedFile.js'
 import { PACKAGE_MANIFEST } from '@/init/PACKAGE_MANIFEST.js'
 import type { PackageScripts } from '@/init/PackageScripts.js'
+import { runsGate } from '@/init/runsGate.js'
 
 export const planPackageScript = (
   root: string,
@@ -19,7 +20,7 @@ export const planPackageScript = (
   }
   const manifest = JSON.parse(readFileSync(path, 'utf8')) as PackageScripts
   const current = manifest.scripts?.['db:gate']
-  if (current === 'codeality-db gate') {
+  if (current !== undefined && runsGate(current)) {
     return {
       path: PACKAGE_MANIFEST,
       disposition: 'unchanged',
