@@ -18,6 +18,10 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
     pytest reports its slowest tests every run, so a suite that goes over its
     budget hands the reader the measurement in the same output, and a suite
     creeping towards it is visible before it gets there.
+
+    Only the stages whose exit codes tell a broken setup from a finding name
+    their unusable codes. "ruff format --check" and mypy exit 2 for a source
+    file with a syntax error as well, which is a finding.
     """
     roots = [*config.source_roots, *config.test_roots]
     measured = config.import_packages or config.source_roots
@@ -30,10 +34,10 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
         else ("codeality-py", "check")
     )
     return (
-        Stage("ruff", StageKind.REQUIRED, ("ruff", "check", *roots)),
+        Stage("ruff", StageKind.REQUIRED, ("ruff", "check", *roots), unusable_codes=(2,)),
         Stage("ruff-format", StageKind.REQUIRED, ("ruff", "format", "--check", *roots)),
         Stage("mypy", StageKind.REQUIRED, ("mypy", *config.source_roots)),
-        Stage("codeality-py", StageKind.REQUIRED, structural),
+        Stage("codeality-py", StageKind.REQUIRED, structural, unusable_codes=(2, 3)),
         Stage("deptry", StageKind.REQUIRED, ("deptry", ".")),
         Stage(
             "pip-audit",

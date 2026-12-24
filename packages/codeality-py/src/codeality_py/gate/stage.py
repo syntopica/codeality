@@ -16,3 +16,6 @@ class Stage:
     budget_seconds: float = 0.0
     # Where the budget came from, so a report can say which one applied.
     budget_source: str = ""
+    # Exit codes by which this tool says it could not do its check, as opposed
+    # to having found something.
+    unusable_codes: tuple[int, ...] = ()

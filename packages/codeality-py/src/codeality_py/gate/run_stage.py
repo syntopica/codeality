@@ -21,7 +21,8 @@ def run_stage(stage: Stage, project_root: Path) -> StageResult:
 
     A required tool that is not installed is FAILED_TO_RUN, not a skip: a
     gate that silently omits a check and still reports success is worse than
-    no gate. A missing shadow tool is different - it is advisory by design
+    no gate. The same goes for a tool that ran and says it could not check. A
+    missing shadow tool is different - it is advisory by design
     and optional to install, so its absence is a skip, not an alarm.
     """
     executable = shutil.which(stage.command[0])
@@ -49,6 +50,8 @@ def run_stage(stage: Stage, project_root: Path) -> StageResult:
     )
     elapsed = time.monotonic() - started
     status = StageStatus.PASSED if completed.returncode == 0 else StageStatus.FINDINGS
+    if completed.returncode in stage.unusable_codes:
+        status = StageStatus.FAILED_TO_RUN
     # Both streams: deptry reports on stderr, and a failure whose detail is
     # empty leaves the reader with nothing but an exit code.
     output = "\n".join(

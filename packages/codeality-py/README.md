@@ -165,6 +165,9 @@ detail, and the `budget_seconds` and `budget_source` fields of `gate --json`.
 | 2    | Invalid usage or invalid configuration.                         |
 | 3    | Infrastructure failure: a required tool is missing or unusable. |
 
+`gate` exits 3 also when a stage ran and could not do its check: the structural
+rules met an unreadable file, or ruff its own broken configuration.
+
 ## License
 
 MIT
