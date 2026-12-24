@@ -1,6 +1,8 @@
 import { access, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { parse } from 'jsonc-parser'
+
 import { repositoryRoot } from '../python/repositoryRoot.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
@@ -112,16 +114,14 @@ async function readRunners(root, scripts) {
   return runners
 }
 
-// tsconfig permits comments and trailing commas; strip both before parsing.
-// A file this cannot parse contributes `null`, never a guess.
+// tsconfig permits comments and trailing commas. A file this cannot parse contributes `null`, never a guess.
 async function parseTsconfig(path) {
   try {
     // eslint-disable-next-line security/detect-non-literal-fs-filename
-    const raw = (await readFile(path, 'utf8'))
-      .replaceAll(/\/\*[\s\S]*?\*\//g, '')
-      .replaceAll(/(^|[^:])\/\/.*$/gm, '$1')
-      .replaceAll(/,(\s*[}\]])/g, '$1')
-    return JSON.parse(raw)
+    const raw = await readFile(path, 'utf8')
+    const errors = []
+    const parsed = parse(raw, errors, { allowTrailingComma: true })
+    return errors.length ? null : parsed
   } catch {
     return null
   }

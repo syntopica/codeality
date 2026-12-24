@@ -41,6 +41,15 @@
   stylesheet of the project imports `tailwindcss`, and points it at that file.
   ESLint stopped on the missing `src/styles.css` before.
 - The adopted `lint` script names only folders the project has, or `.`.
+- The conformance checks read a `tsconfig.json` whose globs or aliases look like
+  comments (`"@/*"`, `"src/**/*.ts"`). It counted as unreadable and its checks
+  were skipped.
+- The `lefthook.yml` that `install` writes sets
+  `pnpm_config_verify_deps_before_run: 'false'` on every pnpm command, so a
+  commit cannot start an install, and lets a commit of only ignored files pass
+  oxlint.
+- The `.oxlintrc.json` that `install` writes lints source folders called
+  `reports`, `out`, `build` or `coverage`.
 
 ## 0.5.0
 
