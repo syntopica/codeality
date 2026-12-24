@@ -5,7 +5,7 @@ import { planConfigPackages } from './planConfigPackages.mjs'
 import { planTestAudit } from './planTestAudit.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
-import { readTemplateFile } from './readTemplateFile.mjs'
+import { readConfigTemplate } from './readConfigTemplate.mjs'
 
 /**
  * A missing tool config is created as adoption would create it, with the
@@ -33,7 +33,11 @@ export async function planConfigFile(ctx, finding, { profile } = {}) {
   const path = inProject(project, create)
   const planned = wiring.filter((operation) => operation.path === path)
   if (!planned.length) {
-    const content = await readTemplateFile(template ?? 'ts-package', create)
+    const content = await readConfigTemplate(
+      template ?? 'ts-package',
+      create,
+      ctx.project.abs,
+    )
     if (content === null) return null
     planned.push({
       ...base,

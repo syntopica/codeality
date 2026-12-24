@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
+import { configTools } from './configTools.mjs'
+
 const TEMPLATES = new URL('../../templates/', import.meta.url)
 
 /**
@@ -24,7 +26,7 @@ export async function planConfigPackages(
     ([name]) => content.includes(`'${name}'`) || content.includes(`'${name}/`),
   )
   const packages = Object.entries({
-    ...tools[file],
+    ...configTools(tools[file], content),
     ...Object.fromEntries(imported),
   })
     .filter(([name]) => deps[name] == null)

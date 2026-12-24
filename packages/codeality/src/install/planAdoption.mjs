@@ -11,12 +11,14 @@ import { ciWorkflow } from '../scaffold/ciWorkflow.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
+import { configTools } from './configTools.mjs'
+import { fitLintScript } from './fitLintScript.mjs'
 import { inProject } from './inProject.mjs'
 import { planActionUpdater } from './planActionUpdater.mjs'
 import { planAllowedBuild } from './planAllowedBuild.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
-import { readTemplateFile } from './readTemplateFile.mjs'
+import { readConfigTemplate } from './readConfigTemplate.mjs'
 import { REPOSITORY_FILES } from './repositoryFiles.mjs'
 
 const TEMPLATES = fileURLToPath(new URL('../../templates/', import.meta.url))
@@ -68,14 +70,16 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
   const present = await readdir(directory)
   // The configs and scripts planned below; each names its tools in tools.json.
   const created = []
+  const contents = {}
   for (const [name, pattern, companion] of CONFIGS) {
     if (present.some((file) => pattern.test(file))) continue
     if (nested && REPOSITORY_FILES.has(name)) continue
     if (name === 'prettier.config.mjs' && manifest.prettier != null) continue
     created.push(name)
     for (const file of companion ? [name, companion] : [name]) {
-      const content = await readTemplateFile(chosen.template, file)
+      const content = await readConfigTemplate(chosen.template, file, directory)
       if (content === null || present.includes(file)) continue
+      if (file === name) contents[name] = content
       operations.push({
         ...base,
         kind: 'file',
@@ -92,6 +96,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file this package ships
     ...JSON.parse(await readFile(resolve(templates, 'scripts.json'), 'utf8')),
   }
+  scripts.lint = await fitLintScript(scripts.lint, directory)
   for (const [name, value] of Object.entries(scripts)) {
     // A script the project already defines is its own, whatever it runs.
     if (manifest.scripts?.[name] != null) continue
@@ -116,7 +121,10 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
     await readFile(resolve(templates, 'tools.json'), 'utf8'),
   )
   const wanted = {
-    ...Object.assign({}, ...created.map((name) => tools[name])),
+    ...Object.assign(
+      {},
+      ...created.map((name) => configTools(tools[name], contents[name] ?? '')),
+    ),
     ...ctx.catalogs.npm,
     ...(testAudit
       ? { [TEST_QUALITY]: ctx.catalogs['npm-optional'][TEST_QUALITY] }

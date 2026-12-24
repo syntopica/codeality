@@ -2,6 +2,7 @@ import { mkdtemp, readFile, realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { parseSync } from 'oxc-parser'
 import { describe, expect, it } from 'vitest'
 
 import { planAdoption } from '../../src/install/planAdoption.mjs'
@@ -211,6 +212,58 @@ describe('planAdoption', () => {
     })
     expect(kept.created).not.toContain('eslint.architecture.ts')
   })
+
+  it.each([
+    ['src/app', 'src/app/page.tsx', 'eslint src --max-warnings 0'],
+    ['app', 'app/page.tsx', 'eslint app --max-warnings 0'],
+    ['pages', 'pages/index.tsx', 'eslint . --max-warnings 0'],
+  ])(
+    'lints the folders of a Next.js project with %s',
+    async (_, page, lint) => {
+      const plan = await adopt({
+        'package.json': json({ dependencies: { next: '16', react: '19' } }),
+        [page]: 'export default () => null\n',
+      })
+      expect(plan.scripts.lint).toBe(lint)
+    },
+  )
+
+  it.each([
+    ['vite-react-app', { react: '19' }],
+    ['vue-app', { vue: '3' }],
+    ['tauri-app', { '@tauri-apps/api': '2', react: '19' }],
+    ['nuxt-app', { nuxt: '4', vue: '3' }],
+  ])(
+    'fits the Tailwind layer of %s to the project',
+    async (_, dependencies) => {
+      const config = ({ operations }) =>
+        operations.find(({ path }) => path === 'eslint.config.ts').edit.content
+      const manifest = { 'package.json': json({ dependencies }) }
+      const plain = await adopt({ ...manifest, 'src/styles.css': 'a {}\n' })
+      expect(config(plain)).not.toMatch(/tailwind|node:path/i)
+      expect(config(plain)).toContain('createCodeQualityConfig(),\n')
+      expect(names(plain.commands[0])).not.toContain(
+        'eslint-plugin-tailwindcss',
+      )
+      expect(parseSync('eslint.config.ts', config(plain)).errors).toEqual([])
+
+      const styled = await adopt({
+        ...manifest,
+        'ui/theme/site.css': '@import "tailwindcss" source("..");\n',
+      })
+      expect(config(styled)).toContain("cssConfigPath: './ui/theme/site.css'")
+      expect(config(styled)).toContain("dirname, 'ui/theme/site.css')")
+      expect(names(styled.commands[0])).toContain('eslint-plugin-tailwindcss')
+    },
+  )
+
+  it.each(['lefthook.toml', '.lefthook.json', '.config/lefthook.yml'])(
+    'does not shadow %s with a lefthook.yml',
+    async (name) => {
+      const plan = await adopt({ 'package.json': json({}), [name]: '{}\n' })
+      expect(plan.created).not.toContain('lefthook.yml')
+    },
+  )
 
   it('asks for --profile instead of guessing a template', async () => {
     const files = {
