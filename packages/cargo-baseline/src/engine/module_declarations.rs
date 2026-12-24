@@ -2,6 +2,7 @@ use std::path::Path;
 
 use super::collect_module_declarations::collect_module_declarations;
 use super::file_context::FileContext;
+use super::is_binary_root::is_binary_root;
 use super::module_declaration::ModuleDeclaration;
 use super::module_directory::module_directory;
 
@@ -14,7 +15,7 @@ use super::module_directory::module_directory;
 pub fn module_declarations(ctx: &FileContext, by_path: bool) -> Vec<ModuleDeclaration> {
     let own = ctx.path.parent().unwrap_or(Path::new(""));
     let mut found = Vec::new();
-    let children = module_directory(&ctx.path, by_path);
+    let children = module_directory(&ctx.path, by_path || is_binary_root(&ctx.path, &ctx.ast));
     collect_module_declarations(&ctx.ast.items, own, &children, false, &mut found);
     found
 }

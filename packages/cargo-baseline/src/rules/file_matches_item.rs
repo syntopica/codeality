@@ -1,8 +1,8 @@
-use super::is_binary_root::is_binary_root;
 use super::to_snake_case::to_snake_case;
 use crate::config::BaselineConfig;
 use crate::engine::diagnostic::Diagnostic;
 use crate::engine::file_context::FileContext;
+use crate::engine::is_binary_root::is_binary_root;
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
 use crate::engine::named_item::named_item;
 use crate::engine::rule::Rule;

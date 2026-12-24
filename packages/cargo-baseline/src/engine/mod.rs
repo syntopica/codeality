@@ -14,6 +14,7 @@ pub mod git_output;
 pub mod has_async_command_argument;
 pub mod has_tauri_command_attribute;
 pub mod hook_git_variables;
+pub mod is_binary_root;
 pub mod is_build_output;
 pub mod is_cfg_test_item;
 pub mod is_test_scope_file;

@@ -155,6 +155,21 @@ mod tests {
     }
 
     #[test]
+    fn the_root_of_a_binary_keeps_its_modules_beside_it() {
+        let tests = "#[cfg(test)]\nmod cases;\n";
+        let found = found_in(&[
+            ("src/bin/migrate.rs", &format!("fn main() {{}}\n{tests}")),
+            ("src/bin/cases.rs", ""),
+            ("src/bin/migrate/cases.rs", ""),
+            // Without a `main` this is a module like any other.
+            ("src/server.rs", tests),
+            ("src/server/cases.rs", ""),
+            ("src/cases.rs", ""),
+        ]);
+        assert_eq!(found, ["src/bin/cases.rs", "src/server/cases.rs"]);
+    }
+
+    #[test]
     fn modules_inside_an_inline_test_module_are_test_scope() {
         let found = found_in(&[
             (

@@ -1,7 +1,6 @@
 pub mod barrel_only_mod;
 pub mod check_lints_inheritance;
 pub mod file_matches_item;
-pub mod is_binary_root;
 pub mod max_file_lines;
 pub mod max_trait_methods;
 pub mod no_inline_sql;
