@@ -19,6 +19,19 @@ void main() {
     expect(parse.location.line, greaterThanOrEqualTo(1));
   });
 
+  test('a file that does not parse gives only the parse error', () {
+    for (final text in [
+      'class A { void x( }\nclass B {}\n',
+      'final (a, b) = (1, 2);\n',
+    ]) {
+      final findings = checkSourceFile(
+        project.file('lib/a.dart', text),
+        project.loaded,
+      );
+      expect(findings.map((f) => f.code), [RuleCode.bdt000], reason: text);
+    }
+  });
+
   test('a generated file has no findings', () {
     final big = List.generate(400, (i) => 'final v$i = $i;').join('\n');
     expect(
