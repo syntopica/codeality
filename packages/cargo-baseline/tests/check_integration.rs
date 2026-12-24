@@ -36,7 +36,7 @@ fn check_reads_cargo_integration_tests_for_sql_only() {
 }
 
 /// `check` on a workspace of `crates`, each with two units in one file.
-fn check_workspace(root_manifest: &str, crates: &[&str]) -> String {
+fn check_workspace(root_manifest: &str, crates: &[&str], config: &str) -> String {
     let dir = tempfile::tempdir().expect("temp dir");
     let write = |path: String, text: &str| {
         let path = dir.path().join(path);
@@ -44,6 +44,7 @@ fn check_workspace(root_manifest: &str, crates: &[&str]) -> String {
         std::fs::write(path, text).expect("write fixture");
     };
     write("Cargo.toml".into(), root_manifest);
+    write("baseline.toml".into(), config);
     for path in crates {
         let name = path.replace('/', "-");
         let manifest = format!("[package]\nname = {name:?}\n");
@@ -68,7 +69,7 @@ fn check_scans_exactly_the_members_cargo_reports() {
     let exclude = "[workspace]\nmembers = [\"crates/*\"]\nexclude = [\"crates/old\"]\n\
                    [workspace.lints.clippy]\n";
     for manifest in [pattern, exclude] {
-        let stdout = check_workspace(manifest, &crates);
+        let stdout = check_workspace(manifest, &crates, "");
         for member in ["a", "b"] {
             let path = format!("./crates/app-{member}");
             assert!(
@@ -136,4 +137,15 @@ fn check_reads_a_source_module_named_target() {
         "{stdout}"
     );
     assert!(stdout.contains("1 errors"), "{stdout}");
+}
+
+#[test]
+fn check_skips_lints_inheritance_when_it_is_disabled() {
+    let manifest = "[workspace]\nmembers = [\"a\"]\n[workspace.lints.clippy]\n";
+    let stdout = check_workspace(manifest, &["a"], "");
+    assert!(stdout.contains("error[lints-inheritance]"), "{stdout}");
+    let disabled = "disabled_rules = [\"lints-inheritance\"]\n";
+    let stdout = check_workspace(manifest, &["a"], disabled);
+    assert!(!stdout.contains("lints-inheritance"), "{stdout}");
+    assert!(stdout.contains("error[one-primary-unit]"), "{stdout}");
 }

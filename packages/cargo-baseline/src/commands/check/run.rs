@@ -20,7 +20,15 @@ pub fn run(path: &Path) -> anyhow::Result<()> {
         .iter()
         .flat_map(|root| check_crate(root, &cfg))
         .collect();
-    diagnostics.extend(check_lints_inheritance(&info));
+    // The one rule that reads the workspace and not a file, so `run_rules`
+    // does not see it.
+    if !cfg
+        .disabled_rules
+        .iter()
+        .any(|name| name == "lints-inheritance")
+    {
+        diagnostics.extend(check_lints_inheritance(&info));
+    }
 
     let (errors, tips) = partition_by_severity(diagnostics);
     print_diagnostics(&errors, &tips);
