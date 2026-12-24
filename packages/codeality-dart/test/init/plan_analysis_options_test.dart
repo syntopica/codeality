@@ -86,4 +86,34 @@ linter:
     );
     expect(planAnalysisOptions(root).disposition, PlanDisposition.conflict);
   });
+
+  for (final (name, text) in [
+    ('empty', ''),
+    ('blank', '\n  \n'),
+    ('null', '---\n~\n'),
+  ]) {
+    test('a file that is $name gets the fresh content', () {
+      final root = repo.dartPackage('core');
+      final fresh = planAnalysisOptions(root).content;
+      repo.write('core/analysis_options.yaml', text);
+      final planned = planAnalysisOptions(root);
+      expect(planned.disposition, PlanDisposition.create);
+      expect(planned.content, fresh);
+    });
+  }
+
+  test('a file with only comments keeps them above the fresh content', () {
+    final root = repo.dartPackage('core');
+    final fresh = planAnalysisOptions(root).content;
+    repo.write('core/analysis_options.yaml', '# Kept.\n\n# Also kept.');
+    final planned = planAnalysisOptions(root);
+    expect(planned.disposition, PlanDisposition.create);
+    expect(planned.content, '# Kept.\n# Also kept.\n$fresh');
+  });
+
+  test('a file that is not a mapping is a conflict', () {
+    final root = repo.dartPackage('core');
+    repo.write('core/analysis_options.yaml', '- package:lints/core.yaml\n');
+    expect(planAnalysisOptions(root).disposition, PlanDisposition.conflict);
+  });
 }

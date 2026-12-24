@@ -1,8 +1,11 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:yaml/yaml.dart';
 
+import '../config/load_yaml_file.dart';
 import '../gate/is_flutter_project.dart';
+import 'comment_lines.dart';
 import 'fresh_analysis_options.dart';
 import 'merge_analysis_options.dart';
 import 'plan_disposition.dart';
@@ -18,10 +21,25 @@ PlannedFile planAnalysisOptions(String projectRoot) {
   if (!file.existsSync()) {
     return PlannedFile(path, PlanDisposition.create, 'not present', fresh);
   }
-  final merged = mergeAnalysisOptions(
-    file.readAsStringSync(),
-    flutter: flutter,
-  );
+  final document = loadYamlFile(file);
+  final text = file.readAsStringSync();
+  if (document == null) {
+    return PlannedFile(
+      path,
+      PlanDisposition.create,
+      'present without any option',
+      [...commentLines(text), fresh].join('\n'),
+    );
+  }
+  if (document is! YamlMap) {
+    return PlannedFile(
+      path,
+      PlanDisposition.conflict,
+      'not a mapping; use --force to replace',
+      fresh,
+    );
+  }
+  final merged = mergeAnalysisOptions(text, document, flutter: flutter);
   if (merged == null) {
     return PlannedFile(
       path,
@@ -30,9 +48,9 @@ PlannedFile planAnalysisOptions(String projectRoot) {
       fresh,
     );
   }
-  final (text, changes) = merged;
+  final (edited, changes) = merged;
   if (changes.isEmpty) {
     return PlannedFile(path, PlanDisposition.unchanged, 'already current');
   }
-  return PlannedFile(path, PlanDisposition.merge, changes.join('; '), text);
+  return PlannedFile(path, PlanDisposition.merge, changes.join('; '), edited);
 }

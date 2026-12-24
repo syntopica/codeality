@@ -4,19 +4,18 @@ import 'package:yaml_edit/yaml_edit.dart';
 import 'default_analyzer_excludes.dart';
 import 'lints_include.dart';
 
-/// Set the include and add missing excludes in [text], keeping everything
-/// else. Returns the edited text and what changed, or null when the include
+/// Set the include and add missing excludes in [text], which parses to
+/// [document], keeping everything else. Returns the edited text and what changed, or null when the include
 /// is a list this cannot rewrite safely.
 (String, List<String>)? mergeAnalysisOptions(
-  String text, {
+  String text,
+  YamlMap document, {
   required bool flutter,
 }) {
   final editor = YamlEditor(text);
-  final document = loadYaml(text);
-  final map = document is YamlMap ? document : null;
   final changes = <String>[];
   final include = lintsInclude(flutter: flutter);
-  final current = map?['include'];
+  final current = document['include'];
   if (current is YamlList) {
     if (!current.contains(include)) return null;
   } else if (current != include) {
@@ -25,7 +24,7 @@ import 'lints_include.dart';
       current == null ? 'include $include' : 'include $current -> $include',
     );
   }
-  final analyzer = map?['analyzer'];
+  final analyzer = document['analyzer'];
   final existing = analyzer is YamlMap ? analyzer['exclude'] : null;
   final missing = [
     for (final glob in defaultAnalyzerExcludes(flutter: flutter))

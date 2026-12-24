@@ -4,6 +4,8 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 import 'package:yaml_edit/yaml_edit.dart';
 
+import '../config/config_error.dart';
+import '../config/load_yaml_file.dart';
 import 'codeality_lints_constraint.dart';
 import 'plan_disposition.dart';
 import 'planned_file.dart';
@@ -15,9 +17,19 @@ import 'superseded_lint_packages.dart';
 /// left alone.
 PlannedFile planPubspec(String projectRoot, {Set<String> keep = const {}}) {
   final path = p.join(projectRoot, 'pubspec.yaml');
-  final text = File(path).readAsStringSync();
-  final document = loadYaml(text);
-  final dev = document is YamlMap ? document['dev_dependencies'] : null;
+  final file = File(path);
+  if (!file.existsSync()) {
+    throw ConfigError(
+      'no pubspec.yaml in $projectRoot; run init in a Dart package, or pass '
+      '--project',
+    );
+  }
+  final document = loadYamlFile(file);
+  if (document is! YamlMap) {
+    throw const ConfigError('pubspec.yaml must be a mapping');
+  }
+  final text = file.readAsStringSync();
+  final dev = document['dev_dependencies'];
   if (dev is YamlMap && dev.containsKey('codeality_lints')) {
     return PlannedFile(path, PlanDisposition.unchanged, 'already depends');
   }
