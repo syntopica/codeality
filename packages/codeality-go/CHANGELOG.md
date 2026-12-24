@@ -31,6 +31,14 @@
   `.golangci.yml`, so the file `init` wrote beside one was never used. `--force`
   does not write it either: merge the other file into `.golangci.yml` and delete
   it.
+- BGO004 counts every line of code in a file with `//line` directives. Such a
+  file could stay under the limit whatever its size.
+
+### Changes
+
+- A value built from typed constants of the same file has their type:
+  `const All = Read | Write` beside `type Flag` is no longer a BGO001 finding.
+- A finding below a `//line` directive is reported at its real line.
 
 ### Changes
 
@@ -47,8 +55,6 @@
   missing file is not one.
 - A `codeality-go.yaml` that is empty or holds only comments gives the defaults
   instead of an EOF error.
-
-### Changes
 
 - The generated CI job uses setup-node v7.2.0.
 - The generated CI job names the exact release of each pinned action. `# v7` is
