@@ -12,6 +12,13 @@ MATCHING = [
     ("module_pb2.py", "**/*_pb2.py"),
     ("src/pkg/routes/users.py", "src/pkg/routes/*.py"),
     ("legacy/deep/thing.py", "legacy/**"),
+    ("src/b.py", "src/[!a].py"),
+    ("src/b.py", "src/[^a].py"),
+    ("src/!.py", "src/[a!].py"),
+    ("src/v2.py", "src/v[0-9].py"),
+    ("src/].py", "src/[]a].py"),
+    ("src/a.py", "src/[!]].py"),
+    ("src/[.py", "src/[[].py"),
 ]
 
 NOT_MATCHING = [
@@ -19,6 +26,10 @@ NOT_MATCHING = [
     ("pkg/sub/module.py", "pkg/*.py"),
     ("other/module.py", "pkg/**/*.py"),
     ("src/pkg/routes/deep/users.py", "src/pkg/routes/*.py"),
+    ("src/a.py", "src/[!a].py"),
+    ("src/!.py", "src/[!a!].py"),
+    ("src/].py", "src/[!]].py"),
+    ("src/a.py", "src[!x]a.py"),
 ]
 
 

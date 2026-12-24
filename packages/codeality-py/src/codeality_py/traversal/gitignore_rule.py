@@ -25,7 +25,7 @@ class GitignoreRule:
         anchored = "/" in body
         glob = body.removeprefix("/") if anchored else f"**/{body}"
         try:
-            expression = compile_glob(glob.replace("[!", "[^"))
+            expression = compile_glob(glob)
         except ValueError:
             # Git reads a pattern with a broken bracket and matches nothing by it.
             expression = _MATCHES_NOTHING
