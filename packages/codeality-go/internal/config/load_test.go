@@ -89,6 +89,8 @@ func TestLoadRejects(t *testing.T) {
 		"threshold out of range":  "duplicates:\n  threshold: 100.5\n",
 		"negative threshold":      "duplicates:\n  threshold: -1\n",
 		"override without reason": "overrides:\n  - paths: [a.go]\n    disable: [BGO006]\n",
+		"override of no rule":     "overrides:\n  - paths: [a.go]\n    disable: [BGO004, BGO999]\n    reason: A test.\n",
+		"override by rule name":   "overrides:\n  - paths: [a.go]\n    disable: [no-inline-sql]\n    reason: A test.\n",
 		"malformed yaml":          "limits: [\n",
 		"cut short":               "exclude: ['a",
 	}

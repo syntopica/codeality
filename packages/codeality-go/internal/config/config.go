@@ -60,9 +60,9 @@ func (c *Config) Validate() error {
 		return err
 	}
 
-	for _, override := range c.Overrides {
-		if override.Reason == "" || len(override.Paths) == 0 || len(override.Disable) == 0 {
-			return &InvalidError{Reason: "every override needs paths, disable and a reason"}
+	for index := range c.Overrides {
+		if err := c.Overrides[index].validate(); err != nil {
+			return err
 		}
 	}
 

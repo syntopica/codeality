@@ -1,13 +1,7 @@
 package config
 
-import (
-	"fmt"
-
-	"github.com/syntopica/codeality/packages/codeality-go/internal/glob"
-)
-
-// validateGlobs reports the first malformed pattern. One matches nothing, so
-// a typo would leave its files checked, or unprotected, without a word.
+// validateGlobs reports the first malformed pattern outside the overrides,
+// which look at their own.
 func validateGlobs(c *Config) error {
 	for _, key := range []struct {
 		name     string
@@ -23,22 +17,6 @@ func validateGlobs(c *Config) error {
 	} {
 		if err := refuseMalformed(key.name, key.patterns); err != nil {
 			return err
-		}
-	}
-
-	for _, override := range c.Overrides {
-		if err := refuseMalformed("overrides.paths", override.Paths); err != nil {
-			return err
-		}
-	}
-
-	return nil
-}
-
-func refuseMalformed(key string, patterns []string) error {
-	for _, pattern := range patterns {
-		if !glob.Valid(pattern) {
-			return &InvalidError{Reason: fmt.Sprintf("%s: %q is not a valid glob", key, pattern)}
 		}
 	}
 
