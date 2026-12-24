@@ -1,5 +1,6 @@
 """The notice a gate prints once after the tool was upgraded."""
 
+import errno
 import json
 from pathlib import Path
 
@@ -137,3 +138,20 @@ def test_a_stamp_that_cannot_be_read_is_kept_and_named(tmp_path: Path, content: 
     assert path.read_bytes() == content
     assert warning is not None
     assert ".baseline-versions.json" in warning
+
+
+def test_a_stamp_that_cannot_be_written_is_one_warning(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def refuse(**_: object) -> None:
+        raise OSError(errno.EROFS, "Read-only file system")
+
+    monkeypatch.setattr("tempfile.mkstemp", refuse)
+    (tmp_path / ".baseline-versions.json").write_text(json.dumps({PACKAGE: "0.2.0"}))
+    notice = upgrade_notice(tmp_path, "0.3.0")
+    assert notice is not None
+    assert "Faster gate." in notice
+    warning = capsys.readouterr().err
+    assert warning == (
+        "baseline-changes: .baseline-versions.json not updated: Read-only file system\n"
+    )
