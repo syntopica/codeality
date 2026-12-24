@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-47e712ba-72ca-4132-b953-e471a37c7330",
+  "title": "Accept lease_linux.go when it holds only methods of Lease in codeality-go",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/rule/file_matches_unit.go:57-73",
+    "Input: lease.go with `type Lease struct{}`, and lease_linux.go and lease_windows.go, each with only `func (l *Lease) Sync() {}`.",
+    "Result: BGO002 on both platform files: \"file holds methods of Lease; name it lease_<topic>.go\", which is the name they have. Adding a //go:build line does not help. The same content in lease_other.go passes.",
+    "Evidence: reproduced with codeality-go check. The OS suffix is removed from the stem before the prefix lease_ is looked for.",
+    "Smallest next step: compare file.Stem, not the reduced stem, with the prefix in methodsFileName."
+  ],
+  "done_when": [
+    "lease_linux.go and lease_linux_amd64.go with methods of Lease pass, with tests",
+    "expiry_linux.go with methods of Lease stays a finding, with a test"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-474c623a-9cd6-4886-804d-68824c608b3a",
+  "title": "Accept a package named after the parent of a major version folder in codeality-go",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/rule/package_matches_directory.go:53-65",
+    "Input: api/v2/client.go with `package api`, the layout of math/rand/v2.",
+    "Result: BGO005: \"package api lives in directory v2; they must match\", though the version at the end of a module path is skipped by the same function.",
+    "Evidence: reproduced with codeality-go check; `package v3` in b/v3 passes. revive's package-directory-mismatch rule accepts the parent name.",
+    "Smallest next step: when the last element of the import path is a major version, accept the element before it as well as the version itself."
+  ],
+  "done_when": [
+    "package api, package api_test and package v2 pass in api/v2, and package client stays a finding, with tests"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-5e508bb9-d808-46c8-9d8d-65aa1acdb88f",
+  "title": "Refuse the arguments that codeality-go gate and init do not use",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/cli/run_gate.go:21, packages/codeality-go/internal/cli/run_init.go",
+    "Input: `codeality-go gate ./other --json` or `codeality-go init ./other` in the directory of another module.",
+    "Result: the argument is dropped and the current module is judged, so gate can report a pass for a module it never looked at.",
+    "Evidence: reproduced: gate /nonexistent --json prints the report of the current module and init /nonexistent exits 0. baseline and codeality-py gate exit 2.",
+    "Smallest next step: exit 2 when parseFlags returns positional arguments, naming the first one and saying to run in the directory of the module.",
+    "needs ### Action required: a script that runs gate ./... passes today and will exit 2; the generated CI job passes no argument."
+  ],
+  "done_when": [
+    "gate and init with a positional argument exit 2 and run nothing, with tests"
+  ]
+}

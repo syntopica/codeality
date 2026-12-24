@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-29020756-2005-41a2-8a69-d7cd99aabd3b",
+  "title": "Document test-files and sql-globs of codeality-go.yaml",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/README.md (Configuration), packages/codeality-go/internal/scaffold/assets/codeality-go.yaml, packages/codeality-go/internal/rule/test_beside_unit.go:43",
+    "Input: lease.go with example_lease_test.go or lease_internal_test.go, both common names in Go modules.",
+    "Result: BGO009 asks to rename the test. The setting that allows such names, test-files, is in neither the README, the generated codeality-go.yaml nor the message; sql-globs is missing in the same way.",
+    "Evidence: reproduced with codeality-go check; a search finds both keys only in internal/config/config.go. The rule itself follows the design, which lists the package-level test files plus configured globs.",
+    "Smallest next step: add both keys to the README and, as comments, to the generated file, and name test-files in the BGO009 message."
+  ],
+  "done_when": [
+    "Both keys are in the README and the generated file",
+    "The BGO009 message names test-files, with a test"
+  ]
+}

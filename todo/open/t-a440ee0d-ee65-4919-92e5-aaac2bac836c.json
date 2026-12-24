@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-a440ee0d-ee65-4919-92e5-aaac2bac836c",
+  "title": "Refuse to record a codeality-go baseline while the module does not compile",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/cli/run_baseline.go:55-82, packages/codeality-go/internal/stage/lint.go:47-50, packages/codeality-go/internal/stage/against_baseline.go",
+    "Input: a module with 3 recorded errcheck findings; a second package gets `func B() int { return \"x\" }` and `codeality-go baseline update` runs. Second form: the broken package is listed under exclude.",
+    "Result: update prints \"lint 1 recorded\" and exits 0: golangci-lint reports only typecheck when a package does not compile, so the compile error replaces the 3 real entries. baseline check then says \"0 new, 1 known\" and passes; after the repair the 3 old findings are new. A syntax error is recorded as BGO000 the same way. With the broken package excluded, the typecheck issue is filtered out: the lint stage passes with 0 findings and update records 0.",
+    "Evidence: all three forms reproduced with the built command and the real golangci-lint. The full gate stays red on the broken code through its test and audit stages; baseline check alone is green. codeality-py refuses to record a file that does not parse, exit 1.",
+    "Smallest next step: in create and update, write nothing and exit 1 naming the files when any finding has the code typecheck or BGO000; look for typecheck before the exclude and generated filter; never count these two codes as known in againstBaseline.",
+    "needs ### Action required: a module whose baseline holds a typecheck or BGO000 entry, or that excludes a package that does not compile, turns red."
+  ],
+  "done_when": [
+    "create and update leave the baseline file as it was and exit 1 on a type error and on a syntax error, with tests",
+    "The lint stage does not pass when an excluded package does not compile, with a test",
+    "A typecheck or BGO000 entry already in a baseline no longer hides a finding, with a test"
+  ]
+}

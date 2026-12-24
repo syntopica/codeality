@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-8d12b029-423a-456c-b798-e47ba974aa30",
+  "title": "Write the codeality-go baseline through a temporary file and say how to leave an unusable one",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/baseline/write.go:26, packages/codeality-go/internal/baseline/err_unreadable.go, packages/codeality-go/internal/cli/load_env.go",
+    "Input: `codeality-go baseline update` when the disk is full; separately, a baseline file with merge conflict markers.",
+    "Result: the committed file is cut short. After that, and after a merge conflict, every command exits 2 with \"unusable baseline\", update included, create refuses as well, and nothing says what to do.",
+    "Evidence: reproduced with a file size limit of 2048 bytes and stub tools: the file went from 4484 to 2048 bytes and the next update exits 2. codeality-py replaces its file atomically.",
+    "Smallest next step: write beside the file and rename, removing the temporary file on failure; end the message with \"resolve the conflict, or delete the file and run baseline create\". Do not let update replace a file of an unsupported schema version."
+  ],
+  "done_when": [
+    "A failed write leaves the old baseline byte-identical and no temporary file, with a test",
+    "The message for an unusable baseline names the way out, with a test"
+  ]
+}

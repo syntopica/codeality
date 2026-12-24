@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-fd50dfc5-ba70-4aef-b7e4-d5a15e5aaa20",
+  "title": "Reject duplicates.min-tokens below 1 and thresholds that are not numbers in codeality-go.yaml",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/config/config.go:46-66",
+    "Input: two packages with the same 124-line function and `duplicates: {min-tokens: 0}`; also `duplicates: {threshold: .nan}`, `coverage-threshold: .nan` and `min-tokens: -5`.",
+    "Result: with 0 the stage says \"0.00% duplicated\" and passes; with 70 it is 49.21% and fails. With a NaN threshold it prints 49.21% and passes. -5 ends in exit 3 with a jscpd parse error.",
+    "Evidence: reproduced with codeality-go baseline check and jscpd 5.4.3; a NaN coverage-threshold is accepted by the configuration, its effect is by reading.",
+    "Smallest next step: in Validate require min-tokens >= 1 and both thresholds between 0 and 100, written so that NaN fails. Leave test-budget-seconds: 0 alone, it means no budget.",
+    "needs ### Action required: min-tokens: 0 turned the stage off without saying so and is now exit 2; threshold: 100 does that openly."
+  ],
+  "done_when": [
+    "min-tokens 0 and -5, and NaN, negative or over 100 in either threshold, exit 2 with the reason, with tests",
+    "An empty min-tokens key and test-budget-seconds: 0 still load, with a test"
+  ]
+}

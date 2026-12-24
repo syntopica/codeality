@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-dc4f4dfc-ff05-44f5-90da-37bac2785c3d",
+  "title": "Propose and accept a file name that Go builds when a unit ends in Test, an OS or an architecture",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/rule/file_matches_unit.go:43-54, packages/codeality-go/internal/naming/unit_stem.go:26-40, packages/codeality-go/internal/rule/subject_stem.go, packages/codeality-go/internal/unit/primary.go",
+    "Input: `type ABTest struct{}`, `func RenderJS()` and `type Doc struct{}`, each in a file of its own.",
+    "Result: BGO002 asks for ab_test.go, render_js.go and doc.go. Go then treats the first as a test file and leaves the second out of the build, and each new name gives another finding (BGO009, BGO002, BGO001). abtest.go and renderjs.go are refused too, so no name is accepted. The OS and architecture lists also miss names Go knows (hurd, nacl, zos, ppc, riscv, s390, sparc, sparc64 and others), so `type FooSparc` in foo_sparc.go passes while Go does not build it.",
+    "Evidence: reproduced with codeality-go check and `go list -f '{{.GoFiles}} {{.TestGoFiles}} {{.IgnoredGoFiles}}'`. The full lists are in internal/syslist of the Go source.",
+    "Smallest next step: derive the file stem in one place: snake case, then drop the last underscore while the last part is test, a known OS or a known architecture (abtest.go, renderjs.go); for a unit called Doc use doc_type.go or doc_function.go. Complete both lists. Use that stem in BGO002, subjectStem and unit.Primary."
+  ],
+  "done_when": [
+    "ABTest, RenderJS and Doc have a proposed name that passes check and that Go builds, with tests",
+    "foo_linux_server.go, windows.go and test.go keep their names, with tests",
+    "The OS and architecture lists equal those of the go command"
+  ]
+}

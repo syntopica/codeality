@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-37514418-2ba6-4ec8-9eec-4945eb3f302a",
+  "title": "Recognise the generated marker after a byte order mark in codeality-go",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/source/role_of.go:38-49",
+    "Input: a file that starts with a UTF-8 byte order mark followed by the standard \"Code generated ... DO NOT EDIT.\" line.",
+    "Result: the file is checked as authored code and gives BGO002.",
+    "Evidence: reproduced with codeality-go check; go/ast.IsGenerated returns true for the same file.",
+    "Smallest next step: remove a leading byte order mark from the header before matching. Keep the pattern: it also covers files that do not parse."
+  ],
+  "done_when": [
+    "A generated file with a byte order mark gives no finding, with a test"
+  ]
+}

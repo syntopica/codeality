@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-9fbf888f-211d-469c-a2ee-2036ee78c256",
+  "title": "Keep recorded directory findings known when a file is added before the first one in codeality-go",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/check/run.go:38-50, packages/codeality-go/internal/rule/input.go:53-64, packages/codeality-go/internal/check/classify.go, packages/codeality-go/internal/stage/against_baseline.go",
+    "Input: utils/m.go (package utils) in a module with cmd/, `codeality-go baseline create`, then add utils/a.go and run `codeality-go baseline check`.",
+    "Result: \"3 new, 0 known, 3 resolved\", exit 1: the fingerprints of the two BGO003 findings about the directory and the package and of the BGO007 finding hold the path of the first file of the directory. Renaming or deleting that file does the same.",
+    "Evidence: reproduced with the built command. The recorded entries equal the old fingerprint computed for utils/m.go, so they can be recognised after a.go is added.",
+    "Smallest next step: fingerprint these three findings on the directory path with a trailing slash, and also accept the old fingerprint computed for every non-generated file of the directory, using up the entry it matches. Pass these aliases to both callers of baseline.Classify.",
+    "No Action required: old entries stay valid. Leave fingerprintVersion and schemaVersion alone; changing either turns all recorded debt new. Say in the changelog that an older pinned version does not know the entries a new baseline update writes."
+  ],
+  "done_when": [
+    "Adding, renaming or deleting the first file keeps the findings known after a baseline update, with tests",
+    "A baseline recorded by 0.2.0 stays valid when a file is added first, with a test on literal old fingerprints",
+    "A finding about a file name (file:utils) gets no alias, with a test"
+  ]
+}

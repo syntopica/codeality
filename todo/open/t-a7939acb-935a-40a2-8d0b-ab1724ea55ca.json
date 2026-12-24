@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-a7939acb-935a-40a2-8d0b-ab1724ea55ca",
+  "title": "Read the module path in codeality-go when the module line has a comment",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/source/module_path.go:18-24",
+    "Input: `module example.com/m // Deprecated: use n` in go.mod, which `go list -m` accepts.",
+    "Result: every command exits 2 with \"no module directive in go.mod\". `module example.com/m//x` is read as the path example.com/m//x, and the block form `module (` as the path \"(\", so BGO005, BGO007 and public-packages use a wrong name.",
+    "Evidence: reproduced with codeality-go check for the three forms; go list -m prints example.com/m for each.",
+    "Smallest next step: cut the line at //, accept the block form and unquote. Do not add golang.org/x/mod: the design allows only the YAML decoder as a dependency."
+  ],
+  "done_when": [
+    "The comment, comment without a space, block and quoted forms give example.com/m, with tests"
+  ]
+}

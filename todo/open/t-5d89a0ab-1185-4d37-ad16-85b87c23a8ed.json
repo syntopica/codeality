@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-5d89a0ab-1185-4d37-ad16-85b87c23a8ed",
+  "title": "Spell IPv4, IPv6 and OAuth as one word in codeality-go file names",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/naming/snake.go:26-45",
+    "Input: `type IPv4Range struct{}` in ipv4_range.go and `type OAuth2Token struct{}` in oauth2_token.go.",
+    "Result: BGO002: \"name it i_pv4_range.go\" and \"name it o_auth2_token.go\". UUIDv7 becomes uui_dv7.",
+    "Evidence: reproduced with codeality-go check. codeality-py gives ipv4_range and oauth2_token; codeality-dart gives the same wrong names as codeality-go.",
+    "Smallest next step: keep a v and a digit after two or more capitals in the same word, and treat OAuth as one word. Propose the new spelling and still accept the old one. Do not merge every single letter: IsATest must stay is_a_test."
+  ],
+  "done_when": [
+    "ipv4_range.go, oauth2_token.go and the old spellings pass, with tests",
+    "IsATest and PlanBTask keep is_a_test and plan_b_task, with tests"
+  ]
+}
