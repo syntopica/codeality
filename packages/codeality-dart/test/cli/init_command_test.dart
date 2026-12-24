@@ -127,4 +127,30 @@ void main() {
     expect(code, 2);
     expect(err, contains('analysis_options.yaml is not valid YAML'));
   });
+
+  test('--check writes nothing, also with --apply or --force', () async {
+    repo.write(
+      'app/analysis_options.yaml',
+      'include: [package:lints/x.yaml]\n',
+    );
+    final pubspec = repo.read('app/pubspec.yaml');
+    for (final flag in ['--apply', '--force']) {
+      final (code, out, _) = await runCliCapture([
+        'init',
+        '--project',
+        app,
+        '--check',
+        flag,
+      ]);
+      expect(code, 2, reason: flag);
+      expect(out, isNot(contains('wrote')), reason: flag);
+      expect(repo.exists('app/codeality-dart.yaml'), isFalse, reason: flag);
+      expect(repo.read('app/pubspec.yaml'), pubspec, reason: flag);
+      expect(
+        repo.read('app/analysis_options.yaml'),
+        contains('package:lints/x.yaml'),
+        reason: flag,
+      );
+    }
+  });
 }

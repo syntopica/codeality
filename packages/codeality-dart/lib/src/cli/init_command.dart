@@ -21,7 +21,7 @@ final class InitCommand extends Command<int> {
       ..addFlag(
         'check',
         negatable: false,
-        help: 'Plan only; exit 2 on a conflict.',
+        help: 'Write nothing, also with --apply or --force; exit 2 on a conflict.',
       )
       ..addFlag('apply', negatable: false, help: 'Write creates and merges.')
       ..addFlag('force', negatable: false, help: 'Also replace conflicts.')
@@ -74,12 +74,13 @@ final class InitCommand extends Command<int> {
         '${planned.disposition.name.padLeft(9)}  $shown  (${planned.detail})',
       );
     }
-    if (results.flag('apply') || force) {
+    final check = results.flag('check');
+    if (!check && (results.flag('apply') || force)) {
       final written = applyInit(plan, force: force);
       if (!json) _out.writeln('wrote ${written.length} files');
     }
     final conflict = plan.any((f) => f.disposition == PlanDisposition.conflict);
-    if (conflict && results.flag('check')) return ExitCode.configuration.value;
+    if (conflict && check) return ExitCode.configuration.value;
     return ExitCode.ok.value;
   }
 }
