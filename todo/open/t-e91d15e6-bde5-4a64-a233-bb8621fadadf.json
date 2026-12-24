@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-e91d15e6-bde5-4a64-a233-bb8621fadadf",
+  "title": "Write the codeality-dart baseline through a temporary file",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: the baseline writer under packages/codeality-dart/lib/src/baseline",
+    "Input: a baseline write that fails half way, for example on a full disk.",
+    "Result: the file is written in place, so the recorded debt is cut and every later command stops.",
+    "Evidence: by reading; the same shape was reproduced in codeality-go, where a failed write cut 4484 bytes to 2048.",
+    "Smallest next step: write a temporary file in the same folder and rename it over the target, keeping a symlinked baseline a symlink."
+  ],
+  "done_when": [
+    "A test with a failing write leaves the previous baseline byte-identical"
+  ]
+}

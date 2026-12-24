@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-0b838e02-1fdc-4558-8ff9-fe266da7dd50",
+  "title": "End codeality-dart quietly when the reader closes the pipe",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/bin/codeality_dart.dart:5",
+    "Input: a project with 3000 files that have a finding each, `codeality-dart check | head -1`.",
+    "Result: \"Unhandled exception: FileSystemException: writeFrom failed ... Broken pipe\" with a stack trace, exit 255.",
+    "Evidence: ran it. One file is enough when the reader is already gone. codeality-go ends silently with 141 and codeality-py silently with 1.",
+    "Tried: runZonedGuarded around runCli, which ends with 141 when the error is a broken pipe, prints no trace; the full output to a file and the exit codes 1 and 2 stay the same. The error comes from the zone, so a try around the write does not catch it.",
+    "Decision: match only a broken pipe on output (errno 32, and its Windows codes). Any other error must stay loud, and the exit code is never 0, because the run was cut short.",
+    "Smallest next step: add the guard in bin."
+  ],
+  "done_when": [
+    "check with a closed reader prints no stack trace and does not exit 0, with a test that runs the program",
+    "An unrelated exception still prints its trace and exits non-zero"
+  ]
+}

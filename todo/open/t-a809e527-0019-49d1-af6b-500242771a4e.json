@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-a809e527-0019-49d1-af6b-500242771a4e",
+  "title": "Make verify_lints.sh fail on a lint that the SDK removed or does not know",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart-lints/tool/verify_lints.sh:14",
+    "Input: a copy of the package with `- no_such_lint_at_all` under rules in both files in lib/, then the same with `- package_api_docs`, which Dart 3.7 removed.",
+    "Result: the script prints \"pure: ok\" and \"flutter_only: ok\", exit 0, for the unknown rule. Its header and the README promise that no set names a rule the SDK does not know. The CI and the publish workflow rely on it.",
+    "Evidence: ran it. The fixtures reach the rules through an include, where the analyzer reports an unknown rule as INCLUDED_FILE_WARNING and prints nothing at all for a removed one. With the same file as the analysis_options.yaml of a project, it prints UNDEFINED_LINT and REMOVED_LINT, the names the script looks for.",
+    "Decision: adding included_file_warning to the pattern is not enough, because it misses removed rules. Copy each file of lib/ as analysis_options.yaml into a temporary package and analyze that, keeping the fixtures for the proof that the rules fire.",
+    "The two real files are clean when analyzed that way with the present SDK, so the stricter script does not turn CI red today.",
+    "Smallest next step: add that second analysis to the script, and a check that a bogus and a removed rule make it fail."
+  ],
+  "done_when": [
+    "The script exits 1 for an unknown and for a removed rule in either file, shown by a check that runs it on a changed copy",
+    "It passes on the real files"
+  ]
+}

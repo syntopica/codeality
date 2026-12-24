@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-be147638-c86a-43df-8e92-9277ca7adc93",
+  "title": "Spell IPv4, IPv6 and OAuth as one word in codeality-dart file names",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: the snake_case helper of packages/codeality-dart/lib/src used by BDT002",
+    "Input: `class IPv4Address` or `class OAuthToken`.",
+    "Result: BDT002 asks for a split spelling such as `i_pv4_address.dart` or `o_auth_token.dart`.",
+    "Evidence: the spelling was run; codeality-py already spells both right and the Go tool has the same task.",
+    "Smallest next step: special-case these names as the Go fix does, and keep accepting the old spelling so no green project turns red."
+  ],
+  "done_when": [
+    "Tests accept ipv4_address.dart and oauth_token.dart, and still accept the old spelling"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-2f8395fd-2296-439b-bb35-9c4a12ddeee8",
+  "title": "Report recorded debt as known in codeality-dart check --format json",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/engine/check_project.dart:41, which sets the constant 'new'",
+    "Input: a file with one BDT001, `baseline create --sections structure`, then `check --format json`.",
+    "Result: \"baseline_state\": \"new\", while `baseline check` says \"0 new, 1 known\", so a script cannot tell new debt from recorded debt.",
+    "Evidence: ran it. codeality-go prints known in the same case, and codeality-py had this defect and it was fixed there.",
+    "Decision: only the field changes. `check` still lists every finding and exits 1, as in the siblings. A parse error is never known. A malformed baseline exits 2, as in the other commands.",
+    "Classify all occurrences of a fingerprint against its recorded count: the baseline is a multiset, so a second copy of a recorded line is new.",
+    "Smallest next step: classify the result with classifyFingerprints in the check command before it is rendered."
+  ],
+  "done_when": [
+    "A recorded finding is known and a new one is new in the JSON report, with a test",
+    "The exit code and the text output do not change, with a test"
+  ]
+}

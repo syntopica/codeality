@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-622b1b17-91f9-4f87-8b22-8cdef0760048",
+  "title": "Report only the parse error for a Dart file that does not parse",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/engine/check_source_file.dart:17",
+    "Input: lib/a.dart with `final (a, b) = (1, 2);` at top level.",
+    "Result: BDT000 and also \"BDT002 file-matches-unit: the file declares ; name it .dart\". `augment library 'b.dart';` above a class gives \"2 top-level declarations (, A)\".",
+    "Evidence: ran both. The rules read the tree the parser made up to recover. codeality-py and codeality-go report only the parse error for a broken file.",
+    "Decision: return the BDT000 finding alone. The exit code stays 1, because BDT000 cannot be suppressed; the other findings come back when the file parses. This holds only while BDT000 can not be recorded as debt, so do it after or with the task that stops accepting syntax errors in the baseline, or recorded syntax errors would hide every other rule in the file.",
+    "Smallest next step: return early when parseErrorFinding gives a finding."
+  ],
+  "done_when": [
+    "A file that does not parse gives exactly one finding, BDT000, with a test that has two classes in it"
+  ]
+}

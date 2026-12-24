@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-0f769347-ae6e-4454-a5a0-c46bd91ba27d",
+  "title": "Check the SQL inside an interpolation of adjacent Dart strings",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/rules/outermost_string_literals.dart:10. visitAdjacentStrings does not visit the interpolated expressions.",
+    "Input: `final q = 'x ' 'y ${f('SELECT * FROM users')}';`",
+    "Result: 0 findings, exit 0. The same call inside one interpolated string is a BDT006.",
+    "Evidence: ran both forms. codeality-py reports the same shape.",
+    "Tried: visiting the children of each StringInterpolation part reports the inner query at its own position.",
+    "Do not add the parts themselves to the found list, or a query split over adjacent strings is reported twice.",
+    "Needs ### Action required: a query hidden this way is reported, so a green project can turn red.",
+    "Smallest next step: in visitAdjacentStrings, call super.visitStringInterpolation for each part that is one."
+  ],
+  "done_when": [
+    "The query inside the interpolation is reported once at its own position, with a test",
+    "A query split over adjacent strings is still one finding, with a test"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-f061f388-f937-4ebf-9f87-b11aa8905333",
+  "title": "Report BDT002, BDT005 and BDT007 at the declaration instead of its doc comment",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/rules/file_matches_unit.dart:26, packages/codeality-dart/lib/src/rules/barrel_only.dart:20, packages/codeality-dart/lib/src/rules/no_hand_written_part.dart:21. node.offset includes the doc comment and the annotations.",
+    "Input: (a) lib/a.dart with `/// Docs.` and then `class Foo {} // codeality-dart: ignore[BDT002]`; (b) `/// Part.` and then `part 'b.dart';`, recorded with `baseline create`, after which the part becomes `part 'other.dart';`.",
+    "Result: (a) BDT002 at 1:1, exit 1, although the ignore is on the line of the class; without the doc comment it works. (b) \"0 new, 1 known\", exit 0: the fingerprint is the comment line, so another hand-written part passes as recorded debt.",
+    "Evidence: ran both, and an annotation above the class behaves the same. Without the comment (b) gives 1 new and 1 resolved, exit 1.",
+    "Tried: firstTokenAfterCommentAndMetadata.offset in the three rules fixes (a) for all three codes, and the rule, baseline, engine and suppression tests still pass.",
+    "The fingerprint of BDT002 is the name, so it does not change. That of BDT005 and BDT007 is the line, so it changes for a documented or annotated declaration. Do not raise fingerprintVersion.",
+    "Needs ### Action required: an ignore written on the first doc comment or annotation line of such a declaration stops working and moves to the line of the declaration; recorded BDT005 and BDT007 debt under a doc comment or annotation shows once as new and resolved, so run `baseline update --sections structure`.",
+    "Smallest next step: use the offset above in the three rules."
+  ],
+  "done_when": [
+    "An ignore on the line of a documented and of an annotated declaration works for BDT002, BDT005 and BDT007, with tests",
+    "Changing the URI of a documented hand-written part is reported as new, with a test",
+    "The fingerprint of an undocumented declaration does not change, with a test"
+  ]
+}

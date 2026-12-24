@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-8eafe48b-6e8e-42da-81e4-5fdbb2e3e305",
+  "title": "Reject a mutable variable in a Dart data file",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/rules/one_primary_unit.dart:26",
+    "Input: a file under roles.data with `var total = 0;` and `late int later;`.",
+    "Result: 0 findings, exit 0. The message of the rule says \"a data file holds only constants\" and the design says \"constants and static collections only\".",
+    "Evidence: ran it. No stage reports the mutable variable: the lint set only asks for its type.",
+    "Decision: a variable list without const or final is an offender. `final` stays allowed whatever its value, `late final` and lazily built collections included, and so do maps of callbacks. A variable that holds a function literal is not part of this task: the analyze stage reports it already with prefer_function_declarations_over_variables, and codeality-py accepts it as well.",
+    "Needs ### Action required: a project with a mutable variable in a data file turns red; make it final or move it out.",
+    "Smallest next step: also list a TopLevelVariableDeclaration whose variables are neither const nor final."
+  ],
+  "done_when": [
+    "`var` and a typed non-final variable in a data file are BDT001; const, final and late final are not, with tests"
+  ]
+}

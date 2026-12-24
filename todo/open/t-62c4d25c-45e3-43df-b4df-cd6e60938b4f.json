@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-62c4d25c-45e3-43df-b4df-cd6e60938b4f",
+  "title": "Quote the working directory in the workflow codeality-dart init writes",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/init/render_dart_job.dart",
+    "Input: a project in a folder such as `apps/x #2`.",
+    "Result: the YAML value is not quoted, so everything after ` #` is a comment and the job runs in `apps/x`.",
+    "Evidence: by reading.",
+    "Smallest next step: quote the value when it is not a plain YAML scalar."
+  ],
+  "done_when": [
+    "A test parses the generated workflow and gets the folder back unchanged"
+  ]
+}

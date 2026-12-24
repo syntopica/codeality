@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-e1833326-efa4-481d-859f-3e55db546682",
+  "title": "Reject a duplicates min-tokens below 1 and thresholds out of range in codeality-dart.yaml",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/config/load_config.dart and lib/src/gate/jscpd_config.dart",
+    "Input: `min-tokens: 0`, or a negative cap such as `max-file-lines: -5`.",
+    "Result: the value is accepted; in codeality-go the same min-tokens made the duplicates stage report 0.00% and pass.",
+    "Evidence: the negative cap was run in codeality-dart; min-tokens there is by reading.",
+    "Smallest next step: raise a configuration error that names the key. A budget of 0 that means no budget stays valid. Needs ### Action required."
+  ],
+  "done_when": [
+    "Tests reject both values with exit 2 and accept the documented defaults"
+  ]
+}

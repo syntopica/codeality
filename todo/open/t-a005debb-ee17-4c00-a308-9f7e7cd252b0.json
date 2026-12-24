@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-a005debb-ee17-4c00-a308-9f7e7cd252b0",
+  "title": "Refuse the arguments that codeality-dart baseline, gate and init do not use",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/cli/baseline_write_command.dart:39, baseline_check_command.dart:30, gate_command.dart:37 and init_command.dart:50 in the same folder. None of them reads argResults.rest.",
+    "Input: (a) lib/a.dart and lib/b.dart with a BDT001 each, then `codeality-dart baseline update --sections structure lib/a.dart`; (b) `codeality-dart init sub --apply` in a project that has a second project in sub/.",
+    "Result: (a) \"recorded structure 2\", exit 0: the debt of the whole project is recorded though one file was named. (b) \"wrote 3 files\", exit 0, into the current project; sub/ is untouched.",
+    "Evidence: ran both, and a third new violation in lib/d.dart was absorbed by the same update; `baseline check lib/a.dart` then said \"0 new, 3 known\". codeality-py refuses the argument in baseline, gate and init with exit 2, and codeality-go refuses it in baseline and has a task for gate and init. `check` does take paths, so passing one here is an easy mistake.",
+    "Decision: exit 2 with a UsageException that names the first argument and, for init and gate, points to --project. `check` keeps its paths. Do not make baseline update partial: that is a feature, not this task.",
+    "Needs ### Action required: a hook runner that appends file names to `codeality-dart gate` works today and will exit 2; it must stop passing them.",
+    "Smallest next step: one shared helper that rejects a non-empty rest, called first in the run method of the four commands, before anything is read or written."
+  ],
+  "done_when": [
+    "baseline create, update and check, gate and init with a positional argument exit 2, name it and write nothing, with tests",
+    "check with a path still works"
+  ]
+}

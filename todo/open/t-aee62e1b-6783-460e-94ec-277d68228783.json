@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-aee62e1b-6783-460e-94ec-277d68228783",
+  "title": "Write nothing when codeality-dart init gets --check together with --apply or --force",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/cli/init_command.dart, `if (results.flag('apply') || force)`",
+    "Input: `codeality_dart init --check --apply` on a project without configuration.",
+    "Result: it prints the plan and then writes three files, although --check promises to write nothing.",
+    "Evidence: reproduced on a synthetic project; codeality-go does not write.",
+    "Smallest next step: let --check win, or refuse the combination with exit 64/2 as the other usage errors do, and say so in the help."
+  ],
+  "done_when": [
+    "A test runs init --check --apply and --check --force and the folder is unchanged"
+  ]
+}

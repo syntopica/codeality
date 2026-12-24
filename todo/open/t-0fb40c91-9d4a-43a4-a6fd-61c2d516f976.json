@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-0fb40c91-9d4a-43a4-a6fd-61c2d516f976",
+  "title": "Accept the codeality-dart ignore comment on the closing line of a multi-line SQL string",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/suppression/is_suppressed.dart:12, packages/codeality-dart/lib/src/rules/no_inline_sql.dart:24",
+    "Input: `final q = '''`, `SELECT id FROM users`, `'''; // codeality-dart: ignore[BDT006]` on three lines.",
+    "Result: BDT006 at 1:11, exit 1. The comment on the closing line, the only place for one after the statement, is not honoured, and a comment on the line above the quotes is not either.",
+    "Evidence: ran it. A marker right after the opening quotes does work today, but only because markers inside strings are read, which the task on reading suppressions from comments only ends. After that task only ignore-file is left, which silences the rule for the whole file. codeality-py has the same defect and a task of its own; its design allows an ignore on the same statement.",
+    "Decision: only BDT006 gets an end line, the line where the literal ends, and an ignore on the first or the last line covers it. Not the lines between, and not the end of a class or of a file-level finding, or one comment would silence unrelated code.",
+    "The reported position and the fingerprint stay as they are. Land it with or before the task on comments only.",
+    "Smallest next step: add an optional end line to the finding and accept it in isSuppressed."
+  ],
+  "done_when": [
+    "An ignore on the closing line of a multi-line string suppresses BDT006, with a test",
+    "It does not suppress another query that starts elsewhere, nor another rule, with tests"
+  ]
+}
