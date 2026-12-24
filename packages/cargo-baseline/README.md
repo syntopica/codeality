@@ -152,17 +152,17 @@ a workflow already checks this crate or its workspace.
 
 ### Rules (error severity)
 
-| Rule                      | Enforces                                                                                                                                                                                                                      | Default |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `max-file-lines`          | Hard cap on code lines per file (blank/comment lines don't count).                                                                                                                                                            | 150     |
-| `one-primary-unit`        | One public item (struct/enum/trait/fn/type alias) per file; its inherent and trait impls stay with it, private helper fns are banned. The `#[cfg]` variants of one item (one for unix, one for windows) count once.           | -       |
-| `no-inline-sql`           | No SQL string literals in `.rs` files; load queries via `include_str!`.                                                                                                                                                       | -       |
-| `max-trait-methods`       | Cap on methods per trait - root-causes god traits that force monolithic `impl` blocks. Inline modules included.                                                                                                               | 12      |
-| `barrel-only-mod`         | `mod.rs` / `lib.rs` hold only `mod` declarations and `pub use` re-exports (plus a `run()` fn carve-out in `lib.rs` for the Tauri entrypoint).                                                                                 | -       |
-| `tauri-command-placement` | `#[tauri::command]` fns only under `commands/` below the crate's `src`, one command per file, thin wrapper delegating to a domain fn. Inline modules included.                                                                | -       |
-| `sync-tauri-command`      | No `#[tauri::command]` on a sync fn: Tauri runs it on the main thread. Make it an `async fn`, or declare it `#[tauri::command(async)]`. Inline modules included.                                                              | -       |
-| `file-matches-item`       | File name must be the snake_case of its primary item; grab-bag names (`utils.rs`, `helpers.rs`, `misc.rs`, `common.rs`) are banned outright. The crate root of a binary (`src/bin/migrate.rs` with `fn main`) keeps its name. | -       |
-| `lints-inheritance`       | Every workspace member's `Cargo.toml` has `[lints]` `workspace = true`.                                                                                                                                                       | -       |
+| Rule                      | Enforces                                                                                                                                                                                                                                                                              | Default |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `max-file-lines`          | Hard cap on code lines per file (blank/comment lines don't count).                                                                                                                                                                                                                    | 150     |
+| `one-primary-unit`        | One public item (struct/enum/trait/fn/type alias) per file; its inherent and trait impls stay with it, private helper fns are banned. The `#[cfg]` variants of one item (one for unix, one for windows) count once.                                                                   | -       |
+| `no-inline-sql`           | No SQL string literals in `.rs` files; load queries via `include_str!`.                                                                                                                                                                                                               | -       |
+| `max-trait-methods`       | Cap on methods per trait - root-causes god traits that force monolithic `impl` blocks. Inline modules included.                                                                                                                                                                       | 12      |
+| `barrel-only-mod`         | `mod.rs` / `lib.rs` hold only `mod` declarations and `pub use` re-exports (plus a `run()` fn carve-out in `lib.rs` for the Tauri entrypoint).                                                                                                                                         | -       |
+| `tauri-command-placement` | `#[tauri::command]` fns only under `commands/` below the crate's `src`, or inside a crate without one, one command per file, thin wrapper delegating to a domain fn. Inline modules included.                                                                                         | -       |
+| `sync-tauri-command`      | No `#[tauri::command]` on a sync fn: Tauri runs it on the main thread. Make it an `async fn`, or declare it `#[tauri::command(async)]`. Inline modules included.                                                                                                                      | -       |
+| `file-matches-item`       | File name must be the snake_case of its primary item; grab-bag names (`utils.rs`, `helpers.rs`, `misc.rs`, `common.rs`) are banned outright. The crate root of a binary (`src/bin/migrate.rs` with `fn main`) and a library root the manifest names (`src/core.rs`) keep their names. | -       |
+| `lints-inheritance`       | Every workspace member's `Cargo.toml` has `[lints]` `workspace = true`.                                                                                                                                                                                                               | -       |
 
 A Tauri command that is genuinely in-memory opts out of `sync-tauri-command`
 with a comment on the line directly above its attributes, or on a `//` line of
@@ -220,7 +220,8 @@ affected_map = [{ when = "sql/**", to = ["db"] }]
   `test-binaries`.
 - `affected_widen` - globs (relative to the workspace root) that make `affected`
   run the whole workspace. Here and in `affected_map`, a glob that starts with
-  `../` sees the files above the root, and no other glob does.
+  `../` sees the files above the root, and no other glob does. A changed
+  submodule matches when a file in it does.
 - `affected_map` - `when` glob to `to` package names; a matching change also
   selects those packages. An unknown package name is an error.
 

@@ -478,3 +478,20 @@ fn check_names_the_linked_directories_it_does_not_read() {
     std::fs::write(dir.path().join("linked.rs"), "pub fn linked() {}\n").expect("write");
     assert!(run().status.success());
 }
+
+#[test]
+fn check_leaves_a_library_root_the_name_the_manifest_gives_it() {
+    let item = "mod part;\npub struct Engine;\n";
+    let dir = crate_of(&[
+        (
+            "Cargo.toml",
+            "[package]\nname = \"one\"\n[lib]\npath = \"src/core.rs\"\n",
+        ),
+        ("src/core.rs", item),
+        ("src/part.rs", "pub struct Piece;\n"),
+    ]);
+    let out = check_in(dir.path()).output().expect("binary runs");
+    assert_eq!(errors_in(&out, "core.rs"), [""; 0], "{out:?}");
+    // A module still follows its item.
+    assert_eq!(errors_in(&out, "part.rs"), ["file-matches-item"], "{out:?}");
+}

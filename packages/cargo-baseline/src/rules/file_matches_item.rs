@@ -24,8 +24,9 @@ impl Rule for FileMatchesItem {
             return Vec::new();
         }
 
-        // The file name of a binary is the name of the command it builds
-        if is_binary_root(&ctx.path, &ctx.ast) {
+        // The manifest names the root of a target (`[lib] path = "src/core.rs"`),
+        // and the file name of a binary is the name of the command it builds.
+        if ctx.is_crate_root || is_binary_root(&ctx.path, &ctx.ast) {
             return Vec::new();
         }
 
