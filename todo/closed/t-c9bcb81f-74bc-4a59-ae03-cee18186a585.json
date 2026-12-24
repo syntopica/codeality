@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c9bcb81f-74bc-4a59-ae03-cee18186a585",
   "title": "Scan source modules named target in cargo-baseline",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "A violation in src/target/thing.rs is reported and the build directory stays skipped"
+  ],
+  "closed": "2026-12-24",
+  "result": "Scan source modules named target in cargo-baseline",
+  "evidence": [
+    "check_reads_a_source_module_named_target: src/target/thing.rs is reported, the build directory stays skipped"
   ]
 }

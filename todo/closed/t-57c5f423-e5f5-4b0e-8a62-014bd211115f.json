@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-57c5f423-e5f5-4b0e-8a62-014bd211115f",
   "title": "Keep the workspace lint table when cargo baseline init finds the root among its members",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "init on such a workspace writes the root manifest once and cargo metadata succeeds, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep the workspace lint table when cargo baseline init finds the root among its members",
+  "evidence": [
+    "init_writes_the_root_manifest_once_when_it_is_a_member: cargo metadata succeeds after init and the workspace lint table stays"
   ]
 }

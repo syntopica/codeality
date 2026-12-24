@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-aaa1cb93-28b5-4a2d-8102-c8a5628f2e41",
   "title": "Apply disabled_rules to lints-inheritance in cargo-baseline",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "With the rule disabled a crate without inherited lints passes"
+  ],
+  "closed": "2026-12-24",
+  "result": "Apply disabled_rules to lints-inheritance in cargo-baseline",
+  "evidence": [
+    "check_skips_lints_inheritance_when_it_is_disabled"
   ]
 }

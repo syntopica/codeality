@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-daa00617-68b2-4b43-b108-8ccc978dac72",
   "title": "Resolve #[path] on cfg(test) modules in cargo-baseline",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test file declared through #[path] under cfg(test) gets no production findings"
+  ],
+  "closed": "2026-12-24",
+  "result": "Resolve #[path] on cfg(test) modules in cargo-baseline",
+  "evidence": [
+    "check_has_no_production_findings_for_a_test_file_behind_a_path_attribute"
   ]
 }

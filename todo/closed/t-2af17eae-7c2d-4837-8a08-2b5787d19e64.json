@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2af17eae-7c2d-4837-8a08-2b5787d19e64",
   "title": "Look for every accepted config name before cargo baseline init writes its own",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "init on a project with .deny.toml creates no deny.toml, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Look for every accepted config name before cargo baseline init writes its own",
+  "evidence": [
+    "init_leaves_a_config_under_another_name_in_charge: with .deny.toml present no deny.toml is written"
   ]
 }

@@ -5,6 +5,20 @@ needs the person upgrading to do something says so under `### Action required`.
 
 ## Unreleased
 
+### Action required
+
+- `check` scans exactly the members Cargo reports. Members matched by a pattern
+  such as `crates/app-*` and path dependencies were not read before, and
+  `lints-inheritance` now covers the root package as well, so new errors may
+  appear. Crates in `workspace.exclude` are no longer checked.
+- `check` reads source modules in a directory named `target`, and a file that
+  production code declares as well as a `#[cfg(test)]` module counts as
+  production. Fix what it reports there.
+- `affected` reads `baseline.toml` at the workspace root only. Move
+  `affected_widen` and `affected_map` there from a member's file.
+
+### Changes
+
 - `file-matches-item` accepts the crate root of a binary under its own name
   (`src/bin/migrate.rs` with `fn main`). Cargo names the binary after the file.
 - `one-primary-unit` counts the `#[cfg]` variants of one item as one unit, for
@@ -16,6 +30,23 @@ needs the person upgrading to do something says so under `### Action required`.
 - `file-matches-item` expects `match.rs`, not `r#match.rs`, for `fn r#match`.
 - The `unwrap-density` tip no longer counts calls in block comments, trailing
   comments and strings.
+- `init` no longer breaks a workspace whose root lists itself as a member. It
+  asks Cargo for the members, so those matched by a pattern such as
+  `crates/app-*` and path dependencies get `[lints] workspace = true` too. A
+  workspace Cargo cannot read is an error, and nothing is written.
+- `init` leaves a configuration alone under every name its tool reads
+  (`.deny.toml`, `.cargo/deny.toml`, `.config/deny.toml`, `.clippy.toml`,
+  `.rustfmt.toml`, `rust-toolchain`) and in the parent directories up to the
+  repository root. Before, the file it created hid that one.
+- `init` writes `workspace-lints.toml` only when there is no `Cargo.toml` or its
+  lint table lacks some of the entries, and no longer on a second run.
+- `test` works when Cargo colours or silences its output
+  (`CARGO_TERM_COLOR=always`, `term.quiet`).
+- A test file declared as `#[cfg(test)] #[path = "x_tests.rs"] mod tests;`,
+  inside an inline test module or with a raw identifier is test scope.
+- `affected` gives the same plan from every directory of the workspace. From a
+  member, a changed `Cargo.lock` reached no package and no test ran.
+- `disabled_rules = ["lints-inheritance"]` now takes effect.
 
 ## 0.4.0
 

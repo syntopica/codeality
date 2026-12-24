@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c2d86f3d-080a-4704-be4f-50929c5f7efd",
   "title": "Keep cargo-baseline test working when Cargo colours its output",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test runs the listing with CARGO_TERM_COLOR=always and counts the binaries"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep cargo-baseline test working when Cargo colours its output",
+  "evidence": [
+    "counts_the_binaries_whatever_the_terminal_settings_of_cargo: colour always, quiet and verbose count the same binaries"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e0131d38-603b-422f-ac0b-0081956ba1a9",
   "title": "Make cargo-baseline check scan every workspace member and honour workspace.exclude",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "Fixtures with `crates/app-*` and with an exclude report exactly the members Cargo reports"
+  ],
+  "closed": "2026-12-24",
+  "result": "Make cargo-baseline check scan every workspace member and honour workspace.exclude",
+  "evidence": [
+    "check_scans_exactly_the_members_cargo_reports: crates/app-* and workspace.exclude give exactly the members of cargo metadata"
   ]
 }

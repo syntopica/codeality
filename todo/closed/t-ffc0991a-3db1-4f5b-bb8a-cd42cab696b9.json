@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ffc0991a-3db1-4f5b-bb8a-cd42cab696b9",
   "title": "Read the workspace Cargo.lock when cargo-baseline affected runs from a member directory",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The plan from a member directory equals the plan from the root for a Cargo.lock change"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read the workspace Cargo.lock when cargo-baseline affected runs from a member directory",
+  "evidence": [
+    "the_plan_from_a_member_is_the_plan_from_the_root: a Cargo.lock change widens the plan from a member directory too"
   ]
 }
