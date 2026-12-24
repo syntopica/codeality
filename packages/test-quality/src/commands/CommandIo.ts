@@ -23,8 +23,11 @@ export type CommandIo = {
   runVitest: (root: string, args: string[]) => Promise<VitestRun>
   /** The path with its symlinks resolved, as git reports paths. */
   realPath: (path: string) => string
-  /** Files that differ from `base`: committed since, staged, unstaged, untracked. */
-  changedFiles: (root: string, base: string) => ChangedFile[]
+  /**
+   * Files that differ from `base`: committed since, staged, unstaged,
+   * untracked. With `staged`, only the index against HEAD.
+   */
+  changedFiles: (root: string, base: string, staged: boolean) => ChangedFile[]
   /** A vitest run streamed to the terminal, with the count of files it ran. */
   runVitestSelected: (root: string, args: string[]) => Promise<SelectedRun>
 }

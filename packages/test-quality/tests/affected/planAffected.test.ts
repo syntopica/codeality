@@ -89,7 +89,31 @@ describe('planAffected', () => {
       kind: 'related',
       sources: ['/repo/packages/core/src/new.ts'],
       ignored: [],
+      removed: ['/repo/packages/core/src/old.ts'],
     })
+  })
+
+  it('matches dotfiles and a leading ./ in every glob list', () => {
+    const fixture = file(`${ROOT}/test/fixtures/repo/.github/ci.yml`)
+    for (const glob of ['test/fixtures/**', './test/fixtures/**']) {
+      expect(
+        planAffected([fixture], { widen: [glob], map: [] }, ROOT),
+      ).toMatchObject({ kind: 'full' })
+      expect(
+        planAffected(
+          [fixture],
+          { widen: [], map: [{ when: glob, to: ['test/a.test.ts'] }] },
+          ROOT,
+        ),
+      ).toMatchObject({ sources: [`${ROOT}/test/a.test.ts`] })
+      expect(
+        planAffected(
+          [{ ...fixture, path: fixture.path.replace('ci.yml', 'ci.js') }],
+          { ignore: [glob], widen: [], map: [] },
+          ROOT,
+        ),
+      ).toMatchObject({ kind: 'none' })
+    }
   })
 
   it('hands mapped files to vitest for dependencies no import expresses', () => {

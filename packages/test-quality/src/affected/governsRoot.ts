@@ -1,4 +1,6 @@
-import { dirname, relative } from 'node:path'
+import { dirname } from 'node:path'
+
+import { isInside } from '@/affected/isInside.js'
 
 /**
  * Whether a file sits where it can configure the tests under `root`: inside
@@ -7,5 +9,4 @@ import { dirname, relative } from 'node:path'
  * and the modules it exports are traced through the import graph instead.
  */
 export const governsRoot = (path: string, root: string): boolean =>
-  !relative(root, path).startsWith('..') ||
-  !relative(dirname(path), root).startsWith('..')
+  isInside(root, path) || isInside(dirname(path), root)

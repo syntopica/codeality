@@ -13,7 +13,13 @@ describe('affected', () => {
     })
     expect(await runCli(['affected', '--base', 'origin/main'], io)).toBe(0)
     expect(io.selectedArgs).toEqual([
-      ['related', '--run', '--passWithNoTests', '/repo/src/Button.tsx'],
+      [
+        'related',
+        '--run',
+        '--passWithNoTests',
+        '--coverage.enabled=false',
+        '/repo/src/Button.tsx',
+      ],
     ])
     expect(io.out.join('')).toMatch(
       /3 test file\(s\) passed; the full gate has not run/,
@@ -63,7 +69,7 @@ describe('affected', () => {
     })
     expect(await runCli(['affected', '--plan'], mixed)).toBe(0)
     expect(mixed.out.join('')).toContain(
-      'vitest related --run --passWithNoTests /repo/src/a.ts',
+      'vitest related --run --passWithNoTests --coverage.enabled=false /repo/src/a.ts',
     )
     const removed = commandIoFor(files, [], [], {
       changed: [...moved, { path: '/repo/src/data.json', deleted: true }],
@@ -78,6 +84,31 @@ describe('affected', () => {
       [],
     )
     expect(await runCli(['affected'], invalid)).toBe(2)
+  })
+
+  it('asks for the index with --staged, for the working tree without it', async () => {
+    const io = commandIoFor({}, [], [])
+    const asked: unknown[] = []
+    io.changedFiles = (...args) => {
+      asked.push(args)
+      return []
+    }
+    expect(await runCli(['affected', '--staged'], io)).toBe(0)
+    expect(await runCli(['affected'], io)).toBe(0)
+    expect(asked).toEqual([
+      ['/repo', 'HEAD', true],
+      ['/repo', 'HEAD', false],
+    ])
+    expect(io.out).toEqual([
+      'affected: no module changed in the index; no test run\n',
+      'affected: no module changed since HEAD; no test run\n',
+    ])
+  })
+
+  it('rejects --staged with --base', async () => {
+    const io = commandIoFor({}, [], [])
+    expect(await runCli(['affected', '--staged', '--base', 'HEAD'], io)).toBe(2)
+    expect(io.err.join('')).toContain('cannot be combined with --base')
   })
 
   it('runs nothing when no module changed, and rejects a malformed config', async () => {
@@ -103,5 +134,49 @@ describe('affected', () => {
     expect(mistyped.err.join('')).toContain('unknown key "widens"')
     const broken = commandIoFor({ '/repo/codeality-test.json': '{' }, [], [])
     expect(await runCli(['affected'], broken)).toBe(2)
+  })
+
+  it('leaves coverage alone for the whole suite and when the caller sets it', async () => {
+    const planned = async (path: string, ...rest: string[]) => {
+      const io = commandIoFor({}, [], [], { changed: changed(path) })
+      await runCli(['affected', '--plan', '--', ...rest], io)
+      return io.out.join('')
+    }
+    expect(await planned('/repo/src/a.ts')).toContain(
+      '--coverage.enabled=false',
+    )
+    expect(await planned('/repo/vitest.config.ts')).toMatch(/vitest run\n$/)
+    for (const flag of ['--coverage', '--coverage.enabled=true'])
+      expect(await planned('/repo/src/a.ts', flag)).toContain(
+        `--passWithNoTests /repo/src/a.ts ${flag}\n`,
+      )
+  })
+
+  it('names the deleted modules of a sibling package', async () => {
+    const io = commandIoFor({}, [], [], {
+      changed: [{ path: '/core/src/x.ts', deleted: true }],
+    })
+    expect(await runCli(['affected'], io)).toBe(0)
+    expect(io.out.join('')).toBe(
+      'deleted outside the project, so a test that still imports it is not selected: ../core/src/x.ts\n' +
+        'affected: every module changed since HEAD was deleted; no test run\n',
+    )
+  })
+
+  it('widens for what the setup imports when vitest does not trace it', async () => {
+    const files = {
+      '/repo/node_modules/vitest/package.json': '{"version":"4.1.12"}',
+      '/repo/vitest.config.ts':
+        "export default { test: { setupFiles: ['./test/setup.ts'] } }",
+      '/repo/test/setup.ts': "import './matchers'",
+      '/repo/test/matchers.ts': 'export {}',
+    }
+    const io = commandIoFor(files, [], [], {
+      changed: changed('/repo/test/matchers.ts'),
+    })
+    expect(await runCli(['affected', '--plan'], io)).toBe(0)
+    expect(io.out.join('')).toContain(
+      'whole suite, because test/matchers.ts can reach every test',
+    )
   })
 })

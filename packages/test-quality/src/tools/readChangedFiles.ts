@@ -1,44 +1,30 @@
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
 
 import type { ChangedFile } from '@/model/ChangedFile.js'
 import { gitOutput as git } from '@/tools/gitOutput.js'
-import { onlyAddsExports } from '@/tools/onlyAddsExports.js'
+import { trackedChanges } from '@/tools/trackedChanges.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
 
 /**
  * Every file that differs from `base` in the working tree: committed since
  * it, staged, unstaged and untracked-but-not-ignored. Renames count as a
  * deletion plus an addition, so both sides are seen. A `package.json` that
- * only gains `exports` entries is left out.
+ * only gains `exports` entries is left out. With `staged`, only what the index
+ * holds against HEAD, so a commit is not judged by edits it leaves out.
  */
-export const readChangedFiles = (root: string, base: string): ChangedFile[] => {
+export const readChangedFiles = (
+  root: string,
+  base: string,
+  staged = false,
+): ChangedFile[] => {
   let top: string
   try {
     top = git(root, ['rev-parse', '--show-toplevel']).trim()
   } catch {
     throw new ConfigError(`${root} is not inside a git repository`)
   }
-  let diff: string
-  try {
-    diff = git(top, ['diff', '--name-status', '--no-renames', '-z', base])
-  } catch {
-    throw new ConfigError(`git cannot diff against ${base}`)
-  }
-  const fields = diff.split('\0').filter((field) => field !== '')
-  const changed: ChangedFile[] = []
-  for (let index = 0; index + 1 < fields.length; index += 2) {
-    const path = fields[index + 1] ?? ''
-    if (
-      fields[index] === 'M' &&
-      basename(path) === 'package.json' &&
-      onlyAddsExports(top, base, path)
-    )
-      continue
-    changed.push({
-      path: join(top, path),
-      deleted: fields[index] === 'D',
-    })
-  }
+  const changed = trackedChanges(top, base, staged)
+  if (staged) return changed
   const untracked = git(top, [
     'ls-files',
     '--others',

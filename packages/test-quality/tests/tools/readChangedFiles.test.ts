@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { readChangedFiles } from '@/tools/readChangedFiles.js'
+import { stagedRepository } from '@tests/stagedRepository.js'
 
 const roots: string[] = []
 
@@ -81,6 +82,25 @@ describe('readChangedFiles', () => {
       expect(readChangedFiles(root, 'HEAD')).toEqual([
         { path: manifestPath, deleted: false },
       ])
+    }
+  })
+
+  it('reads the base as a revision when a folder has the same name', () => {
+    const { root, git, write, remove } = stagedRepository({
+      'test/a.test.ts': 'export {}\n',
+      'src/a.ts': 'export {}\n',
+    })
+    try {
+      write('src/a.ts', 'export const a = 1\n')
+      expect(() => readChangedFiles(root, 'test')).toThrow(
+        'git cannot diff against test',
+      )
+      git('branch', 'test')
+      const changed = [{ path: join(root, 'src', 'a.ts'), deleted: false }]
+      expect(readChangedFiles(root, 'test')).toEqual(changed)
+      expect(readChangedFiles(root, 'test...HEAD')).toEqual([])
+    } finally {
+      remove()
     }
   })
 })
