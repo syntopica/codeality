@@ -109,3 +109,11 @@ def test_an_incompatible_schema_version_is_fatal(tmp_path: Path) -> None:
 
 def test_a_missing_baseline_reads_as_empty(tmp_path: Path) -> None:
     assert read_baseline(tmp_path / "absent.json").entries == frozenset()
+
+
+def test_a_form_feed_does_not_shift_the_lines_below_it() -> None:
+    """Python ends a line at the newline only; an edit elsewhere is no new debt."""
+    text = 'A = 0\n\f\nB = 1\nQ = "SELECT id FROM users"\n'
+    findings = (_finding(RuleCode.BPY006, 4, "select"),)
+    assert _prints(findings, text) == _prints(findings, text.replace("B = 1", "B = 2"))
+    assert _prints(findings, text) != _prints(findings, text.replace("users", "albums"))

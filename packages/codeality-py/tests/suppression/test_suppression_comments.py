@@ -115,3 +115,8 @@ def test_a_marker_that_cannot_be_read_is_a_warning(check, marker: str) -> None:
 )
 def test_prose_about_the_marker_is_no_warning(check, comment: str) -> None:
     assert check(f"{comment}\nclass Unit:\n    pass\n") == ([], ())
+
+
+def test_a_marker_below_a_form_feed_covers_its_line(check) -> None:
+    query = 'QUERY = "SELECT id FROM users"'
+    assert check(f"A = 1\n\f\n{query}  {_IGNORE}[BPY006]\nclass Unit:\n    pass\n") == ([], ())

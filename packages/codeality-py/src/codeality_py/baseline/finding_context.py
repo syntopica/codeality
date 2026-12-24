@@ -13,7 +13,9 @@ def finding_context(text: str, line: int) -> str:
     of the offending line is stable under that edit and still tells two
     different violations in one file apart.
     """
-    lines = text.splitlines()
+    # Not splitlines(): it also breaks at a form feed, which Python counts as
+    # a character inside a line, and every number below would be one off.
+    lines = text.split("\n")
     if not 1 <= line <= len(lines):
         return ""
     return _WHITESPACE.sub(" ", lines[line - 1]).strip()
