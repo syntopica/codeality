@@ -9,6 +9,7 @@ final class Finding {
     required this.location,
     this.subject,
     this.context,
+    this.endLine,
     this.fingerprint = '',
     this.baselineState = 'new',
   });
@@ -22,6 +23,10 @@ final class Finding {
 
   /// What identifies the finding in its file, when its line is not enough.
   final String? context;
+
+  /// The last line of the offending code, when a comment there may cover the
+  /// finding: nothing can follow the first line of a multi-line string.
+  final int? endLine;
   final String fingerprint;
   final String baselineState;
 
@@ -31,6 +36,7 @@ final class Finding {
     location: location,
     subject: subject,
     context: context,
+    endLine: endLine,
     fingerprint: fingerprint,
     baselineState: baselineState,
   );

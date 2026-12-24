@@ -33,6 +33,7 @@ final class NoInlineSql implements Rule {
           location.columnNumber,
         ),
         context: literalContext(file, literal),
+        endLine: file.lineInfo.getLocation(literal.end).lineNumber,
       );
     }
   }
