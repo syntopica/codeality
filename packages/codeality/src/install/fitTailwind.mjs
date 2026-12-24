@@ -11,8 +11,13 @@ const PATH_IMPORT = /^import path from 'node:path'\n\n?/m
 export function fitTailwind(config, css) {
   const shipped = PRESET.exec(config)?.[1]
   if (!shipped) return config
-  if (css)
-    return config.replaceAll(shipped, css.replaceAll("'", String.raw`\'`))
+  if (css) {
+    // The name comes from the project and lands inside a quoted string.
+    const literal = JSON.stringify(css)
+      .slice(1, -1)
+      .replaceAll("'", String.raw`\'`)
+    return config.replaceAll(shipped, () => literal)
+  }
   const rest = config
     .replace(BLOCK, '')
     .replace(/^import \{ createTailwindConfig \}[^\n]*\n/m, '')
