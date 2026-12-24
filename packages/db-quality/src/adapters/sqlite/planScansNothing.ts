@@ -1,10 +1,10 @@
 import { attemptSqlite } from '@/adapters/sqlite/attemptSqlite.js'
 import { queryPlan } from '@/adapters/sqlite/queryPlan.js'
 import type { QueryPlanContext } from '@/adapters/sqlite/QueryPlanContext.js'
-import { scannedTables } from '@/adapters/sqlite/scannedTables.js'
+import { resolvedScans } from '@/adapters/sqlite/resolvedScans.js'
 import type { SqlStatement } from '@/sql/SqlStatement.js'
 
-/** Whether sqlite3 plans the statement without reading any real table end to end; false when it cannot plan it. */
+/** Whether sqlite3 plans the statement without reading any real table end to end; false when it cannot plan it, or cannot tell what a scan reads. */
 export const planScansNothing = (
   context: QueryPlanContext,
   statement: SqlStatement,
@@ -14,6 +14,8 @@ export const planScansNothing = (
   )
   return (
     details !== undefined &&
-    scannedTables(statement.text, details, context.tables).length === 0
+    resolvedScans(statement.text, details, context).every(
+      ({ tables, unresolved }) => tables.length === 0 && !unresolved,
+    )
   )
 }

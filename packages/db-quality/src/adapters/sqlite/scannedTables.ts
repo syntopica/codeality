@@ -1,26 +1,24 @@
-import { cteNames } from '@/adapters/sqlite/cteNames.js'
+import type { DatabaseNames } from '@/adapters/sqlite/DatabaseNames.js'
+import { resolvedScans } from '@/adapters/sqlite/resolvedScans.js'
 import type { ScannedTable } from '@/adapters/sqlite/ScannedTable.js'
-import { scanOfPlanRow } from '@/adapters/sqlite/scanOfPlanRow.js'
-import { statementTableAliases } from '@/adapters/sqlite/statementTableAliases.js'
+import { wholeTableWriteTarget } from '@/adapters/sqlite/wholeTableWriteTarget.js'
 
-// A CTE name wins over a table of the same name, as it does in SQLite, and
-// an alias over both; a name that resolves to nothing real is not reported.
-/** The real tables a statement's plan scans end to end. */
+/**
+ * The real tables a statement's plan scans end to end, less the one an UPDATE
+ * or DELETE with no WHERE writes: touching every row of that one is the
+ * operation itself. A table its subquery scans is not part of that.
+ */
 export const scannedTables = (
   statement: string,
   details: string[],
-  tables: Map<string, string>,
+  names: DatabaseNames,
 ): ScannedTable[] => {
-  const ctes = cteNames(statement)
-  const aliases = statementTableAliases(statement, tables)
-  return details.flatMap((detail) => {
-    const scan = scanOfPlanRow(detail)
-    if (!scan) return []
-    const name = scan.name.toLowerCase()
-    if (ctes.has(name)) return []
-    const table = aliases.get(name) ?? tables.get(name)
-    return table === undefined
-      ? []
-      : [{ table, kind: scan.kind, detail: scan.detail }]
-  })
+  const scans = resolvedScans(statement, details, names)
+  const target = wholeTableWriteTarget(statement)
+  const written = scans.findIndex(
+    ({ name }) => target?.includes(name.toLowerCase()) === true,
+  )
+  return scans.flatMap(({ tables, kind, detail }, index) =>
+    index === written ? [] : tables.map((table) => ({ table, kind, detail })),
+  )
 }

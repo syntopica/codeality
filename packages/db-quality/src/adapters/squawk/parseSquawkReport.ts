@@ -14,7 +14,6 @@ export const parseSquawkReport = (
   set: MigrationFile[],
   disabled: DisableEntry[],
 ): Finding[] => {
-  if (!stdout.trim()) return []
   let entries: SquawkEntry[]
   try {
     entries = JSON.parse(stdout) as SquawkEntry[]

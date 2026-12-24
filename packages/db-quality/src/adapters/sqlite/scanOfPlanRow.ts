@@ -11,7 +11,11 @@ export const scanOfPlanRow = (detail: string): PlanScan | undefined => {
     )
   const name = match?.groups?.['name']
   const rest = match?.groups?.['rest'] ?? ''
-  if (name === undefined || detail === 'SCAN CONSTANT ROW') return undefined
+  if (
+    name === undefined ||
+    /^SCAN (?:(?:\d+ )?CONSTANT ROW|SUBQUERY \d)/.test(detail)
+  )
+    return undefined
   if (rest.includes('VIRTUAL TABLE')) return undefined
   return {
     name,

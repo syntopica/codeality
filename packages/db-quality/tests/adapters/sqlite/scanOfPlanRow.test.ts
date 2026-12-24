@@ -24,6 +24,8 @@ describe('scanOfPlanRow', () => {
     for (const detail of [
       'SCAN (subquery-1)',
       'SCAN CONSTANT ROW',
+      'SCAN 2 CONSTANT ROWS',
+      'SCAN SUBQUERY 1 AS s',
       'SCAN json_each VIRTUAL TABLE INDEX 1:',
       'SEARCH jobs USING INDEX idx_jobs (state=?)',
       'USE TEMP B-TREE FOR ORDER BY',

@@ -1,8 +1,8 @@
 import { attemptSqlite } from '@/adapters/sqlite/attemptSqlite.js'
 import { fullScanMessage } from '@/adapters/sqlite/fullScanMessage.js'
-import { isWholeTableWrite } from '@/adapters/sqlite/isWholeTableWrite.js'
 import { queryPlan } from '@/adapters/sqlite/queryPlan.js'
 import type { QueryPlanContext } from '@/adapters/sqlite/QueryPlanContext.js'
+import { readsFirstRowsOnly } from '@/adapters/sqlite/readsFirstRowsOnly.js'
 import { scannedTables } from '@/adapters/sqlite/scannedTables.js'
 import { sqliteFinding } from '@/adapters/sqlite/sqliteFinding.js'
 import { tableRowCount } from '@/adapters/sqlite/tableRowCount.js'
@@ -31,32 +31,30 @@ export const queryPlanFindings = (
   return files.flatMap((file) => {
     const reported = new Set<string>()
     return file.statements.flatMap((statement) => {
-      if (isWholeTableWrite(statement)) return []
       const details = attemptSqlite(() =>
         queryPlan(runner, root, database, statement.text),
       )
-      if (!details) return []
+      if (!details || readsFirstRowsOnly(statement.text, details, context))
+        return []
       const sorts = details.includes('USE TEMP B-TREE FOR ORDER BY')
-      return scannedTables(statement.text, details, context.tables).flatMap(
-        (scan) => {
-          const key = `${scan.table}:${scan.kind}`
-          const rows = rowsOf(scan.table)
-          if (reported.has(key) || rows < context.minRows) return []
-          reported.add(key)
-          return sqliteFinding(
-            {
-              code: 'BDB406',
-              severity: 'error',
-              file: file.path,
-              line: statement.line,
-              subject: scan.table,
-              message: fullScanMessage(scan, rows, sorts),
-              context: key,
-            },
-            context.disabled,
-          )
-        },
-      )
+      return scannedTables(statement.text, details, context).flatMap((scan) => {
+        const key = `${scan.table}:${scan.kind}`
+        const rows = rowsOf(scan.table)
+        if (reported.has(key) || rows < context.minRows) return []
+        reported.add(key)
+        return sqliteFinding(
+          {
+            code: 'BDB406',
+            severity: 'error',
+            file: file.path,
+            line: statement.line,
+            subject: scan.table,
+            message: fullScanMessage(scan, rows, sorts),
+            context: key,
+          },
+          context.disabled,
+        )
+      })
     })
   })
 }

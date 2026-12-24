@@ -29,6 +29,7 @@ export const runSqliteQueryChecks = (
     root,
     database: probe.path,
     tables: probe.tables,
+    views: probe.views,
     minRows: queries.minRows,
     disabled,
   }

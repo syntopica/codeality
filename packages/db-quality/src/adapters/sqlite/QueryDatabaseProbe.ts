@@ -1,4 +1,5 @@
-/** The query database's tables, or why it could not be read. */
+import type { DatabaseNames } from '@/adapters/sqlite/DatabaseNames.js'
+
+/** The query database's tables and views, or why it could not be read. */
 export type QueryDatabaseProbe =
-  | { path: string; tables: Map<string, string> }
-  | { path: string; unavailable: string }
+  ({ path: string } & DatabaseNames) | { path: string; unavailable: string }

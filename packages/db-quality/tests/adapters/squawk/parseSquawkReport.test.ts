@@ -38,10 +38,9 @@ describe('parseSquawkReport', () => {
       ]),
     ).toEqual([])
   })
-  it('treats empty output as no findings and rejects non-JSON', () => {
-    expect(parseSquawkReport('  \n', set, [])).toEqual([])
-    expect(() => parseSquawkReport('error: boom', set, [])).toThrow(
-      /no JSON report/,
-    )
+  it('reads an empty report as no findings and rejects anything that is not one', () => {
+    expect(parseSquawkReport('[]\n', set, [])).toEqual([])
+    for (const output of ['', 'error: boom'])
+      expect(() => parseSquawkReport(output, set, [])).toThrow(/no JSON report/)
   })
 })

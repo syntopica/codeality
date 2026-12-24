@@ -18,6 +18,7 @@ describe('runSquawk', () => {
       'squawk',
       '--reporter',
       'json',
+      '--assume-in-transaction',
       '--exclude',
       'prefer-robust-stmts,require-lock-timeout,require-statement-timeout,require-concurrent-index-creation',
       'supabase/migrations/1.sql',
@@ -42,5 +43,17 @@ describe('runSquawk', () => {
     expect(() => runSquawk(runner, '/p', set, [])).toThrow(
       /squawk exited 101: panic/,
     )
+  })
+  it('fails when squawk exits without a report, unless it was given no file', () => {
+    const runner: CommandRunner = () => ({
+      status: 1,
+      stdout: '',
+      stderr: 'Error: stream did not contain valid UTF-8\n',
+      missing: false,
+    })
+    expect(() => runSquawk(runner, '/p', set, [])).toThrow(
+      /^squawk exited 1 without a report: Error: stream did not contain valid UTF-8$/,
+    )
+    expect(runSquawk(runner, '/p', [], [])).toEqual([])
   })
 })

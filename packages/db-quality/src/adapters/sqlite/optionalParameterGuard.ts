@@ -1,3 +1,5 @@
+import { filtersRows } from '@/adapters/sqlite/filtersRows.js'
+import { OPTIONAL_GUARD } from '@/adapters/sqlite/OPTIONAL_GUARD.js'
 import { statementAtMatch } from '@/adapters/sqlite/statementAtMatch.js'
 import { makeSqlFinding } from '@/rules/makeSqlFinding.js'
 import type { SqlRule } from '@/rules/SqlRule.js'
@@ -7,14 +9,14 @@ export const optionalParameterGuard: SqlRule = {
   name: 'optional-parameter-guard',
   severity: 'error',
   // `?1 IS NULL OR col = ?1` and `col = ?1 OR ?1 IS NULL`, for every parameter
-  // spelling SQLite binds: ?, ?NNN, :name, @name and $name.
+  // spelling SQLite binds: ?, ?NNN, :name, @name and $name. Only the first one
+  // that filters rows counts.
   run: (set) =>
     set.flatMap((file) =>
       file.statements.flatMap((statement) => {
-        const match =
-          /(?<param>\?\d*|[:@$][a-z_]\w*)\s+is\s+null\s+or\b|\bor\s+(?<trailing>\?\d*|[:@$][a-z_]\w*)\s+is\s+null\b/i.exec(
-            statement.text,
-          )
+        const match = [...statement.text.matchAll(OPTIONAL_GUARD)].find(
+          (guard) => filtersRows(statement.text, guard.index),
+        )
         if (!match) return []
         const param =
           match.groups?.['param'] ?? match.groups?.['trailing'] ?? ''
