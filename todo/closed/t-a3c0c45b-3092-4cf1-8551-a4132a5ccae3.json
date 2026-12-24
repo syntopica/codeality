@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a3c0c45b-3092-4cf1-8551-a4132a5ccae3",
   "title": "Skip Go files whose name starts with an underscore or a dot",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "Neither file is read, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Skip Go files whose name starts with an underscore or a dot",
+  "evidence": [
+    "TestLoadSkipsHiddenFiles: _old.go and a dangling editor lock link are skipped"
   ]
 }

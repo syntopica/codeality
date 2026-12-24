@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0ec2fa2b-8851-405f-94fc-714ae98ada97",
   "title": "Skip main and test-only packages in BGO007 internal-by-default",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "Both layouts report nothing and an ordinary public package still does"
+  ],
+  "closed": "2026-12-24",
+  "result": "Skip main and test-only packages in BGO007 internal-by-default",
+  "evidence": [
+    "TestInternalByDefault: main and test-only packages report nothing, other public packages still do"
   ]
 }

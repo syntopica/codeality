@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f9587a8b-7dc7-4eb2-8b52-b24f121706bc",
   "title": "Check packages in a folder called vendor below the module root in codeality-go",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The package is checked and the root vendor folder is not, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Check packages in a folder called vendor below the module root in codeality-go",
+  "evidence": [
+    "TestLoadReadsVendorPackageBelowRoot: internal/vendor/stuff.go is loaded, the vendor folder of the module root is not"
   ]
 }

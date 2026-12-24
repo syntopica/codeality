@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-de161b53-078b-4e92-bfd5-591356c57799",
   "title": "Accept platform variants named by a build tag in the codeality-go file-matches-unit rule",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The three files above give no finding, and a file without a build line and with a wrong name still does, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept platform variants named by a build tag in the codeality-go file-matches-unit rule",
+  "evidence": [
+    "TestFileMatchesUnitAcceptsBuildVariants: acquire_unix, acquire_windows and acquire_other pass, a wrong name still fails"
   ]
 }

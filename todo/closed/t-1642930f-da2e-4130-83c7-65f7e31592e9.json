@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-1642930f-da2e-4130-83c7-65f7e31592e9",
   "title": "Treat a shifted typed constant as owned by its type in codeality-go",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The shifted form passes and `Flag(1) == 2` does not count as Flag, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Treat a shifted typed constant as owned by its type in codeality-go",
+  "evidence": [
+    "TestExtractOperationOnTypedValue: Flag(1) << iota belongs to Flag"
   ]
 }
