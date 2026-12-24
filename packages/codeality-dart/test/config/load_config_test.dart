@@ -163,20 +163,50 @@ duplicates:
     }
   });
 
-  test('a line limit under 1 is refused', () {
-    for (final limit in ['max-file-lines: -5', 'test-max-file-lines: 0']) {
-      writeConfig('limits:\n  $limit\n');
+  test('a number out of range is refused by its key', () {
+    for (final (text, key) in [
+      ('limits:\n  max-file-lines: -5', 'limits.max-file-lines'),
+      ('limits:\n  test-max-file-lines: 0', 'limits.test-max-file-lines'),
+      ('duplicates:\n  min-tokens: 0', 'duplicates.min-tokens'),
+      ('duplicates:\n  threshold: -1', 'duplicates.threshold'),
+      ('duplicates:\n  threshold: 101', 'duplicates.threshold'),
+      ('duplicates:\n  threshold: .nan', 'duplicates.threshold'),
+      ('coverage-threshold: -1', 'coverage-threshold'),
+      ('coverage-threshold: 101', 'coverage-threshold'),
+      ('test-budget-seconds: -1', 'test-budget-seconds'),
+    ]) {
+      writeConfig('$text\n');
       expect(
         () => loadConfig(project.path),
         throwsA(
           isA<ConfigError>().having(
             (e) => e.message,
             'message',
-            contains('must be at least 1'),
+            contains('"$key" must be '),
           ),
         ),
-        reason: limit,
+        reason: text,
       );
     }
+  });
+
+  test('the ends of each range are accepted', () {
+    writeConfig('''
+coverage-threshold: 0
+test-budget-seconds: 0
+limits:
+  max-file-lines: 1
+duplicates:
+  min-tokens: 1
+  threshold: 0
+''');
+    final config = loadConfig(project.path);
+    expect(config.coverageThreshold, 0);
+    expect(config.testBudgetSeconds, 0);
+    expect(config.maxFileLines, 1);
+    expect(config.duplicatesMinTokens, 1);
+    expect(config.duplicatesThreshold, 0);
+    writeConfig('coverage-threshold: 100\nduplicates:\n  threshold: 100\n');
+    expect(loadConfig(project.path).duplicatesThreshold, 100);
   });
 }

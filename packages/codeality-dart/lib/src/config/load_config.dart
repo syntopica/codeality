@@ -54,13 +54,39 @@ DartConfig loadConfig(String projectRoot) {
       read.strings('test-roots', const ['test', 'integration_test']),
     ),
     respectGitignore: read.boolean('respect-gitignore', true),
-    coverageThreshold: read.integer('coverage-threshold', 80),
-    testBudgetSeconds: read.integer('test-budget-seconds', 300),
-    maxFileLines: read.positive('limits.max-file-lines', 150),
-    testMaxFileLines: read.positive('limits.test-max-file-lines', 300),
+    coverageThreshold: read.within(
+      'coverage-threshold',
+      read.integer('coverage-threshold', 80),
+      0,
+      100,
+    ),
+    testBudgetSeconds: read.within(
+      'test-budget-seconds',
+      read.integer('test-budget-seconds', 300),
+      0,
+    ),
+    maxFileLines: read.within(
+      'limits.max-file-lines',
+      read.integer('limits.max-file-lines', 150),
+      1,
+    ),
+    testMaxFileLines: read.within(
+      'limits.test-max-file-lines',
+      read.integer('limits.test-max-file-lines', 300),
+      1,
+    ),
     roles: roles,
     sqlGlobs: sqlGlobs,
-    duplicatesMinTokens: read.optionalInteger('duplicates.min-tokens'),
-    duplicatesThreshold: read.optionalNumber('duplicates.threshold'),
+    duplicatesMinTokens: read.within(
+      'duplicates.min-tokens',
+      read.optionalInteger('duplicates.min-tokens'),
+      1,
+    ),
+    duplicatesThreshold: read.within(
+      'duplicates.threshold',
+      read.optionalNumber('duplicates.threshold'),
+      0,
+      100,
+    ),
   );
 }

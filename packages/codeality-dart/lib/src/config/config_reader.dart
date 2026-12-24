@@ -24,11 +24,15 @@ final class ConfigReader {
 
   int integer(String path, int fallback) => _typed<int>(path, fallback);
 
-  /// An integer of at least 1.
-  int positive(String path, int fallback) {
-    final value = integer(path, fallback);
-    if (value >= 1) return value;
-    throw ConfigError('"$path" must be at least 1, got $value');
+  /// [value], read from [path], when it lies from [min] to [max] or is absent.
+  /// Written so that a YAML `.nan` is refused as well.
+  T within<T extends num?>(String path, T value, num min, [num? max]) {
+    if (value == null) return value;
+    if (value >= min && value <= (max ?? double.maxFinite)) return value;
+    throw ConfigError(
+      '"$path" must be ${max == null ? 'at least $min' : 'from $min to $max'}, '
+      'got $value',
+    );
   }
 
   int? optionalInteger(String path) => _typed<int?>(path, null);
