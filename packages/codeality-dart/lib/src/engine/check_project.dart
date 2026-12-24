@@ -29,7 +29,7 @@ CheckResult checkProject(
   final findings = <Finding>[];
   for (final path in paths) {
     final file = parseSourceFile(projectRoot, path, config);
-    for (final finding in checkSourceFile(file, config)) {
+    for (final finding in checkSourceFile(file, config, warn: warnings.add)) {
       findings.add(
         finding.withBaseline(
           fingerprint(

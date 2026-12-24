@@ -1,3 +1,5 @@
+// codeality-dart: ignore-file[BDT006] reason: SQL samples under test
+
 import 'package:codeality_dart/src/engine/check_source_file.dart';
 import 'package:codeality_dart/src/model/rule_code.dart';
 import 'package:test/test.dart';
