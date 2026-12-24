@@ -1,12 +1,10 @@
 import { access } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { findLefthookConfig } from '../hooks/findLefthookConfig.mjs'
+
 export async function missingQualityConfigs(root) {
-  const qualityConfigFiles = [
-    'knip.config.ts',
-    'knip.config.js',
-    'lefthook.yml',
-  ]
+  const qualityConfigFiles = ['knip.config.ts', 'knip.config.js']
   const missing = []
   for (const name of qualityConfigFiles) {
     try {
@@ -22,6 +20,7 @@ export async function missingQualityConfigs(root) {
   const report = missing.filter(
     (name) => name !== 'knip.config.ts' && name !== 'knip.config.js',
   )
+  if (!(await findLefthookConfig(root))) report.push('lefthook.yml')
   if (!hasKnipConfig) report.unshift('knip.config.ts or knip.config.js')
   return report
 }

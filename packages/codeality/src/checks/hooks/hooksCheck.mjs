@@ -4,6 +4,7 @@ import { planHook } from '../../install/planHook.mjs'
 
 import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
 import { expandScripts } from '../../conformance/expandScripts.mjs'
+import { findLefthookConfig } from '../../hooks/findLefthookConfig.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../../hooks/prePushSecretScan.mjs'
 import { readHookState } from '../../hooks/readHookState.mjs'
 import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
@@ -13,8 +14,8 @@ import { readManifest } from '../../scaffold/readManifest.mjs'
 /**
  * What each git hook runs: lint or format on pre-commit (any baseline
  * ecosystem's tool), commitlint on
- * commit-msg, gitleaks on pre-push - read from lefthook.yml when there is
- * one, otherwise from the installed hook file itself, following package
+ * commit-msg, gitleaks on pre-push - read from the lefthook config when there
+ * is one, otherwise from the installed hook file itself, following package
  * scripts to the tool. A hook that runs none of it is a wiring error of the
  * repository; a wired hook missing or not executable in this clone is a
  * local installation warning. Nothing is executed.
@@ -31,6 +32,8 @@ export const hooksCheck = {
     const root = ctx.repo.root
     const state = await readHookState(root)
     const lefthook = await readLefthookCommands(root)
+    const config = (await findLefthookConfig(root))?.path
+    const evidence = config ? [{ path: config, line: null }] : []
     let scripts = {}
     let npm = true
     try {
@@ -72,11 +75,11 @@ export const hooksCheck = {
           subject: hook,
           level: 'error',
           actual: sources.length
-            ? `${lefthook ? 'lefthook.yml' : path} ${hook} does not run ${tool}`
+            ? `${config ?? path} ${hook} does not run ${tool}`
             : `no ${hook} hook`,
           expected: `${hook} runs ${tool}`,
-          evidence: lefthook ? [{ path: 'lefthook.yml', line: null }] : [],
-          detail: `Add ${tool} to the ${hook} hook${lefthook ? ' in lefthook.yml' : ''}.`,
+          evidence,
+          detail: `Add ${tool} to the ${hook} hook${config ? ` in ${config}` : ''}.`,
         })
         continue
       }
@@ -87,7 +90,7 @@ export const hooksCheck = {
           level: 'warn',
           actual: 'pre-push scans the whole git history on every push',
           expected: PRE_PUSH_SECRET_SCAN,
-          evidence: lefthook ? [{ path: 'lefthook.yml', line: null }] : [],
+          evidence,
           detail: 'Scan only the commits origin does not have yet.',
         })
       }

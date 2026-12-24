@@ -1,3 +1,4 @@
+import { LEFTHOOK_CONFIG_NAMES } from '../hooks/lefthookConfigNames.mjs'
 import { depCruiserConfig } from './depCruiserConfig.mjs'
 import { knipConfig } from './knipConfig.mjs'
 import { lefthookConfig } from './lefthookConfig.mjs'
@@ -27,7 +28,7 @@ export function wiringFiles({ root, framework, tadu }) {
     [
       'lefthook.yml',
       () => lefthookConfig({ tadu }),
-      ['lefthook.yaml', '.lefthook.yml'],
+      LEFTHOOK_CONFIG_NAMES.filter((name) => name !== 'lefthook.yml'),
     ],
     ['.oxlintrc.json', () => oxlintConfig(root), ['oxlint.json', '.oxlintrc']],
     [

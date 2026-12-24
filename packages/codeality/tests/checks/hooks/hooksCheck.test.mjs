@@ -220,27 +220,54 @@ describe('hooks', () => {
     ])
   })
 
-  it('the lint and format tools of every baseline ecosystem satisfy pre-commit', async () => {
-    for (const run of [
-      'uv run ruff check {staged_files}',
-      'uv run codeality-py gate',
-      'dart format --set-exit-if-changed .',
-      'golangci-lint run',
-      'cargo fmt --check',
-      'swift-format lint -r .',
-    ]) {
-      const repo = await gitRepo(join(await base(), 'repo'), {
-        'package.json': '{}',
-        'lefthook.yml': FULL.replace('pnpm lint:staged', run).replace(
-          'prettier --check {staged_files}',
-          'echo ok',
-        ),
-      })
-      for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
-        await installHook(join(repo, '.git/hooks'), hook)
-      }
-      expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+  it.each([
+    'uv run ruff check {staged_files}',
+    'uv run codeality-py gate',
+    'dart format --set-exit-if-changed .',
+    'golangci-lint run',
+    'cargo fmt --check',
+    'swift-format lint -r .',
+  ])('%s satisfies pre-commit', async (run) => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
+      'lefthook.yml': FULL.replace('pnpm lint:staged', run).replace(
+        'prettier --check {staged_files}',
+        'echo ok',
+      ),
+    })
+    for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
+      await installHook(join(repo, '.git/hooks'), hook)
     }
+    expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+  })
+
+  it.each([
+    [
+      'lefthook.toml',
+      '[pre-commit.commands.lint]\nrun = "eslint ."\n[[commit-msg.jobs]]\nrun = "commitlint --edit {1}"\n',
+    ],
+    [
+      '.lefthook.jsonc',
+      '{ // hooks\n  "pre-commit": { "commands": { "lint": { "run": "eslint ." } } },\n  "commit-msg": { "jobs": [{ "run": "commitlint --edit {1}" }] } }',
+    ],
+    [
+      '.config/lefthook.yaml',
+      'pre-commit:\n  commands:\n    lint:\n      run: eslint .\ncommit-msg:\n  jobs:\n    - run: commitlint --edit {1}\n',
+    ],
+  ])('reads %s and names it', async (name, text) => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
+      [name]: text,
+    })
+    expect(await readLefthookCommands(repo)).toEqual({
+      'pre-commit': ['eslint .'],
+      'commit-msg': ['commitlint --edit {1}'],
+    })
+    const missing = (await hooksCheck.inspect(ctxFor(repo))).find(
+      (finding) => finding.subject === 'pre-push',
+    )
+    expect(missing.evidence).toEqual([{ path: name, line: null }])
+    expect(await planHook(ctxFor(repo), missing)).toBeNull()
   })
 
   it('a pre-commit that only runs the affected tests does not lint', async () => {
