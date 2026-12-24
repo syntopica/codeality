@@ -1,3 +1,5 @@
+import { trackCodeFences } from './trackCodeFences.mjs'
+
 const ACTION_HEADING = /^#{3,4} action required\s*$/i
 const ANY_HEADING = /^#{1,4} /
 
@@ -8,14 +10,16 @@ export function splitActionRequired(body) {
   const action = []
   const rest = []
   let inAction = false
+  const isCode = trackCodeFences()
   for (const line of body.split('\n')) {
-    if (ACTION_HEADING.test(line)) {
+    const code = isCode(line)
+    if (!code && ACTION_HEADING.test(line)) {
       inAction = true
-    } else if (ANY_HEADING.test(line)) {
-      inAction = false
+      continue
     }
-    if (inAction && !ACTION_HEADING.test(line)) action.push(line)
-    else if (!inAction) rest.push(line)
+    if (!code && ANY_HEADING.test(line)) inAction = false
+    if (inAction) action.push(line)
+    else rest.push(line)
   }
   return { action: action.join('\n').trim(), rest: rest.join('\n').trim() }
 }

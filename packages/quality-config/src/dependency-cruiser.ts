@@ -1,6 +1,8 @@
 import type { IConfiguration, IForbiddenRuleType } from 'dependency-cruiser'
 
 import { moduleBoundaryRules } from './moduleBoundaryRules'
+import { NUXT_ORPHAN_EXEMPTIONS } from './NUXT_ORPHAN_EXEMPTIONS'
+import { usesNuxt } from './usesNuxt'
 
 // Next.js App Router file conventions. Next loads each of these by filename at
 // build or request time, so nothing imports them and having no importer is
@@ -134,7 +136,11 @@ export const createDepCruiserConfig = (
         'A module nothing imports and that is not an entry point is dead weight.',
       from: {
         orphan: true,
-        pathNot: [...ORPHAN_EXEMPTIONS, ...(options.orphanExemptions ?? [])],
+        pathNot: [
+          ...ORPHAN_EXEMPTIONS,
+          ...(usesNuxt() ? NUXT_ORPHAN_EXEMPTIONS : []),
+          ...(options.orphanExemptions ?? []),
+        ],
       },
       to: {},
     },

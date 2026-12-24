@@ -39,7 +39,7 @@ describe('standalone published cruise runtime', () => {
         'nested/tsconfig.json': '{}',
         'nested/app/input.ts': 'export {}',
         '.dependency-cruiser.cjs': 'module.exports = {}',
-        'manager.cjs': `const fs = require('node:fs'); const args = process.argv.slice(2); fs.appendFileSync('trace.jsonl', JSON.stringify({ args, config: JSON.parse(fs.readFileSync(args[args.indexOf('--ts-config') + 1], 'utf8')) }) + "\\n"); process.exit(${String(status)});`,
+        'pnpm.cjs': `const fs = require('node:fs'); const args = process.argv.slice(2); fs.appendFileSync('trace.jsonl', JSON.stringify({ args, config: JSON.parse(fs.readFileSync(args[args.indexOf('--ts-config') + 1], 'utf8')) }) + "\\n"); process.exit(${String(status)});`,
       })
       try {
         const installed = copyCruiseRuntime(root)
@@ -53,7 +53,7 @@ describe('standalone published cruise runtime', () => {
             env: {
               ...process.env,
               PATH: '',
-              npm_execpath: join(root, 'manager.cjs'),
+              npm_execpath: join(root, 'pnpm.cjs'),
             },
           },
         )
@@ -76,7 +76,7 @@ describe('standalone published cruise runtime', () => {
       'tsconfig.json': '{}',
       'input.ts': 'export {}',
       '.dependency-cruiser.cjs': 'module.exports = {}',
-      'manager.cjs': 'process.exit(79)',
+      'pnpm.cjs': 'process.exit(79)',
     })
     try {
       const installed = copyCruiseRuntime(root)
@@ -90,7 +90,7 @@ describe('standalone published cruise runtime', () => {
           env: {
             ...process.env,
             PATH: '',
-            npm_execpath: join(root, 'manager.cjs'),
+            npm_execpath: join(root, 'pnpm.cjs'),
           },
         },
       )
@@ -113,7 +113,7 @@ describe('standalone published cruise runtime', () => {
         'nested/tsconfig.json': '{}',
         'nested/app/input.ts': 'export {}',
         '.dependency-cruiser.cjs': 'module.exports = {}',
-        'manager.cjs':
+        'pnpm.cjs':
           'require("node:fs").writeFileSync(process.env.CRUISE_TRACE, process.cwd());',
       })
       try {
@@ -129,7 +129,7 @@ describe('standalone published cruise runtime', () => {
             env: {
               ...process.env,
               PATH: '',
-              npm_execpath: join(root, 'manager.cjs'),
+              npm_execpath: join(root, 'pnpm.cjs'),
               CRUISE_TRACE: trace,
             },
           },

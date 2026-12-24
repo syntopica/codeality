@@ -21,7 +21,7 @@ export function runAuditFixture(options: {
         : options.report === undefined
           ? ''
           : JSON.stringify(options.report)
-    const manager = join(root, 'manager.cjs')
+    const manager = join(root, 'pnpm.cjs')
     writeFileSync(
       manager,
       `if (JSON.stringify(process.argv.slice(2)) !== '["audit","--json"]') process.exit(79); process.stdout.write(${JSON.stringify(stdout)}); process.exit(${String(options.status ?? 1)});`,

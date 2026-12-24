@@ -7,7 +7,9 @@ import type { IForbiddenRuleType } from 'dependency-cruiser'
  * the ESLint import rules cannot see from the specifier string alone.
  */
 export const moduleBoundaryRules = (roots: string[]): IForbiddenRuleType[] =>
-  roots.map((root) => {
+  roots.map((given) => {
+    // The resolved paths these patterns meet have no `./` and no double slash.
+    const root = given.replace(/^\.\//, '').replace(/\/$/, '')
     const prefix = `^${root.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/`
     return {
       name: 'no-deep-cross-module-import',

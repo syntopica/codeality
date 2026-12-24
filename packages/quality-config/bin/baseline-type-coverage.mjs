@@ -38,6 +38,7 @@ import { argv, cwd, exit } from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { localNodeToolCommand } from './localNodeToolCommand.mjs'
 import { mapWithLimit } from './mapWithLimit.mjs'
+import { parseJsonc } from './parseJsonc.mjs'
 import { runCapturedCommand } from './runCapturedCommand.mjs'
 
 const IGNORED_FILES = ['.next/**', '.nuxt/**', 'tests/**', '**/*.test.*']
@@ -133,18 +134,13 @@ function gitIgnored(directories) {
 // exits 0, which reads as a passing gate over an entire repository. Follow the
 // references instead, the way `tsc -b` does.
 //
-// Parsed with the comments and trailing commas tsconfig permits stripped out.
 // A file this cannot parse is treated as an ordinary workspace rather than
 // guessed at.
 function referencedProjects(configPath) {
   let parsed
   try {
     // eslint-disable-next-line security/detect-non-literal-fs-filename
-    const raw = readFileSync(configPath, 'utf8')
-      .replaceAll(/\/\*[\s\S]*?\*\//g, '')
-      .replaceAll(/(^|[^:])\/\/.*$/gm, '$1')
-      .replaceAll(/,(\s*[}\]])/g, '$1')
-    parsed = JSON.parse(raw)
+    parsed = parseJsonc(readFileSync(configPath, 'utf8'))
   } catch {
     return []
   }

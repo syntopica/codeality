@@ -98,6 +98,13 @@ export function validateAuditReport(report) {
     observed[advisory.severity] += 1
   }
   for (const level of AUDIT_LEVELS) {
+    if (observed[level] < counts[level])
+      throw new Error(
+        `pnpm audit counted ${counts[level]} ${level} advisories and listed ` +
+          `${observed[level]}. It leaves out the ones ignored by \`audit.ignore\` ` +
+          'or `auditConfig` in pnpm-workspace.yaml: move them to ' +
+          '.baseline-advisories.json, with a reason and an expiry date.',
+      )
     if (observed[level] !== counts[level])
       throw new Error('Audit advisory counts do not match metadata.')
   }

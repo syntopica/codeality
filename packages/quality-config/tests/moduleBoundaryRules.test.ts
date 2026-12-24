@@ -34,31 +34,34 @@ const writeTree = (): string => {
 }
 
 describe('moduleRoots', () => {
-  it('reports resolved deep imports into another module, not its index or the module itself', async () => {
-    const dir = writeTree()
-    const config = createDepCruiserConfig({ moduleRoots: ['src/features'] })
-    const cwd = process.cwd()
-    process.chdir(dir)
-    try {
-      const result = await cruise(['src'], {
-        ruleSet: { forbidden: config.forbidden },
-        validate: true,
-      })
-      const output = result.output as {
-        summary: {
-          violations: { rule: { name: string }; from: string; to: string }[]
+  it.each(['src/features', 'src/features/', './src/features'])(
+    'reports resolved deep imports into another module, not its index or the module itself: %s',
+    async (moduleRoot) => {
+      const dir = writeTree()
+      const config = createDepCruiserConfig({ moduleRoots: [moduleRoot] })
+      const cwd = process.cwd()
+      process.chdir(dir)
+      try {
+        const result = await cruise(['src'], {
+          ruleSet: { forbidden: config.forbidden },
+          validate: true,
+        })
+        const output = result.output as {
+          summary: {
+            violations: { rule: { name: string }; from: string; to: string }[]
+          }
         }
+        const deep = output.summary.violations
+          .filter((v) => v.rule.name === 'no-deep-cross-module-import')
+          .map((v) => `${v.from} -> ${v.to}`)
+        expect(deep).toEqual([
+          'src/features/cart/use.ts -> src/features/billing/total.ts',
+        ])
+      } finally {
+        process.chdir(cwd)
       }
-      const deep = output.summary.violations
-        .filter((v) => v.rule.name === 'no-deep-cross-module-import')
-        .map((v) => `${v.from} -> ${v.to}`)
-      expect(deep).toEqual([
-        'src/features/cart/use.ts -> src/features/billing/total.ts',
-      ])
-    } finally {
-      process.chdir(cwd)
-    }
-  })
+    },
+  )
 
   it('adds no rule unless module roots are named', () => {
     const names = createDepCruiserConfig().forbidden?.map((rule) => rule.name)

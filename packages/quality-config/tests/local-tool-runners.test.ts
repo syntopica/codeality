@@ -39,7 +39,7 @@ describe('consumer-local quality tools', () => {
           join(installed, 'cli.cjs'),
           `require('node:fs').writeFileSync(${JSON.stringify(record)}, JSON.stringify({args:process.argv.slice(2),cwd:process.cwd()})); process.exit(${String(status)})`,
         )
-        const trap = join(root, 'manager.mjs')
+        const trap = join(root, 'pnpm.mjs')
         writeFileSync(trap, 'process.exit(79)')
         const run = spawnSync(
           process.execPath,

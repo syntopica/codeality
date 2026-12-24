@@ -35,7 +35,7 @@
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { argv, exit } from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { localNodeToolCommand } from './localNodeToolCommand.mjs'
@@ -99,6 +99,12 @@ if (patterns.length) {
     exit(1)
   }
   parsed.ignore = [...(parsed.ignore ?? []), ...patterns]
+  // jscpd resolves these against the config's own directory, which moves.
+  if (parsed.path) {
+    parsed.path = [parsed.path]
+      .flat()
+      .map((entry) => resolve(dirname(sourceConfig), entry))
+  }
   scratch = mkdtempSync(join(tmpdir(), 'baseline-dupes-'))
   config = join(scratch, 'jscpd.json')
   // eslint-disable-next-line security/detect-non-literal-fs-filename

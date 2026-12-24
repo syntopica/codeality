@@ -12,16 +12,17 @@
 // jscpd`. The gate reported the subject as broken when the subject was fine.
 //
 // So the runner resolves an entry point Node can always execute:
-//   1. `npm_execpath`, which pnpm sets for its own scripts and which points at
-//      a JavaScript file, run under this Node.
+//   1. `npm_execpath`, which pnpm sets for its own scripts, when it points at a
+//      JavaScript file of pnpm, run under this Node.
 //   2. otherwise the `pnpm` on PATH, if the kernel can exec it - a shebang or
 //      a real binary.
 //   3. otherwise the `bin/pnpm.mjs` the placeholder itself hands over to.
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
-import { delimiter, dirname, join } from 'node:path'
+import { basename, delimiter, dirname, join } from 'node:path'
 import { env, execPath, platform } from 'node:process'
 
-const JS_ENTRY = /\.[cm]?js$/
+// `npm run` sets npm_execpath too, to npm's own entry point.
+const PNPM_JS_ENTRY = /^pnpm[^/\\]*\.[cm]?js$/
 
 /**
  * The argv prefix that runs pnpm: `[command, ...leadingArguments]`.
@@ -30,7 +31,7 @@ const JS_ENTRY = /\.[cm]?js$/
 export function pnpmCommand() {
   const fromNpm = env.npm_execpath
   // eslint-disable-next-line security/detect-non-literal-fs-filename
-  if (fromNpm && JS_ENTRY.test(fromNpm) && existsSync(fromNpm)) {
+  if (fromNpm && PNPM_JS_ENTRY.test(basename(fromNpm)) && existsSync(fromNpm)) {
     return [execPath, fromNpm]
   }
   const onPath = resolveOnPath('pnpm')

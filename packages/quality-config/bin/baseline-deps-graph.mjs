@@ -14,8 +14,10 @@
 import { existsSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { argv, cwd, exit } from 'node:process'
+import { setImmediate } from 'node:timers/promises'
 import { cruiseWorkspaceSelection } from './cruiseWorkspaceSelection.mjs'
 import { DEFAULT_CRUISE_SOURCES } from './defaultCruiseSources.mjs'
+import { exitOnInterrupt } from './exitOnInterrupt.mjs'
 import { findCruiseWorkspaces } from './findCruiseWorkspaces.mjs'
 import { parseCruiseArguments } from './parseCruiseArguments.mjs'
 import { pnpmCommand } from './pnpmCommand.mjs'
@@ -23,7 +25,7 @@ import { presentCruiseSources } from './presentCruiseSources.mjs'
 import { spawnCruise } from './spawnCruise.mjs'
 import { withCruiseTsconfig } from './withCruiseTsconfig.mjs'
 
-export function runDependencyGraphs() {
+export async function runDependencyGraphs() {
   const { configPath, sources, cwdOnly } = parseCruiseArguments(
     argv.slice(2),
     cwd(),
@@ -43,7 +45,9 @@ export function runDependencyGraphs() {
 
   const [pnpm, ...pnpmArgs] = pnpmCommand()
 
+  exitOnInterrupt()
   const failed = []
+  let cruised = 0
   for (const workspace of cruiseWorkspaceSelection(
     cwd(),
     cwdOnly,
@@ -60,6 +64,7 @@ export function runDependencyGraphs() {
       continue
     }
     if (!present.length) continue
+    cruised += 1
 
     const label = relative(cwd(), workspace) || '.'
     console.log(`deps-graph: cruising ${label} (${present.join(', ')})`)
@@ -85,6 +90,8 @@ export function runDependencyGraphs() {
       console.error(`deps-graph: ${label}: ${String(error)}`)
       failed.push(label)
     }
+    // A signal that arrived during the synchronous cruise ends the run here.
+    await setImmediate()
   }
   /* eslint-enable security/detect-non-literal-fs-filename */
 
@@ -92,7 +99,15 @@ export function runDependencyGraphs() {
     console.error(`deps-graph: failed for ${failed.join(', ')}`)
     exit(1)
   }
+  if (!cruised) {
+    console.error(
+      'deps-graph: nothing was cruised. No directory with a tsconfig.json ' +
+        `holds ${sourceDirectories.join(', ')}. Pass the source directories ` +
+        'that exist, e.g. `baseline-deps-graph src`.',
+    )
+    exit(1)
+  }
   console.log('deps-graph: no violations found.')
 }
 
-runDependencyGraphs()
+await runDependencyGraphs()
