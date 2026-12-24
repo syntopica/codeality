@@ -53,7 +53,7 @@ export const createTailwindConfig = (options: { cssConfigPath: string }) => {
   return [
     ...skipDataFiles([tailwindcss.configs.recommended]),
     {
-      files: ['**/*.{js,jsx,ts,tsx,vue,astro,html}'],
+      files: ['**/*.{js,jsx,ts,tsx,vue,astro}'],
       settings: {
         tailwindcss: { cssConfigPath: options.cssConfigPath },
       },
