@@ -117,4 +117,25 @@ describe('planAffected', () => {
       ignored: [`${ROOT}/notes.txt`],
     })
   })
+
+  it('runs the mapped tests when a mapped file is deleted', () => {
+    const config = {
+      widen: [],
+      map: [{ when: 'sql/**', to: ['src/b.test.js', 'sql/gone.test.js'] }],
+    }
+    expect(
+      planAffected(
+        [
+          file(`${ROOT}/sql/a.sql`, true),
+          file(`${ROOT}/sql/gone.test.js`, true),
+        ],
+        config,
+        ROOT,
+      ),
+    ).toEqual({
+      kind: 'related',
+      sources: [`${ROOT}/src/b.test.js`],
+      ignored: [],
+    })
+  })
 })

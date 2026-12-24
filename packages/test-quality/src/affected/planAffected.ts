@@ -26,7 +26,15 @@ export const planAffected = (
     .filter((file) => !file.deleted)
     .map((file) => file.path)
   const modules = present.filter((path) => MODULE_EXTENSION.test(path))
-  const mapped = mappedSources(present, config, root)
+  const deleted = new Set(
+    relevant.filter((file) => file.deleted).map((file) => file.path),
+  )
+  // A deleted fixture still reaches the tests mapped to it.
+  const mapped = mappedSources(
+    relevant.map((file) => file.path),
+    config,
+    root,
+  ).filter((path) => !deleted.has(path))
   const ignored = [
     ...excludedPaths,
     ...present.filter(

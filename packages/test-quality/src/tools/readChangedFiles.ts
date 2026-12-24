@@ -1,15 +1,15 @@
 import { basename, join } from 'node:path'
 
 import type { ChangedFile } from '@/model/ChangedFile.js'
-import { changesOnlyExports } from '@/tools/changesOnlyExports.js'
 import { gitOutput as git } from '@/tools/gitOutput.js'
+import { onlyAddsExports } from '@/tools/onlyAddsExports.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
 
 /**
  * Every file that differs from `base` in the working tree: committed since
  * it, staged, unstaged and untracked-but-not-ignored. Renames count as a
- * deletion plus an addition, so both sides are seen. A `package.json` whose
- * only change is its `exports` map is left out.
+ * deletion plus an addition, so both sides are seen. A `package.json` that
+ * only gains `exports` entries is left out.
  */
 export const readChangedFiles = (root: string, base: string): ChangedFile[] => {
   let top: string
@@ -31,7 +31,7 @@ export const readChangedFiles = (root: string, base: string): ChangedFile[] => {
     if (
       fields[index] === 'M' &&
       basename(path) === 'package.json' &&
-      changesOnlyExports(top, base, path)
+      onlyAddsExports(top, base, path)
     )
       continue
     changed.push({

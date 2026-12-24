@@ -51,7 +51,7 @@ describe('readChangedFiles', () => {
     ])
   })
 
-  it('leaves out a package.json whose only change is its exports map', () => {
+  it('leaves out a package.json that only gains exports entries', () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'changed-files-')))
     roots.push(root)
     const git = (...args: string[]): string =>
@@ -72,9 +72,15 @@ describe('readChangedFiles', () => {
     writeFileSync(manifestPath, manifest({ './a': './a.ts', './b': './b.ts' }))
     expect(readChangedFiles(root, 'HEAD')).toEqual([])
 
-    writeFileSync(manifestPath, manifest({ './a': './a.ts' }, '1.0.1'))
-    expect(readChangedFiles(root, 'HEAD')).toEqual([
-      { path: manifestPath, deleted: false },
-    ])
+    for (const changed of [
+      manifest({ './a': './a.ts' }, '1.0.1'),
+      manifest({}),
+      manifest({ './a': './other.ts', './b': './b.ts' }),
+    ]) {
+      writeFileSync(manifestPath, changed)
+      expect(readChangedFiles(root, 'HEAD')).toEqual([
+        { path: manifestPath, deleted: false },
+      ])
+    }
   })
 })
