@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-5081cc8c-6691-4364-af7c-7f7f3cc0a56d",
+  "title": "Make the knip step of check:quality pass on main again",
+  "state": "pending",
+  "category": "quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/pressedIndexOf.ts (unused file) and packages/test-quality/tests/fixtures/failing-suite/src/unresolved.test.mjs:3 (import of ./gone.mjs, missing on purpose)",
+    "Input: `pnpm knip` on main at 1c2dd06 or later.",
+    "Result: exit 1, so the Quality gates job of CI fails on every push of code, and the steps after knip do not run.",
+    "Evidence: CI runs of 1c2dd06, 9405782 and 34c3930, and the same output from `pnpm knip` locally.",
+    "Smallest next step: delete or use pressedIndexOf.ts, and add the fixture suite to the ignore list of knip.config.ts."
+  ],
+  "done_when": [
+    "`pnpm knip` exits 0 and the Quality gates job is green on main"
+  ]
+}
