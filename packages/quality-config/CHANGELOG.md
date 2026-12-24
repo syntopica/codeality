@@ -1,5 +1,55 @@
 # @syntopica/quality-config
 
+## Unreleased
+
+### Action required
+
+- An `expires` in `.baseline-advisories.json` or `.baseline-licenses.json` must
+  be a real date written `YYYY-MM-DD`. `baseline-audit` and `baseline-licenses`
+  stop with exit 2 on anything else: a value such as `never` sorted after every
+  date and waived its entry for good.
+- `baseline-licenses` now covers more, so a green project can get findings:
+  every installed version of a name, installed `optionalDependencies`, and
+  dependencies that are declared and not installed. Install before running it.
+- `baseline-deps-graph` exits 1 when it cruised nothing. Remove the script from
+  a project without a `tsconfig.json`, or pass the directories that exist.
+- An existing `.oxlintrc.json` is the project's own copy. Take the new
+  `ignorePatterns` from `@syntopica/quality-config/oxlint` to lint source
+  folders called `reports`, `out`, `build` or `coverage`, and add
+  `--no-error-on-unmatched-pattern` to the oxlint command in `lefthook.yml`.
+
+### Changes
+
+- `baseline-licenses` reads SPDX expressions with brackets, `WITH` and the
+  precedence of `AND` over `OR`; `MIT AND (GPL-3.0-only OR ISC)` was misread. A
+  missing root manifest is exit 2 instead of a pass, a private workspace package
+  is walked and not judged, and a package without a licence says so instead of
+  printing `undefined`.
+- `baseline-audit` names the pnpm settings that hide an advisory
+  (`audit.ignore`, `auditConfig`) when the report lists fewer than it counts,
+  instead of calling the report malformed.
+- The commands that run pnpm no longer take npm's entry point for it when
+  `npm run` or `npx` starts them.
+- `baseline-changes` keeps a `#` line inside a code block with the text around
+  it: the rest of an action used to be cut off.
+- `baseline-dupes --also-ignore` keeps the `path` entries of the given config
+  relative to that config.
+- `baseline-deps-graph` removes its temporary tsconfig when it is interrupted,
+  and stops with the code of the signal.
+- `baseline-type-coverage` reads a solution `tsconfig.json` whose globs or
+  aliases look like comments (`@/*`).
+- `moduleRoots` accepts `./src/features` and `src/features/`, which matched
+  nothing before.
+- `no-orphans` exempts the files Nuxt loads by path or auto-import
+  (`app/middleware`, `app/plugins`, `app/layouts`, `server/api` and the like) in
+  a project that uses Nuxt.
+- The oxlint config ignores `build`, `coverage`, `out` and `reports` only at the
+  root of a project or of a `packages/*` or `apps/*` workspace. A source folder
+  with one of those names was never linted, and a commit that only touched it
+  was blocked.
+- `createLefthookConfig()` sets `pnpm_config_verify_deps_before_run: 'false'` on
+  every pnpm command, so a commit cannot start an install.
+
 ## 0.17.4
 
 - perf: `baseline-type-coverage` checks two projects at a time instead of one. A

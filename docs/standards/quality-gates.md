@@ -466,11 +466,12 @@ lever, so silencing a finding that has already been judged means raising the bar
 for everything. Two advisories sat below that line here, documented as prose in
 `TODO.md` that nothing re-checked and nothing expired. `baseline-audit` reads
 `.baseline-advisories.json`, keyed by GitHub advisory id, where each entry
-carries a **required** `reason` and a **required** `expires`. An expired waiver
-fails the build. An entry missing either field is rejected rather than honoured,
-because a silent waiver and a missing gate look identical from outside. Once a
-judged finding has somewhere to live, moderate findings stop being noise and the
-gate can sit lower.
+carries a **required** `reason` and a **required** `expires`, a date written
+`YYYY-MM-DD`. An expired waiver fails the build. An entry missing either field,
+or whose `expires` is not a date, is rejected rather than honoured, because a
+silent waiver and a missing gate look identical from outside. Once a judged
+finding has somewhere to live, moderate findings stop being noise and the gate
+can sit lower.
 
 **False positive:** there is no such thing here - only a decision. Either the
 finding is reachable, in which case move the dependency forward as
@@ -490,7 +491,9 @@ production dependency closure.
 Apache-2.0, the BSD family, 0BSD, CC0, Unlicense, Zlib, BlueOak, Python-2.0), or
 waived in `.baseline-licenses.json` with a `reason` and an `expires`. SPDX
 expressions are evaluated properly: `MIT OR Apache-2.0` passes on either term,
-`A AND B` needs both.
+`A AND B` needs both. A dependency that is declared and not installed also
+fails, because its licence cannot be read; an optional one missing on this
+platform is skipped.
 
 **Why:** six packages here publish under MIT and nothing verified that a
 transitive dependency had not introduced copyleft into that tree. It had not -
@@ -506,8 +509,9 @@ lands in `.pnpm/<hash>/node_modules/` where a package's own dependencies
 actually live.
 
 **False positive:** a dev-only dependency will never appear - the walk follows
-`dependencies` only, on purpose. A copyleft test runner is not distributed; a
-copyleft transitive runtime dependency of an MIT package is.
+`dependencies` and `optionalDependencies` only, on purpose. A copyleft test
+runner is not distributed; a copyleft transitive runtime dependency of an MIT
+package is.
 
 ## oxlint (pre-filter)
 

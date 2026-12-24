@@ -27,11 +27,11 @@ unchanged.
 Every option is optional and every default is project-agnostic: the factory
 encodes no directory name belonging to any particular repository.
 
-| Option             | Effect                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `scope`            | `'repo'` (default) emits every rule. `'workspace'` emits only `no-orphans`, for a single-workspace cruise. |
-| `tsConfigPath`     | tsconfig used to resolve path aliases.                                                                     |
-| `orphanExemptions` | Extra `no-orphans` path patterns, on top of the framework-convention ones built in.                        |
+| Option             | Effect                                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `scope`            | `'repo'` (default) emits every rule. `'workspace'` emits only `no-orphans`, for a single-workspace cruise.                    |
+| `tsConfigPath`     | tsconfig used to resolve path aliases.                                                                                        |
+| `orphanExemptions` | Extra `no-orphans` path patterns, on top of the framework-convention ones built in (Nuxt's only in a project that uses Nuxt). |
 
 **`tsConfigPath` resolves relative `paths` against the current working
 directory**, not against the config file that declares them - a

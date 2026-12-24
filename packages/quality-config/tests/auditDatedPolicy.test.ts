@@ -125,6 +125,26 @@ describe('unchanged dated advisory policy', () => {
     expect(run.stdout).toContain('1 unwaived')
   })
 
+  it.each(['never', '30-06-2027', '2026-6-1', 'January 1, 2025', 20250101])(
+    'rejects an expiry that is not a date: %j',
+    (expires) => {
+      const run = runAuditFixture({
+        report: complete,
+        allowlist: { 'GHSA-audit-fixture': { reason: 'Reviewed', expires } },
+      })
+      expect(run.status).toBe(2)
+      expect(run.stderr).toContain('GHSA-audit-fixture')
+      expect(run.stderr).toContain('YYYY-MM-DD')
+    },
+  )
+
+  it('names the pnpm setting that hides an advisory', () => {
+    const run = runAuditFixture({ report: { ...complete, advisories: {} } })
+    expect(run.status).toBe(2)
+    expect(run.stderr).toContain('audit.ignore')
+    expect(run.stderr).toContain('.baseline-advisories.json')
+  })
+
   it.each(['{', { 'GHSA-audit-fixture': { expires: '9999-12-31' } }])(
     'rejects a malformed allowlist: %j',
     (allowlist) => {

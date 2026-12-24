@@ -4,14 +4,14 @@ import { resolve } from 'node:path'
 import { argv, cwd, exit } from 'node:process'
 import { classifyAuditAdvisories } from './classifyAuditAdvisories.mjs'
 import { parseAuditArguments } from './parseAuditArguments.mjs'
-import { readAuditAllowlist } from './readAuditAllowlist.mjs'
+import { readWaivers } from './readWaivers.mjs'
 import { reportAuditOutcome } from './reportAuditOutcome.mjs'
 import { runPackageAudit } from './runPackageAudit.mjs'
 
 export async function runBaselineAudit() {
   try {
     const { level, file } = parseAuditArguments(argv.slice(2))
-    const allowlist = await readAuditAllowlist(resolve(cwd(), file))
+    const allowlist = await readWaivers(resolve(cwd(), file))
     const report = runPackageAudit()
     const advisories = Object.values(report.advisories)
     const outcome = classifyAuditAdvisories(
