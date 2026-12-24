@@ -52,6 +52,10 @@ runRuleTest('no-cross-module-deep-imports', rule, {
     {
       code: `import { helper } from '../utils/helper'`,
     },
+    // a package's tests reaching its own source name no other module
+    {
+      code: `import { foo } from '../../src/foo'`,
+    },
     // absolute/alias import — never flagged
     {
       code: `import { helper } from '@myorg/core'`,
@@ -85,6 +89,10 @@ runRuleTest('no-cross-module-deep-imports', rule, {
   ],
 
   invalid: [
+    {
+      code: `import { foo } from '../../core/src/foo'`,
+      errors: [deepImportError('../../core/src/foo')],
+    },
     // classic cross-module deep import
     {
       code: `import { helper } from '${HELPER_PATH}'`,

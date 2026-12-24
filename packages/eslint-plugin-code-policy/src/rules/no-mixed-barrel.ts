@@ -1,7 +1,9 @@
 import type { TSESTree } from '@typescript-eslint/utils'
 
 import { createRule } from '@/utils/create-rule.js'
+import { declarationKind } from '@/utils/declaration-kind.js'
 import { isIndexFilename } from '@/utils/is-index-filename.js'
+import { localDeclarationKinds } from '@/utils/local-declaration-kinds.js'
 
 type Options = []
 
@@ -35,9 +37,17 @@ export default createRule<Options, MessageIds>({
     return {
       Program(node: TSESTree.Program) {
         const inlineDeclarations: {
-          node: TSESTree.ProgramStatement
+          node: TSESTree.Node
           kind: string
         }[] = []
+        const localKinds = localDeclarationKinds(node)
+        const importedNames = new Set(
+          node.body.flatMap((stmt) =>
+            stmt.type === 'ImportDeclaration'
+              ? stmt.specifiers.map(({ local }) => local.name)
+              : [],
+          ),
+        )
         let hasRemoteReexport = false
 
         for (const stmt of node.body) {
@@ -47,27 +57,30 @@ export default createRule<Options, MessageIds>({
               hasRemoteReexport = true
             } else if (stmt.declaration) {
               // export type Foo = { ... } or export const x = ...
-              const declType = stmt.declaration.type
-              let kind: string
-              if (
-                declType === 'TSTypeAliasDeclaration' ||
-                declType === 'TSInterfaceDeclaration'
-              ) {
-                kind = 'type'
-              } else if (declType === 'FunctionDeclaration') {
-                kind = 'function'
-              } else if (declType === 'ClassDeclaration') {
-                kind = 'class'
-              } else {
-                kind = 'value'
+              inlineDeclarations.push({
+                node: stmt,
+                kind: declarationKind(stmt.declaration),
+              })
+            } else {
+              // export { x }: inline when x is declared here, a re-export
+              // written in two steps when it is imported.
+              for (const specifier of stmt.specifiers) {
+                const kind =
+                  specifier.local.type === 'Identifier' &&
+                  localKinds.get(specifier.local.name)
+                if (kind) inlineDeclarations.push({ node: specifier, kind })
               }
-
-              inlineDeclarations.push({ node: stmt, kind })
             }
           } else if (stmt.type === 'ExportAllDeclaration') {
             // export * from '...' — source is always present on ExportAllDeclaration
             hasRemoteReexport = true
-          } else if (stmt.type === 'ExportDefaultDeclaration') {
+          } else if (
+            stmt.type === 'ExportDefaultDeclaration' &&
+            !(
+              stmt.declaration.type === 'Identifier' &&
+              importedNames.has(stmt.declaration.name)
+            )
+          ) {
             inlineDeclarations.push({ node: stmt, kind: 'default' })
           }
         }

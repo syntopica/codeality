@@ -19,8 +19,10 @@ when:
 
 1. The import path contains at least `minParentTraversals` levels of `../`
    (default: 2).
-2. After the `../` traversal, the path descends into a directory matching one of
-   `internalDirs` (default: `['src']`).
+2. After the `../` traversal, the path names another module and descends into a
+   directory of it matching one of `internalDirs` (default: `['src']`). A
+   package reaching its own code, such as `../../src/foo` from a test, is not
+   reported.
 
 Non-relative imports (absolute, aliased) are ignored -- those are handled by the
 `public-api-imports` rule.

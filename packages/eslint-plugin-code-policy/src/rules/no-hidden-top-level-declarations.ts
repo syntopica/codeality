@@ -2,7 +2,10 @@ import type { TSESTree } from '@typescript-eslint/utils'
 
 import { boundIdentifierNames } from '@/utils/bound-identifier-names.js'
 import { createRule } from '@/utils/create-rule.js'
+import { isConfigOrDeclarationFilename } from '@/utils/is-config-or-declaration-filename.js'
 import { isNextProxyFilename } from '@/utils/is-next-proxy-filename.js'
+import { isStoryFilename } from '@/utils/is-story-filename.js'
+import { statementExportedNames } from '@/utils/statement-exported-names.js'
 
 type Options = []
 
@@ -28,11 +31,8 @@ export default createRule<Options, MessageIds>({
     const filename = context.filename || context.physicalFilename || ''
 
     if (
-      filename.endsWith('.config.ts') ||
-      filename.endsWith('.config.js') ||
-      filename.endsWith('.config.mjs') ||
-      filename.endsWith('.config.cjs') ||
-      filename.endsWith('.d.ts') ||
+      isConfigOrDeclarationFilename(filename) ||
+      isStoryFilename(filename) ||
       // dependency-cruiser loads CommonJS config only, while the shared
       // factory is TypeScript, so every adopting repo reaches it through jiti:
       // a destructuring at module scope that this rule reads as a hidden
@@ -43,6 +43,7 @@ export default createRule<Options, MessageIds>({
       // measured in consumer-p, whose config does exactly that.
       filename.endsWith('.dependency-cruiser.cjs') ||
       filename.endsWith('.vue') || // SFC <script setup> bindings are reactive state, never exported
+      filename.endsWith('.astro') || // nor can frontmatter bindings be exported
       isNextProxyFilename(filename) // Exempt explicit configuration or typings
     ) {
       return {}
@@ -50,43 +51,14 @@ export default createRule<Options, MessageIds>({
 
     return {
       Program(node: TSESTree.Program) {
-        const exportedNames = new Set<string>()
+        const exported = new Set(node.body.flatMap(statementExportedNames))
 
-        // First pass: collect all explicitly exported names
-        for (const stmt of node.body) {
-          if (stmt.type === 'ExportNamedDeclaration') {
-            for (const specifier of stmt.specifiers) {
-              if (specifier.local.type === 'Identifier') {
-                exportedNames.add(specifier.local.name)
-              }
-            }
-          } else if (stmt.type === 'ExportDefaultDeclaration') {
-            if (stmt.declaration.type === 'Identifier') {
-              exportedNames.add(stmt.declaration.name)
-            } else if (stmt.declaration.type === 'CallExpression') {
-              let currentArgs = stmt.declaration.arguments
-              while (
-                currentArgs.length === 1 &&
-                currentArgs[0]?.type === 'CallExpression'
-              ) {
-                currentArgs = currentArgs[0].arguments
-              }
-              if (
-                currentArgs.length === 1 &&
-                currentArgs[0]?.type === 'Identifier'
-              ) {
-                exportedNames.add(currentArgs[0].name)
-              }
-            }
-          }
-        }
-
-        // Second pass: Find unexported declarations
+        // Find unexported declarations
         for (const stmt of node.body) {
           if (stmt.type === 'VariableDeclaration') {
             for (const decl of stmt.declarations) {
               for (const name of boundIdentifierNames(decl.id)) {
-                if (!exportedNames.has(name)) {
+                if (!exported.has(name)) {
                   context.report({
                     node: decl,
                     messageId: 'hiddenDeclaration',
@@ -102,7 +74,7 @@ export default createRule<Options, MessageIds>({
               stmt.type === 'TSInterfaceDeclaration' ||
               stmt.type === 'TSEnumDeclaration') &&
             stmt.id?.type === 'Identifier' &&
-            !exportedNames.has(stmt.id.name)
+            !exported.has(stmt.id.name)
           ) {
             context.report({
               node: stmt,

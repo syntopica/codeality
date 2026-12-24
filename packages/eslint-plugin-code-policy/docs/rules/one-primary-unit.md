@@ -12,8 +12,15 @@ what a single unit can hold.
 
 - `*.config.ts` / `*.config.js` / `*.config.mjs`
 - `index.ts` / `index.tsx` / `index.js` (barrel files)
-- Next.js special files: `page.tsx`, `layout.tsx`, `route.ts`, etc. — reserved
-  exports like `GET`, `POST`, `metadata` are not counted.
+- `*.stories.*` files
+- Next.js special files: `page.tsx`, `layout.tsx`, `route.ts`, `sitemap.ts`,
+  etc. — reserved exports like `GET`, `POST`, `metadata`, `maxDuration` are not
+  counted.
+- Files under `pages/`: the data functions of the Next.js pages router and the
+  `prerender`, `getStaticPaths` and method exports of Astro are not counted.
+
+A unit with two names is one unit: `export default Foo` or
+`export default memo(Foo)` beside `export function Foo` is not reported.
 
 **Recommended:** Yes (`error`)  
 **Fixable:** No

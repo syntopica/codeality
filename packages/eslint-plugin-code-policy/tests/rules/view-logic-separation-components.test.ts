@@ -36,6 +36,39 @@ runRuleTest('view-logic-separation component detection', rule, {
       `,
       filename: '/src/components/widget.ts',
     },
+    {
+      code: `export function use2FA() { return useState(false) }`,
+      filename: '/src/hooks/use2FA.tsx',
+    },
+    // Neither the pages router's data functions nor a Server Action is a view.
+    {
+      code: `
+        export function getStaticProps() {
+          const toSlug = (value: string) => value.toLowerCase()
+          return toSlug('A')
+        }
+        export default function Blog() { return <p /> }
+      `,
+      filename: '/pages/blog.tsx',
+    },
+    {
+      code: `
+        export default function Page() {
+          async function createPost(formData: FormData) {
+            'use server'
+            const read = () => formData.get('a')
+            return read()
+          }
+          return <form action={createPost} />
+        }
+      `,
+      filename: '/app/page.tsx',
+    },
+    // The second argument of memo compares props; it renders nothing.
+    {
+      code: `export const Card = memo(Base, function same(a, b) { const eq = () => a === b; return eq() })`,
+      filename: THING_FILE,
+    },
   ],
   invalid: [
     {
@@ -82,6 +115,43 @@ runRuleTest('view-logic-separation component detection', rule, {
           column: 3,
         },
       ],
+    },
+    ...[
+      `export const Card = memo(forwardRef(function X() { useState(0) }))`,
+      `function card() { useState(0) }\nexport default card`,
+      `export default function card() { useState(0) }`,
+    ].map((code) => ({
+      code,
+      filename: '/src/card.tsx',
+      errors: [
+        {
+          messageId: 'noReactHooks' as const,
+          data: { name: 'useState', componentName: 'Card' },
+        },
+      ],
+    })),
+    // The suggested hook has a name React accepts.
+    ...[
+      [`export default () => { useState(0) }`, 'BillingForm'],
+      [
+        `export function editor() {}; export default memo(() => { useState(0) })`,
+        'BillingForm',
+      ],
+      [`export function Editor() { useState(0) }`, 'Editor'],
+    ].map(([code = '', componentName = '']) => ({
+      code,
+      filename: '/src/billing-form.tsx',
+      errors: [
+        {
+          messageId: 'noReactHooks' as const,
+          data: { name: 'useState', componentName },
+        },
+      ],
+    })),
+    {
+      code: `'use client'\nexport function Form() { const submit = () => {}; return <form onSubmit={submit} /> }`,
+      filename: '/src/Form.tsx',
+      errors: [{ messageId: 'noInlineHandlers', data: { name: 'submit' } }],
     },
   ],
 })

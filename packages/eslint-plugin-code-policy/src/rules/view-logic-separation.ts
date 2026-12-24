@@ -1,5 +1,6 @@
 import type { TSESTree } from '@typescript-eslint/utils'
 
+import { componentName } from '@/utils/component-name.js'
 import { createRule } from '@/utils/create-rule.js'
 import { getEnclosingComponent } from '@/utils/get-enclosing-component.js'
 import { isComponentNode } from '@/utils/is-component-node.js'
@@ -79,12 +80,13 @@ export default createRule<Options, MessageIds>({
           ) {
             const component = getEnclosingComponent(node)
             if (component) {
-              const componentNameBase =
-                filename.split('/').pop()?.replace('.tsx', '') ?? 'Component'
               context.report({
                 node,
                 messageId: 'noReactHooks',
-                data: { name, componentName: componentNameBase },
+                data: {
+                  name,
+                  componentName: componentName(component, filename),
+                },
               })
             }
           }

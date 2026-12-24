@@ -2,7 +2,11 @@ import type { TSESTree } from '@typescript-eslint/utils'
 
 import { createRule } from '@/utils/create-rule.js'
 import { isAnonymousTypeLiteral } from '@/utils/is-anonymous-type-literal.js'
+import { isConfigOrDeclarationFilename } from '@/utils/is-config-or-declaration-filename.js'
+import { isInFolder } from '@/utils/is-in-folder.js'
+import { isNextProxyFilename } from '@/utils/is-next-proxy-filename.js'
 import { isSchemaDerivedType } from '@/utils/is-schema-derived-type.js'
+import { isStoryFilename } from '@/utils/is-story-filename.js'
 import { localValueNames } from '@/utils/local-value-names.js'
 
 type Options = []
@@ -31,12 +35,11 @@ export default createRule<Options, MessageIds>({
     const filename = context.filename || context.physicalFilename || ''
 
     if (
-      filename.endsWith('.config.ts') ||
-      filename.endsWith('.config.js') ||
-      filename.endsWith('.config.mjs') ||
-      filename.endsWith('.config.cjs') ||
-      filename.endsWith('.d.ts') ||
-      filename.endsWith('proxy.ts')
+      isConfigOrDeclarationFilename(filename) ||
+      isNextProxyFilename(filename) ||
+      isStoryFilename(filename) ||
+      filename.endsWith('.astro') || // frontmatter declares `Props` in place
+      isInFolder(filename, context.cwd, 'types')
     ) {
       return {}
     }

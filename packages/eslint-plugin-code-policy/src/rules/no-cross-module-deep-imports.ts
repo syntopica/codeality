@@ -20,7 +20,8 @@ import { moduleSourceVisitors } from '@/utils/module-source-visitors.js'
  *
  * The rule detects the pattern by looking for relative imports that:
  *   1. Go up at least `minParentTraversals` levels (default: 2)
- *   2. Then descend into a directory matching one of `internalDirs` (default: ['src'])
+ *   2. Then name another module and descend into a directory of it matching one
+ *      of `internalDirs` (default: ['src'])
  *
  * Options (object):
  *   - minParentTraversals: number (default 2) — how many `../` levels must be
@@ -85,9 +86,11 @@ export default createRule<Options, MessageIds>({
 
       // Check if any of the non-`..` segments is an internal dir
       const descendantParts = parts.slice(parentCount)
-      const hasInternalSegment = descendantParts.some((p) =>
-        internalDirs.includes(p),
-      )
+      // after the module's own folder. A path that enters `src` straight away
+      // names no other module: it is a package reaching its own code.
+      const hasInternalSegment = descendantParts
+        .slice(1)
+        .some((p) => internalDirs.includes(p))
 
       if (hasInternalSegment) {
         context.report({

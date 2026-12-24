@@ -18,7 +18,8 @@ to.
 **Exemptions**
 
 - Files inside `types/` or `types/**` directories
-- `*.d.ts` files
+- `*.d.ts` and `*.config.*` files, `.mts` and `.cts` included
+- `.astro` components, `*.stories.*` files and `proxy.ts`
 - "Pure type files" — files whose entire body consists only of `import` +
   `type`/`interface` declarations
 

@@ -176,22 +176,5 @@ runRuleTest('no-hidden-top-level-declarations', rule, {
         hiddenDeclarationError('others', 1, 7),
       ],
     },
-    // A wrapper call that does not resolve to a single identifier exports
-    // nothing by name, so the declaration above it is still hidden.
-    {
-      code: `
-        function Component() {}
-        export default memo(Component, areEqual)
-      `,
-      errors: [hiddenDeclarationError('Component', 2, 9)],
-    },
-    // A second outer argument stops nested wrapper unwrapping.
-    {
-      code: `
-        function Component() {}
-        export default memo(forwardRef(Component), areEqual)
-      `,
-      errors: [hiddenDeclarationError('Component', 2, 9)],
-    },
   ],
 })

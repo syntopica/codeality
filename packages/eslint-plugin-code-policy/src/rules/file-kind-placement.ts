@@ -5,7 +5,9 @@ import type { TSESTree } from '@typescript-eslint/utils'
 import { createRule } from '@/utils/create-rule.js'
 import { detectFileKind } from '@/utils/detect-file-kind.js'
 import { hasColocationAnchor } from '@/utils/has-colocation-anchor.js'
+import { isConfigOrDeclarationFilename } from '@/utils/is-config-or-declaration-filename.js'
 import { isTestFilename } from '@/utils/is-test-filename.js'
+import { projectPath } from '@/utils/project-path.js'
 import { startsWithCamelPrefix } from '@/utils/starts-with-camel-prefix.js'
 import { stripFolderPrivacyPrefix } from '@/utils/strip-folder-privacy-prefix.js'
 
@@ -59,23 +61,17 @@ export default createRule<Options, MessageIds>({
     const allowColocation = options?.allowColocation ?? false
     const filename = context.filename || context.physicalFilename || ''
 
+    const path = projectPath(filename, context.cwd)
+
     // A test is named after the unit it covers, so reading its name as a kind
     // would move it away from the code it tests.
-    if (isTestFilename(filename)) return {}
+    if (isTestFilename(path)) return {}
 
-    if (
-      filename.endsWith('.config.ts') ||
-      filename.endsWith('.config.js') ||
-      filename.endsWith('.config.mjs') ||
-      filename.endsWith('.config.cjs') ||
-      filename.endsWith('.d.ts')
-    ) {
-      return {}
-    }
+    if (isConfigOrDeclarationFilename(filename)) return {}
 
-    const normalizedFilename = filename.replaceAll('\\', '/')
-    const pathParts = normalizedFilename.split('/')
-    if (pathParts.length < 2) return {}
+    // Linted text without a path (`<input>`) has no placement to check.
+    if (!/[\\/]/.test(filename)) return {}
+    const pathParts = path.split('/')
 
     const basename = pathParts[pathParts.length - 1] ?? ''
     const parentFolder = pathParts[pathParts.length - 2] ?? ''

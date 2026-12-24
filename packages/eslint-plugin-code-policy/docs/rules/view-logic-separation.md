@@ -12,8 +12,10 @@ custom hook. This enforces a clean view/controller split.
 
 ## Rule Details
 
-This rule only runs on `.tsx` files. It detects two patterns inside top-level
-component function bodies:
+This rule only runs on `.tsx` files. A component is a module-scope function that
+has a PascalCase name, is the default export, or is passed to `memo` or
+`forwardRef`; a function that starts with `"use server"` is not part of a view.
+The rule detects two patterns inside component bodies:
 
 1. **React hook calls** -- any function call matching
    `use(State|Effect|Reducer|Callback|Memo|Ref|ImperativeHandle|LayoutEffect|DebugValue|DeferredValue|Transition|Id|SyncExternalStore|InsertionEffect|Query|Mutation)`.

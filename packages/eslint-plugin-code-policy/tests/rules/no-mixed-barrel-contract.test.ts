@@ -2,6 +2,8 @@ import rule from '@/rules/no-mixed-barrel.js'
 import { runRuleTest } from '@tests/rule-testers/runRuleTest.js'
 import { describe, expect, it } from 'vitest'
 
+const BARREL_FILE = '/src/feature/index.ts'
+
 describe('no-mixed-barrel metadata', () => {
   it('declares the exact rule contract', () => {
     expect(rule.name).toBe('no-mixed-barrel')
@@ -27,8 +29,26 @@ runRuleTest('no-mixed-barrel statements', rule, {
     // An import is not an inline declaration, even beside a re-export.
     {
       code: `import { a } from './a'\nexport * from './b'\nexport { a }`,
-      filename: '/src/feature/index.ts',
+      filename: BARREL_FILE,
+    },
+    {
+      code: `import { Button } from './Button'\nexport * from './types'\nexport default Button`,
+      filename: BARREL_FILE,
     },
   ],
-  invalid: [],
+  invalid: [
+    {
+      code: `export * from './a'\nconst one = 1\nfunction two() {}\nclass Three {}\ntype Four = 1\nexport { one, two, Three }\nexport type { Four }`,
+      filename: BARREL_FILE,
+      errors: ['value', 'function', 'class', 'type'].map((kind) => ({
+        messageId: 'mixedBarrel' as const,
+        data: { kind },
+      })),
+    },
+    {
+      code: `export * from './a'\nconst one = 1\nexport default one`,
+      filename: BARREL_FILE,
+      errors: [{ messageId: 'mixedBarrel', data: { kind: 'default' } }],
+    },
+  ],
 })

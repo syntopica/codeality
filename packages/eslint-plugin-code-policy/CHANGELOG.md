@@ -1,5 +1,34 @@
 # eslint-plugin-code-policy
 
+## Unreleased
+
+- fix: `one-primary-unit` accepts every export Next.js and Astro read from one
+  file: `maxDuration`, `dynamicParams`, `experimental_ppr`, the options of the
+  metadata routes, `sitemap`, `robots` and `manifest` files, the
+  `instrumentation` hooks, the data functions of the pages router, and the
+  method, `prerender` and `getStaticPaths` exports under `pages/`.
+- fix: `one-primary-unit` counts a unit exported by name and as the default
+  once, reads the overloads of a default export as one unit, and skips
+  `*.stories.*` files.
+- fix: `no-hidden-top-level-declarations` sees `memo(Foo, areEqual)`,
+  `satisfies` and `as` on a default export, `export =` and `module.exports =` as
+  exports.
+- fix: `.astro` components, `*.stories.*` files and the `.mts` and `.cts` forms
+  of configuration and declaration files are exempt from
+  `no-hidden-top-level-declarations` and `no-inline-types-in-runtime-files`.
+- fix: `no-inline-types-in-runtime-files` honours the documented `types/`
+  exemption, and exempts `proxy.ts` only, not every name that ends that way.
+- fix: `file-kind-placement` reads folders from the project root, so the result
+  no longer depends on where the repository is cloned.
+- fix: `view-logic-separation` takes a function for a component only when its
+  name is in PascalCase, it is the default export or it is wrapped in `memo` or
+  `forwardRef`, nested wrappers included. Server Actions are skipped, and the
+  message suggests a valid hook name.
+- fix: `no-mixed-barrel` reports local declarations exported in a list, and
+  allows an imported binding as the default export.
+- fix: `no-cross-module-deep-imports` allows a package to import its own `src`.
+- fix: a name with a digit after `use`, such as `use2FA`, is read as a hook.
+
 ## 0.9.2
 
 - The published package now includes `CHANGELOG.md`, so an installed copy

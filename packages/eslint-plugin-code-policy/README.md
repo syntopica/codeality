@@ -108,8 +108,12 @@ what a single unit can hold.
 
 - `*.config.ts` / `*.config.js` / `*.config.mjs`
 - `index.ts` / `index.tsx` / `index.js` (barrel files)
-- Next.js special files: `page.tsx`, `layout.tsx`, `route.ts`, etc. — reserved
-  exports like `GET`, `POST`, `metadata` are not counted.
+- `*.stories.*` files
+- Next.js special files: `page.tsx`, `layout.tsx`, `route.ts`, `sitemap.ts`,
+  etc. — reserved exports like `GET`, `POST`, `metadata`, `maxDuration` are not
+  counted.
+- Files under `pages/`: the data functions of the Next.js pages router and the
+  `prerender`, `getStaticPaths` and method exports of Astro are not counted.
 
 ---
 
@@ -143,7 +147,8 @@ to.
 **Exemptions**
 
 - Files inside `types/` or `types/**` directories
-- `*.d.ts` files
+- `*.d.ts` and `*.config.*` files, `.mts` and `.cts` included
+- `.astro` components, `*.stories.*` files and `proxy.ts`
 - "Pure type files" — files whose entire body consists only of `import` +
   `type`/`interface` declarations
 
