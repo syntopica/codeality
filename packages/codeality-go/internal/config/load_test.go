@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/config"
@@ -115,5 +116,26 @@ func TestLoadAcceptsTheEndsOfARange(t *testing.T) {
 
 	if cfg.CoverageThreshold != 0 || cfg.TestBudgetSeconds != 0 || cfg.Duplicates.MinTokens != 70 || cfg.Duplicates.Threshold != 100 {
 		t.Errorf("Load = %+v", cfg)
+	}
+}
+
+func TestLoadNamesTheMalformedGlob(t *testing.T) {
+	t.Parallel()
+
+	for key, content := range map[string]string{
+		"exclude":          "exclude: ['ok/**', 'lib/[']\n",
+		"generated":        "generated: ['lib/[']\n",
+		"roles.data":       "roles:\n  data: ['lib/[']\n",
+		"public-packages":  "public-packages: ['lib/[']\n",
+		"sql-globs":        "sql-globs: ['lib/[']\n",
+		"test-files":       "test-files: ['lib/[']\n",
+		"coverage-exclude": "coverage-exclude: ['lib/[']\n",
+		"overrides.paths":  "overrides:\n  - paths: ['lib/[']\n    disable: [BGO006]\n    reason: A test.\n",
+	} {
+		_, err := config.Load(writeConfig(t, content))
+
+		if _, ok := errors.AsType[*config.InvalidError](err); !ok || !strings.Contains(err.Error(), key+`: "lib/["`) {
+			t.Errorf("%s: Load error = %v, want one that names the key and the pattern", key, err)
+		}
 	}
 }

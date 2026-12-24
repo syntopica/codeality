@@ -66,5 +66,5 @@ func (c *Config) Validate() error {
 		}
 	}
 
-	return nil
+	return validateGlobs(c)
 }
