@@ -1,8 +1,9 @@
 use std::path::Path;
 
 use super::config_asset::ConfigAsset;
+use super::needs_manual_lints::needs_manual_lints;
 use super::plan_config::plan_config;
-use super::{Disposition, PlannedFile, plan_asset, plan_manifests, plan_workflow};
+use super::{PlannedFile, plan_asset, plan_manifests, plan_workflow};
 
 const CONFIGS: &[ConfigAsset] = &[
     ConfigAsset {
@@ -44,11 +45,7 @@ pub fn plan_init(project: &Path, ci: bool) -> anyhow::Result<Vec<PlannedFile>> {
         .map(|asset| plan_config(project, asset))
         .collect::<anyhow::Result<Vec<PlannedFile>>>()?;
     let manifests = plan_manifests(project)?;
-    // A manifest init does not edit leaves the table to be merged by hand.
-    if !manifests
-        .iter()
-        .any(|file| file.disposition == Disposition::Merge)
-    {
+    if needs_manual_lints(project)? {
         planned.push(plan_asset(
             project,
             "workspace-lints.toml",

@@ -319,3 +319,41 @@ fn init_does_not_hide_the_config_of_a_parent_directory() {
     // cargo-baseline reads baseline.toml only where it is started.
     assert!(root.path().join("apps/one/baseline.toml").exists());
 }
+
+#[test]
+fn init_leaves_the_lint_table_to_paste_only_when_a_person_has_to() {
+    let own = "[workspace.lints.clippy]\nunwrap_used = \"warn\"\n";
+    let whole = include_str!("../assets/workspace-lints.toml");
+    for (lints, left) in [("", false), (own, true), (whole, false)] {
+        let root = format!("[workspace]\nmembers = [\"a\"]\n{lints}");
+        let member = "[package]\nname = \"a\"\n";
+        let files = [
+            ("Cargo.toml", root.as_str()),
+            ("a/Cargo.toml", member),
+            ("a/src/lib.rs", ""),
+        ];
+        let (dir, stdout) = init_in(&files, ".", &[]);
+        let pasted = dir.path().join("workspace-lints.toml");
+        assert_eq!(pasted.exists(), left, "{lints}: {stdout}");
+        // What the first run did, the second has no more to add to.
+        let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+            .args(["baseline", "init"])
+            .arg(dir.path())
+            .output()
+            .expect("binary runs");
+        assert!(out.status.success(), "{out:?}");
+        assert_eq!(pasted.exists(), left, "{lints}: {out:?}");
+    }
+}
+
+#[test]
+fn init_leaves_no_lint_table_to_paste_in_a_crate() {
+    let package = "[package]\nname = \"a\"\n";
+    let inherits = format!("{package}[lints]\nworkspace = true\n");
+    let own = format!("{package}[lints.rust]\nunsafe_code = \"deny\"\n");
+    for (manifest, left) in [(package, false), (&inherits, false), (&own, true)] {
+        let (dir, stdout) = init_in(&[("Cargo.toml", manifest)], ".", &[]);
+        let pasted = dir.path().join("workspace-lints.toml");
+        assert_eq!(pasted.exists(), left, "{manifest}: {stdout}");
+    }
+}

@@ -3,6 +3,7 @@ mod disposition;
 mod find_config;
 mod is_inside;
 mod is_workspace;
+mod needs_manual_lints;
 mod plan_asset;
 mod plan_config;
 mod plan_init;
