@@ -7,7 +7,8 @@ import { readProcessTable } from '@/tools/readProcessTable.js'
 
 /**
  * Samples the memory and the process count of a process and everything under
- * it until stopped; `stop` returns the samples.
+ * it until stopped; `stop` returns the samples. A machine whose process table
+ * cannot be read gives none: memory is an observation, never worth the run.
  */
 export const startRssSampler = (
   pid: number | undefined,
@@ -16,6 +17,7 @@ export const startRssSampler = (
   const sample = (): void => {
     if (pid === undefined) return
     const rows = parseProcessTable(readProcessTable())
+    if (rows.length === 0) return
     samples.rssMb.push(treeRssKb(rows, pid) / 1024)
     samples.descendants.push(descendantCount(rows, pid))
   }
