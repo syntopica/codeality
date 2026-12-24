@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-1253a184-6ca7-4d55-a7a3-55d465e5efd2",
   "title": "Fail check when a path argument matches no file (codeality-go, codeality-dart, codeality-swift)",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "In each tool a test passes `./<root>` and an absolute path and gets the findings, and a path that matches nothing exits 2"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail check when a path argument matches no file (codeality-go, codeality-dart, codeality-swift)",
+  "evidence": [
+    "Go TestCheckPaths and Dart check_paths_test.dart: ./ and absolute paths give the findings, a path that matches nothing exits 2; the Swift half has its own task"
   ]
 }

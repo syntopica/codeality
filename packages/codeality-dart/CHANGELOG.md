@@ -11,14 +11,39 @@
   the name of the sealed class: `sealed class Shape` goes in `shape.dart`.
 - `check` exits 2 when a path argument does not exist, or is a directory without
   a checked file.
+- The `duplicates` stage scans a checkout under a directory called `build`,
+  `dist`, `target`, `coverage`, `vendor` or another excluded name. Before, it
+  read no file there and passed with 0.00%. Fix the clones it now finds, or
+  record them with `codeality-dart baseline update`.
+- The `duplicates` stage fails to run, exit 3, when jscpd analysed no file while
+  the project has a source it should have read, such as tracked files that
+  `.gitignore` also matches. It follows `respect-gitignore: false`, so it scans
+  the ignored sources of such a project too.
+
+### Changes
+
+- `init` no longer needs `flutter` on `PATH`; only `init --ci` reads the Flutter
+  version. It also tries `fvm flutter`, skips a banner printed before the JSON,
+  and exits 3 naming the command when no version can be read. A failing
+  `flutter` no longer puts the Dart version in the CI job.
+- `init` keeps `flutter_lints` or `lints` in `pubspec.yaml` while
+  `analysis_options.yaml` still includes it, as when its `include` is a list and
+  the conflict is not forced.
+- The `audit` stage of a workspace member reads the `pubspec.lock` at the
+  workspace root, the only one pub writes. Before, it asked for a lock file in
+  the member and could not pass.
+- `init` fills in an `analysis_options.yaml` that is empty or holds only
+  comments. A `pubspec.yaml` that is missing, empty or not valid YAML is a
+  configuration error, exit 2, in place of a stack trace.
+- `init --ci` builds a job id GitHub accepts from any path. A project in
+  `apps/my app` or `example.app` got an id with a space or a dot, which makes
+  GitHub reject the whole workflow.
 
 ### Changes
 
 - `check` skips an existing `.dart` file outside the configured roots, or
   excluded, with a warning on stderr that names it, so a hook can pass every
   staged file.
-
-### Changes
 
 - The generated CI job uses setup-node v7.2.0, flutter-action v2.24.0 and
   setup-dart v1.9.0.

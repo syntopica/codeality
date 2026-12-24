@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-48485dc4-b2ce-47a3-b21a-e27c1d9eac7f",
   "title": "Keep flutter_lints in pubspec.yaml while analysis_options.yaml still includes it",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "With a conflict, the pubspec keeps flutter_lints"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep flutter_lints in pubspec.yaml while analysis_options.yaml still includes it",
+  "evidence": [
+    "plan_init_test.dart: flutter_lints stays in the pubspec while the resulting options file includes it"
   ]
 }

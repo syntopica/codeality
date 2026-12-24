@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-898ed78d-7f63-4994-a14b-0ccaca45ffc4",
+  "title": "Keep other jobs intact when codeality-swift init --ci --force replaces its job",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/RemoveJob.swift",
+    "Input: a workflow whose jobs use another indentation, or have comments between them, and `init --ci --force`.",
+    "Result: lines of a neighbouring job can be removed with the replaced one.",
+    "Evidence: codeality-go had the same code and is fixed (internal/scaffold, TestPlanWorkflowReplacesOnlyItsJob).",
+    "Smallest next step: port the Go fix and its fixtures."
+  ],
+  "done_when": [
+    "The Go fixtures end with one swift job and the other jobs byte-identical"
+  ]
+}

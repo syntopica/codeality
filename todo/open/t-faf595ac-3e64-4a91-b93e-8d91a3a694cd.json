@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-faf595ac-3e64-4a91-b93e-8d91a3a694cd",
+  "title": "Judge the golangci configuration file that golangci-lint really reads",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/checks/go/goConfigCheck.mjs:7",
+    "Input: a module with a complete `.golangci.yml` and a weak `.golangci.json`.",
+    "Result: doctor reads the `.yml` first and passes, but golangci-lint 2.15 uses json, toml and yaml before yml.",
+    "Evidence: precedence checked by running golangci-lint 2.15.0; the doctor side by reading.",
+    "Smallest next step: look the names up in the order of golangci-lint."
+  ],
+  "done_when": [
+    "A test with both files judges the one golangci-lint uses"
+  ]
+}

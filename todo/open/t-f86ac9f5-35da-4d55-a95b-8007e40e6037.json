@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f86ac9f5-35da-4d55-a95b-8007e40e6037",
+  "title": "Derive the Dart job id in doctor the way codeality-dart init now does",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/dart/dartJobId.mjs:8",
+    "Input: a Dart project in a folder with a dot or a space, such as `apps/example.app`.",
+    "Result: init now turns every character outside ASCII letters, digits and `-` into `-` (packages/codeality-dart/lib/src/init/project_job_id.dart), while doctor replaces only `/` and `_`, so it would report the job as missing.",
+    "Evidence: by reading both functions; the two agree for ordinary folder names.",
+    "Smallest next step: use the same replacement in dartJobId.mjs and share the test cases of project_job_id_test.dart."
+  ],
+  "done_when": [
+    "A test compares the ids of both sides for a folder with a dot"
+  ]
+}

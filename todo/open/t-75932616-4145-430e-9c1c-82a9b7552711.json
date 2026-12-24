@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-75932616-4145-430e-9c1c-82a9b7552711",
+  "title": "Fail codeality-swift check when a path argument matches no file",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Engine/IsWithinAny.swift:2-8 and Engine/CheckProject.swift",
+    "Input: `codeality-swift check ./Sources` or a typo such as `Source`, on a project with violations.",
+    "Result: no file matches the plain prefix and the check exits 0 with 0 findings.",
+    "Evidence: the Go and Dart halves of the earlier task are fixed; Swift needs macOS or a Swift toolchain and was left out.",
+    "Smallest next step: normalise the argument as codeality-dart does in lib/src/traversal/target_path.dart and select_files.dart: a missing path, or a directory without a collected file, exits 2; an existing file the configuration leaves out is named on stderr and skipped, so a hook can pass every staged file."
+  ],
+  "done_when": [
+    "Tests pass `./Sources` and an absolute path and get the findings, a path that matches nothing exits 2, an existing excluded file is skipped with a warning"
+  ]
+}

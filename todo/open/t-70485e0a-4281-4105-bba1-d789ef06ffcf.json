@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-70485e0a-4281-4105-bba1-d789ef06ffcf",
+  "title": "Fail codeality-swift check when none of the configured roots exists",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/CollectSourceFiles.swift",
+    "Input: `source-roots` that name folders that do not exist, for example after a rename.",
+    "Result: the check reads no source and passes, and a baseline update empties the recorded debt.",
+    "Evidence: codeality-dart had the same defect and is fixed; Swift was left out because it needs a Swift toolchain.",
+    "Smallest next step: throw a configuration error before check, baseline and gate, as codeality-dart does."
+  ],
+  "done_when": [
+    "A test with a renamed source root exits 2 and leaves the baseline file untouched"
+  ]
+}

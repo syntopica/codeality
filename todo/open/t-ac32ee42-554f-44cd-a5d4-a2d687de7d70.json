@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-ac32ee42-554f-44cd-a5d4-a2d687de7d70",
+  "title": "Stop the codeality-swift duplicates stage passing with nothing scanned under a directory called build, vendor or dist",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:10-11 with JscpdDefaults.swift:18-22",
+    "Input: a checkout whose absolute path has a directory named like an ignore glob, such as `build`.",
+    "Result: jscpd ignores every file, reports 0.00% duplicated and the stage passes.",
+    "Evidence: the Go and Dart stages had the same defect and are fixed; Swift was left out because it needs a Swift toolchain.",
+    "Smallest next step: anchor the ignore globs to the project root, escaping glob characters in it, and fail to run when jscpd analysed 0 files although a source is large enough (see codeality-dart lib/src/gate)."
+  ],
+  "done_when": [
+    "A duplicated fixture under a directory named build still fails the stage"
+  ]
+}

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2b489f52-78b9-490f-b9e2-7eab1729039b",
   "title": "Stop the duplicates stage passing with nothing scanned when a parent directory is called build, vendor or dist",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "high",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "In each tool a duplicated fixture under a directory named build still fails the stage"
+  ],
+  "closed": "2026-12-24",
+  "result": "Stop the duplicates stage passing with nothing scanned when a parent directory is called build, vendor or dist",
+  "evidence": [
+    "Go TestDuplicatesNamesTheFilesOfTheModule and Dart duplicates_stage_test.dart find the clone under a directory named build; the Swift half has its own task"
   ]
 }

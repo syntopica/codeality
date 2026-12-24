@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-cee797eb-31db-49df-bacf-d0b2484a8599",
   "title": "Keep other jobs intact when codeality-go init --ci --force replaces its job",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "normal",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "Both fixtures end with one go job and the other jobs byte-identical"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep other jobs intact when codeality-go init --ci --force replaces its job",
+  "evidence": [
+    "Go TestPlanWorkflowReplacesOnlyItsJob: the other jobs stay byte-identical; the Swift half has its own task"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-bbb1cab5-8bd2-4dc0-8eaa-0ffd5560924e",
   "title": "Do not stop codeality-dart init when flutter is not on PATH",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "init without --ci works with no flutter on PATH, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not stop codeality-dart init when flutter is not on PATH",
+  "evidence": [
+    "init_command_test.dart passes with and without flutter on PATH; only init --ci asks for the Flutter version, and names the missing command"
   ]
 }

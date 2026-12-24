@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-18c9e93a-10f1-4f27-9dff-82075d47f182",
   "title": "Audit the members of a Dart workspace with the lock file of its root",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The audit of a member uses the root lock file, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Audit the members of a Dart workspace with the lock file of its root",
+  "evidence": [
+    "audit_stage_test.dart: a member is audited with the lock file of its workspace root"
   ]
 }

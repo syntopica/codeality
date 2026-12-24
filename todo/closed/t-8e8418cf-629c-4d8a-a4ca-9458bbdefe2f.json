@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8e8418cf-629c-4d8a-a4ca-9458bbdefe2f",
   "title": "Handle an empty analysis_options.yaml and a missing pubspec.yaml in codeality-dart init",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "The first case is created, the second exits 2 with a message"
+  ],
+  "closed": "2026-12-24",
+  "result": "Handle an empty analysis_options.yaml and a missing pubspec.yaml in codeality-dart init",
+  "evidence": [
+    "init_command_test.dart: an empty options file is created with its comments kept, a missing or invalid pubspec exits 2"
   ]
 }

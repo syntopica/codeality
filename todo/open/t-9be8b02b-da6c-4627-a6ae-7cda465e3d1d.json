@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-9be8b02b-da6c-4627-a6ae-7cda465e3d1d",
+  "title": "Decide whether the design documents may keep naming the projects that use the tools",
+  "state": "pending",
+  "category": "docs",
+  "type": "chore",
+  "priority": "normal",
+  "kind": "decision",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: docs/superpowers/plans and docs/superpowers/specs",
+    "Several documents of this public repository name consumer projects and folders of a developer machine. The comment and the guides of cargo-baseline that did so were rewritten neutrally on 2026-12-24.",
+    "A person must decide: rewrite those documents, move them out of the repository, or keep them. The git history keeps the old text in every case."
+  ],
+  "done_when": [
+    "The choice is recorded and applied"
+  ]
+}
