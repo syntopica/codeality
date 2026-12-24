@@ -9,8 +9,8 @@
   recorded debt. A package that only has tests sets `source-roots: []`.
 - A file that holds one sealed hierarchy is now one unit, so `BDT002` asks for
   the name of the sealed class: `sealed class Shape` goes in `shape.dart`.
-- (replaces the earlier bullet about path arguments) `check` exits 2 when a path
-  argument does not exist, or is a directory without a checked file.
+- `check` exits 2 when a path argument does not exist, or is a directory without
+  a checked file.
 
 ### Changes
 
