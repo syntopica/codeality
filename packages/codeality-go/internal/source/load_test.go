@@ -120,6 +120,33 @@ func TestLoadReadsVendorPackageBelowRoot(t *testing.T) {
 	}
 }
 
+func TestLoadSkipsFilesNoBuildIncludes(t *testing.T) {
+	t.Parallel()
+
+	const body = "package main\n\nfunc main() {}\n"
+
+	got := loadedPaths(t, map[string]string{
+		"a/gen.go":           "//go:build ignore\n\n" + body,
+		"a/gen_broken.go":    "//go:build ignore\n\nnot go\n",
+		"a/gen_crlf.go":      "// A generator.\r\n\r\n//go:build ignore\r\n\r\npackage main\r\n",
+		"a/gen_unix.go":      "//go:build unix && ignore\n\n" + body,
+		"a/gen_neither.go":   "//go:build !(!ignore || !unix)\n\n" + body,
+		"b/no_constraint.go": body,
+		"b/not_ignore.go":    "//go:build !ignore\n\n" + body,
+		"b/not_unix.go":      "//go:build !unix && !cgo\n\n" + body,
+		"b/not_with.go":      "//go:build !(ignore && unix)\n\n" + body,
+		"b/or_unix.go":       "//go:build ignore || unix\n\n" + body,
+		"b/tools.go":         "//go:build tools\n\n" + body,
+	})
+
+	want := []string{
+		"b/no_constraint.go", "b/not_ignore.go", "b/not_unix.go", "b/not_with.go", "b/or_unix.go", "b/tools.go",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("loaded %q, want %q", got, want)
+	}
+}
+
 func TestLoadRecordsParseError(t *testing.T) {
 	t.Parallel()
 

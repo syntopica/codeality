@@ -74,6 +74,9 @@ failed.
 | BGO008 | `helper-stays-local`        | An unexported helper used by a second file gets a file of its own.                      |
 | BGO009 | `test-beside-unit`          | A `_test.go` file sits beside the file it tests.                                        |
 
+A file that no build includes is not read: one that requires the `ignore` build
+tag, such as a generator script, or whose name starts with `_` or `.`.
+
 There is no `//nolint` and no inline suppression: an exception is an entry in
 `overrides` of `codeality-go.yaml`, with its paths and its reason.
 

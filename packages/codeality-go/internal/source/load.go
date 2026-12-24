@@ -40,7 +40,8 @@ func Load(fsys fs.FS, cfg *config.Config) (*Module, error) {
 	return module, nil
 }
 
-// addFile parses name into module unless it is not Go or is excluded.
+// addFile parses name into module unless it is not Go, is excluded or
+// is never built.
 func addFile(fsys fs.FS, name string, cfg *config.Config, module *Module) error {
 	if !strings.HasSuffix(name, ".go") || glob.Any(cfg.Exclude, name) {
 		return nil
@@ -53,6 +54,10 @@ func addFile(fsys fs.FS, name string, cfg *config.Config, module *Module) error 
 	file, err := parseFile(fsys, name)
 	if err != nil {
 		return err
+	}
+
+	if neverBuilt(file.Constraint) {
+		return nil
 	}
 
 	file.Role = roleOf(file, cfg)
