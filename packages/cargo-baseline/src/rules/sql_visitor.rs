@@ -4,6 +4,7 @@ use regex::Regex;
 use syn::visit::Visit;
 
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
+use crate::engine::is_doc_attribute::is_doc_attribute;
 
 static SQL: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // pattern is a compile-time constant
@@ -18,6 +19,13 @@ impl<'ast> Visit<'ast> for SqlVisitor {
     fn visit_lit_str(&mut self, lit: &'ast syn::LitStr) {
         if SQL.is_match(&lit.value()) {
             self.hits.push(lit.span().start().line);
+        }
+    }
+
+    /// A doc comment is a `#[doc = "..."]` attribute: prose, not a query.
+    fn visit_attribute(&mut self, attribute: &'ast syn::Attribute) {
+        if !attribute.path().is_ident("doc") {
+            syn::visit::visit_attribute(self, attribute);
         }
     }
 
@@ -40,6 +48,7 @@ impl<'ast> Visit<'ast> for SqlVisitor {
             while let Some(stream) = stack.pop() {
                 for tt in stream {
                     match tt {
+                        proc_macro2::TokenTree::Group(group) if is_doc_attribute(&group) => {}
                         proc_macro2::TokenTree::Group(group) => {
                             stack.push(group.stream());
                         }

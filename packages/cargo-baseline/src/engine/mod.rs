@@ -19,6 +19,7 @@ pub mod hook_git_variables;
 pub mod is_binary_root;
 pub mod is_build_output;
 pub mod is_cfg_test_item;
+pub mod is_doc_attribute;
 pub mod is_test_scope_file;
 pub mod join_module_path;
 pub mod module_declaration;

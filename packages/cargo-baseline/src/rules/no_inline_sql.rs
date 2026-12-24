@@ -109,6 +109,29 @@ mod tests {
     }
 
     #[test]
+    fn a_doc_comment_is_not_a_sql_literal() {
+        assert_eq!(
+            check(
+                "//! Runs SELECT id FROM users.\n/// SELECT id FROM users.\npub fn a() {}\n\
+                 pub struct S {\n    /** DELETE FROM users */\n    pub id: i64,\n}\n"
+            ),
+            0
+        );
+        assert_eq!(
+            check("lazy! {\n    /// SELECT id FROM users.\n    static ref A: i64 = 1;\n}\n"),
+            0
+        );
+    }
+
+    #[test]
+    fn sql_beside_a_doc_comment_still_reports() {
+        assert_eq!(
+            check("/// SELECT id FROM users.\npub const Q: &str = \"SELECT id FROM users\";\n"),
+            1
+        );
+    }
+
+    #[test]
     fn sql_inside_an_inline_test_module_is_ignored() {
         assert_eq!(
             check("#[cfg(test)]\nmod tests {\n    const Q: &str = \"SELECT id FROM users\";\n}\n"),
