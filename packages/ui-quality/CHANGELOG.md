@@ -14,6 +14,9 @@
   both addresses. A private route sent to a sign-in page used to be measured,
   and passed, under its own name. Set the new `routes[].redirectsTo` (a path or
   a glob) on a route that redirects on purpose, or list the page it leads to.
+- A known finding that spreads to a screen the baseline has no value for is now
+  new: an overflow accepted at 390px hid one of 1720px at 1280px. After adding a
+  viewport or a colour scheme, run `codeality-ui baseline update`.
 
 ### Changes
 

@@ -72,13 +72,23 @@ describe('classifyFindings with measurements', () => {
     expect(classified.worsened).toHaveLength(1)
   })
 
-  it('does not compare a screen or a metric it has no record or tolerance for', () => {
+  it('does not compare a metric it has no record or tolerance for', () => {
     const classified = classifyFindings(
-      [finding(at('768', 500), at('390', 99, 'unknown/v1'))],
-      baseline(at('390', 1)),
+      [finding(at('768', 5, COUNT), at('390', 99, 'unknown/v1'))],
+      baseline(at('390', 1), at('390', 1, 'unknown/v1')),
       policy,
     )
     expect(classified.known).toHaveLength(1)
+  })
+
+  it('fails a finding that spread to a screen it was not accepted on', () => {
+    const accepted = baseline(at('390', 30))
+    const spread = finding(at('390', 30), at('1280', 1720))
+    expect(classifyFindings([spread], accepted, policy).worsened).toEqual([
+      spread,
+    ])
+    const rounding = finding(at('390', 30), at('1280', 1))
+    expect(classifyFindings([rounding], accepted, policy).new).toEqual([])
   })
 
   it('compares against the accepted value, so small rises cannot accumulate', () => {
