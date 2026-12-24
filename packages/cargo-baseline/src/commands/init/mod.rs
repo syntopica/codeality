@@ -1,7 +1,10 @@
+mod config_asset;
 mod disposition;
+mod find_config;
 mod is_inside;
 mod is_workspace;
 mod plan_asset;
+mod plan_config;
 mod plan_init;
 mod plan_manifests;
 mod plan_workflow;

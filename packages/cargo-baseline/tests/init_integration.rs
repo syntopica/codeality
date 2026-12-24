@@ -268,3 +268,54 @@ fn writes_nothing_outside(member: impl Fn(&std::path::Path) -> String) {
     );
     assert!(!outside.path().join("gone").exists());
 }
+
+/// The configuration files init writes, by the names it reports.
+const CONFIGS: [&str; 4] = [
+    "clippy.toml",
+    "rustfmt.toml",
+    "deny.toml",
+    "rust-toolchain.toml",
+];
+
+#[test]
+fn init_leaves_a_config_under_another_name_in_charge() {
+    for (own, shipped) in [
+        (".deny.toml", "deny.toml"),
+        (".cargo/deny.toml", "deny.toml"),
+        (".config/deny.toml", "deny.toml"),
+        (".clippy.toml", "clippy.toml"),
+        (".rustfmt.toml", "rustfmt.toml"),
+        ("rust-toolchain", "rust-toolchain.toml"),
+    ] {
+        let (root, stdout) = init_in(&[(own, "# own\n")], ".", &[]);
+        assert!(!root.path().join(shipped).exists(), "{own}: {stdout}");
+        assert!(
+            stdout.contains(&format!("unchanged  {own}  (exists)")),
+            "{own}: {stdout}"
+        );
+        for other in CONFIGS.iter().filter(|name| **name != shipped) {
+            assert!(root.path().join(other).exists(), "{own}: {stdout}");
+        }
+    }
+}
+
+#[test]
+fn init_does_not_hide_the_config_of_a_parent_directory() {
+    let mut files: Vec<(&str, &str)> = CONFIGS.map(|name| (name, "# own\n")).to_vec();
+    files.extend([
+        ("baseline.toml", ""),
+        ("apps/one/Cargo.toml", "[package]\nname = \"one\"\n"),
+    ]);
+    // Without a repository around it the parent directory is not the project's.
+    let (root, _) = init_in(&files, "apps/one", &[]);
+    assert!(root.path().join("apps/one/deny.toml").exists());
+
+    files.push((".git/HEAD", ""));
+    let (root, stdout) = init_in(&files, "apps/one", &[]);
+    for name in CONFIGS {
+        assert!(!root.path().join("apps/one").join(name).exists(), "{name}");
+        assert!(stdout.contains(&format!("unchanged  ../../{name}")));
+    }
+    // cargo-baseline reads baseline.toml only where it is started.
+    assert!(root.path().join("apps/one/baseline.toml").exists());
+}
