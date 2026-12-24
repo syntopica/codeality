@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-bbe2e337-9f44-4763-ae33-faa25fc6ea7e",
   "title": "Give every file under the codeality-py test roots the test role",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -23,5 +23,10 @@
   "done_when": [
     "Both inputs report nothing, with tests",
     "A test root of \".\" or one that contains a source root does not turn source files into tests, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Give every file under the codeality-py test roots the test role",
+  "evidence": [
+    "test_assign_module_role.py: test/factories.py and spec/factories.py have the test role"
   ]
 }

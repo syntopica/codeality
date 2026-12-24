@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-9e7fe6b0-f4cb-40cb-b160-f55b9fae1148",
   "title": "Reject values of the wrong type in codeality-py.toml and the baseline file",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
   "done_when": [
     "Every input exits 2 and names the key or the file, with a parametrised test",
     "test-budget-seconds = 0 and coverage-threshold = 0 are still accepted"
+  ],
+  "closed": "2026-12-24",
+  "result": "Reject values of the wrong type in codeality-py.toml and the baseline file",
+  "evidence": [
+    "test_reject_wrong_types.py: every wrong type and range exits 2 and names the key, budget 0 and threshold 0 stay valid"
   ]
 }

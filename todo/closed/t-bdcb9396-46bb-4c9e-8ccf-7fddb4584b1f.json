@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-bdcb9396-46bb-4c9e-8ccf-7fddb4584b1f",
   "title": "Number lines as Python does when codeality-py reads suppressions and baseline context",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
@@ -23,5 +23,10 @@
   "done_when": [
     "The suppression works below a form feed, with a test",
     "An edit of another line keeps the recorded finding known, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Number lines as Python does when codeality-py reads suppressions and baseline context",
+  "evidence": [
+    "test_a_form_feed_...: an edit elsewhere keeps the fingerprint, and suppressions land on the line Python reports"
   ]
 }

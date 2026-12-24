@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ccd328dd-efd0-4bd2-8603-bee9324ad69a",
   "title": "Do not demand vector2_d.py for a class named Vector2D in codeality-py",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
@@ -24,5 +24,10 @@
     "The natural names pass and the message suggests them, with tests",
     "vector2_d.py still passes",
     "userrepository.py for UserRepository is still a finding, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not demand vector2_d.py for a class named Vector2D in codeality-py",
+  "evidence": [
+    "test_to_snake_case.py: vector2d, vector_2d and vector2_d pass, userrepository is still a finding"
   ]
 }

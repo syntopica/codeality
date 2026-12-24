@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-38902cfb-a3e8-4f89-a76c-67dd959b36cb",
   "title": "Reject malformed codeality-py settings and suppressions instead of crashing or passing",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -27,5 +27,10 @@
   "done_when": [
     "Each configuration input exits 2 without a traceback, with tests",
     "A marker inside a string silences nothing, and an inline ignore of BPY001, BPY003 or BPY004 leaves the finding with a warning, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Reject malformed codeality-py settings and suppressions instead of crashing or passing",
+  "evidence": [
+    "test_suppression_comments.py and test_gitignore_matcher.py: markers are read from comments only, malformed settings, globs and baselines exit 2"
   ]
 }

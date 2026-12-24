@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-df292cbc-74cc-43b1-b286-4f0df1dd1863",
   "title": "Keep the codeality-py gate running when the version stamp cannot be written",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "The gate runs its stages and prints one warning, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep the codeality-py gate running when the version stamp cannot be written",
+  "evidence": [
+    "test_upgrade_notice.py: a write error gives one warning and the stages run"
   ]
 }

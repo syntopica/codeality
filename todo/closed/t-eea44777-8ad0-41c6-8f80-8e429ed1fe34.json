@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-eea44777-8ad0-41c6-8f80-8e429ed1fe34",
   "title": "Accept the codeality-py ignore comment on the closing line of a multi-line SQL string",
-  "state": "in_progress",
+  "state": "done",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
   "done_when": [
     "The input exits 0 without a warning, with a test",
     "A comment on the line after the string does not suppress, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept the codeality-py ignore comment on the closing line of a multi-line SQL string",
+  "evidence": [
+    "test_the_closing_line_of_...: a comment on the closing line covers BPY006, one on the next line does not"
   ]
 }

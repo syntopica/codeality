@@ -26,6 +26,26 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `TRUNCATE TABLE`, and an uppercase query cut off where a table name is
   appended. Move what it now reports to a resource file, or run
   `codeality-py baseline update`.
+- `codeality-py.toml` exits 2 naming the key where a value of the wrong type was
+  converted or crashed before: `coverage-threshold = 79.9`, `true` or `"80"`, a
+  negative `test-budget-seconds`, `respect-gitignore = "false"`, a line limit
+  under 1, a number or a list in place of `[limits]`, `[audit]`, `[roles]`,
+  `[affected]` or `[[overrides]]`, and a glob with a broken bracket such as
+  `src/[`. Zero stays valid for the budget and the threshold.
+- An inline `# codeality-py: ignore[...]` no longer covers `BPY001`, `BPY003`
+  and `BPY004`, which judge the whole file. A warning names each one: write
+  `# codeality-py: ignore-file[BPY001] reason: <why>` in its place.
+- A suppression marker inside a string, or quoted in the middle of a comment, no
+  longer silences a rule. Only a comment, or a part of one that starts with `#`,
+  does.
+- In a file with a form feed or another exotic line separator, a recorded
+  `BPY005` or `BPY006` finding below it is identified by its own line now, not
+  by a neighbour. It shows once as one new and one resolved: run
+  `codeality-py baseline update`.
+- `BPY001` and `BPY002` count declarations inside `try`, `with`, `for`, `while`,
+  `match` and `elif` blocks at module level, nested ones included. A fallback
+  such as `except ImportError: def loads(s)` for a name the `try` body imports
+  is not counted. Move the units out, or run `codeality-py baseline update`.
 
 ### Added
 
@@ -65,6 +85,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `gate` leaves a `.baseline-versions.json` that it cannot parse, for example
   one with git conflict markers, as it is and prints a warning that names it.
   Before, it replaced the file and dropped the entries of the other tools.
+- `# codeality-py: ignore[BPY006]` works on the closing line of a multi-line
+  string too. `check --format json` fills `end_line` for `BPY006`.
+- An ignore comment that cannot be read, such as
+  `# codeality-py: ignore[BPY006,BPY001]`, is a warning with its line, and
+  `baseline check` prints the warnings `check` prints.
+- Every file under a configured or discovered test root has the test role, with
+  its looser line cap, not only those under `tests/` or named like a test. A
+  test root that contains a source root, such as `.`, changes nothing.
+- `BPY002` asks for `vector2d.py`, `b2b_order.py` and `uuidv4.py` for
+  `Vector2D`, `B2BOrder` and `UUIDv4`. `vector_2d.py` and the names it asked for
+  before, such as `vector2_d.py`, are accepted too.
+- `gate` exits 3, not 1, when the structural rules or `ruff check` could not do
+  their work, as with a source file that is not UTF-8 or a `ruff.toml` that is
+  not valid TOML. A syntax error in a source file still exits 1.
+- `gate` runs its stages in a read-only checkout. A `.baseline-versions.json`
+  that cannot be written is one warning on stderr.
+- A `.gitignore` pattern with a broken bracket no longer crashes the check, and
+  `baseline check` exits 2 for a baseline file that is not valid, which ended in
+  a stack trace.
 
 ### Changed
 
