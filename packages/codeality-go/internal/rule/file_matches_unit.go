@@ -25,7 +25,7 @@ func checkFileMatchesUnit(in *Input, file *source.File) []Violation {
 			return []Violation{at(file, file.Syntax.Package, mainName, "the file that declares func main is main.go")}
 		}
 	case source.RoleMethodsOnly:
-		return methodsFileName(in, file, stem)
+		return methodsFileName(in, file)
 	case source.RoleOrdinary:
 		return ordinaryFileName(in, file, stem)
 	case source.RoleData, source.RoleDoc, source.RoleTest, source.RoleGenerated:
@@ -50,7 +50,9 @@ func ordinaryFileName(in *Input, file *source.File, stem string) []Violation {
 	return []Violation{at(file, primary.Pos, primary.Name(), message)}
 }
 
-func methodsFileName(in *Input, file *source.File, stem string) []Violation {
+// methodsFileName wants the type and a topic. The platform is a topic like any
+// other, so the whole stem is read: "lease_linux" holds what a Lease does there.
+func methodsFileName(in *Input, file *source.File) []Violation {
 	orphans := in.Units(file).Orphans
 	if len(orphans) == 0 {
 		return nil
@@ -60,7 +62,7 @@ func methodsFileName(in *Input, file *source.File, stem string) []Violation {
 
 	stems := naming.FileStems(receiver)
 	if slices.ContainsFunc(stems, func(typeStem string) bool {
-		topic, found := strings.CutPrefix(stem, typeStem+"_")
+		topic, found := strings.CutPrefix(file.Stem, typeStem+"_")
 
 		return found && topic != ""
 	}) {

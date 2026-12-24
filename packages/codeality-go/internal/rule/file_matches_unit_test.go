@@ -22,6 +22,10 @@ func TestFileMatchesUnit(t *testing.T) {
 		"internal/job/renamed.go":      "package job\n\nfunc CompleteAttempt() {}\n",
 		"internal/job/host_linux.go":   "package job\n\nfunc host() {}\n",
 		"internal/job/lease_expiry.go": "package job\n\nfunc (l *Lease) Left() int { return 0 }\n",
+		"internal/job/lease_linux.go":  "package job\n\nfunc (l *Lease) Lock() {}\n",
+		"internal/job/lease_js.go":     "//go:build js\n\npackage job\n\nfunc (l *Lease) Lock() {}\n",
+		"internal/job/expiry_linux.go": "package job\n\nfunc (l *Lease) Late() bool { return false }\n",
+		"internal/bare/lease.go":       "package bare\n\nfunc (l *Lease) Late() bool { return false }\n",
 		"internal/job/expiry.go":       "package job\n\nfunc (l *Lease) Late() bool { return false }\n",
 		"internal/job/ambiguous.go":    "package job\n\nfunc a() {}\n\nfunc b() {}\n",
 		"internal/job/renamed_test.go": "package job\n\nfunc TestOther() {}\n",
@@ -30,7 +34,9 @@ func TestFileMatchesUnit(t *testing.T) {
 	}
 	want := []string{
 		"cmd/other/server.go:1 main",
+		"internal/bare/lease.go:3 Lease",
 		"internal/job/expiry.go:3 Lease",
+		"internal/job/expiry_linux.go:3 Lease",
 		"internal/job/renamed.go:3 CompleteAttempt",
 	}
 
