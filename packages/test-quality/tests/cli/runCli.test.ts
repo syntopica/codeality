@@ -137,7 +137,7 @@ describe('runCli', () => {
     ).toBe(1)
     expect(io.vitestArgs).toEqual([
       ['--bail=1'],
-      ['--environment', 'node', A, B],
+      ['--environment', 'node', '--coverage.enabled=false', A, B],
     ])
     const text = io.out.join('')
     expect(text).toContain('error environment-dominates')

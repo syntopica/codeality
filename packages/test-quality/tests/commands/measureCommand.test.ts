@@ -111,7 +111,12 @@ describe('measure --node-candidates', () => {
       underNode: [{ ...dom, environment: 'node' }],
     })
     expect(await runCli(args, io)).toBe(1)
-    expect(io.vitestArgs[1]).toEqual(['--environment', 'node', file])
+    expect(io.vitestArgs[1]).toEqual([
+      '--environment',
+      'node',
+      '--coverage.enabled=false',
+      file,
+    ])
     expect(io.out.join('')).toMatch(/error dom-environment-unused/)
   })
   it('does not rerun a candidate whose project keeps its DOM', async () => {
@@ -119,6 +124,38 @@ describe('measure --node-candidates', () => {
     expect(await runCli(args, io)).toBe(0)
     expect(io.vitestArgs).toHaveLength(1)
     expect(io.out.join('')).toMatch(/node-candidates-unverified: 1 candidate/)
+  })
+  it('leaves out a file that only matched the filter of a candidate', async () => {
+    const [passed] = report.testResults
+    const both = {
+      testResults: [passed, { ...passed, name: `${file}x` }],
+    } as typeof report
+    const io = commandIoFor(
+      {},
+      [dom],
+      [vitestRun({}), vitestRun({ report: both })],
+      { underNode: [{ ...dom, environment: 'node' }] },
+    )
+    expect(await runCli(args, io)).toBe(1)
+    expect(io.out.join('')).toContain('1 of 1 candidate files')
+    expect(io.out.join('')).not.toContain(`${file}x`)
+  })
+  it.each([
+    [
+      'an unhandled error',
+      '⎯⎯⎯ Unhandled Errors ⎯⎯⎯\n\nReferenceError: document is not defined\n',
+      /node-rerun-failed[\s\S]*document is not defined/,
+    ],
+    ['only failed tests', '⎯⎯⎯ Failed Tests 1 ⎯⎯⎯\n', /dom-environment-unused/],
+  ])('reads a rerun that exits 1 with %s', async (_, stderr, expected) => {
+    const io = commandIoFor(
+      {},
+      [dom],
+      [vitestRun({}), vitestRun({ exitCode: 1, report, stderr })],
+      { underNode: [{ ...dom, environment: 'node' }] },
+    )
+    expect(await runCli(args, io)).toBe(1)
+    expect(io.out.join('')).toMatch(expected)
   })
   it('fails when the rerun leaves no report', async () => {
     const io = commandIoFor(
