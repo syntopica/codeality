@@ -112,5 +112,11 @@ overrides:
     reason: Scheduled for removal.
 ```
 
+`exclude` keeps files out of every stage: no finding is about them, and they do
+not count for the coverage. Their tests still run, and the audit still follows
+the calls into them. `generated` files, by these globs or by the standard "Code
+generated ... DO NOT EDIT." header, are not checked for format, lint, structure
+or duplicates.
+
 Coverage is counted over the whole module (`-coverpkg=./...`), so a package
 tested through its callers is not at zero.

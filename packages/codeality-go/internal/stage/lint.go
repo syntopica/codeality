@@ -3,6 +3,7 @@ package stage
 import (
 	"context"
 	"encoding/json"
+	"path/filepath"
 	"strings"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/baseline"
@@ -44,6 +45,10 @@ func runLint(ctx context.Context, env *Env) Result {
 	result := Result{Name: name, Command: run.Command}
 
 	for _, issue := range report.Issues {
+		if isLeftOut(env.Config, filepath.ToSlash(issue.Pos.Filename)) {
+			continue
+		}
+
 		where := issue.Text
 		if len(issue.SourceLines) > 0 {
 			where = strings.Join(strings.Fields(issue.SourceLines[0]), " ")

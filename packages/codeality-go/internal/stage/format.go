@@ -2,6 +2,7 @@ package stage
 
 import (
 	"context"
+	"slices"
 	"strings"
 )
 
@@ -21,6 +22,8 @@ func runFormat(ctx context.Context, env *Env) Result {
 	if len(items) == 0 && (run.Missing || run.ExitCode != 0) {
 		return failedToRun(formatName, &run)
 	}
+
+	items = slices.DeleteFunc(items, func(item Item) bool { return isLeftOut(env.Config, item.Path) })
 
 	result := Result{Name: formatName, Command: run.Command, Status: StatusPassed, Items: items}
 	if len(items) > 0 {

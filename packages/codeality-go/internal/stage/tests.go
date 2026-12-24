@@ -60,8 +60,10 @@ func runTests(ctx context.Context, env *Env) Result {
 	raw, _ := fs.ReadFile(os.DirFS(work), "cover.out")
 	modulePath, _ := source.ModulePath(os.DirFS(env.Dir))
 
+	uncounted := slices.Concat(env.Config.CoverageExclude, env.Config.Exclude)
+
 	result.Command, result.Status = run.Command, StatusPassed
-	result.Detail, result.Items = testFindings(env, &run, coverage(string(raw), modulePath, env.Config.CoverageExclude), elapsed)
+	result.Detail, result.Items = testFindings(env, &run, coverage(string(raw), modulePath, uncounted), elapsed)
 
 	if len(result.Items) > 0 {
 		result.Status = StatusFindings

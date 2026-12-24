@@ -2,6 +2,7 @@ package cli_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -56,6 +57,43 @@ func TestGate(t *testing.T) {
 		code, stdout, stderr := run(t, dir, test.tools, "gate")
 		if code != test.code || !strings.Contains(stdout, test.stdout) {
 			t.Errorf("%s: exit %d\nstdout: %s\nstderr: %s", name, code, stdout, stderr)
+		}
+	}
+}
+
+// No stage reports on a file the configuration leaves out, and a stage still
+// reports on the one beside it.
+func TestGateLeavesOutExcludedAndGeneratedFiles(t *testing.T) {
+	t.Parallel()
+
+	const (
+		diff    = "--- a/%[1]s\n+++ b/%[1]s\n"
+		issue   = `{"Issues":[{"FromLinter":"errcheck","Text":"unchecked error","Pos":{"Filename":"%s","Line":4,"Column":2}}]}`
+		profile = "mode: atomic\nexample.com/fixture/%s:3.1,4.2 9 0\nexample.com/fixture/greet.go:5.1,6.2 1 1\n"
+	)
+
+	dir := module(t, map[string]string{
+		"codeality-go.yaml": "exclude: ['third/**']\ngenerated: ['api/*.go']\n",
+		"third/two.go":      strings.Replace(two, "fixture", "third", 1),
+		"api/two.go":        strings.Replace(two, "fixture", "api", 1),
+	})
+
+	for name, code := range map[string]exitcode.Code{
+		"third/a.go": exitcode.Clean, "api/a.go": exitcode.Clean, "other/a.go": exitcode.Findings,
+	} {
+		for stageName, tools := range map[string]*stagetest.Tools{
+			"format": only("golangci-lint fmt", &stage.ToolRun{ExitCode: 1, Stdout: fmt.Appendf(nil, diff, name)}),
+			"lint":   only("golangci-lint run", &stage.ToolRun{ExitCode: 1, Stdout: fmt.Appendf(nil, issue, name)}),
+		} {
+			if got, stdout, _ := run(t, dir, tools, "gate"); got != code {
+				t.Errorf("%s of %s = exit %d\n%s", stageName, name, got, stdout)
+			}
+		}
+	}
+
+	for name, code := range map[string]exitcode.Code{"third/a.go": exitcode.Clean, "other/a.go": exitcode.Findings} {
+		if got, stdout, _ := run(t, dir, &stagetest.Tools{Profile: fmt.Sprintf(profile, name)}, "gate"); got != code {
+			t.Errorf("coverage of %s = exit %d\n%s", name, got, stdout)
 		}
 	}
 }
