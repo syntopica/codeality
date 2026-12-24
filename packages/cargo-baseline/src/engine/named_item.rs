@@ -2,8 +2,9 @@ use syn::spanned::Spanned;
 
 /// Extracts the `(name, attrs, span)` of an item's primary identifier, for
 /// the item kinds `one-primary-unit` and `file-matches-item` both treat as
-/// "units": fn, struct, enum, trait, type alias, union, and named macro
-/// invocations. Returns `None` for any other item kind.
+/// "units": fn, struct, enum, trait, type alias, union, and `macro_rules!`
+/// definitions. Returns `None` for any other item kind, and for a macro
+/// invocation without a name (`thread_local! { .. }`).
 pub fn named_item(item: &syn::Item) -> Option<(String, &[syn::Attribute], proc_macro2::Span)> {
     let (name, attrs, span) = match item {
         syn::Item::Fn(i) => (i.sig.ident.to_string(), i.attrs.as_slice(), i.span()),
@@ -12,14 +13,7 @@ pub fn named_item(item: &syn::Item) -> Option<(String, &[syn::Attribute], proc_m
         syn::Item::Trait(i) => (i.ident.to_string(), i.attrs.as_slice(), i.span()),
         syn::Item::Type(i) => (i.ident.to_string(), i.attrs.as_slice(), i.span()),
         syn::Item::Union(i) => (i.ident.to_string(), i.attrs.as_slice(), i.span()),
-        syn::Item::Macro(i) => (
-            i.ident
-                .as_ref()
-                .map(ToString::to_string)
-                .unwrap_or_default(),
-            i.attrs.as_slice(),
-            i.span(),
-        ),
+        syn::Item::Macro(i) => (i.ident.as_ref()?.to_string(), i.attrs.as_slice(), i.span()),
         _ => return None,
     };
     Some((name, attrs, span))
@@ -38,10 +32,9 @@ mod tests {
     }
 
     #[test]
-    fn unnamed_macro_has_empty_name() {
+    fn unnamed_macro_is_none() {
         let item: syn::Item = syn::parse_quote! { some_macro! { x } };
-        let (name, _, _) = named_item(&item).unwrap();
-        assert_eq!(name, "");
+        assert!(named_item(&item).is_none());
     }
 
     #[test]

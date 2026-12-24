@@ -49,11 +49,6 @@ impl Rule for FileMatchesItem {
                 continue;
             };
 
-            // Skip if name is empty (e.g. unnamed macro)
-            if name.is_empty() {
-                continue;
-            }
-
             // Skip cfg(test) items
             if is_cfg_test_item(attrs) {
                 continue;

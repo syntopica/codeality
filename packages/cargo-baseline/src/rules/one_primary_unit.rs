@@ -134,4 +134,16 @@ mod tests {
             ["open"]
         );
     }
+
+    #[test]
+    fn unnamed_macro_invocations_are_not_units() {
+        let src = "pub struct Counter; thread_local! { static N: u8 = 0; } impl_x!(Counter);";
+        assert!(extra_units(src).is_empty());
+    }
+
+    #[test]
+    fn named_macro_is_a_unit() {
+        let src = "pub struct Counter; macro_rules! count { () => {} }";
+        assert_eq!(extra_units(src), ["count"]);
+    }
 }
