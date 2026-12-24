@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-75e8ee0e-eb29-4ea7-aa00-72b66a7b762a",
   "title": "Remove the temporary tsconfig when baseline-deps-graph is interrupted",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/withCruiseTsconfig.mjs:26-39",
     "Input: Ctrl-C while baseline-deps-graph runs on a project with `paths`.",

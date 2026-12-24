@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f1470e7d-8832-474d-99a1-64cf7c39d370",
   "title": "Parse tsconfig files with the TypeScript parser instead of stripping comments by regex",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/baseline-type-coverage.mjs:142, packages/codeality/src/conformance/loadContext.mjs:117 (parseTsconfig) with the same expression",
     "Input: a solution tsconfig with `files: []`, references, `paths: {\"@/*\": [...]}` and a later `/* comment */`.",

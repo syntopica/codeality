@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-12a26cfb-54c3-4d1a-98cc-9012c72a05a8",
   "title": "Normalise moduleRoots so a trailing slash does not switch the boundary rule off",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/src/moduleBoundaryRules.ts:11-20",
     "Input: `moduleRoots: [\"src/features/\"]` or `[\"./src/features\"]`.",

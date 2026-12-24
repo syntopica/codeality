@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-28d3a147-0fb4-49e3-b93d-ba0fb1e9fdc2",
   "title": "Explain or accept pnpm's own audit ignore list in baseline-audit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/validateAuditReport.mjs:101",
     "Input: `auditConfig.ignoreGhsas` or `audit.ignore` in pnpm-workspace.yaml, with one matching advisory.",

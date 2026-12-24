@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-78905dd7-6e06-4df8-8cd0-71c77881e68d",
   "title": "Do not fail baseline-licenses on a private workspace package without a licence",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/baseline-licenses.mjs:57-60,96,120-122",
     "Input: an app whose dependencies include `\"@x/shared\": \"workspace:*\"`, a package with \"private\": true and no license field.",

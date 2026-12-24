@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-e4c3b050-5291-41b8-adc6-52d354aa2682",
   "title": "Let the oxlint preset lint source folders called reports, out, build or coverage",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/oxlintrc.json:19-27, packages/quality-config/src/lefthook.ts:35, packages/codeality/src/scaffold/lefthookConfig.mjs:38, and the lefthook.yml of the templates",
     "Input: a commit that only touches `src/features/reports/x.ts`.",

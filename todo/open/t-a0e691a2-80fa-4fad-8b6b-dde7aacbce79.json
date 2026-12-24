@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-a0e691a2-80fa-4fad-8b6b-dde7aacbce79",
   "title": "Evaluate WITH and bracketed SPDX expressions in baseline-licenses",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/baseline-licenses.mjs:95-108",
     "Input: dependencies with the licence `Apache-2.0 WITH LLVM-exception` or `MIT OR (GPL-3.0 AND CC-BY-4.0)`.",

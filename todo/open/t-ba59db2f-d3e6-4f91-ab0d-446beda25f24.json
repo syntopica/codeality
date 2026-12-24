@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ba59db2f-d3e6-4f91-ab0d-446beda25f24",
   "title": "Exempt the files Nuxt loads by convention from no-orphans",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/src/dependency-cruiser.ts:24-55",
     "Input: a Nuxt app with app/middleware/auth.ts, app/plugins/x.ts, app/layouts/default.vue, app/error.vue or a server/api handler that use only auto-imports.",

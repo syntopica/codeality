@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-1218f28e-35ed-4d62-b586-12a50915af95",
   "title": "Fail baseline-licenses when it walked nothing or a dependency does not resolve",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/baseline-licenses.mjs:116,127",
     "Input: a checkout without node_modules, or a mistyped directory: `baseline-licenses nope`.",

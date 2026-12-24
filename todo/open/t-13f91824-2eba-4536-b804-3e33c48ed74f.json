@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-13f91824-2eba-4536-b804-3e33c48ed74f",
   "title": "Leave managed blocks inside lists and quotes to Prettier",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/prettier-config/mergeManagedBlocks.mjs:24-28",
     "Input: a BEGIN/END managed block inside a list item or a blockquote.",

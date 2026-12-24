@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-3ad6c373-7eb1-452e-af4f-61210ee74da9",
   "title": "Fail baseline-deps-graph when it cruised no workspace",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/baseline-deps-graph.mjs:62,95",
     "Input: a JavaScript project without tsconfig.json, or a typo: `baseline-deps-graph scr`.",

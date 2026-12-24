@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0315fb58-3499-40c1-b380-787686254194",
   "title": "Reject advisory and licence waivers whose expires is not a real ISO date",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/classifyAuditAdvisories.mjs:18, packages/quality-config/bin/readAuditAllowlist.mjs:21, packages/quality-config/bin/baseline-licenses.mjs:61,178",
     "Input: a waiver with `expires` set to \"never\", \"30-06-2027\", \"2026-6-1\", \"January 1, 2025\" or the number 20250101.",

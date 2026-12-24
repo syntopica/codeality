@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-3dbcab58-dcd7-496b-a906-a94fdcb81c36",
   "title": "Keep relative paths working in baseline-dupes --also-ignore",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/baseline-dupes.mjs:102-105",
     "Input: `baseline-dupes --config my.json --also-ignore \"x/**\"` where my.json has `\"path\": [\"src\"]`.",

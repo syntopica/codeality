@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-caa9cc80-5faa-4086-a7a7-68102febd2d5",
   "title": "Include optional dependencies and every installed version in the baseline-licenses closure",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/baseline-licenses.mjs:125 (dependencies only), :121 (`seen` keyed by name)",
     "Input: an app that depends on an MIT package whose optionalDependencies hold an LGPL package, which is how sharp ships libvips.",

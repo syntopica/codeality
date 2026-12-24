@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-1c807d86-9036-444a-8b7e-d71cccffe312",
   "title": "Stop git hooks from starting a full pnpm install through pnpm exec",
-  "state": "pending",
+  "state": "in_progress",
   "category": "hooks",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: lefthook.yml:25,43; packages/codeality/src/scaffold/lefthookConfig.mjs:38,41,44,53; packages/quality-config/src/lefthook.ts:35,40,45,65",
     "Input: pnpm 12.28.0 and a commit in a linked worktree that borrows node_modules through a symlink; also any checkout whose node_modules is out of date with the lockfile.",
