@@ -25,6 +25,8 @@ func TestTestBesideUnit(t *testing.T) {
 		"internal/job/export_test.go":     "package job\n",
 		"internal/job/golden_test.go":     "package job\n",
 		"internal/job/everything_test.go": "package job\n",
+		"internal/lock/acquire_other.go":  "//go:build !unix\n\npackage lock\n\nfunc Acquire() {}\n",
+		"internal/lock/acquire_test.go":   "package lock\n",
 		"internal/other/lease_test.go":    "package other\n",
 	}
 	want := []string{"internal/job/everything_test.go:1 everything", "internal/other/lease_test.go:1 lease"}

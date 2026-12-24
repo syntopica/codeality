@@ -2,6 +2,7 @@ package source
 
 import (
 	"go/ast"
+	"go/build/constraint"
 	"go/token"
 )
 
@@ -15,6 +16,8 @@ type File struct {
 	Role Role
 	Src  []byte
 	Fset *token.FileSet
+	// Constraint is the //go:build expression, nil when the file has none.
+	Constraint constraint.Expr
 	// Syntax is nil when the file could not be parsed at all.
 	Syntax   *ast.File
 	ParseErr error

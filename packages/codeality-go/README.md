@@ -65,7 +65,7 @@ failed.
 | ------ | --------------------------- | --------------------------------------------------------------------------------------- |
 | BGO000 | `parse-error`               | The file parses.                                                                        |
 | BGO001 | `one-exported-unit`         | A file holds one exported unit: a type with its constructor and methods, or a function. |
-| BGO002 | `file-matches-unit`         | The file is named after its unit, in snake case.                                        |
+| BGO002 | `file-matches-unit`         | The file is named after its unit, in snake case. A `//go:build` file may add a suffix.  |
 | BGO003 | `no-grab-bag-names`         | No `util`, `helpers`, `common`, `misc` and the like, as a package or a file.            |
 | BGO004 | `max-file-lines`            | A file stays under 200 lines of code, a test file under 400.                            |
 | BGO005 | `package-matches-directory` | A package is named after its directory.                                                 |

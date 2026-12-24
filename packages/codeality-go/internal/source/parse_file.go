@@ -21,12 +21,13 @@ func parseFile(fsys fs.FS, name string) (*File, error) {
 	syntax, parseErr := parser.ParseFile(fset, name, src, parser.ParseComments|parser.SkipObjectResolution)
 
 	return &File{
-		Path:     name,
-		Dir:      path.Dir(name),
-		Stem:     strings.TrimSuffix(path.Base(name), ".go"),
-		Src:      src,
-		Fset:     fset,
-		Syntax:   syntax,
-		ParseErr: parseErr,
+		Path:       name,
+		Dir:        path.Dir(name),
+		Stem:       strings.TrimSuffix(path.Base(name), ".go"),
+		Src:        src,
+		Fset:       fset,
+		Constraint: buildConstraint(src),
+		Syntax:     syntax,
+		ParseErr:   parseErr,
 	}, nil
 }

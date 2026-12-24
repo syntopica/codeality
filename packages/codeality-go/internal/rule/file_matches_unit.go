@@ -10,13 +10,14 @@ import (
 )
 
 // FileMatchesUnit is BGO002: the file stem is the snake_case of the unit
-// the file is about.
+// the file is about, plus a suffix when a //go:build line makes the file one
+// variant of that unit.
 func FileMatchesUnit() Rule {
 	return Rule{Code: "BGO002", Name: "file-matches-unit", Check: checkFileMatchesUnit}
 }
 
 func checkFileMatchesUnit(in *Input, file *source.File) []Violation {
-	stem := naming.UnitStem(file.Stem)
+	stem := subjectStem(in, file)
 
 	switch file.Role {
 	case source.RoleEntrypoint:

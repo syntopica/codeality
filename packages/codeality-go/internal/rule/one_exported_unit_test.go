@@ -22,6 +22,7 @@ func TestOneExportedUnit(t *testing.T) {
 		"internal/job/complete.go":     "package job\n\nfunc Complete() {}\n\nfunc Cancel() {}\n",
 		"internal/job/fence.go":        "package job\n\nfunc fence() {}\n\nconst Limit = 3\n",
 		"internal/job/mixed.go":        "package job\n\nfunc first() {}\n\nfunc second() {}\n",
+		"internal/job/open_other.go":   "//go:build !unix\n\npackage job\n\nfunc open() {}\n\nfunc retry() {}\n",
 		"internal/job/stray.go":        "package job\n\nfunc stray() {}\n\nfunc (l *Lease) Renew() {}\n",
 		"internal/job/lease_expiry.go": "package job\n\nfunc (l *Lease) Left() int { return 0 }\n",
 		"internal/job/ghost_text.go":   "package job\n\nfunc (g Ghost) String() string { return \"\" }\n",

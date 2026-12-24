@@ -31,7 +31,11 @@ func checkTestBesideUnit(in *Input, file *source.File) []Violation {
 	}
 
 	for _, sibling := range in.Siblings(file) {
-		if sibling.Role != source.RoleTest && naming.UnitStem(sibling.Stem) == subject {
+		if sibling.Role == source.RoleTest {
+			continue
+		}
+
+		if naming.UnitStem(sibling.Stem) == subject || subjectStem(in, sibling) == subject {
 			return nil
 		}
 	}

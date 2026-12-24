@@ -18,5 +18,5 @@ func primaryOf(in *Input, file *source.File) (unit.Unit, bool) {
 		}
 	}
 
-	return unit.Primary(found, file.Stem)
+	return unit.Primary(found, subjectStem(in, file))
 }
