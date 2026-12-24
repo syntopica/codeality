@@ -50,10 +50,17 @@ func (in *Input) Siblings(file *source.File) []*source.File {
 	return in.dirs[file.Dir]
 }
 
-// LeadsDirectory reports whether file is the first of its directory, which
-// is where a violation about the directory itself is reported, once.
+// LeadsDirectory reports whether file is the first of its directory that is
+// not generated, which is where a violation about the directory itself is
+// reported, once. No rule runs on a generated file, so one never leads.
 func (in *Input) LeadsDirectory(file *source.File) bool {
-	return in.dirs[file.Dir][0] == file
+	for _, sibling := range in.dirs[file.Dir] {
+		if sibling.Role != source.RoleGenerated {
+			return sibling == file
+		}
+	}
+
+	return false
 }
 
 // References returns the package-level names file may refer to.
