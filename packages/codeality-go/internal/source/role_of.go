@@ -12,7 +12,8 @@ import (
 )
 
 // The marker the go command itself recognises: https://go.dev/s/generatedcode.
-var generatedMarker = regexp.MustCompile(`(?m)^// Code generated .* DO NOT EDIT\.$`)
+// Src keeps the carriage return of a CRLF line end, which $ does not skip.
+var generatedMarker = regexp.MustCompile(`(?m)^// Code generated .* DO NOT EDIT\.\r?$`)
 
 // roleOf decides the single role of file, in the documented precedence.
 func roleOf(file *File, cfg *config.Config) Role {
