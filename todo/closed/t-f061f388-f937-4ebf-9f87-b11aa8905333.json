@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f061f388-f937-4ebf-9f87-b11aa8905333",
   "title": "Report BDT002, BDT005 and BDT007 at the declaration instead of its doc comment",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -26,5 +26,10 @@
     "An ignore on the line of a documented and of an annotated declaration works for BDT002, BDT005 and BDT007, with tests",
     "Changing the URI of a documented hand-written part is reported as new, with a test",
     "The fingerprint of an undocumented declaration does not change, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report BDT002, BDT005 and BDT007 at the declaration instead of its doc comment",
+  "evidence": [
+    "documented_declaration_test: an ignore on the line of a documented declaration works for BDT002, BDT005 and BDT007"
   ]
 }

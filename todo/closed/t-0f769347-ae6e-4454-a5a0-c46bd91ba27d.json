@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0f769347-ae6e-4454-a5a0-c46bd91ba27d",
   "title": "Check the SQL inside an interpolation of adjacent Dart strings",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -25,5 +25,10 @@
   "done_when": [
     "The query inside the interpolation is reported once at its own position, with a test",
     "A query split over adjacent strings is still one finding, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Check the SQL inside an interpolation of adjacent Dart strings",
+  "evidence": [
+    "no_inline_sql_test: the query inside the interpolation is reported once at its own position"
   ]
 }

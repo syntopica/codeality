@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a005debb-ee17-4c00-a308-9f7e7cd252b0",
   "title": "Refuse the arguments that codeality-dart baseline, gate and init do not use",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
   "done_when": [
     "baseline create, update and check, gate and init with a positional argument exit 2, name it and write nothing, with tests",
     "check with a path still works"
+  ],
+  "closed": "2026-12-24",
+  "result": "Refuse the arguments that codeality-dart baseline, gate and init do not use",
+  "evidence": [
+    "reject_arguments_test: the commands exit 2, name the argument and write nothing"
   ]
 }

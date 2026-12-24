@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0b838e02-1fdc-4558-8ff9-fe266da7dd50",
   "title": "End codeality-dart quietly when the reader closes the pipe",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -24,5 +24,10 @@
   "done_when": [
     "check with a closed reader prints no stack trace and does not exit 0, with a test that runs the program",
     "An unrelated exception still prints its trace and exits non-zero"
+  ],
+  "closed": "2026-12-24",
+  "result": "End codeality-dart quietly when the reader closes the pipe",
+  "evidence": [
+    "broken_pipe_test: a closed reader gives a silent 141"
   ]
 }

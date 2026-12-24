@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-aee62e1b-6783-460e-94ec-277d68228783",
   "title": "Write nothing when codeality-dart init gets --check together with --apply or --force",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test runs init --check --apply and --check --force and the folder is unchanged"
+  ],
+  "closed": "2026-12-24",
+  "result": "Write nothing when codeality-dart init gets --check together with --apply or --force",
+  "evidence": [
+    "init_command_test: --check wins over --apply and --force"
   ]
 }

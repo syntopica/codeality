@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8eafe48b-6e8e-42da-81e4-5fdbb2e3e305",
   "title": "Reject a mutable variable in a Dart data file",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -23,5 +23,10 @@
   ],
   "done_when": [
     "`var` and a typed non-final variable in a data file are BDT001; const, final and late final are not, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Reject a mutable variable in a Dart data file",
+  "evidence": [
+    "one_primary_unit_test: mutable variables are rejected, late final and final maps pass"
   ]
 }

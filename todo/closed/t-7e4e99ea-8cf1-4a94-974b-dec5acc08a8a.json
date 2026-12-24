@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-7e4e99ea-8cf1-4a94-974b-dec5acc08a8a",
   "title": "Find the repository root in codeality-dart init without running git",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test without git on PATH writes the workflow at the repository root"
+  ],
+  "closed": "2026-12-24",
+  "result": "Find the repository root in codeality-dart init without running git",
+  "evidence": [
+    "repository_root_test: without git on PATH the workflow is written at the repository root"
   ]
 }

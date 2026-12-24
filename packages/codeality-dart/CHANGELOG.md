@@ -63,6 +63,26 @@
   the sentence ends there. A hand-written file that opens with
   `// DO NOT EDIT without asking ...` was exempt from every rule. List a file
   that loses the exemption but is generated under `roles.generated`.
+- `BDT002`, `BDT005` and `BDT007` are reported at the declaration, not at its
+  doc comment or annotation, so an ignore on the line of a documented class now
+  works. One on the first comment or annotation line stops working: move it to
+  the declaration. Recorded `BDT005` and `BDT007` debt under a comment or
+  annotation shows as new once: run
+  `codeality-dart baseline update --sections structure`.
+- `baseline create`, `baseline update`, `baseline check`, `gate` and `init` exit
+  2 when given a path. They ignored it: `baseline update lib/a.dart` recorded
+  the debt of the whole project, and `init sub` planned the current one. A hook
+  that appends file names to `gate` must stop doing so. `check` still takes
+  paths, and `--project` names another project.
+- `BDT006` finds a query passed inside an interpolation of adjacent strings, as
+  in `'x ' 'y ${f('SELECT * FROM users')}'`. It only found it in a single
+  string. Move the query out, or record it with
+  `codeality-dart baseline update`.
+- `BDT001` rejects a top-level variable that can be reassigned in a file under
+  `roles.data`, such as `var total = 0;` or `late int later;`. Make it `const`
+  or `final`, or move it out. `late final` and final collections still pass.
+- `check` exits 2 on a `.codeality-dart-baseline.json` it cannot read, as
+  `baseline` and `gate` do. It reads the file now.
 
 ### Changes
 
@@ -124,6 +144,22 @@
   `dart format` read standard input and reported it as not formatted.
 - The headers of FlutterFire CLI, Pigeon, ffigen, jnigen, flutter_gen, slang,
   the Flutter tool and the current protoc_plugin mark a file as generated.
+- `init --check` writes nothing when `--apply` or `--force` is also given.
+- `check --format json` reports `"baseline_state": "known"` for recorded debt.
+  It said `new` for every finding. `check` still fails on recorded debt.
+- `codeality-dart check | head -1` ends quietly with exit code 141 when the
+  reader closes the pipe. It printed a stack trace and exited 255.
+- `BDT002` asks for `ipv4_address.dart` for `IPv4Address`, `uuidv7.dart` for
+  `UUIDv7` and `oauth_token.dart` for `OAuthToken`. The older spellings, such as
+  `i_pv4_address.dart`, still pass.
+- `init --ci` quotes a folder name that YAML would read as something else. The
+  job for `apps/x #2` ran in `apps/x`.
+- `init --ci` finds the repository root without running git. With git missing or
+  refusing the checkout, the workflow was written inside the project, where
+  GitHub never reads it, or `init` crashed.
+- The `duplicates` stage leaves out files that say in their header that they are
+  generated, as the rules do. Their clones cannot be fixed by hand. Clones of
+  such files in a recorded baseline show as resolved.
 
 ## 0.2.0
 

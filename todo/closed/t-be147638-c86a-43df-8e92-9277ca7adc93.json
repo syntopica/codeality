@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-be147638-c86a-43df-8e92-9277ca7adc93",
   "title": "Spell IPv4, IPv6 and OAuth as one word in codeality-dart file names",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "Tests accept ipv4_address.dart and oauth_token.dart, and still accept the old spelling"
+  ],
+  "closed": "2026-12-24",
+  "result": "Spell IPv4, IPv6 and OAuth as one word in codeality-dart file names",
+  "evidence": [
+    "file_matches_unit_test: ipv4 and oauth are proposed, the old spellings pass"
   ]
 }
