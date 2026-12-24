@@ -9,4 +9,13 @@ describe('codegenArguments', () => {
       '--camel-case',
     )
   })
+
+  it.each(['postgres', 'mysql'] as const)(
+    'installs the typescript kysely-codegen requires without declaring it, for %s',
+    (dialect) => {
+      const args = codegenArguments('out', dialect, false)
+      const packages = args.filter((_, i) => args[i - 1] === '--package')
+      expect(packages).toContain('typescript@5')
+    },
+  )
 })

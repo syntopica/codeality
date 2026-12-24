@@ -1,6 +1,7 @@
 import { declaredSchemaFromType } from '@/adapters/kysely/drift/declaredSchemaFromType.js'
 import type { DriftSchemas } from '@/adapters/kysely/drift/DriftSchemas.js'
 import type { DriftTypeScript } from '@/adapters/kysely/drift/DriftTypeScript.js'
+import { exportedTypeProperty } from '@/adapters/kysely/drift/exportedTypeProperty.js'
 import { liveSchemaFromType } from '@/adapters/kysely/drift/liveSchemaFromType.js'
 import { programFromProbe } from '@/adapters/kysely/drift/programFromProbe.js'
 import type { DatabaseTypeRef } from '@/config/DatabaseTypeRef.js'
@@ -30,7 +31,18 @@ export const loadDriftSchemas = (
 
   return {
     live: liveSchemaFromType(checker, liveType),
-    declared: declaredSchemaFromType(ts, checker, declaredType),
+    declared: declaredSchemaFromType(
+      ts,
+      checker,
+      declaredType,
+      exportedTypeProperty({
+        tsModule: ts,
+        checker,
+        probeFile: sourceFile,
+        root,
+        ref,
+      }),
+    ),
     program,
   }
 }

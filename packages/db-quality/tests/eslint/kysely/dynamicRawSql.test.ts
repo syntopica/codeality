@@ -143,6 +143,8 @@ const typedTester = new RuleTester({
 })
 const typed = (code: string) => ({ code, filename: `${TYPED_ROOT}/file.ts` })
 
+const TYPED_GLOBALS = 'declare const sql: any; declare const input: any; '
+
 typedTester.run('dynamic-raw-sql (typed)', dynamicRawSql, {
   valid: [
     typed(
@@ -163,6 +165,17 @@ typedTester.run('dynamic-raw-sql (typed)', dynamicRawSql, {
     typed(
       "import { TABLES } from './TABLES'; declare const sql: any; for (const t of TABLES) { const name = `${t}_fk`; sql.ref(`${t}.userId`); sql.id(name) }",
     ),
+    ...[
+      "const dir = 'asc' as const; sql.raw(dir)",
+      "const dir = 'asc' satisfies string; sql.raw(dir)",
+      "declare const i: number; const dir = (['asc', 'desc'] as const)[i] as 'asc' | 'desc'; sql.raw(dir)",
+      "const dir = (input ? 'asc' : 'desc') as 'asc' | 'desc'; sql.raw(dir)",
+      "const dir = input ? 'asc' : 'desc'; sql.raw(dir)",
+      "const dir = input as string; if (dir === 'asc' || dir === 'desc') { const safe = dir; sql.raw(dir); sql.raw(safe) }",
+      "function f(first: 'asc' | 'desc') { const dir = first as 'asc'; sql.raw(dir) }",
+      "declare const first: 'asc' | undefined; const dir = first!; const cast = first as 'asc'; sql.raw(dir); sql.raw(cast)",
+      "declare const pair: ['asc', 'desc']; const [dir] = pair as readonly ['asc', 'desc']; sql.raw(dir)",
+    ].map((code) => typed(`${TYPED_GLOBALS}${code}`)),
   ],
   invalid: [
     {
@@ -183,5 +196,18 @@ typedTester.run('dynamic-raw-sql (typed)', dynamicRawSql, {
       ),
       errors: errorFor('raw'),
     },
+    ...[
+      "const dir = input['dir'] as 'asc' | 'desc'; sql.raw(dir)",
+      "const dir = <'asc' | 'desc'>input; sql.raw(dir)",
+      "const dir = String(input) as unknown as 'asc'; sql.raw(dir)",
+      "const dir: 'asc' | 'desc' = input as any; sql.raw(dir)",
+      "const dir = input as 'asc'; const copy = dir; sql.raw(copy)",
+      "const first = input as 'asc'; const dir = first as 'asc' | 'desc'; sql.raw(dir)",
+      "const dir = input as 'asc'; const order = `order by x ${dir}`; sql.raw(order)",
+      "const dir = dir as 'asc'; sql.raw(dir)",
+    ].map((code) => ({
+      ...typed(`${TYPED_GLOBALS}${code}`),
+      errors: errorFor('raw'),
+    })),
   ],
 })

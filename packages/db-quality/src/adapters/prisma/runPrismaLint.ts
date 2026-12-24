@@ -1,3 +1,4 @@
+import { isServedRelationField } from '@/adapters/prisma/isServedRelationField.js'
 import { parsePrismaLintReport } from '@/adapters/prisma/parsePrismaLintReport.js'
 import { assetPath } from '@/assetPath.js'
 import type { DisableEntry } from '@/config/DisableEntry.js'
@@ -29,5 +30,7 @@ export const runPrismaLint = (
       `prisma-lint exited ${String(result.status)}: ${result.stderr.trim()}`,
     )
   }
-  return parsePrismaLintReport(result.stderr, disabled)
+  return parsePrismaLintReport(result.stderr, root, disabled).filter(
+    (finding) => !isServedRelationField(root, finding),
+  )
 }

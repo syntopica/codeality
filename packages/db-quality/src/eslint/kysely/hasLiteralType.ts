@@ -6,17 +6,20 @@ import type { TypedParserServices } from '@/eslint/kysely/TypedParserServices.js
 
 // Only when the file was parsed with type information (typescript-eslint's
 // projectService); without it the parser leaves `program` null.
+// `orNullish` is for the value under a cast or a `!`, which removes the
+// `undefined` that noUncheckedIndexedAccess adds to an array element.
 /** True when TypeScript types the expression as a literal or a union of literals. */
 export const hasLiteralType = (
   node: Expression | Super,
   context: Rule.RuleContext,
+  orNullish = false,
 ): boolean => {
   const services = context.sourceCode.parserServices as
     TypedParserServices | undefined
   const program = services?.program
   const map = services?.esTreeNodeToTSNodeMap
   if (!program || !map) return false
-  return isLiteralType(
-    program.getTypeChecker().getTypeAtLocation(map.get(node)),
-  )
+  const checker = program.getTypeChecker()
+  const type = checker.getTypeAtLocation(map.get(node))
+  return isLiteralType(orNullish ? checker.getNonNullableType(type) : type)
 }

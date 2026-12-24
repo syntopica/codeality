@@ -1,7 +1,8 @@
 import type { Rule, Scope } from 'eslint'
 import type { Expression, Node, SpreadElement } from 'estree'
 
-import { constInitializer } from '@/eslint/kysely/constInitializer.js'
+import { constCastSource } from '@/eslint/kysely/constCastSource.js'
+import { constTemplate } from '@/eslint/kysely/constTemplate.js'
 import { hasLiteralType } from '@/eslint/kysely/hasLiteralType.js'
 import { isStaticSqlArgument } from '@/eslint/kysely/isStaticSqlArgument.js'
 import { unwrapped } from '@/eslint/kysely/unwrapped.js'
@@ -11,6 +12,8 @@ import { unwrapped } from '@/eslint/kysely/unwrapped.js'
 // as an imported `as const` array or a parameter typed as a literal union.
 // TypeScript types a template as `string` even when every part is a literal
 // union, so a template, or a `const` bound to one, is judged part by part.
+// A literal type that a `const` got from a cast proves nothing, so the value
+// under the cast is judged instead (constCastSource).
 // `followed` stops a self-referencing initializer from recursing forever.
 /** An argument fixed in the source: static by syntax, typed as a literal (union), or a template of such parts. */
 export const isFixedSqlArgument = (
@@ -22,14 +25,14 @@ export const isFixedSqlArgument = (
   if (argument.type === 'SpreadElement') return false
   if (isStaticSqlArgument(argument, scope)) return true
   const node = unwrapped(argument)
-  if (hasLiteralType(node, context)) return true
+  const source = constCastSource(node, scope, context)
+  if (!source && hasLiteralType(node, context)) return true
   if (node.type === 'TemplateLiteral')
     return node.expressions.every((part) =>
       isFixedSqlArgument(part, scope, context, followed),
     )
-  if (node.type !== 'Identifier') return false
-  const init = constInitializer(node, scope)
-  if (init?.type !== 'TemplateLiteral' || followed.has(init)) return false
+  const init = source ?? constTemplate(node, scope)
+  if (!init || followed.has(init)) return false
   return isFixedSqlArgument(
     init,
     context.sourceCode.getScope(init),

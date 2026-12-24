@@ -1,5 +1,7 @@
 import { CodegenDriverOf } from '@/adapters/kysely/drift/CodegenDriverOf.js'
 
+// typescript is named because kysely-codegen requires it and declares it in
+// neither its dependencies nor its peers, so npx would not install it.
 /** The npx arguments that make kysely-codegen write the live types to `outFile`; the URL goes in the environment. */
 export const codegenArguments = (
   outFile: string,
@@ -13,6 +15,8 @@ export const codegenArguments = (
   'kysely@0',
   '--package',
   CodegenDriverOf[dialect],
+  '--package',
+  'typescript@5',
   'kysely-codegen',
   '--dialect',
   dialect,

@@ -1,5 +1,3 @@
-import { join } from 'node:path'
-
 import type { ExportSymbolOptions } from '@/adapters/kysely/drift/ExportSymbolOptions.js'
 import type ts from 'typescript'
 
@@ -7,14 +5,10 @@ import type ts from 'typescript'
 // can read its declared type off the checker.
 export const exportSymbol = ({
   checker,
-  program,
+  sourceFile,
   name,
 }: ExportSymbolOptions): ts.Symbol => {
-  const checkFile = program
-    .getSourceFiles()
-    .find((file) => file.fileName.endsWith(join('check.ts')))
-  if (checkFile === undefined) throw new Error('check probe is missing')
-  const moduleSymbol = checker.getSymbolAtLocation(checkFile)
+  const moduleSymbol = checker.getSymbolAtLocation(sourceFile)
   if (moduleSymbol === undefined)
     throw new Error('check probe has no module symbol')
   const symbol = checker

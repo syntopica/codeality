@@ -30,12 +30,12 @@ export const driftFromDiagnostic = ({
   const checker = program.getTypeChecker()
   const liveSymbol = exportSymbol({
     checker,
-    program,
+    sourceFile,
     name: `L${String(matched.index)}`,
   })
   const declaredSymbol = exportSymbol({
     checker,
-    program,
+    sourceFile,
     name: `D${String(matched.index)}`,
   })
   const formatFlags = driftTypeFormatFlags(tsModule)
