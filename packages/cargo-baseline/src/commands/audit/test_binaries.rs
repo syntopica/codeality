@@ -46,6 +46,7 @@ mod tests {
             name: "a".into(),
             dir: "/w".into(),
             dependencies: Vec::new(),
+            path_dependencies: Vec::new(),
             targets,
         }
     }

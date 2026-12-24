@@ -1,41 +1,40 @@
 use std::collections::BTreeSet;
-use std::path::Path;
 
 use super::affected_plan::AffectedPlan;
 use super::changed_file::ChangedFile;
 use super::mapped_packages::mapped_packages;
-use super::owning_package::owning_package;
+use super::packages_at::packages_at;
+use super::traced_workspace::TracedWorkspace;
 use super::widen_reason::widen_reason;
 use super::with_dependents::with_dependents;
 use crate::config::BaselineConfig;
-use crate::engine::workspace_package::WorkspacePackage;
 
 /// Decides between the whole workspace, the tests of the changed packages and
 /// their reverse dependents, or nothing.
 pub fn plan_affected(
     changed: &[ChangedFile],
-    packages: &[WorkspacePackage],
+    traced: &TracedWorkspace,
     cfg: &BaselineConfig,
-    root: &Path,
 ) -> anyhow::Result<AffectedPlan> {
-    if let Some(reason) = widen_reason(changed, cfg, root)? {
+    if let Some(reason) = widen_reason(changed, cfg, &traced.root)? {
         return Ok(AffectedPlan::Full { reason });
     }
-    let mut seeds = BTreeSet::new();
+    let mut seeds = mapped_packages(changed, &traced.members, cfg, &traced.root)?;
     let mut ignored = Vec::new();
     for file in changed {
-        match owning_package(&file.path, packages) {
-            Some(package) => {
-                seeds.insert(package.name.clone());
-            }
-            None => ignored.push(file.path.clone()),
+        let packages = packages_at(&file.path, traced);
+        if packages.is_empty() {
+            ignored.push(file.path.clone());
         }
+        seeds.extend(packages);
     }
-    seeds.extend(mapped_packages(changed, packages, cfg, root)?);
-    if seeds.is_empty() {
+    // The tests of a crate outside the workspace are not this workspace's.
+    let members: BTreeSet<_> = traced.members.iter().map(|p| p.name.clone()).collect();
+    let reached = with_dependents(seeds, traced);
+    let names: Vec<_> = reached.intersection(&members).cloned().collect();
+    if names.is_empty() {
         return Ok(AffectedPlan::None { ignored });
     }
-    let names = with_dependents(seeds, packages).into_iter().collect();
     Ok(AffectedPlan::Packages { names, ignored })
 }
 
@@ -45,12 +44,14 @@ mod tests {
     use std::path::PathBuf;
 
     use super::*;
+    use crate::engine::workspace_package::WorkspacePackage;
 
     fn package(name: &str, deps: &[&str]) -> WorkspacePackage {
         WorkspacePackage {
             name: name.into(),
             dir: format!("/w/crates/{name}").into(),
             dependencies: deps.iter().map(|d| (*d).to_owned()).collect(),
+            path_dependencies: Vec::new(),
             targets: Vec::new(),
         }
     }
@@ -63,14 +64,12 @@ mod tests {
     }
 
     fn plan(path: &str) -> AffectedPlan {
-        let packages = [package("a", &[]), package("b", &["a"]), package("c", &[])];
-        plan_affected(
-            &changed(path),
-            &packages,
-            &BaselineConfig::default(),
-            Path::new("/w"),
-        )
-        .unwrap()
+        let traced = TracedWorkspace {
+            root: "/w".into(),
+            members: vec![package("a", &[]), package("b", &["a"]), package("c", &[])],
+            ..TracedWorkspace::default()
+        };
+        plan_affected(&changed(path), &traced, &BaselineConfig::default()).unwrap()
     }
 
     #[test]

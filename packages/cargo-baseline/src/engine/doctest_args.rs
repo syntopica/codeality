@@ -29,6 +29,7 @@ mod tests {
                 name: name.into(),
                 dir: name.into(),
                 dependencies: vec![],
+                path_dependencies: Vec::new(),
                 targets: vec![PackageTarget {
                     name: name.into(),
                     kinds: vec!["lib".into()],

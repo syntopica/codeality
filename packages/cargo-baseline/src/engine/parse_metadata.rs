@@ -36,14 +36,15 @@ mod tests {
       {"name":"b","manifest_path":"/w/b/Cargo.toml","dependencies":[],"targets":[]}]}"#;
 
     #[test]
-    fn reads_members_path_dependencies_and_targets() {
+    fn reads_members_dependencies_and_targets() {
         let workspace = parse_metadata(METADATA).unwrap();
         assert_eq!(workspace.root, PathBuf::from("/w"));
         let packages = workspace.packages;
         assert_eq!(packages.len(), 2);
         assert_eq!(packages[0].name, "a");
         assert_eq!(packages[0].dir, PathBuf::from("/w/a"));
-        assert_eq!(packages[0].dependencies, vec!["b"]);
+        assert_eq!(packages[0].dependencies, vec!["serde", "b"]);
+        assert_eq!(packages[0].path_dependencies, [PathBuf::from("/w/b")]);
         assert_eq!(packages[0].targets.len(), 2);
         assert!(packages[0].targets[0].doctest);
         assert_eq!(packages[0].targets[1].kinds, vec!["test"]);

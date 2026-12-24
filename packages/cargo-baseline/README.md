@@ -57,8 +57,11 @@ member patterns mean what they mean to Cargo.
 `--base` (default `HEAD`): committed, staged, unstaged and
 untracked-but-not-ignored files. It then:
 
-- picks the package that owns each changed file and adds its reverse dependents
-  (path dependencies, from `cargo metadata --no-deps`);
+- picks the package that owns each changed file and adds its reverse dependents,
+  from `cargo metadata --no-deps` and `Cargo.lock`. A path dependency outside
+  the workspace, the path dependencies it has itself and a crate behind
+  `[patch]` lead to the members that need them. A changed submodule selects
+  every package in it;
 - widens to the whole workspace when a change can reach every test without a
   dependency edge: `Cargo.lock`, the root `Cargo.toml`, `build.rs`,
   `.cargo/config*`, `rust-toolchain*`, `.env*`, a deleted crate manifest, or a

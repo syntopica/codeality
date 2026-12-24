@@ -5,10 +5,10 @@ use crate::engine::workspace_package::WorkspacePackage;
 /// The package whose directory is the deepest ancestor of `file`.
 pub fn owning_package<'a>(
     file: &Path,
-    packages: &'a [WorkspacePackage],
+    packages: impl IntoIterator<Item = &'a WorkspacePackage>,
 ) -> Option<&'a WorkspacePackage> {
     packages
-        .iter()
+        .into_iter()
         .filter(|package| file.starts_with(&package.dir))
         .max_by_key(|package| package.dir.components().count())
 }
@@ -22,6 +22,7 @@ mod tests {
             name: name.into(),
             dir: dir.into(),
             dependencies: Vec::new(),
+            path_dependencies: Vec::new(),
             targets: Vec::new(),
         }
     }

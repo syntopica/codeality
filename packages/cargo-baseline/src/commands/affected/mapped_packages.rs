@@ -46,6 +46,7 @@ mod tests {
             name: "db".into(),
             dir: "/w/db".into(),
             dependencies: Vec::new(),
+            path_dependencies: Vec::new(),
             targets: Vec::new(),
         }];
         let cfg = BaselineConfig {

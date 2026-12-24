@@ -27,6 +27,20 @@ fn run_plan(root: &Path, project: &str, options: &[&str]) -> Output {
         .expect("binary runs")
 }
 
+/// A manifest of a package called `name`, with `rest` after its first table.
+fn package(name: &str, rest: &str) -> String {
+    format!("[package]\nname = {name:?}\nversion = \"0.1.0\"\n{rest}")
+}
+
+/// The first line of the plan for `ws` once `changed` is a new or other file.
+fn headline_after(dir: &Path, changed: &str) -> String {
+    write(dir, changed, "// changed\n");
+    let printed = plan(dir, "ws");
+    git(dir, &["checkout", "-q", "."]);
+    git(dir, &["clean", "-qfd"]);
+    printed.lines().next().unwrap_or_default().to_owned()
+}
+
 /// The plan `affected` prints when it is started for `project`.
 fn plan(root: &Path, project: &str) -> String {
     let out = run_plan(root, project, &[]);
@@ -165,4 +179,125 @@ fn an_invalid_glob_fails_before_any_file_changes() {
             .expect("binary runs");
         assert!(!check.status.success(), "{check:?}");
     }
+}
+
+#[test]
+fn path_dependencies_outside_the_workspace_are_traced() {
+    let dir = repository(&[
+        (
+            "ws/Cargo.toml",
+            "[workspace]\nmembers = [\"a\", \"b\", \"c\"]\nexclude = [\"old\"]\n\
+             [workspace.dependencies]\nshared = { path = \"../shared\" }\n",
+        ),
+        (
+            "ws/a/Cargo.toml",
+            &package("a", "[dependencies]\nshared = { workspace = true }\n"),
+        ),
+        ("ws/a/src/lib.rs", ""),
+        (
+            "ws/b/Cargo.toml",
+            &package("b", "[dependencies]\na = { path = \"../a\" }\n"),
+        ),
+        ("ws/b/src/lib.rs", ""),
+        (
+            "ws/c/Cargo.toml",
+            &package("c", "[build-dependencies]\nold = { path = \"../old\" }\n"),
+        ),
+        ("ws/c/src/lib.rs", ""),
+        ("ws/old/Cargo.toml", &package("old", "")),
+        ("ws/old/src/lib.rs", ""),
+        (
+            "shared/Cargo.toml",
+            &package("shared", "[dependencies]\ndeep = { path = \"../deep\" }\n"),
+        ),
+        ("shared/src/lib.rs", ""),
+        ("deep/Cargo.toml", &package("deep", "")),
+        ("deep/src/lib.rs", ""),
+        ("loose/src/lib.rs", ""),
+    ]);
+    let after = |changed: &str| headline_after(dir.path(), changed);
+    assert_eq!(after("shared/src/lib.rs"), "affected: 2 package(s): a, b");
+    assert_eq!(after("deep/src/lib.rs"), "affected: 2 package(s): a, b");
+    assert_eq!(after("ws/old/src/lib.rs"), "affected: 1 package(s): c");
+    assert_eq!(after("ws/c/src/lib.rs"), "affected: 1 package(s): c");
+    for nothing in ["docs/a.md", "ws/docs/a.md", "loose/src/lib.rs"] {
+        assert!(after(nothing).contains("no package reached"), "{nothing}");
+    }
+
+    // A crate the repository's own workspace does not list builds as a
+    // dependency, and Cargo refuses to describe it.
+    write(
+        dir.path(),
+        "Cargo.toml",
+        "[workspace]\nexclude = [\"ws\"]\n",
+    );
+    git(dir.path(), &["add", "."]);
+    git(dir.path(), &["commit", "-q", "-m", "a workspace above"]);
+    assert_eq!(after("deep/src/lib.rs"), "affected: 2 package(s): a, b");
+    assert!(after("docs/a.md").contains("no package reached"));
+}
+
+#[test]
+fn a_patched_crate_reaches_the_packages_that_name_it_or_need_it() {
+    let lock = "version = 4\n\
+        [[package]]\nname = \"a\"\nversion = \"0.1.0\"\ndependencies = [\"itoa\"]\n\
+        [[package]]\nname = \"b\"\nversion = \"0.1.0\"\ndependencies = [\"json 1.0.0\"]\n\
+        [[package]]\nname = \"json\"\nversion = \"1.0.0\"\ndependencies = [\"ryu\"]\n";
+    let dir = repository(&[
+        (
+            "ws/Cargo.toml",
+            "[workspace]\nmembers = [\"a\", \"b\", \"c\", \"itoa\"]\n[patch.crates-io]\n\
+             itoa = { path = \"itoa\" }\nryu = { path = \"../ryu\" }\n",
+        ),
+        ("ws/Cargo.lock", lock),
+        (
+            "ws/a/Cargo.toml",
+            &package("a", "[dependencies]\nitoa = \"0.1\"\n"),
+        ),
+        ("ws/a/src/lib.rs", ""),
+        (
+            "ws/b/Cargo.toml",
+            &package("b", "[dependencies]\njson = \"1\"\n"),
+        ),
+        ("ws/b/src/lib.rs", ""),
+        ("ws/c/Cargo.toml", &package("c", "")),
+        ("ws/c/src/lib.rs", ""),
+        ("ws/itoa/Cargo.toml", &package("itoa", "")),
+        ("ws/itoa/src/lib.rs", ""),
+        ("ryu/Cargo.toml", &package("ryu", "")),
+        ("ryu/src/lib.rs", ""),
+    ]);
+    let after = |changed: &str| headline_after(dir.path(), changed);
+    assert_eq!(
+        after("ws/itoa/src/lib.rs"),
+        "affected: 2 package(s): a, itoa"
+    );
+    assert_eq!(after("ryu/src/lib.rs"), "affected: 1 package(s): b");
+}
+
+#[test]
+fn a_change_in_a_submodule_selects_the_crates_below_it() {
+    let vendor = repository(&[
+        ("x/Cargo.toml", &package("x", "")),
+        ("x/src/lib.rs", ""),
+        ("README.md", ""),
+    ]);
+    let dir = repository(&[
+        (
+            "ws/Cargo.toml",
+            "[workspace]\nmembers = [\"a\", \"vendor/x\"]\n",
+        ),
+        ("ws/a/Cargo.toml", &package("a", "")),
+        ("ws/a/src/lib.rs", ""),
+    ]);
+    let from = vendor.path().to_str().expect("utf-8");
+    let add = ["-c", "protocol.file.allow=always", "submodule", "--quiet"];
+    git(
+        dir.path(),
+        &[&add[..], &["add", from, "ws/vendor"]].concat(),
+    );
+    git(dir.path(), &["commit", "-q", "-m", "add the submodule"]);
+    write(dir.path(), "ws/vendor/x/src/lib.rs", "// changed\n");
+    let printed = plan(dir.path(), "ws");
+    assert!(printed.contains("1 package(s): x\n"), "{printed}");
 }

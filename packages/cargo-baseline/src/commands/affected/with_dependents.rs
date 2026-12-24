@@ -1,16 +1,23 @@
 use std::collections::BTreeSet;
 
-use crate::engine::workspace_package::WorkspacePackage;
+use super::traced_workspace::TracedWorkspace;
 
 /// `seeds` plus every package that depends on one of them, directly or not.
-pub fn with_dependents(seeds: BTreeSet<String>, packages: &[WorkspacePackage]) -> BTreeSet<String> {
+/// Packages are told apart by name only: two of one name in different versions
+/// count as one, which selects a test too many and never one too few.
+pub fn with_dependents(seeds: BTreeSet<String>, traced: &TracedWorkspace) -> BTreeSet<String> {
+    let packages = traced.members.iter().chain(&traced.outside);
+    let edges: Vec<(&String, &Vec<String>)> = packages
+        .map(|package| (&package.name, &package.dependencies))
+        .chain(traced.locked.iter().map(|(name, names)| (name, names)))
+        .collect();
     let mut reached = seeds;
     loop {
-        let more: Vec<String> = packages
+        let more: Vec<String> = edges
             .iter()
-            .filter(|package| !reached.contains(&package.name))
-            .filter(|package| package.dependencies.iter().any(|dep| reached.contains(dep)))
-            .map(|package| package.name.clone())
+            .filter(|(name, _)| !reached.contains(*name))
+            .filter(|(_, dependencies)| dependencies.iter().any(|dep| reached.contains(dep)))
+            .map(|(name, _)| (*name).clone())
             .collect();
         if more.is_empty() {
             return reached;
@@ -23,24 +30,16 @@ pub fn with_dependents(seeds: BTreeSet<String>, packages: &[WorkspacePackage]) -
 mod tests {
     use super::*;
 
-    fn package(name: &str, deps: &[&str]) -> WorkspacePackage {
-        WorkspacePackage {
-            name: name.into(),
-            dir: format!("/w/{name}").into(),
-            dependencies: deps.iter().map(|d| (*d).to_owned()).collect(),
-            targets: Vec::new(),
-        }
-    }
-
     #[test]
     fn follows_dependents_transitively_and_leaves_the_rest() {
-        let packages = [
-            package("a", &[]),
-            package("b", &["a"]),
-            package("c", &["b"]),
-            package("d", &[]),
-        ];
-        let reached = with_dependents(BTreeSet::from(["b".to_owned()]), &packages);
+        let locked = [("a", ""), ("b", "a"), ("c", "b"), ("d", "")];
+        let traced = TracedWorkspace {
+            locked: locked
+                .map(|(name, dependency)| (name.to_owned(), vec![dependency.to_owned()]))
+                .into(),
+            ..TracedWorkspace::default()
+        };
+        let reached = with_dependents(BTreeSet::from(["b".to_owned()]), &traced);
         assert_eq!(reached, BTreeSet::from(["b".to_owned(), "c".to_owned()]));
     }
 }
