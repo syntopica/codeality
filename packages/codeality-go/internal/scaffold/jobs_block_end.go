@@ -11,7 +11,7 @@ func jobsBlockEnd(lines []string) int {
 		switch {
 		case strings.HasPrefix(line, "jobs:"):
 			inJobs = true
-		case inJobs && line != "" && !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "#"):
+		case inJobs && strings.TrimSpace(line) != "" && !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "#"):
 			return index
 		}
 	}

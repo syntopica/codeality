@@ -2,41 +2,37 @@ package scaffold
 
 import "strings"
 
-// removeJob returns workflow without the job id: its key line under
-// "jobs:" and every following line that is blank or indented deeper.
+// removeJob returns workflow without the job id: the lines from its key to
+// the next job, less the blank lines and the comments that lead into that.
 func removeJob(workflow, id string) string {
 	lines := strings.Split(workflow, "\n")
+	end := jobsBlockEnd(lines)
+	start := -1
 
-	start := jobLine(lines, id)
-	if start < 0 {
+	for _, key := range jobKeys(workflow) {
+		switch {
+		case key.Value == id:
+			start = key.Line - 1
+		case start >= 0 && key.Line <= end:
+			end = key.Line - 1
+		}
+	}
+
+	if start < 0 || end <= start {
 		return workflow
 	}
 
-	end := start + 1
-	for end < len(lines) && (strings.TrimSpace(lines[end]) == "" || indent(lines[end]) > indent(lines[start])) {
-		end++
-	}
-
-	// The blank lines before the next job belong to the gap, not the job.
-	for end > start+1 && end < len(lines) && strings.TrimSpace(lines[end-1]) == "" {
+	for end > start+1 && isGap(lines[end-1], indent(lines[start])) {
 		end--
 	}
 
 	return strings.Join(append(lines[:start:start], lines[end:]...), "\n")
 }
 
-// jobLine returns the index of the key line of the job id, or -1.
-func jobLine(lines []string, id string) int {
-	for index, line := range lines {
-		if strings.HasPrefix(line, " ") && strings.TrimSpace(line) == id+":" {
-			return index
-		}
-	}
+// isGap reports a line that separates two jobs: a blank one, or a comment
+// no deeper than the job keys.
+func isGap(line string, depth int) bool {
+	text := strings.TrimSpace(line)
 
-	return -1
-}
-
-// indent counts the leading spaces of line.
-func indent(line string) int {
-	return len(line) - len(strings.TrimLeft(line, " "))
+	return text == "" || (strings.HasPrefix(text, "#") && indent(line) <= depth)
 }
