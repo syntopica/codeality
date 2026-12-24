@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-89d2d9eb-2872-476c-90ba-e42eadb52f16",
   "title": "Report a malformed codeality-dart baseline as a configuration error",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -22,5 +22,10 @@
   ],
   "done_when": [
     "Each input exits 2 with a message that names the file and the section, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report a malformed codeality-dart baseline as a configuration error",
+  "evidence": [
+    "read_baseline_test: every malformed input is a configuration error that names file and section"
   ]
 }

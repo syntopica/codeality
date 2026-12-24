@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e1833326-efa4-481d-859f-3e55db546682",
   "title": "Reject a duplicates min-tokens below 1 and thresholds out of range in codeality-dart.yaml",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "Tests reject both values with exit 2 and accept the documented defaults"
+  ],
+  "closed": "2026-12-24",
+  "result": "Reject a duplicates min-tokens below 1 and thresholds out of range in codeality-dart.yaml",
+  "evidence": [
+    "load_config_test: min-tokens 0 and out-of-range thresholds are refused, a budget of 0 is valid"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-dacd6272-733d-4305-b1a0-ed8996fcdd81",
   "title": "Do not accept syntax errors as baseline debt in codeality-dart",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
   "done_when": [
     "Baseline create and update refuse a file that does not parse and leave the baseline file untouched, with tests",
     "A baseline that already holds the BDT000 fingerprint reports the error as new in baseline check and in the gate"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not accept syntax errors as baseline debt in codeality-dart",
+  "evidence": [
+    "parse_error_debt_test: create and update write nothing and exit 1, old BDT000 entries count as new"
   ]
 }

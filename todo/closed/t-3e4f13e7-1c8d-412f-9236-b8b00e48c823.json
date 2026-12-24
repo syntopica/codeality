@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-3e4f13e7-1c8d-412f-9236-b8b00e48c823",
   "title": "Fail codeality-dart check when it reads no file, and read roots outside the project directory",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "high",
@@ -29,5 +29,10 @@
     "Tests cover an outside root, an absolute root and a symlinked root in a git repository, and each reports the violation",
     "A run that reads no file exits 2, while an empty bin folder beside a full lib does not",
     "A linked file is checked, a linked directory gives a warning, and a missing git exits 3 without a stack trace"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail codeality-dart check when it reads no file, and read roots outside the project directory",
+  "evidence": [
+    "roots_in_git_test: outside, absolute and symlinked roots are read, no collected file exits 2"
   ]
 }

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e91d15e6-bde5-4a64-a233-bb8621fadadf",
   "title": "Write the codeality-dart baseline through a temporary file",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A test with a failing write leaves the previous baseline byte-identical"
+  ],
+  "closed": "2026-12-24",
+  "result": "Write the codeality-dart baseline through a temporary file",
+  "evidence": [
+    "write_baseline_test: a failed write leaves the file byte-identical, a symlink stays one"
   ]
 }

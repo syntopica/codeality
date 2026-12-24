@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-74c776d0-35b8-4857-ae17-6e6b92ca9d34",
   "title": "Make --fail-fast of codeality-dart report what really ran",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -24,5 +24,10 @@
   "done_when": [
     "check --fail-fast reports 1 file for the fixture in text and JSON, with a test",
     "gate --fail-fast exits 2 with the missing-root message, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Make --fail-fast of codeality-dart report what really ran",
+  "evidence": [
+    "default_gate_stages_test and check_command_test: --fail-fast reports one file, gate --fail-fast exits 2"
   ]
 }

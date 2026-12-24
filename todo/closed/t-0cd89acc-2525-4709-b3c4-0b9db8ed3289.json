@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0cd89acc-2525-4709-b3c4-0b9db8ed3289",
   "title": "Reject wrong value types and invalid globs in codeality-dart.yaml",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -23,5 +23,10 @@
   ],
   "done_when": [
     "Each input exits 2 with a message that names the key, and an empty `limits:` still gives the defaults, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Reject wrong value types and invalid globs in codeality-dart.yaml",
+  "evidence": [
+    "load_config_test: wrong types, bad globs and limits under 1 are refused by key, an empty limits keeps the defaults"
   ]
 }

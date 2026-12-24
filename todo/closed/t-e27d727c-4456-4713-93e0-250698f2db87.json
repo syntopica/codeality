@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e27d727c-4456-4713-93e0-250698f2db87",
   "title": "Read codeality-dart suppressions from comments only, and require a reason for file-level rules",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -25,5 +25,10 @@
   "done_when": [
     "A marker inside a string silences nothing, and a marker comment after code or on the last line still works, with tests",
     "An inline ignore of BDT001, BDT003 or BDT004 leaves the finding and prints a warning; ignore-file with a reason still works"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read codeality-dart suppressions from comments only, and require a reason for file-level rules",
+  "evidence": [
+    "suppression_comments_test: markers in strings silence nothing, an inline ignore of a file-level rule warns"
   ]
 }

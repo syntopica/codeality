@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-310a1945-11be-4d48-8cf4-17d1da2dd0ea",
   "title": "Identify a recorded multi-line SQL string by its query in codeality-dart",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -25,5 +25,10 @@
   "done_when": [
     "Changing the body of a recorded multi-line query is reported as new and re-indenting it is not, with tests",
     "A test freezes the fingerprint of a one-line query at its present value"
+  ],
+  "closed": "2026-12-24",
+  "result": "Identify a recorded multi-line SQL string by its query in codeality-dart",
+  "evidence": [
+    "sql_fingerprint_test: changed SQL is new, re-indented SQL is known, the one-line fingerprint is unchanged"
   ]
 }

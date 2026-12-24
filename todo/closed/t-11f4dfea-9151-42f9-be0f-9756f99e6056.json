@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-11f4dfea-9151-42f9-be0f-9756f99e6056",
   "title": "Report a codeality-dart source or configuration file that is not UTF-8 instead of crashing",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -23,5 +23,10 @@
   "done_when": [
     "A file with a Latin-1 byte gives a BDT000 finding and the findings of the other files, exit 1, with a test",
     "A configuration file with a Latin-1 byte exits 2 without a stack trace, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report a codeality-dart source or configuration file that is not UTF-8 instead of crashing",
+  "evidence": [
+    "not_utf8_test: a Latin-1 source is BDT000 beside the other findings, a Latin-1 configuration exits 2"
   ]
 }

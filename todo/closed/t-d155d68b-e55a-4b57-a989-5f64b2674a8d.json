@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d155d68b-e55a-4b57-a989-5f64b2674a8d",
   "title": "Do not exempt hand-written Dart files whose first comment only resembles a generated marker",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -25,5 +25,10 @@
   ],
   "done_when": [
     "Tests show the three prose headers are checked and the five marker headers stay exempt, one of them with CRLF"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not exempt hand-written Dart files whose first comment only resembles a generated marker",
+  "evidence": [
+    "generated_marker_test: three prose headers are checked, headers real generators write stay exempt"
   ]
 }

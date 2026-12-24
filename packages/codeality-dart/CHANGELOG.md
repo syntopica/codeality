@@ -25,6 +25,44 @@
   `CREATE MATERIALIZED VIEW`, `UPDATE users AS u SET`, `UPDATE ONLY`,
   `TRUNCATE TABLE`, and an uppercase query cut off where a table name is
   appended. Move what it now reports to a `.drift` or `.sql` file.
+- `check`, `baseline` and `gate` exit 2 when the configured roots together hold
+  no Dart file to check, and the message says so when git hides them. Before, a
+  project inside an ignored directory passed with 0 files.
+- A root outside the project directory, written as an absolute path, or that is
+  itself a symlink is now checked in a git repository. Before, git listed none
+  of its files and the check passed without reading them.
+- A symlink to a `.dart` file is checked like a file. A symlink to a directory
+  is still not followed, and a warning names it: list it as a root to check it.
+- `check`, `baseline` and `gate` exit 3 when the project is in a git repository
+  and git is missing or cannot read it, as with a checkout owned by another
+  user. Repair git, or set `respect-gitignore: false`. A project outside any
+  repository needs no git.
+- `codeality-dart.yaml` exits 2 where it was ignored or crashed before: a scalar
+  or a list in place of `limits`, `roles` or `duplicates`, a glob that does not
+  parse in `roles` or `sql-globs`, a line limit or `duplicates.min-tokens` under
+  1, a negative `test-budget-seconds`, and a `coverage-threshold` or
+  `duplicates.threshold` outside 0 to 100.
+- A baseline no longer accepts a file that does not parse. `baseline create` and
+  `baseline update` record nothing, name the files and exit 1, and an entry
+  already recorded for a `BDT000` counts as new in `baseline check` and `gate`.
+  Fix the syntax, then run `codeality-dart baseline update`.
+- The baseline identifies a SQL string over several lines by its whole text, not
+  by the line that opens it. Before, any new query in a recorded string passed.
+  Each one already recorded shows once as new and resolved: review it, then run
+  `codeality-dart baseline update --sections structure`.
+- An inline `// codeality-dart: ignore[...]` no longer covers `BDT001`, `BDT003`
+  or `BDT004`, which are about the whole file. On line 1 it silenced them
+  without a reason. Write `// codeality-dart: ignore-file[BDT001] reason: ...`;
+  a warning names each such comment.
+- A suppression counts only as a comment that starts with it. The same text in a
+  string, in a block comment or further on in a comment silences nothing now.
+- A top-level getter and setter of one name are one unit. `BDT001` no longer
+  reports the pair, and `BDT002` asks for its name: `get mode` and `set mode` go
+  in `mode.dart`.
+- `// DO NOT EDIT` and `// Generated code` mark a file as generated only when
+  the sentence ends there. A hand-written file that opens with
+  `// DO NOT EDIT without asking ...` was exempt from every rule. List a file
+  that loses the exemption but is generated under `roles.generated`.
 
 ### Changes
 
@@ -64,6 +102,28 @@
   photo from gallery" or "create index: %w". A statement without uppercase
   keywords needs a second sign of SQL: a clause, a placeholder, a column type, a
   `snake_case` name or a closing semicolon.
+- A source root whose Dart files git hides, while other roots hold some, is
+  named in a warning.
+- A source file that is not UTF-8 is a `BDT000` finding and the other files are
+  still checked. A `codeality-dart.yaml` that is not UTF-8 is a configuration
+  error, exit 2, and a file that cannot be read exits 3. Each ended the run in a
+  stack trace before.
+- A malformed `.codeality-dart-baseline.json` exits 2 and names the section. A
+  section that is not an object, or a count that is not a whole number of at
+  least 1, ended in a stack trace, and a negative count passed.
+- `// codeality-dart: ignore[BDT006]` on the line that closes a multi-line SQL
+  string covers it. No comment can follow the opening quotes, so only
+  `ignore-file` was left.
+- A file that does not parse gives the `BDT000` finding alone. The other rules
+  read the tree the parser made up to recover, and reported units without a
+  name.
+- `baseline create` and `baseline update` replace the file in one step. A write
+  that failed half way, as on a full disk, cut the recorded debt.
+- `check --fail-fast` counts the files it read, not all it would have read.
+- `gate --fail-fast` exits 2 when no source root exists, as `gate` does. Before,
+  `dart format` read standard input and reported it as not formatted.
+- The headers of FlutterFire CLI, Pigeon, ffigen, jnigen, flutter_gen, slang,
+  the Flutter tool and the current protoc_plugin mark a file as generated.
 
 ## 0.2.0
 

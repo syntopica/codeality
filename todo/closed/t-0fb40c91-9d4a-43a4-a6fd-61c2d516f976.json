@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0fb40c91-9d4a-43a4-a6fd-61c2d516f976",
   "title": "Accept the codeality-dart ignore comment on the closing line of a multi-line SQL string",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -24,5 +24,10 @@
   "done_when": [
     "An ignore on the closing line of a multi-line string suppresses BDT006, with a test",
     "It does not suppress another query that starts elsewhere, nor another rule, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept the codeality-dart ignore comment on the closing line of a multi-line SQL string",
+  "evidence": [
+    "apply_suppressions_test: an ignore on the closing line covers BDT006 of that query only"
   ]
 }
