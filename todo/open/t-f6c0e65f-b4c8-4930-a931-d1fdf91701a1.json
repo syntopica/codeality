@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-f6c0e65f-b4c8-4930-a931-d1fdf91701a1",
+  "title": "Bound the time the shared inline SQL detector takes on a long string",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/rules/looks_like_sql.py and its counterparts in codeality-go, codeality-dart and cargo-baseline",
+    "Input: a string literal of 100 KB such as minified JavaScript, or a repeated keyword.",
+    "Result: the check of one file takes tens of seconds; the time grows faster than the square of the length. The rewrite of 2026-12-24 made it worse and is not released yet.",
+    "Evidence: 34 s for a 100 KB minified script in codeality-py. Go and Rust use engines without backtracking, but may still scan once per match.",
+    "Smallest next step: make every pattern linear (anchored starts, bounded gaps, one pass per keyword) without changing the verdict of any string in sql_strings.json."
+  ],
+  "done_when": [
+    "In each of the four tools a test checks a 200 KB hostile string in well under a second, and sql_strings.json still passes"
+  ]
+}
