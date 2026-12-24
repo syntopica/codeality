@@ -113,13 +113,65 @@ describe('migration', () => {
     ])
   })
 
-  it('records at or before the stamped version are not evaluated', async () => {
+  it('stamping the shown notes does not close an undone migration', async () => {
     const ctx = await monorepo({
       audit: 'echo skipped',
-      stamp: { '@syntopica/test-quality': '0.8.0' },
+      stamp: { '@syntopica/test-quality': '0.8.1' },
     })
     expect((await subjects(ctx)).map(([subject]) => subject)).toEqual([
+      'test-quality-0.8.0-run-check',
       'test-quality-0.8.1-per-project',
+    ])
+  })
+
+  it('covers a package that only a workspace member declares', async () => {
+    const ctx = await monorepo({
+      audit: 'echo skipped',
+      manifest: { devDependencies: {}, workspaces: ['packages/*'] },
+    })
+    const root = ctx.project.abs
+    await rm(join(root, 'node_modules'), { recursive: true })
+    const write = async (path, text) => {
+      await mkdir(dirname(join(root, path)), { recursive: true })
+      await writeFile(join(root, path), text)
+    }
+    const devDependencies = {
+      '@syntopica/test-quality': '^0.8.1',
+      vitest: '^5.0.0',
+    }
+    for (const member of ['a', 'b']) {
+      await write(
+        `packages/${member}/package.json`,
+        JSON.stringify({ devDependencies }),
+      )
+    }
+    expect(await subjects(ctx)).toEqual([
+      ['@syntopica/test-quality', 'warn', 'unknown'],
+    ])
+    await write(
+      'pnpm-lock.yaml',
+      `lockfileVersion: '9.0'
+importers:
+  packages/a:
+    devDependencies:
+      '@syntopica/test-quality':
+        specifier: ^0.8.1
+        version: 0.8.1(vitest@5.1.2)
+`,
+    )
+    // Not the per-project step: the member that declares it has vitest.
+    const locked = await migrationsCheck.inspect(ctx)
+    expect(locked.map((finding) => finding.subject)).toEqual([
+      'test-quality-0.8.0-run-check',
+    ])
+    expect(locked[0].evidence[0].path).toBe('packages/a/package.json')
+    await rm(join(root, 'pnpm-lock.yaml'))
+    await write(
+      'node_modules/@syntopica/test-quality/package.json',
+      JSON.stringify({ version: '0.8.0' }),
+    )
+    expect(await subjects(ctx)).toEqual([
+      ['test-quality-0.8.0-run-check', 'error', 'open'],
     ])
   })
 
