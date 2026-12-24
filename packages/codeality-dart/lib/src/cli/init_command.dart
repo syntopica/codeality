@@ -52,10 +52,12 @@ final class InitCommand extends Command<int> {
     final profile =
         results.option('profile') ??
         (isFlutterProject(root) ? 'app' : 'package');
+    final force = results.flag('force');
     final plan = planInit(
       root,
       profile: profile,
       ciSdkVersion: results.flag('ci') ? localSdkVersion(root) : null,
+      force: force,
     );
     final json = results.flag('json');
     for (final planned in plan) {
@@ -70,7 +72,6 @@ final class InitCommand extends Command<int> {
         '${planned.disposition.name.padLeft(9)}  $shown  (${planned.detail})',
       );
     }
-    final force = results.flag('force');
     if (results.flag('apply') || force) {
       final written = applyInit(plan, force: force);
       if (!json) _out.writeln('wrote ${written.length} files');

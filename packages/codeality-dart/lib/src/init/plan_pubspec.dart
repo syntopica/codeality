@@ -10,9 +10,10 @@ import 'planned_file.dart';
 import 'superseded_lint_packages.dart';
 
 /// Add codeality_lints to `dev_dependencies` and drop the lint packages it
-/// supersedes. An existing codeality_lints entry, whatever its source, is
+/// supersedes, except those in [keep], which analysis_options.yaml still
+/// includes. An existing codeality_lints entry, whatever its source, is
 /// left alone.
-PlannedFile planPubspec(String projectRoot) {
+PlannedFile planPubspec(String projectRoot, {Set<String> keep = const {}}) {
   final path = p.join(projectRoot, 'pubspec.yaml');
   final text = File(path).readAsStringSync();
   final document = loadYaml(text);
@@ -22,6 +23,7 @@ PlannedFile planPubspec(String projectRoot) {
   }
   final editor = YamlEditor(text);
   final removed = <String>[];
+  final kept = <String>[];
   if (dev is YamlMap) {
     // Add before removing: emptying a block map turns it into flow style.
     editor.update([
@@ -30,6 +32,10 @@ PlannedFile planPubspec(String projectRoot) {
     ], codealityLintsConstraint);
     for (final package in supersededLintPackages) {
       if (!dev.containsKey(package)) continue;
+      if (keep.contains(package)) {
+        kept.add(package);
+        continue;
+      }
       editor.remove(['dev_dependencies', package]);
       removed.add(package);
     }
@@ -45,6 +51,8 @@ PlannedFile planPubspec(String projectRoot) {
     [
       'add codeality_lints $codealityLintsConstraint',
       if (removed.isNotEmpty) 'remove ${removed.join(', ')}',
+      if (kept.isNotEmpty)
+        'keep ${kept.join(', ')}, which analysis_options.yaml includes',
       'run pub get',
     ].join('; '),
     editor.toString(),
