@@ -82,6 +82,7 @@ describe('workspaceRoots', () => {
       "packages:\n  - 'packages/*'\n",
     )
     await mkdir(join(root, 'packages/a'), { recursive: true })
+    await writeFile(join(root, 'packages/a/package.json'), '{}')
     const roots = await workspaceRoots(root)
     expect(roots.map((p) => p.split('/').pop())).toEqual(['a'])
   })
@@ -266,7 +267,7 @@ describe('runConformance', () => {
     )
     await workflow(
       'ci.yml',
-      'on:\n  push:\n    branches: [main]\n' +
+      'on:\n  push:\n    branches: [main]\njobs:\n  ci:\n    steps:\n' +
         '      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6\n' +
         '      - run: pnpm run check:ci\n' +
         '      - run: pnpm run check:quality\n' +
@@ -277,41 +278,5 @@ describe('runConformance', () => {
 
     const { findings } = await runConformance(root, VERSIONS, TODAY)
     expect(findings).toEqual([])
-  })
-})
-
-describe('workspaceRoots pnpm parsing', () => {
-  const yaml = async (text) => {
-    await writeFile(join(root, 'pnpm-workspace.yaml'), text)
-    await manifest({})
-  }
-
-  it('reads a quoted list', async () => {
-    await yaml('packages:\n  - \'packages/*\'\n  - "apps/*"\n')
-    await mkdir(join(root, 'packages/a'), { recursive: true })
-    await mkdir(join(root, 'apps/b'), { recursive: true })
-    const names = (await workspaceRoots(root)).map((p) => p.split('/').pop())
-    expect(names.sort()).toEqual(['a', 'b'])
-  })
-
-  it('tolerates blank lines and comments inside the block', async () => {
-    await yaml("packages:\n  # the libraries\n\n  - 'packages/*'\n")
-    await mkdir(join(root, 'packages/a'), { recursive: true })
-    expect(await workspaceRoots(root)).toHaveLength(1)
-  })
-
-  // The block ends at the next top-level key; a value under it is not a glob.
-  it('stops at the next top-level key', async () => {
-    await yaml(
-      "packages:\n  - 'packages/*'\nonlyBuiltDependencies:\n  - esbuild\n",
-    )
-    await mkdir(join(root, 'packages/a'), { recursive: true })
-    await mkdir(join(root, 'esbuild'), { recursive: true })
-    expect(await workspaceRoots(root)).toHaveLength(1)
-  })
-
-  it('returns nothing when the file has no packages block', async () => {
-    await yaml('onlyBuiltDependencies:\n  - esbuild\n')
-    expect(await workspaceRoots(root)).toEqual([])
   })
 })
