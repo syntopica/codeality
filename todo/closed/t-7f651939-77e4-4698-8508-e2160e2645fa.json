@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-7f651939-77e4-4698-8508-e2160e2645fa",
+  "title": "Do not replace the git hooks a project already has during adoption",
+  "state": "done",
+  "category": "hooks",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/install/planAdoption.mjs:147-149, packages/codeality/src/scaffold/wiringFiles.mjs:28",
+    "Input: a repository that uses the pre-commit framework (.pre-commit-config.yaml and .git/hooks/pre-commit) or a hand-written hook in .git/hooks.",
+    "Result: the adoption runs lefthook install, which renames the hook to pre-commit.old. The checks of the project stop running and nothing says so.",
+    "Evidence: reproduced with lefthook 2.3.3: afterwards .git/hooks held commit-msg, pre-commit (of lefthook), pre-commit.old and pre-push. simple-git-hooks was not run.",
+    "Smallest next step: when a hook that lefthook did not write, a .pre-commit-config.yaml or a simple-git-hooks key exists, plan no lefthook.yml and no hooks command, and print a manual line."
+  ],
+  "done_when": [
+    "install leaves an existing pre-commit hook in place and names it in the plan, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not replace the git hooks a project already has during adoption",
+  "evidence": [
+    "Implemented in 7b9f63e3 with tests of the hook scripts. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

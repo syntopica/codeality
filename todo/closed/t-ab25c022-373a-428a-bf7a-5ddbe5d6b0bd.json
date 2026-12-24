@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-ab25c022-373a-428a-bf7a-5ddbe5d6b0bd",
+  "title": "Allow plain objects for DTO classes in the NestJS preset",
+  "state": "done",
+  "category": "eslint-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-config/src/nestjs.ts:8-26",
+    "Input: a service method that takes a CreateOrderDto class: a test that calls `service.create({ customerId: 'c1', total: 10 })`, and a service that returns `{ id, status, ...dto }`.",
+    "Result: no-unsafe-class-instance-assignment and no-misused-spread report both. Nest DTO classes only carry validation decorators and are used as plain data, so every module with a DTO has these errors.",
+    "Evidence: reproduced with ESLint and the full configuration of templates/nestjs-app on an ordinary orders module. The preset relaxes only two rules for Nest.",
+    "Smallest next step: turn both rules off, or allow classes named *Dto, in the TypeScript block of the preset."
+  ],
+  "done_when": [
+    "An ordinary module with a DTO, its service and its test pass the lint, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Allow plain objects for DTO classes in the NestJS preset",
+  "evidence": [
+    "Implemented with regression tests in 02a4753b, b04d2153 and 5f0fa156. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-76972a04-34a1-4876-bb58-eba1cce643c8",
+  "title": "Read the uv.lock of the workspace root for uv workspace members",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/python/loadPythonContext.mjs:20, packages/codeality/src/python/checkLockPin.mjs:17-27",
+    "Input: a repository with [tool.uv.workspace] at the root, one uv.lock at the root pinning syntopica-codeality-py, and a member pkgs/a that depends on it.",
+    "Result: doctor reports the error \"no uv.lock\" for pkgs/a and says to run `uv lock`, which only writes the root lock that already exists, so the error cannot be cleared.",
+    "Evidence: reproduced with doctor on a fixture. uv keeps one lock file for the whole workspace. The workflows are already read from the repository root in the same function, the lock is not.",
+    "Smallest next step: when the project has no uv.lock, look for the uv workspace root above it, up to the repository root, and read its lock."
+  ],
+  "done_when": [
+    "A member of a uv workspace with a current root lock gives no py-lock finding, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read the uv.lock of the workspace root for uv workspace members",
+  "evidence": [
+    "Implemented with regression tests in 67446e9e, 35987220, f0c98bb9, d6409980, 11128b66, 3160cb54, b0880e03, 3aceb837, 15aa7db5, 9e930ba1, 65ec1921 and 8987da67 (one commit per part of the CLI). Package tests: 755 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-d0222a98-35b3-4dd4-90f4-0f5aa389b9f4",
+  "title": "Treat names such as use2FA as hooks in the code-policy rules",
+  "state": "done",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/utils/starts-with-camel-prefix.ts:7-11, packages/eslint-plugin-code-policy/src/utils/is-component-node.ts:20, packages/eslint-plugin-code-policy/src/utils/detect-file-kind.ts:24",
+    "Input: a custom hook whose name has a digit after `use`: `export function use2FA() { const [on] = useState(false) ... }` in src/hooks/use2FA.tsx, and the same name in src/lib/use2FA.ts.",
+    "Result: view-logic-separation takes the hook for a view and reports `The hook \"useState\" is forbidden in a view component`, although the comment of is-component-node says that a function named useXxx is a hook, not a view. file-kind-placement says nothing about the file in src/lib.",
+    "Evidence: ran both rules through ESLint: useTwoFactor.tsx in hooks/ is clean and use2FA.tsx is reported; useTwoFactor.ts in lib/ is reported and use2FA.ts is not. React uses /^use[A-Z0-9]/ (eslint-plugin-react-hooks). The helper asks for A-Z to keep user and mapping out, and a digit does not bring those back.",
+    "Smallest next step: accept 0-9 as well as A-Z after the prefix use, and add use2FA to the tests of both rules."
+  ],
+  "done_when": [
+    "use2FA.tsx with useState gives no view-logic-separation finding, and use2FA.ts outside hooks/ gives a file-kind-placement finding, each with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Treat names such as use2FA as hooks in the code-policy rules",
+  "evidence": [
+    "Implemented with regression tests in 0df871dd. Package tests: 369 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

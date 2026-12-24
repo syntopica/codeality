@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-b01e21e8-becf-4dac-b6ec-1d16d073f315",
+  "title": "Raise the eslint-plugin-code-policy peer range of eslint-config to 0.9.0",
+  "state": "done",
+  "category": "eslint-config",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-config/package.json:76",
+    "Input: `createCodeQualityConfig({ atomic: false })` with eslint-plugin-code-policy 0.4 to 0.8.",
+    "Result: configs.boundaries does not exist before 0.9.0, so the array holds undefined. The peer range >=0.4.0 accepts those versions without a warning.",
+    "Evidence: by reading: the plugin CHANGELOG adds boundaries in 0.9.0. Not run.",
+    "Smallest next step: set the range to >=0.9.0."
+  ],
+  "done_when": [
+    "The peer range starts at the version that has configs.boundaries"
+  ],
+  "closed": "2026-12-24",
+  "result": "Raise the eslint-plugin-code-policy peer range of eslint-config to 0.9.0",
+  "evidence": [
+    "Implemented with regression tests in 02a4753b, b04d2153 and 5f0fa156. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

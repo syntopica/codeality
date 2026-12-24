@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-1af2ed97-be96-43d1-a731-9de2718b8c88",
+  "title": "Do not let install restore a leftover journal over files edited since the killed run",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/install/applyPlan.mjs:28 (restoreJournal runs before the dirty check at :43-51), packages/codeality/src/install/restoreJournal.mjs:23-27",
+    "Input: `codeality install --write` is killed or interrupted while the package manager runs (no SIGINT/SIGTERM handler exists, so Ctrl-C is enough) and leaves `.git/codeality-install-journal.json`. The user then edits or commits the same files and later runs `install --write` again, even for an unrelated check.",
+    "Result: every journaled file is written back to its old content, or deleted when the killed run created it, without comparing it with what is on disk. Uncommitted work is lost; the dry run says nothing about the leftover journal.",
+    "Evidence: a one-file script against the real applyPlan: after a journaled run, a commit and new uncommitted edits, an unrelated plan returned status \"applied\", reverted package.json and deleted the user's eslint.config.ts. applyPlan.test.mjs pins the restore itself, but no test changes a file after the killed run.",
+    "Smallest next step: store in the journal the hash each write produced, restore only files that still match it, refuse otherwise naming the journal path, and report a leftover journal in the dry run."
+  ],
+  "done_when": [
+    "A regression test edits a journaled file after the killed run and the edit survives the next install --write"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not let install restore a leftover journal over files edited since the killed run",
+  "evidence": [
+    "Implemented with regression tests in 67446e9e, 35987220, f0c98bb9, d6409980, 11128b66, 3160cb54, b0880e03, 3aceb837, 15aa7db5, 9e930ba1, 65ec1921 and 8987da67 (one commit per part of the CLI). Package tests: 755 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

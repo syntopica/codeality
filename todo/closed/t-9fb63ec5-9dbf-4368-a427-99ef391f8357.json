@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-9fb63ec5-9dbf-4368-a427-99ef391f8357",
+  "title": "Skip package manager flags in the script references of codeality-test",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/model/SCRIPT_REFERENCE.ts:2-3",
+    "Input: a hook or a script with `pnpm -s test`, `npm run --silent lint` or `yarn --silent test`.",
+    "Result: the flag is taken as the script name, so the audit does not follow the script and misses the full suite or the uncached tool that it runs.",
+    "Evidence: reproduced with the expression: the captured name is -s.",
+    "Smallest next step: skip flags between the package manager, run and the name."
+  ],
+  "done_when": [
+    "The three forms give the script name, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Skip package manager flags in the script references of codeality-test",
+  "evidence": [
+    "Implemented with regression tests in 78c7a53e, 6711e145 and 2ebfacdc. Package tests: 163 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

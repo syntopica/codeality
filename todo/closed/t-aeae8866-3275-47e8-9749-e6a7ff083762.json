@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-aeae8866-3275-47e8-9749-e6a7ff083762",
+  "title": "Do not apply the Testing Library rules to Playwright specs",
+  "state": "done",
+  "category": "eslint-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-config/src/testing.ts:14-18,32",
+    "Input: e2e/home.spec.ts with `await expect(page.getByRole('heading')).toBeVisible()`. docs/standards/testing.md names Playwright as the E2E layer.",
+    "Result: testing-library/prefer-screen-queries reports it and asks for screen.getByRole, which does not exist in Playwright. createCodeQualityConfig always includes these rules.",
+    "Evidence: reproduced with the same rules on that file.",
+    "Smallest next step: leave out e2e/** and playwright/** in the testing-library rules, or apply them only to files that are not Playwright specs."
+  ],
+  "done_when": [
+    "A Playwright spec in e2e passes the preset, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not apply the Testing Library rules to Playwright specs",
+  "evidence": [
+    "Implemented with regression tests in 02a4753b, b04d2153 and 5f0fa156. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

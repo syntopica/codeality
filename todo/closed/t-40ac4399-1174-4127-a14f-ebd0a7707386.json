@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-40ac4399-1174-4127-a14f-ebd0a7707386",
+  "title": "Apply the base rules to the scripts of Vue components",
+  "state": "done",
+  "category": "eslint-config",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-config/src/base.ts:81-84,137, packages/eslint-config/src/vite-vue.ts",
+    "Input: the vue-app preset stack (base, vite-vue, code-quality) on a .vue file with `const a: any = 1; if (a == 2) console.log(a)`.",
+    "Result: the file is clean. no-explicit-any, eqeqeq, no-console, floating promises, security, sonarjs and max-lines never run on Vue components, because every glob lists js and ts extensions only.",
+    "Evidence: built plugin and preset run through ESLint on a small fixture: \"src/BadThing.vue : clean\". The file is linted (it is not ignored), and neither the template nor the Vue configs add these rules. No documented limit found. The template itself was not run.",
+    "Smallest next step: add vue to the globs of the base, sonar and code-quality blocks, and put the typed rules under the Vue parser block."
+  ],
+  "done_when": [
+    "The fixture reports no-explicit-any, eqeqeq and no-console"
+  ],
+  "closed": "2026-12-24",
+  "result": "Apply the base rules to the scripts of Vue components",
+  "evidence": [
+    "Implemented with regression tests in 02a4753b, b04d2153 and 5f0fa156. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

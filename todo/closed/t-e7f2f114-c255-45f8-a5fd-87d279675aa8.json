@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-e7f2f114-c255-45f8-a5fd-87d279675aa8",
+  "title": "Turn view-logic-separation off for test files",
+  "state": "done",
+  "category": "eslint-config",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-config/src/code-quality.ts (test override)",
+    "Input: a .test.tsx file with a small Harness component that calls useState.",
+    "Result: a warning, which fails a lint run with --max-warnings 0. The other atomic layout rules are off for tests in the same block.",
+    "Evidence: built plugin and preset run through ESLint on a small fixture. Nothing in the block says that this rule is meant to stay on.",
+    "Smallest next step: add it to that override as off."
+  ],
+  "done_when": [
+    "The Harness component passes"
+  ],
+  "closed": "2026-12-24",
+  "result": "Turn view-logic-separation off for test files",
+  "evidence": [
+    "Implemented with regression tests in 02a4753b, b04d2153 and 5f0fa156. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

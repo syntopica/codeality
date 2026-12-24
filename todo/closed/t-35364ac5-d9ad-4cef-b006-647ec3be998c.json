@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-35364ac5-d9ad-4cef-b006-647ec3be998c",
+  "title": "Read lint-staged and the other lefthook forms in the hooks check",
+  "state": "done",
+  "category": "hooks",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/hooks/readLefthookCommands.mjs:17-46, packages/codeality/src/checks/hooks/hooksCheck.mjs:58-70",
+    "Input: a pre-commit hook that runs lint-staged, whose configuration runs eslint --fix and prettier; hooks under `scripts:` instead of commands or jobs; or a lefthook.json or lefthook.toml.",
+    "Result: doctor says that pre-commit does not run lint or format, or that there are no hooks.",
+    "Evidence: reproduced for lint-staged with doctor on a fixture repository; the other two by reading: only the YAML files with commands and jobs are read.",
+    "Smallest next step: read the commands of the lint-staged configuration when a hook runs it, and report \"cannot tell\" for the forms that are not read instead of an error."
+  ],
+  "done_when": [
+    "lint-staged with a linter and a formatter passes, and an unread form gives no false error, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read lint-staged and the other lefthook forms in the hooks check",
+  "evidence": [
+    "Implemented in 7b9f63e3 with tests of the hook scripts. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

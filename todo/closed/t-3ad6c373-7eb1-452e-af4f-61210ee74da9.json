@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-3ad6c373-7eb1-452e-af4f-61210ee74da9",
+  "title": "Fail baseline-deps-graph when it cruised no workspace",
+  "state": "done",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/quality-config/bin/baseline-deps-graph.mjs:62,95",
+    "Input: a JavaScript project without tsconfig.json, or a typo: `baseline-deps-graph scr`.",
+    "Result: \"deps-graph: no violations found.\", exit 0.",
+    "Evidence: ran both. Only `--cwd-only` documents that missing sources fail; baseline-type-coverage already errors when it finds no workspace.",
+    "Smallest next step: exit 1 when no workspace was cruised."
+  ],
+  "done_when": [
+    "Both cases exit 1 with a message"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail baseline-deps-graph when it cruised no workspace",
+  "evidence": [
+    "Implemented with regression tests in 1412cbbd, 0e2f9118, 174964a6, d43e3e7f and 54ee87fa. Package tests: 201 passed, licence tests: 34 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

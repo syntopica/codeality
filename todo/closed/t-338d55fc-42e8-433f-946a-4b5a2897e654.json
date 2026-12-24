@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-338d55fc-42e8-433f-946a-4b5a2897e654",
+  "title": "Keep the whole Action required section when it has a code block",
+  "state": "done",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/quality-config/bin/splitActionRequired.mjs:1-19",
+    "Input: a CHANGELOG section \"### Action required\" with a fenced shell block that has a comment line, such as `# then run the migration`.",
+    "Result: the comment is read as a heading, so the section ends there. The rest of the steps is printed among the other notes, or is not seen as an action.",
+    "Evidence: reproduced with the function on such a section.",
+    "Smallest next step: track fences and ignore headings inside them."
+  ],
+  "done_when": [
+    "A section with a commented shell block is kept whole, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep the whole Action required section when it has a code block",
+  "evidence": [
+    "Implemented with regression tests in 1412cbbd, 0e2f9118, 174964a6, d43e3e7f and 54ee87fa. Package tests: 201 passed, licence tests: 34 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

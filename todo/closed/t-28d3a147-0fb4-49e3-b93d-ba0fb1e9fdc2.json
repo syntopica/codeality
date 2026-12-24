@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-28d3a147-0fb4-49e3-b93d-ba0fb1e9fdc2",
+  "title": "Explain or accept pnpm's own audit ignore list in baseline-audit",
+  "state": "done",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/quality-config/bin/validateAuditReport.mjs:101",
+    "Input: `auditConfig.ignoreGhsas` or `audit.ignore` in pnpm-workspace.yaml, with one matching advisory.",
+    "Result: pnpm returns the advisory in the metadata counts but not in `advisories`, so every run exits 2 with \"Audit advisory counts do not match metadata\", which does not say why.",
+    "Evidence: pnpm 12.28.0 against a local stand-in registry returned `\"advisories\": {}` with `\"critical\": 1`; both spellings gave exit 2.",
+    "Smallest next step: fail with a message that names the configured ignores and tells the user to move them to .baseline-advisories.json, or accept a shortfall they explain."
+  ],
+  "done_when": [
+    "With an ignore configured the message names the setting and the file to use"
+  ],
+  "closed": "2026-12-24",
+  "result": "Explain or accept pnpm's own audit ignore list in baseline-audit",
+  "evidence": [
+    "Implemented with regression tests in 1412cbbd, 0e2f9118, 174964a6, d43e3e7f and 54ee87fa. Package tests: 201 passed, licence tests: 34 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

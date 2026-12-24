@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-eee97834-b764-443e-addc-2faf9bb33323",
+  "title": "Lint .mts and .cts files with the base preset",
+  "state": "done",
+  "category": "eslint-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-config/src/base.ts:81-84,137",
+    "Input: `src/a.mts` or `src/b.cts` with `export const a: any = 1`.",
+    "Result: ESLint has no config for them and `eslint .` skips them without a message.",
+    "Evidence: built plugin and preset run through ESLint on a small fixture. No other preset matches these extensions.",
+    "Smallest next step: add mts and cts to the TypeScript and shared globs."
+  ],
+  "done_when": [
+    "Both files report no-explicit-any"
+  ],
+  "closed": "2026-12-24",
+  "result": "Lint .mts and .cts files with the base preset",
+  "evidence": [
+    "Implemented with regression tests in 02a4753b, b04d2153 and 5f0fa156. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

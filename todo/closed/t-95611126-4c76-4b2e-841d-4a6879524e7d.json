@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-95611126-4c76-4b2e-841d-4a6879524e7d",
+  "title": "See export = and satisfies as exports in no-hidden-top-level-declarations",
+  "state": "done",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/no-hidden-top-level-declarations.ts:56-90",
+    "Input: `const meta = {...}; export default meta satisfies Meta` (the Storybook form), or `export = thing`.",
+    "Result: the constant is reported as a hidden declaration although it is the export.",
+    "Evidence: built plugin and preset run through ESLint on a small fixture for both forms.",
+    "Smallest next step: unwrap `satisfies` and `as` on a default export, and collect the name of a TSExportAssignment.",
+    "2026-12-24: `module.exports = release` in a .cjs file is not seen as an export either: `function release() {}` is reported (reproduced)."
+  ],
+  "done_when": [
+    "Both forms pass"
+  ],
+  "closed": "2026-12-24",
+  "result": "See export = and satisfies as exports in no-hidden-top-level-declarations",
+  "evidence": [
+    "Implemented with regression tests in 0df871dd. Package tests: 369 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

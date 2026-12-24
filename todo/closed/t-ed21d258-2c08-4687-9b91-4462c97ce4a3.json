@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-ed21d258-2c08-4687-9b91-4462c97ce4a3",
+  "title": "Remove only the ship worktree instead of pruning every worktree of the repository",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/ship/prepareCheckout.mjs:16, packages/codeality/src/ship/removeCheckout.mjs:15",
+    "Input: a clone with another worktree whose folder is not reachable at that moment (an external disk that is not mounted, a container path), and `codeality ship`.",
+    "Result: `git worktree prune` has no --expire, so it deletes the records of every missing worktree. When the disk is back, git says \"gitfile does not point to a valid repository\" and `git worktree repair` cannot fix it. The staged changes are lost, and commits made on a detached HEAD there become unreachable, so git gc deletes them later.",
+    "Evidence: reproduced with a worktree moved away during a ship and moved back after it. git gc itself waits 3 months before it prunes (gc.worktreePruneExpire).",
+    "Smallest next step: use `git worktree remove --force <tree>` for the ship checkout, and when its folder is already gone delete only its own record."
+  ],
+  "done_when": [
+    "A ship run leaves the record of an unreachable worktree in place, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Remove only the ship worktree instead of pruning every worktree of the repository",
+  "evidence": [
+    "Implemented with regression tests in 67446e9e, 35987220, f0c98bb9, d6409980, 11128b66, 3160cb54, b0880e03, 3aceb837, 15aa7db5, 9e930ba1, 65ec1921 and 8987da67 (one commit per part of the CLI). Package tests: 755 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

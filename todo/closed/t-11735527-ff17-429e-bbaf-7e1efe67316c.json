@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-11735527-ff17-429e-bbaf-7e1efe67316c",
+  "title": "Do not let codeality-test measure exit 0 when the vitest run failed",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/commands/measureCommand.ts:33-70, packages/test-quality/src/tools/runVitestMeasured.ts:43 (stderr discarded)",
+    "Input: a failing assertion, or a test file with an import that does not resolve.",
+    "Result: it prints \"suite-run: vitest exited 1\", then \"no findings\", and exits 0, with figures taken from a broken run and even with 0 tests. The error text of vitest is thrown away. A node rerun that crashes writes no report and counts as \"no file passes\", also without a message.",
+    "Evidence: ran both cases: exit 0. The README defines exit 1 as findings and does not mention a failed suite. coverageOverhead and shardingHint already refuse failed runs.",
+    "Smallest next step: when run.exitCode is not 0, add a suite-failed finding with the last lines of stderr, and say when the node rerun left no report."
+  ],
+  "done_when": [
+    "Both cases exit non-zero and show the vitest error"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not let codeality-test measure exit 0 when the vitest run failed",
+  "evidence": [
+    "Implemented with regression tests in 78c7a53e, 6711e145 and 2ebfacdc. Package tests: 163 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

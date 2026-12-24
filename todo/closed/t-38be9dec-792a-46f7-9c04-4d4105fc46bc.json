@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-38be9dec-792a-46f7-9c04-4d4105fc46bc",
+  "title": "Allow a package to import its own src in no-cross-module-deep-imports",
+  "state": "done",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/no-cross-module-deep-imports.ts",
+    "Input: `tests/unit/foo.test.ts` importing `../../src/foo`.",
+    "Result: it is reported as a cross-module import, although it names no other module.",
+    "Evidence: built plugin and preset run through ESLint on a small fixture. The rule page says it only counts `../` and looks for src, so this is partly a known limit, but its own example names another module before src.",
+    "Smallest next step: do not report when the first folder after the `../` part is the internal directory itself."
+  ],
+  "done_when": [
+    "../../src/foo passes and ../../core/src/foo is reported"
+  ],
+  "closed": "2026-12-24",
+  "result": "Allow a package to import its own src in no-cross-module-deep-imports",
+  "evidence": [
+    "Implemented with regression tests in 0df871dd. Package tests: 369 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

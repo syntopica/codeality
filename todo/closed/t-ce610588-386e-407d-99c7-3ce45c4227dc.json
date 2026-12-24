@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-ce610588-386e-407d-99c7-3ce45c4227dc",
+  "title": "Suggest a valid hook name in the view-logic-separation message",
+  "state": "done",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/view-logic-separation.ts:82-87",
+    "Input: useState in a component in billing-form.tsx, editor.tsx or index.tsx.",
+    "Result: the message puts the file name after \"use\" as it is: usebilling-form is not an identifier, and useeditor and useindex are not hook names. A developer who follows the advice gets a new report from the same rule.",
+    "Evidence: reproduced: export function useeditor() { useState(...) } in editor.tsx is reported again by view-logic-separation and by react-hooks/rules-of-hooks. Output on public shadcn and Next.js projects held usebilling-form, usemain-nav and usefooter-menu.",
+    "Smallest next step: use the name of the enclosing component, or the file name in PascalCase (useBillingForm). The tests cover only Counter.tsx."
+  ],
+  "done_when": [
+    "useState in billing-form.tsx is reported with useBillingForm, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Suggest a valid hook name in the view-logic-separation message",
+  "evidence": [
+    "Implemented with regression tests in 0df871dd. Package tests: 369 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

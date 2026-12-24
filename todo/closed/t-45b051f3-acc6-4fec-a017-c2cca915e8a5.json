@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-45b051f3-acc6-4fec-a017-c2cca915e8a5",
+  "title": "Reject a --top value that is not a positive integer in codeality-test measure",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/commands/measureCommand.ts:56-63, observations/slowestFiles.ts:16, observations/slowestTests.ts:14",
+    "Input: `codeality-test measure --top abc`, or `--top -1`.",
+    "Result: the whole suite runs and then the list is empty, because slice(0, NaN) returns nothing; -1 leaves out the last file. Exit 0. The README says that invalid usage exits 2.",
+    "Evidence: by reading: Number() has no check on this path.",
+    "Smallest next step: validate the value before the suite starts."
+  ],
+  "done_when": [
+    "An invalid value exits 2 without running the suite, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Reject a --top value that is not a positive integer in codeality-test measure",
+  "evidence": [
+    "Implemented with regression tests in 78c7a53e, 6711e145 and 2ebfacdc. Package tests: 163 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}

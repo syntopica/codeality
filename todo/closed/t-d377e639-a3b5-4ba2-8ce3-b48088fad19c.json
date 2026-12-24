@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-d377e639-a3b5-4ba2-8ce3-b48088fad19c",
+  "title": "Read pnpm workspace globs as pnpm does",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/scaffold/workspaceRoots.mjs:14-16,58,74-85",
+    "Input: pnpm-workspace.yaml with `- web`; with `packages: [\"web\", \"packages/*\"]` on one line; or with a comment after an entry, `- packages/* # libraries`.",
+    "Result: `- web` becomes web/src, and the other two give an empty list. Every member is then treated as a separate project and gets the 22 findings of a repository without a baseline, and `install` plans from the same list.",
+    "Evidence: reproduced with one fixture per form. readImporters, detectProjects and loadContext share the function.",
+    "Smallest next step: parse the file with the YAML parser the package already uses and expand the entries as given.",
+    "2026-12-24: the fix should cover the negated patterns too (packages with a leading !), which pnpm subtracts from the other globs."
+  ],
+  "done_when": [
+    "The three forms list the same members as pnpm, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read pnpm workspace globs as pnpm does",
+  "evidence": [
+    "Implemented with regression tests in 67446e9e, 35987220, f0c98bb9, d6409980, 11128b66, 3160cb54, b0880e03, 3aceb837, 15aa7db5, 9e930ba1, 65ec1921 and 8987da67 (one commit per part of the CLI). Package tests: 755 passed. CI run 51564462345 on 8e2d5bde: every job green, including check:ci with the browser tests."
+  ]
+}
