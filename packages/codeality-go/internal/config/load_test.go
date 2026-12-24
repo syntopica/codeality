@@ -81,6 +81,12 @@ func TestLoadRejects(t *testing.T) {
 		"wrong schema":            "schema-version: 2\n",
 		"zero limit":              "limits:\n  max-file-lines: 0\n",
 		"coverage out of range":   "coverage-threshold: 101\n",
+		"coverage not a number":   "coverage-threshold: .nan\n",
+		"clones of nothing":       "duplicates:\n  min-tokens: 0\n",
+		"negative clones":         "duplicates:\n  min-tokens: -5\n",
+		"threshold not a number":  "duplicates:\n  threshold: .nan\n",
+		"threshold out of range":  "duplicates:\n  threshold: 100.5\n",
+		"negative threshold":      "duplicates:\n  threshold: -1\n",
 		"override without reason": "overrides:\n  - paths: [a.go]\n    disable: [BGO006]\n",
 		"malformed yaml":          "limits: [\n",
 		"cut short":               "exclude: ['a",
@@ -96,5 +102,18 @@ func TestLoadRejects(t *testing.T) {
 				t.Fatalf("Load error = %v, want InvalidError", err)
 			}
 		})
+	}
+}
+
+func TestLoadAcceptsTheEndsOfARange(t *testing.T) {
+	t.Parallel()
+
+	cfg, err := config.Load(writeConfig(t, "coverage-threshold: 0\ntest-budget-seconds: 0\nduplicates:\n  min-tokens:\n  threshold: 100\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if cfg.CoverageThreshold != 0 || cfg.TestBudgetSeconds != 0 || cfg.Duplicates.MinTokens != 70 || cfg.Duplicates.Threshold != 100 {
+		t.Errorf("Load = %+v", cfg)
 	}
 }

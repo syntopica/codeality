@@ -52,8 +52,12 @@ func (c *Config) Validate() error {
 		return &InvalidError{Reason: "limits must be positive"}
 	}
 
-	if c.CoverageThreshold < 0 || c.CoverageThreshold > 100 {
+	if !isPercentage(c.CoverageThreshold) {
 		return &InvalidError{Reason: "coverage-threshold must be between 0 and 100"}
+	}
+
+	if err := c.Duplicates.validate(); err != nil {
+		return err
 	}
 
 	for _, override := range c.Overrides {
