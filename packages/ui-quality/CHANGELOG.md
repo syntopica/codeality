@@ -10,9 +10,21 @@
   the key.
 - Playwright 1.57 or later is required. Earlier versions do not let the writes
   of a service worker be blocked.
+- A route that ends on another path is now a `capture-failed` finding that names
+  both addresses. A private route sent to a sign-in page used to be measured,
+  and passed, under its own name. Set the new `routes[].redirectsTo` (a path or
+  a glob) on a route that redirects on purpose, or list the page it leads to.
 
 ### Changes
 
+- Fix: the sign-in presses a submit button written without a `type`, and an
+  `<input type="submit">`. Every capture waited 30 seconds and failed on a form
+  that had only one of those.
+- Fix: a route that bounces to the sign-in page once more right after a sign-in
+  is opened again instead of being measured as that page.
+- Fix: signing in no longer fills and submits a form of the app. A signed-in
+  page with an email and a password field, such as "new user", received the
+  credentials of the run on every capture.
 - Fix: `action-silent` keeps every write off the server: one sent late, one from
   a window the form opens, and one from a service worker. Windows it opened are
   closed.

@@ -90,6 +90,7 @@ describe('configuration', () => {
     expect(config.auth?.storageState).toBeNull()
     expect(config.routes[0]).toEqual({
       path: '/admin',
+      redirectsTo: null,
       main: 'main.admin',
       waitFor: 'ul',
       localStorage: { view: 'sales' },

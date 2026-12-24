@@ -44,7 +44,8 @@ export const authFrom = (value: unknown): AuthConfig | null => {
     submitSelector: stringField(
       value,
       'submitSelector',
-      'button[type=submit]',
+      // A button with no type submits its form, and is how most forms write it.
+      'button[type=submit], input[type=submit], form:has(input[type=password]) button:not([type])',
       'auth',
     ),
     storageState:

@@ -56,10 +56,13 @@ Playwright 1.57 or later is needed.
 ```
 
 - `auth` fills a username and password form when a route bounces to `loginPath`,
-  so public and private routes can share one run, and caches the session in
-  `.codeality-ui/state.json`. The credentials come from the environment
-  variables it names, never from the file; a missing one fails the run before
-  the browser starts.
+  so public and private routes can share one run, and keeps the session in
+  `.codeality-ui/state.json` for the rest of the run. A sign-in form shown in
+  place, with no redirect, is filled only while the run has no session yet: once
+  signed in, a page with an email and a password field is a page of the app. A
+  field with `autocomplete="new-password"` is never taken for a sign-in. The
+  credentials come from the environment variables it names, never from the file;
+  a missing one fails the run before the browser starts.
 - `auth.storageState` is for a login no form can perform (a magic link, SSO):
   the path, absolute or from the project root, of a Playwright storageState file
   the project mints with its own setup. It is read as is, no credentials are
@@ -68,6 +71,11 @@ Playwright 1.57 or later is needed.
 - Each route is measured once its network goes idle, or 5 seconds after the load
   event when a widget (Cloudflare Turnstile, a chat embed) keeps a request open
   for good.
+- `routes[].redirectsTo` says that a route leads to another page on purpose, as
+  a path or a glob: `"/en"`, `"/orders/*"`. Without it, a route that ends on any
+  other path is a `capture-failed` finding that names both, so a private route
+  sent to a sign-in page is never measured as itself. The query string and a
+  slash at the end do not count, and `auth.loginPath` may be listed as a route.
 - `routes[].main` is the main content region (`main` by default); `waitFor` is a
   selector to wait for before measuring.
 - `routes[].localStorage` is written before the route's own scripts run, for an

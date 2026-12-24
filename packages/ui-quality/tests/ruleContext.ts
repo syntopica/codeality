@@ -7,6 +7,7 @@ export const ruleContext = (
   options: RULE_DEFAULTS,
   route: {
     path: '/inbox',
+    redirectsTo: null,
     main: 'main',
     waitFor: null,
     localStorage: {},

@@ -16,6 +16,7 @@ export const routeFrom = (value: unknown, index: number): RouteConfig => {
     record,
     [
       'path',
+      'redirectsTo',
       'main',
       'waitFor',
       'localStorage',
@@ -28,8 +29,14 @@ export const routeFrom = (value: unknown, index: number): RouteConfig => {
   )
   const path = stringField(record, 'path', '', where)
   expectConfig(path.startsWith('/'), `${where}.path must start with "/"`)
+  const redirectsTo = optionalString(record, 'redirectsTo', where)
+  expectConfig(
+    redirectsTo === null || redirectsTo.startsWith('/'),
+    `${where}.redirectsTo must start with "/"`,
+  )
   return {
     path,
+    redirectsTo,
     main: stringField(record, 'main', 'main', where),
     waitFor: optionalString(record, 'waitFor', where),
     localStorage: stringMap(record['localStorage'], `${where}.localStorage`),
