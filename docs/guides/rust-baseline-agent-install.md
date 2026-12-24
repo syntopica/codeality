@@ -12,14 +12,18 @@ is a separate refactor effort (see the adoption guide's triage order).
 ## Step 0: install the binary
 
 ```bash
-cargo install --git https://github.com/syntopica/codeality cargo-baseline --locked
+cargo install --locked --git https://github.com/syntopica/codeality \
+  --tag cargo-baseline-v<version> cargo-baseline
 # Local monorepo checkout alternative:
 # cargo install --path <baseline-repo>/packages/cargo-baseline --locked
 ```
 
-Verify: `cargo baseline --help` prints `check` and `init` subcommands. Once the
-crate is published to crates.io, `cargo install cargo-baseline --locked`
-replaces the --git form everywhere (including the CI workflow).
+`<version>` is the one in the install command of the
+[crate README](../../packages/cargo-baseline/README.md#install). The crate is
+not on crates.io, and `codeality doctor` reports an install without a tag in CI
+as an error.
+
+Verify: `cargo baseline --help` lists the `check` and `init` commands.
 
 ## Step 1: locate the Rust crate and classify the layout
 
@@ -32,54 +36,62 @@ Find the `Cargo.toml` that owns the source. Classify:
 
 Record the crate dir as `CRATE_DIR` (repo root for A/C, the subdir for B).
 
-## Step 2: scaffold configs
+## Step 2: scaffold
 
 ```bash
-cd "$CRATE_DIR" && cargo baseline init --ci
+cd "$CRATE_DIR"
+cargo baseline init --ci --check   # the plan; writes nothing
+cargo baseline init --ci
 ```
 
-Verify: prints seven `write:` lines (or `skip:` for pre-existing files — never
-overwrite; a `skip:` on baseline.toml means the project was already initialized,
-stop and reconcile manually).
+It prints one line per file, with paths relative to `CRATE_DIR`:
 
-## Step 3: place the CI workflow (layouts B and C)
+- `create`: the file was absent and is written. `baseline.toml`, `clippy.toml`,
+  `rustfmt.toml`, `deny.toml`, `rust-toolchain.toml` and the workflow.
+- `merge`: the lint table is appended to a `Cargo.toml` that has none.
+- `unchanged`: the file exists, or already has what `init` would add. Nothing is
+  overwritten. An `unchanged` on `baseline.toml` means the project was already
+  initialized: compare it with the defaults of the README by hand.
 
-`init --ci` writes `.github/workflows/baseline.yml` relative to `CRATE_DIR`.
-GitHub only reads workflows at the repo root.
+Verify: a second `cargo baseline init --ci --check` prints no `merge` line, and
+`create` for nothing but `workspace-lints.toml`.
 
-- Layout A: nothing to do.
-- Layout B: move the file to `<repo-root>/.github/workflows/baseline.yml`,
-  delete the now-empty `$CRATE_DIR/.github`, and edit the workflow:
-  - add under `jobs.check`:
-    ```yaml
-    defaults:
-      run:
-        working-directory: <CRATE_DIR>
-    ```
-  - `Swatinem/rust-cache@v2` step gets `with: workspaces: <CRATE_DIR>`
-  - `EmbarkStudios/cargo-deny-action@v2` step gets
-    `with: manifest-path: <CRATE_DIR>/Cargo.toml`
-- All layouts: while the crate is unpublished, replace the
-  `cargo install cargo-baseline --locked` step with
-  `cargo install --git https://github.com/syntopica/codeality cargo-baseline --locked`.
-- If a workflow named `baseline.yml` already exists at the root, merge by hand;
-  do not clobber.
+## Step 3: check the CI workflow
+
+`init --ci` writes `.github/workflows/baseline.yml` at the repository root in
+every layout. For layout B it already sets the working directory, the cache
+workspace and the manifest path of cargo-deny. Do not move it, and do not edit
+its pinned `cargo install` line.
+
+- `unchanged ... (already runs cargo baseline check)`: another workflow does the
+  job. Nothing to do.
+- `unchanged ... (exists)` on `baseline.yml`: a workflow of that name exists and
+  does not run the check. Merge by hand; do not clobber it.
+- The workflow runs on pushes to `main`. Change the branch when the default
+  branch has another name.
 
 Verify: `git -C <repo-root> status` shows the workflow at root level only.
 
-## Step 4: wire the lint set into Cargo.toml
+## Step 4: check the lint set in Cargo.toml
 
-`init` wrote `workspace-lints.toml` next to the crate as a paste source.
+`init` already added the tables: `[lints.*]` for a single crate, and for a
+workspace `[workspace.lints.*]` in the root plus `[lints] workspace = true` in
+each member. Do not paste them again: Cargo rejects a manifest with a duplicate
+table.
 
-- Layout C (workspace): paste its `[workspace.lints.*]` tables verbatim into the
-  ROOT Cargo.toml, then add to EVERY member crate's Cargo.toml:
-  ```toml
-  [lints]
-  workspace = true
-  ```
-  (The `lints-inheritance` rule fails the check for any member missing this.)
-- Layouts A and B (single crate): convert each `[workspace.lints.X]` header to
-  `[lints.X]` (contents verbatim) and append to the crate's Cargo.toml.
+Only a manifest marked `unchanged ... (has a lint table of its own)` needs work,
+and only when that table was there before `init`:
+
+- Root or single crate: merge the missing lints of `workspace-lints.toml` into
+  the existing tables. `init` writes that file only when it changed no manifest;
+  otherwise read it in
+  [the assets of the crate](../../packages/cargo-baseline/assets/workspace-lints.toml).
+  For a single crate read each `[workspace.lints.X]` header as `[lints.X]`.
+- Workspace member: replace its `[lints.*]` tables with `[lints]` and
+  `workspace = true`, moving what it needs to the root. The `lints-inheritance`
+  rule fails the check for a member without it.
+
+Delete `workspace-lints.toml` once it is merged.
 
 Permitted adaptations (record each one as a comment above the table):
 
@@ -89,12 +101,12 @@ Permitted adaptations (record each one as a comment above the table):
 - Nothing else. Do not soften the clippy denies; do not delete lints.
 
 Verify: `cargo check` still exits 0 (new WARNINGS are expected and fine; a build
-ERROR means a deny lint hit — resolve per the rule above or stop and report).
+ERROR means a deny lint hit: resolve per the rule above or stop and report).
 
 ## Step 5: first check run
 
 ```bash
-cd "$CRATE_DIR" && cargo baseline check; echo "exit: $?"
+cd "$CRATE_DIR" && cargo baseline check > /tmp/baseline.txt; echo "exit: $?"
 ```
 
 Notes for correct interpretation:
@@ -107,14 +119,15 @@ Notes for correct interpretation:
   `error[parse-error]` on a file that `cargo check` accepts.
 
 Record the summary line (`baseline: N errors, M tips`) and the per-rule counts
-(`grep -o 'error\[[a-z-]*\]' out.txt | sort | uniq -c`).
+(`grep -o 'error\[[a-z-]*\]' /tmp/baseline.txt | sort | uniq -c`).
 
 ## Step 6: commit
 
 Commit exactly these paths (nothing else):
 
 - `.github/workflows/baseline.yml` (repo root)
-- `$CRATE_DIR/{baseline.toml,clippy.toml,rustfmt.toml,deny.toml,rust-toolchain.toml,workspace-lints.toml}`
+- `$CRATE_DIR/{baseline.toml,clippy.toml,rustfmt.toml,deny.toml,rust-toolchain.toml}`
+- `$CRATE_DIR/.baseline-versions.json`, which the first `check` writes
 - The edited Cargo.toml(s)
 
 Message shape: `chore: adopt cargo-baseline structural gate`, body stating the
@@ -129,9 +142,5 @@ Tell the human:
 2. Any adaptation made in Step 4 (with the file that forced it).
 3. That CI's baseline job stays red until the violations are refactored, and
    that clippy/fmt steps may also be red on a legacy codebase (the adoption
-   guide's ratchet + triage order is the fix path — do not start that refactor
-   as part of installation).
-
-Worked example: consumer-o (`~/p/consumer-o`, layout B, Tauri, one JNI unsafe
-adaptation, 156 errors at adoption) — commit `f061a5f` in that repo shows the
-exact target state of every file.
+   guide's ratchet + triage order is the fix path; do not start that refactor as
+   part of installation).

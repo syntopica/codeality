@@ -11,52 +11,55 @@ an AI agent can execute, see
 
 ## 1. Scaffold
 
-Run `init` in the crate directory (for a Tauri app, that's `src-tauri/`):
+Install the command from its release tag. The crate is not on crates.io, and the
+tag to use is the one in the
+[crate README](../../packages/cargo-baseline/README.md#install):
+
+```bash
+cargo install --locked --git https://github.com/syntopica/codeality \
+  --tag cargo-baseline-v<version> cargo-baseline
+```
+
+Run `init` in the crate directory, or at the root of a workspace (for a Tauri
+app, that's `src-tauri/`). `--check` prints the plan and writes nothing:
 
 ```bash
 cd src-tauri
+cargo baseline init --ci --check
 cargo baseline init --ci
 ```
 
-This writes `baseline.toml`, `clippy.toml`, `rustfmt.toml`, `deny.toml`,
-`rust-toolchain.toml`, `workspace-lints.toml`, and (with `--ci`)
-`.github/workflows/baseline.yml`. Existing files are skipped, never overwritten.
+This does everything the baseline needs in the repository:
 
-`--ci` writes the workflow file relative to the path you ran `init` in - for a
-Tauri app that means it lands under `src-tauri/.github/workflows/baseline.yml`.
-GitHub Actions only runs workflows from the repo root, so move it to
-`.github/workflows/` at the repo root, and add a working-directory default so
-the steps still run from the crate:
+- writes `baseline.toml`, `clippy.toml`, `rustfmt.toml`, `deny.toml` and
+  `rust-toolchain.toml`. A file that exists is left as it is;
+- adds the lint tables to `Cargo.toml` (see the next section);
+- with `--ci`, writes `.github/workflows/baseline.yml` at the root of the
+  repository, where GitHub reads it. For a crate in a subdirectory the workflow
+  already carries the working directory, the cache path and the manifest path,
+  and it installs `cargo-baseline` from the tag of the version that wrote it.
+  Nothing is written when a workflow there already runs `cargo baseline check`.
 
-```yaml
-defaults:
-  run:
-    working-directory: src-tauri
-```
+Keep the `--tag` in the workflow: `codeality doctor` reports an install without
+one as an error.
 
-The generated workflow also runs `cargo install cargo-baseline --locked`, which
-needs the crate published on crates.io. Until then, install from git instead:
+## 2. Lints
 
-```bash
-cargo install --git https://github.com/syntopica/codeality cargo-baseline
-```
+`init` appends the lint tables, so there is nothing to paste:
 
-## 2. Wire up lints
+- Single crate: `[lints.rust]`, `[lints.rustdoc]` and `[lints.clippy]`.
+- Workspace: `[workspace.lints.*]` in the root manifest, and `[lints]` with
+  `workspace = true` in every member that has no `[lints]` of its own.
 
-Paste the contents of `workspace-lints.toml` into your root `Cargo.toml`:
+A manifest that already has a lint table is left alone. Merge the baseline's
+lints into it by hand, from
+[workspace-lints.toml](../../packages/cargo-baseline/assets/workspace-lints.toml);
+`init` writes a copy of that file when it changed no manifest at all. Do not
+paste a table that is already there: Cargo rejects a manifest with a duplicate
+table.
 
-- Workspace: paste under `[workspace.lints.*]`.
-- Single crate: convert `[workspace.lints.*]` to `[lints.*]` directly.
-
-Then add to every workspace member's `Cargo.toml`:
-
-```toml
-[lints]
-workspace = true
-```
-
-A member missing this block is exactly what the `lints-inheritance` rule
-catches - it silently skips the whole baseline for that member otherwise.
+A member that keeps its own `[lints]` does not get the workspace's. That is what
+the `lints-inheritance` rule reports.
 
 ## 3. First check run - triage order
 
@@ -98,11 +101,12 @@ Instead:
 
 Bring clippy in gradually rather than blocking CI on day one:
 
-1. Run `cargo clippy --workspace --all-targets` locally with warnings (`-W`) and
-   fix what's cheap.
-2. Once the workspace is clean, switch CI to `-D warnings` so it stays clean
-   (the `baseline.yml` workflow from `init` already runs
-   `cargo clippy --workspace --all-targets -D warnings`).
+1. The `baseline.yml` workflow from `init` runs
+   `cargo clippy --workspace --all-targets -- -D warnings`. On a codebase that
+   is not clean yet, drop `-- -D warnings` from it for now.
+2. Run `cargo clippy --workspace --all-targets` locally and fix what's cheap.
+   The lints set to `deny` fail even without the flag.
+3. Once the workspace is clean, put `-- -D warnings` back so it stays clean.
 
 ## 6. Tauri commands must be async
 
@@ -120,6 +124,9 @@ pub async fn list_versions(state: State<'_, Db>) -> Result<Vec<Version>, Error> 
     tokio::task::spawn_blocking(move || db.versions()).await?
 }
 ```
+
+`#[tauri::command(async)]` on a plain `fn` passes too: Tauri then runs it on its
+async runtime instead of the main thread.
 
 A command that is genuinely in-memory opts out on the line above it, with a
 comment saying why:
