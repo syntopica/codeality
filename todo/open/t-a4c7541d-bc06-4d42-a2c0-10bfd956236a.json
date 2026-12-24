@@ -13,7 +13,8 @@
     "Input: a pyproject.toml with `[tool.ruff]` and `lint.select = [\"E\", \"F\"]`, or `[tool]` with `ruff.line-length = 90`, or `lint = { select = [\"E\"] }`; then `codeality-py init --apply`.",
     "Result: the first two report success and write [lint.per-file-ignores], [lint.pydocstyle] or [ruff.lint] at the top level of the file, where ruff does not read them, so the rules or the test exemptions are lost. The next init stops with a traceback because the key already exists. The third stops with \"Inline tables cannot contain a table\".",
     "Evidence: reproduced by calling the function: the result has a top-level lint table in the first case and a top-level ruff table in the second. Tables written as [tool.ruff.lint] merge well.",
-    "Smallest next step: turn a dotted or inline lint into a real [tool.ruff.lint] table before merging, and parse the result to check that every added key is under tool.ruff before writing."
+    "Smallest next step: turn a dotted or inline lint into a real [tool.ruff.lint] table before merging, and parse the result to check that every added key is under tool.ruff before writing.",
+    "Seen again on 2026-12-24 with the public pyproject.toml of nox, which writes lint.select, lint.ignore and lint.pydocstyle as dotted keys under tool.ruff: init --apply stops with a ParseError (Key pydocstyle already exists)."
   ],
   "done_when": [
     "The three forms give the same ruff settings as the table form and a second init changes nothing, with tests"
