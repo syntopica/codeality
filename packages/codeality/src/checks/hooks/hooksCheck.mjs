@@ -1,38 +1,38 @@
-import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { planHook } from '../../install/planHook.mjs'
 
-import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
-import { expandScripts } from '../../conformance/expandScripts.mjs'
 import { findLefthookConfig } from '../../hooks/findLefthookConfig.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../../hooks/prePushSecretScan.mjs'
+import { readHookRuns } from '../../hooks/readHookRuns.mjs'
 import { readHookState } from '../../hooks/readHookState.mjs'
-import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
+import { redirectedHooksPath } from '../../hooks/redirectedHooksPath.mjs'
 import { scansWholeHistory } from '../../hooks/scansWholeHistory.mjs'
+import { planHook } from '../../install/planHook.mjs'
 import { readManifest } from '../../scaffold/readManifest.mjs'
+import { staleCargoBaseline } from './staleCargoBaseline.mjs'
 
 /**
  * What each git hook runs: lint or format on pre-commit (any baseline
  * ecosystem's tool), commitlint on
  * commit-msg, gitleaks on pre-push - read from the lefthook config when there
  * is one, otherwise from the installed hook file itself, following package
- * scripts to the tool. A hook that runs none of it is a wiring error of the
- * repository; a wired hook missing or not executable in this clone is a
- * local installation warning. Nothing is executed.
+ * scripts and lint-staged to the tool. A hook that runs none of it is a wiring
+ * error of the repository, or `unknown` when part of it is in a form that is
+ * not read; a wired hook missing or not executable in this clone is a local
+ * installation warning. Nothing is executed.
  */
 export const hooksCheck = {
   id: 'hooks',
   ecosystem: 'repo',
   scope: 'repository',
   description:
-    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint where there is a package.json; pre-push runs gitleaks, on the commits origin does not have yet; and each wired hook is installed and executable.',
+    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint where there is a package.json; pre-push runs gitleaks, on the commits origin does not have yet; and each wired hook is installed and executable, with a cargo-baseline that has the commands it runs.',
   applies: (ctx) => ctx.adopted !== false,
   plan: planHook,
   async inspect(ctx) {
     const root = ctx.repo.root
     const state = await readHookState(root)
-    const lefthook = await readLefthookCommands(root)
     const config = (await findLefthookConfig(root))?.path
+    const redirected = redirectedHooksPath(root, state)
     const evidence = config ? [{ path: config, line: null }] : []
     let scripts = {}
     let npm = true
@@ -54,27 +54,33 @@ export const hooksCheck = {
       'pre-push': [/\bgitleaks\b/, 'gitleaks'],
     }
     const findings = []
+    const texts = []
     for (const [hook, [pattern, tool]] of Object.entries(expected)) {
       const installed = state.hooks[hook]
       const path = join(state.hooksDir, hook)
-      let sources = []
-      if (lefthook) sources = lefthook[hook] ?? []
-      else if (installed.exists) {
-        // eslint-disable-next-line security/detect-non-literal-fs-filename
-        sources = [await readFile(path, 'utf8')]
-      }
-      const text = sources
-        .map((source) => {
-          const entries = ciEntrypoints([{ name: hook, text: source }], scripts)
-          return `${source}\n${expandScripts(scripts, entries).text}`
+      const { defined, text, unread } = await readHookRuns(root, hook, {
+        state,
+        scripts,
+      })
+      texts.push(text)
+      if (!pattern.test(text) && unread.length) {
+        findings.push({
+          id: 'hooks',
+          subject: hook,
+          level: 'warn',
+          status: 'unknown',
+          actual: `cannot tell whether ${hook} runs ${tool}: ${unread.join(', ')} is not read`,
+          expected: `${hook} runs ${tool}`,
+          evidence,
         })
-        .join('\n')
+        continue
+      }
       if (!pattern.test(text)) {
         findings.push({
           id: 'hooks',
           subject: hook,
           level: 'error',
-          actual: sources.length
+          actual: defined
             ? `${config ?? path} ${hook} does not run ${tool}`
             : `no ${hook} hook`,
           expected: `${hook} runs ${tool}`,
@@ -103,12 +109,14 @@ export const hooksCheck = {
             ? `${path} is not executable`
             : `${path} is missing`,
           expected: 'installed and executable in this clone',
-          detail: lefthook
-            ? 'Run `lefthook install` (or the repository’s hooks install script).'
+          detail: config
+            ? redirected === null
+              ? 'Run `lefthook install` (or the repository’s hooks install script).'
+              : `core.hooksPath is ${redirected}, and lefthook refuses to install while it is set: run \`git config --unset core.hooksPath\`, then \`lefthook install\`.`
             : `chmod +x ${path}`,
         })
       }
     }
-    return findings
+    return [...findings, ...(await staleCargoBaseline(texts.join('\n')))]
   },
 }

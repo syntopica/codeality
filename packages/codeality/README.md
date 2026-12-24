@@ -159,12 +159,13 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
   project's Ruff, mypy, analyzer, golangci-lint, SwiftLint, clippy and Cargo
   lint settings with the ones the native tool ships.
 - **repository**: `hooks` (pre-commit lints or formats, commit-msg runs
-  commitlint, pre-push runs gitleaks on unpushed commits; read from
-  `lefthook.yml` or the installed hook), `ship` (a script runs
-  `codeality ship`), `renovate` (a config, where there is one, waits before a
-  fresh release), `backlog:formatters` (Prettier leaves a tadu backlog alone)
-  and `instructions:commands` (`CLAUDE.md` and `AGENTS.md` name scripts that
-  exist).
+  commitlint, pre-push runs gitleaks on unpushed commits; read from the lefthook
+  config and the local files it `extends`, or from the installed hook, through
+  package scripts and lint-staged; a form that is not read is `unknown`, not an
+  error), `ship` (a script runs `codeality ship`), `renovate` (a config, where
+  there is one, waits before a fresh release), `backlog:formatters` (Prettier
+  leaves a tadu backlog alone) and `instructions:commands` (`CLAUDE.md` and
+  `AGENTS.md` name scripts that exist).
 - **workflows**, in every repository that has any, adopted or not:
   `workflow:pins` (each action at a commit), `workflow:permissions` (a top-level
   block), `workflow:updater` (Renovate, or Dependabot with `github-actions`) and

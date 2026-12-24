@@ -1,3 +1,4 @@
+import { findOtherHookManager } from '../hooks/findOtherHookManager.mjs'
 import { planMissingPackage } from '../install/planMissingPackage.mjs'
 import { collectWorkspaceDeps } from '../legacy/collectWorkspaceDeps.mjs'
 import { extendsGeneratedTsConfig } from '../legacy/extendsGeneratedTsConfig.mjs'
@@ -17,7 +18,7 @@ export const npmPackagesCheck = {
   ecosystem: 'npm',
   scope: 'project',
   description:
-    'Each package of the npm catalog is declared by the project root or one of its workspaces (`@syntopica/tsconfig` is not required where the tsconfig extends a framework-generated one; lefthook and commitlint are required at the repository root only).',
+    'Each package of the npm catalog is declared by the project root or one of its workspaces (`@syntopica/tsconfig` is not required where the tsconfig extends a framework-generated one; lefthook and commitlint are required at the repository root only, and lefthook not where the repository has other git hooks).',
   applies: (ctx) => ctx.project.adopted,
   plan: planMissingPackage,
   async inspect(ctx) {
@@ -29,10 +30,15 @@ export const npmPackagesCheck = {
       ...collectDeps(ctx.npm.manifest),
     }
     const generatedTsConfig = await extendsGeneratedTsConfig(root)
+    // Its install script would replace the hooks the repository has.
+    const otherHooks =
+      ctx.project.path === '.' &&
+      (await findOtherHookManager(root, ctx.npm.manifest))
     const names = Object.keys(versions).filter(
       (name) =>
         (name !== TSCONFIG_PACKAGE || !generatedTsConfig) &&
-        (ctx.project.path === '.' || !REPOSITORY_PACKAGES.has(name)),
+        (ctx.project.path === '.' || !REPOSITORY_PACKAGES.has(name)) &&
+        !(name === 'lefthook' && otherHooks),
     )
     return missingBaseline(deps, names).map((name) => ({
       id: 'npm:packages',

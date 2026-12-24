@@ -1,6 +1,7 @@
 import { access, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { findOtherHookManager } from '../hooks/findOtherHookManager.mjs'
 import { baselineScripts } from './baselineScripts.mjs'
 import { detectFramework } from './detectFramework.mjs'
 import { hasTaduBacklog } from './hasTaduBacklog.mjs'
@@ -20,13 +21,25 @@ import { writeCiWorkflow } from './writeCiWorkflow.mjs'
 // wrote `knip.config.ts` next to it, knip went on loading the json, and the
 // gate stayed broken while looking configured. A shadowed file is reported by
 // name rather than skipped in silence.
+//
+// `otherHooks` says in words why a repository with git hooks of its own got
+// no lefthook.yml and no `prepare` script, or is null.
 export async function writeMissing(root, deps) {
   const written = []
   const shadowed = []
   const framework = detectFramework(deps)
   const tadu = await hasTaduBacklog(root)
 
-  const files = wiringFiles({ root, framework, tadu })
+  const manifestPath = resolve(root, 'package.json')
+  // Fixed filename under the directory the caller chose to run in, which is
+  // the whole point of this tool - not untrusted input.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+  const otherHooks = await findOtherHookManager(root, manifest)
+
+  const files = wiringFiles({ root, framework, tadu }).filter(
+    ([name]) => !(otherHooks && name === 'lefthook.yml'),
+  )
 
   for (const [name, render, alternatives] of files) {
     let found
@@ -48,15 +61,10 @@ export async function writeMissing(root, deps) {
     written.push(name)
   }
 
-  const manifestPath = resolve(root, 'package.json')
-  // Fixed filename under the directory the caller chose to run in, which is
-  // the whole point of this tool - not untrusted input.
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
-  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
   manifest.scripts ??= {}
   const added = []
   for (const [name, command] of Object.entries(baselineScripts())) {
-    if (manifest.scripts[name]) continue
+    if (manifest.scripts[name] || (otherHooks && name === 'prepare')) continue
     manifest.scripts[name] = command
     added.push(name)
   }
@@ -73,5 +81,5 @@ export async function writeMissing(root, deps) {
   })
   if (workflow.written) written.push(workflow.written)
 
-  return { framework, written, shadowed, scripts: added, workflow }
+  return { framework, written, shadowed, scripts: added, workflow, otherHooks }
 }

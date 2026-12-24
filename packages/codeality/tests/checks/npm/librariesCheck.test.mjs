@@ -58,6 +58,23 @@ describe('npm:libraries', () => {
     expect(await npmPackagesCheck.inspect(npmCtx)).toEqual([])
   })
 
+  it('asks for lefthook only where no other git hooks are set up', async () => {
+    const missing = async (manifest) => {
+      const abs = await writeTree({ 'package.json': manifest })
+      const ctx = {
+        ...ctxFor(abs, registry({ lefthook: '2.1.10' })),
+        catalogs: { npm: { lefthook: '^2.1.10' } },
+        npm: { manifest },
+      }
+      const findings = await npmPackagesCheck.inspect(ctx)
+      return findings.map((finding) => finding.subject)
+    }
+    expect(await missing({ name: 'x' })).toEqual(['lefthook'])
+    expect(
+      await missing({ name: 'x', 'simple-git-hooks': { 'pre-push': 'true' } }),
+    ).toEqual([])
+  })
+
   it('a range that admits the registry latest with an older lock is lock-behind', async () => {
     const root = await writeTree({
       'package.json': {

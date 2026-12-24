@@ -3,6 +3,8 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { readWorkflows } from '../conformance/readWorkflows.mjs'
+import { findOtherHookManager } from '../hooks/findOtherHookManager.mjs'
+import { PRE_PUSH_SECRET_SCAN } from '../hooks/prePushSecretScan.mjs'
 import { extendsGeneratedTsConfig } from '../legacy/extendsGeneratedTsConfig.mjs'
 import { TSCONFIG_PACKAGE } from '../legacy/tsconfigPackage.mjs'
 import { REPOSITORY_PACKAGES } from '../npm/repositoryPackages.mjs'
@@ -46,7 +48,9 @@ const CONFIGS = [
  * it does not define, the gate wiring files and, at the repository root
  * with no workflow yet, the CI workflow. With a test runner it also gets the
  * suite audit. What belongs to the repository (hooks, commitlint, Renovate)
- * is planned for a project at its root only. Nothing that exists is replaced.
+ * is planned for a project at its root only. Nothing that exists is replaced:
+ * a repository with git hooks of its own gets no lefthook, and a line that
+ * says what to add to them.
  * Throws when the framework has no single template: `--profile` decides.
  */
 export async function planAdoption(ctx, finding, { profile } = {}) {
@@ -65,6 +69,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
   const templates = resolve(TEMPLATES, chosen.template)
   const operations = []
   const nested = project !== '.'
+  const otherHooks = nested ? null : await findOtherHookManager(root, manifest)
 
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- the project directory
   const present = await readdir(directory)
@@ -100,7 +105,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
   for (const [name, value] of Object.entries(scripts)) {
     // A script the project already defines is its own, whatever it runs.
     if (manifest.scripts?.[name] != null) continue
-    if (nested && name === 'prepare') continue
+    if ((nested || otherHooks) && name === 'prepare') continue
     created.push(name)
     operations.push({
       ...base,
@@ -135,7 +140,8 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
       ([name]) =>
         deps[name] == null &&
         !(generated && name === TSCONFIG_PACKAGE) &&
-        !(nested && REPOSITORY_PACKAGES.has(name)),
+        !(nested && REPOSITORY_PACKAGES.has(name)) &&
+        !(otherHooks && name === 'lefthook'),
     )
     .map(([name, range]) => `${name}@${range}`)
     .sort()
@@ -147,13 +153,22 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
   }
 
   const tadu = await hasTaduBacklog(root)
-  const wiring = await planWiringFiles(
-    { root, project, framework: chosen.framework, tadu },
-    base,
-  )
+  const wiring = (
+    await planWiringFiles(
+      { root, project, framework: chosen.framework, tadu },
+      base,
+    )
+  ).filter(({ path }) => !(otherHooks && path === 'lefthook.yml'))
   operations.push(...wiring)
   if (wiring.some(({ path }) => path === 'lefthook.yml')) {
     operations.push({ ...base, kind: 'command', action: 'hooks' })
+  }
+  if (otherHooks) {
+    operations.push({
+      ...base,
+      kind: 'manual',
+      text: `${otherHooks}, so install left the git hooks as they are and did not add lefthook. By hand: lint or format on pre-commit, \`commitlint --edit "$1"\` on commit-msg and \`${PRE_PUSH_SECRET_SCAN}\` on pre-push`,
+    })
   }
   // GitHub reads workflows at the repository root only, and a repository
   // that has any is wired by hand: a second pipeline would run beside it.

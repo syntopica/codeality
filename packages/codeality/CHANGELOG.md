@@ -50,6 +50,17 @@
   oxlint.
 - The `.oxlintrc.json` that `install` writes lints source folders called
   `reports`, `out`, `build` or `coverage`.
+- `install` and `create-baseline --write` keep the git hooks a repository
+  already has. With a hook lefthook did not write, `core.hooksPath` set, the
+  pre-commit framework, Husky or simple-git-hooks, no lefthook is added and a
+  manual line says what to add by hand. lefthook used to rename the hook to
+  `<name>.old`, or fail and roll the whole adoption back.
+- `hooks` reads Husky 9 hooks from `.husky`, the commands of lint-staged and the
+  local files a lefthook config `extends`. What it does not read (lefthook
+  `scripts`, a remote config, the pre-commit framework) is reported as `unknown`
+  instead of as a missing tool.
+- `hooks` warns when the cargo-baseline installed on this machine is older than
+  the commands the hooks run, with the install command.
 
 ## 0.5.0
 

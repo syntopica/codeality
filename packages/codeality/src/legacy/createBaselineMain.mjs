@@ -126,7 +126,7 @@ async function main() {
   // only thing that varied was the knip preset, which is read off the
   // dependencies. Nothing that already exists is touched.
   if (flags.write) {
-    const { framework, written, shadowed, scripts, workflow } =
+    const { framework, written, shadowed, scripts, workflow, otherHooks } =
       await writeMissing(root, deps)
     console.log(`create-baseline: detected framework \`${framework}\`.`)
     if (written.length) console.log(`  wrote: ${written.join(', ')}`)
@@ -137,6 +137,12 @@ async function main() {
           `written.\n  The tool loads ${found} and would ignore ${name} ` +
           'even if both existed. Port it to the shared factory and delete ' +
           `${found}.`,
+      )
+    }
+    if (otherHooks) {
+      console.log(
+        `\n  ${otherHooks}, so lefthook was not set up and the git hooks ` +
+          'stay as they are.',
       )
     }
     if (workflow.existing) {

@@ -1,6 +1,8 @@
 import { readProjectFile } from '../config/readProjectFile.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../hooks/prePushSecretScan.mjs'
-import { readLefthookCommands } from '../hooks/readLefthookCommands.mjs'
+import { readHookState } from '../hooks/readHookState.mjs'
+import { readLefthookConfig } from '../hooks/readLefthookConfig.mjs'
+import { redirectedHooksPath } from '../hooks/redirectedHooksPath.mjs'
 import { findPackageManager } from './findPackageManager.mjs'
 
 const EXEC = {
@@ -16,11 +18,14 @@ const EXEC = {
  * baseline used to write becomes the ranged one. A commit-msg or pre-push hook
  * that lefthook.yml does not have at all is appended to it. A hook of its
  * own that lacks the tool, and any hook of a repository without lefthook (a
- * custom dispatcher, another manager), is left alone and stays reported.
+ * custom dispatcher, another manager), is left alone and stays reported. So
+ * is every hook where `core.hooksPath` is set: `lefthook install` fails there.
  */
 export async function planHook(ctx, finding) {
   const root = ctx.repo.root
-  if (!(await readLefthookCommands(root))) return null
+  const lefthook = await readLefthookConfig(root)
+  if (!lefthook || finding.status === 'unknown') return null
+  if (finding.subject === 'cargo-baseline') return null
   const base = { check: finding.id, subject: finding.subject, project: '.' }
   const install = { ...base, kind: 'command', action: 'hooks' }
   if (finding.subject === 'pre-push:range') {
@@ -42,12 +47,15 @@ export async function planHook(ctx, finding) {
       },
     ]
   }
+  if (redirectedHooksPath(root, await readHookState(root)) !== null) return null
   if (finding.severity === 'warn') return [install]
 
   const hook = finding.subject
-  const text = await readProjectFile(root, 'lefthook.yml')
   // Present in any form, `skip: true` included, is the project's own.
-  if (text === null || text.split('\n').some((l) => l.startsWith(`${hook}:`))) {
+  if (
+    lefthook.path !== 'lefthook.yml' ||
+    Object.hasOwn(lefthook.config, hook)
+  ) {
     return null
   }
   const exec = EXEC[(await findPackageManager(root, '.')).name]

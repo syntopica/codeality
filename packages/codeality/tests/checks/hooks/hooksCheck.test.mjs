@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { hooksCheck } from '../../../src/checks/hooks/hooksCheck.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../../../src/hooks/prePushSecretScan.mjs'
@@ -346,5 +346,121 @@ describe('hooks', () => {
     })
     const finding = { id: 'hooks', subject: 'commit-msg', severity: 'error' }
     expect(await planHook(ctxFor(repo), finding)).toBe(null)
+  })
+
+  const husky = async (preCommit) => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
+      '.husky/pre-commit': preCommit,
+      '.husky/commit-msg': 'npx commitlint --edit "$1"\n',
+      '.husky/pre-push': 'gitleaks git --log-opts=origin/main..HEAD\n',
+    })
+    execFileSync('git', ['config', 'core.hooksPath', '.husky/_'], { cwd: repo })
+    await mkdir(join(repo, '.husky/_'))
+    for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
+      const stub = '#!/usr/bin/env sh\n. "$(dirname "$0")/h"\n'
+      await writeFile(join(repo, '.husky/_', hook), stub, { mode: 0o755 })
+    }
+    return hooksCheck.inspect(ctxFor(repo))
+  }
+
+  it('reads the hooks Husky 9 calls, not its stubs', async () => {
+    expect(await husky('npx eslint .\n')).toEqual([])
+    expect(brief(await husky(''))).toEqual([['pre-commit', 'error']])
+  })
+
+  const wired = async (files) => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
+      ...files,
+    })
+    for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
+      await installHook(join(repo, '.git/hooks'), hook)
+    }
+    return repo
+  }
+  const staged = FULL.replace('pnpm lint:staged', 'npx lint-staged').replace(
+    'prettier --check {staged_files}',
+    'echo ok',
+  )
+
+  it('follows lint-staged to the tools of its config', async () => {
+    const own = (commands) =>
+      JSON.stringify({ 'lint-staged': { '*.ts': commands } })
+    const inspect = async (commands) =>
+      hooksCheck.inspect(
+        ctxFor(
+          await wired({
+            'package.json': own(commands),
+            'lefthook.yml': staged,
+          }),
+        ),
+      )
+    expect(await inspect(['eslint --fix', 'prettier --write'])).toEqual([])
+    expect(brief(await inspect('sort-lines'))).toEqual([
+      ['pre-commit', 'error'],
+    ])
+  })
+
+  it.each([
+    [
+      'a lefthook script',
+      'pre-commit:\n  scripts:\n    check.sh:\n      runner: sh\n',
+    ],
+    ['a remote config', 'remotes:\n  - git_url: https://example.com/hooks\n'],
+    ['extends ../base.yml', 'extends: [../base.yml]\n'],
+  ])('%s is not read, so it cannot tell', async (unread, text) => {
+    const rest = FULL.slice(FULL.indexOf('commit-msg:'))
+    const repo = await wired({ 'lefthook.yml': `${text}${rest}` })
+    const findings = await hooksCheck.inspect(ctxFor(repo))
+    expect(findings).toMatchObject([
+      { subject: 'pre-commit', level: 'warn', status: 'unknown' },
+    ])
+    expect(findings[0].actual).toContain(`${unread} is not read`)
+    expect(await planHook(ctxFor(repo), findings[0])).toBeNull()
+  })
+
+  it('counts the hooks of an extended file, and install leaves them', async () => {
+    const repo = await wired({
+      'lefthook.yml': 'extends: [cfg/base.yml]\n',
+      'cfg/base.yml': FULL,
+    })
+    expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+    const finding = { id: 'hooks', subject: 'commit-msg', severity: 'error' }
+    expect(await planHook(ctxFor(repo), finding)).toBeNull()
+  })
+
+  it('plans no lefthook install where core.hooksPath is set', async () => {
+    const repo = await gitRepo(join(await base(), 'repo'), {
+      'package.json': '{}',
+      'lefthook.yml': FULL,
+    })
+    execFileSync('git', ['config', 'core.hooksPath', 'hooks'], { cwd: repo })
+    const [finding] = await hooksCheck.inspect(ctxFor(repo))
+    expect(finding.detail).toContain('git config --unset core.hooksPath')
+    expect(await planHook(ctxFor(repo), finding)).toBeNull()
+  })
+
+  it('reports a cargo-baseline without the commands the hooks run', async () => {
+    const home = await base()
+    vi.stubEnv('CARGO_HOME', home)
+    const repo = await wired({
+      'lefthook.yml': FULL.replace(
+        'pnpm lint:staged',
+        'cargo baseline affected src-tauri',
+      ),
+    })
+    const installed = async (version) => {
+      const installs = { [`cargo-baseline ${version} (path+file:///x)`]: {} }
+      await writeFile(join(home, '.crates2.json'), JSON.stringify({ installs }))
+      return hooksCheck.inspect(ctxFor(repo))
+    }
+    expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+    const [finding] = await installed('0.1.0')
+    expect(finding).toMatchObject({ subject: 'cargo-baseline', level: 'warn' })
+    expect(finding.detail).toContain('--tag cargo-baseline-v0.2.0')
+    expect(await planHook(ctxFor(repo), finding)).toBeNull()
+    expect(await installed('0.2.0')).toEqual([])
+    vi.unstubAllEnvs()
   })
 })

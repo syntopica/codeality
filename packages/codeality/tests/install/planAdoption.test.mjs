@@ -1,4 +1,11 @@
-import { mkdtemp, readFile, realpath } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import {
+  access,
+  mkdtemp,
+  readFile,
+  realpath,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -171,6 +178,25 @@ describe('planAdoption', () => {
     ])
   })
 
+  it.each([
+    ['.pre-commit-config.yaml', 'repos: []\n', {}],
+    ['notes.md', '', { 'simple-git-hooks': { 'pre-commit': 'true' } }],
+  ])(
+    'plans no lefthook beside other git hooks: %s',
+    async (name, text, own) => {
+      const plan = await adopt({
+        'package.json': json({ ...own }),
+        [name]: text,
+      })
+      expect(plan.created).not.toContain('lefthook.yml')
+      expect(plan.scripts.prepare).toBeUndefined()
+      expect(plan.commands.map((command) => command.action)).toEqual(['add'])
+      expect(names(plan.commands[0])).not.toContain('lefthook')
+      const [manual] = plan.operations.filter(({ kind }) => kind === 'manual')
+      expect(manual.text).toContain('install left the git hooks as they are')
+    },
+  )
+
   it('adds no suite audit where the tests run on something else', async () => {
     const plan = await adopt({
       'package.json': json({ name: 'x', scripts: { test: 'node --test' } }),
@@ -302,6 +328,38 @@ describe('codeality install on an unadopted project', () => {
       JSON.parse(await readFile(join(repo, 'package.json'), 'utf8')).scripts
         .knip,
     ).toBe('knip')
+  })
+
+  it('leaves an existing pre-commit hook in place and names it', async () => {
+    const repo = await gitRepo(join(await base(), 'hooked'), {
+      'package.json': json({ name: 'x', packageManager: 'pnpm@10.0.0' }),
+    })
+    const hook = join(repo, '.git/hooks/pre-commit')
+    await writeFile(hook, '#!/bin/sh\nmake check\n', { mode: 0o755 })
+    const written = await runInstallInProcess([repo, '--offline', '--write'])
+    expect(written.stdout).toContain(
+      'the pre-commit hook of this clone was not written by lefthook',
+    )
+    expect(written.ran).toHaveLength(1)
+    expect(await readFile(hook, 'utf8')).toBe('#!/bin/sh\nmake check\n')
+    await expect(access(join(repo, 'lefthook.yml'))).rejects.toThrow('ENOENT')
+  })
+
+  it('completes where core.hooksPath is set and names the step left', async () => {
+    const repo = await gitRepo(join(await base(), 'husky'), {
+      'package.json': json({ name: 'x', packageManager: 'pnpm@10.0.0' }),
+      '.husky/pre-commit': 'make check\n',
+    })
+    execFileSync('git', ['config', 'core.hooksPath', '.husky/_'], { cwd: repo })
+    const written = await runInstallInProcess([repo, '--offline', '--write'], {
+      run: async (argv) =>
+        argv.includes('lefthook')
+          ? { code: 1, output: 'core.hooksPath is set' }
+          : { code: 0, output: '' },
+    })
+    expect(written.code).not.toBe(3)
+    expect(written.stdout).toContain('core.hooksPath is .husky/_')
+    await access(join(repo, 'eslint.config.ts'))
   })
 
   it('reports an ambiguous framework as manual', async () => {

@@ -11,6 +11,7 @@ import { planLockfile } from '../../src/install/planLockfile.mjs'
 import { planMissingPackage } from '../../src/install/planMissingPackage.mjs'
 import { planRenovate } from '../../src/install/planRenovate.mjs'
 import { finding } from '../doctor/finding.mjs'
+import { gitRepo } from '../gitRepo.mjs'
 
 const ctx = { project: { path: 'apps/web' } }
 const library = (state, importer = '.') =>
@@ -118,7 +119,7 @@ describe('install planners', () => {
   })
 
   it('installs hooks through lefthook, and leaves any other setup alone', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'codeality-hook-'))
+    const root = await gitRepo(await mkdtemp(join(tmpdir(), 'codeality-hook-')))
     const repo = { repo: { root } }
     const missing = finding({
       id: 'hooks',

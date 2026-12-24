@@ -185,6 +185,14 @@ describe('writeMissing', () => {
     )
   })
 
+  it('adds no lefthook beside the hooks a repository already has', async () => {
+    await manifest({ name: 'x', 'simple-git-hooks': { 'pre-commit': 'true' } })
+    const result = await writeMissing(root, {})
+    expect(result.otherHooks).toBe('package.json configures simple-git-hooks')
+    expect(result.written).not.toContain('lefthook.yml')
+    expect(result.scripts).not.toContain('prepare')
+  })
+
   it('never overwrites a script the project already defines', async () => {
     await manifest({ name: 'x', scripts: { knip: 'knip --production' } })
     await writeMissing(root, {})

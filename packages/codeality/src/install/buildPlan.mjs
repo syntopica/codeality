@@ -23,7 +23,8 @@ const ACTIONS = ['add', 'update', 'install', 'upgrade', 'lock', 'hooks']
  *   or an `update` already reinstalls.
  * - `conflicts`: edits that would overwrite what install does not own; only
  *   that edit is dropped.
- * - `manual`: error and warning findings with no operation.
+ * - `manual`: error and warning findings with no operation, and the steps a
+ *   planner left to a person beside its operations.
  */
 export async function buildPlan({ collected, read }) {
   const manual = []
@@ -56,7 +57,10 @@ export async function buildPlan({ collected, read }) {
 
   const byPath = new Map()
   for (const operation of operations) {
-    if (operation.kind === 'command') {
+    if (operation.kind === 'manual') {
+      const { check, subject, project, text } = operation
+      manual.push({ check, subject, project, text })
+    } else if (operation.kind === 'command') {
       command(operation.project, operation.action, operation)
     } else {
       if (!byPath.has(operation.path)) byPath.set(operation.path, [])
