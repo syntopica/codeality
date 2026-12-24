@@ -1,5 +1,9 @@
 """Merging extends a consumer's rule arrays without rewriting them."""
 
+import tomllib
+
+import pytest
+
 from codeality_py.init.merge_ruff_config import merge_ruff_config
 
 _LEDGER = """\
@@ -47,3 +51,35 @@ def test_a_single_line_array_stays_on_one_line() -> None:
     select = next(line for line in merged.splitlines() if line.startswith("select = "))
     assert '"RUF"' in select
     assert select.count("[") == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '[tool.ruff]\nlint.select = ["E"]\nlint.pydocstyle.convention = "numpy"\n[tool.x]\ny = 1\n',
+        '[tool]\nruff.lint.select = ["E"]\nruff.lint.pydocstyle.convention = "numpy"\n',
+        '[tool.ruff]\nlint = { select = ["E"], pydocstyle = { convention = "numpy" } }\n',
+        '[tool.ruff]\nlint.select = ["E"]\nlint.pydocstyle.convention = "numpy"\n'
+        '[tool.ruff.lint.per-file-ignores]\n"a" = ["D"]\n',
+        '[tool.x]\ny = 1\n[project]\nname = "p"\n[tool.ruff]\nselect = ["E"]\n'
+        '[tool.ruff.pydocstyle]\nconvention = "numpy"\n',
+    ],
+    ids=["dotted", "dotted-tool", "inline", "dotted-and-header", "legacy-top-level"],
+)
+def test_every_way_to_write_the_table_ends_up_where_ruff_reads_it(text: str) -> None:
+    merged = merge_ruff_config(text)
+    ruff = tomllib.loads(merged)["tool"]["ruff"]
+    assert ruff["lint"]["select"][:3] == ["E", "W", "F"]
+    assert ruff["lint"]["pydocstyle"] == {"convention": "numpy"}
+    assert "**/conftest.py" in ruff["lint"]["per-file-ignores"]
+    assert "select" not in ruff
+    assert merge_ruff_config(merged) == merged
+
+
+def test_a_rule_the_project_selects_by_name_is_not_ignored() -> None:
+    merged = merge_ruff_config(
+        '[tool.ruff.lint]\nselect = ["D107"]\nextend-select = ["E501"]\nignore = ["E731"]\n'
+    )
+    ignored = tomllib.loads(merged)["tool"]["ruff"]["lint"]["ignore"]
+    assert "E731" in ignored
+    assert not {"D107", "E501"} & set(ignored)

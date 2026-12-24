@@ -138,3 +138,11 @@ def test_a_nested_workflow_is_planned_at_the_repository_root(tmp_path: Path) -> 
         workflow.resolve()
         == (tmp_path / ".github" / "workflows" / "quality-nested-tool.yml").resolve()
     )
+
+
+def test_every_first_party_package_is_recorded_for_coverage(tmp_path: Path) -> None:
+    for name in ("api", "jobs"):
+        (tmp_path / "src" / name).mkdir(parents=True)
+        (tmp_path / "src" / name / "__init__.py").touch()
+    rendered = render_asset(read_asset("codeality-py.toml"), tmp_path)
+    assert 'import-package = ["api", "jobs"]' in rendered

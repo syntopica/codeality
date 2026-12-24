@@ -35,9 +35,11 @@ def render_asset(content: str, project_root: Path) -> str:
     packages = first_party_packages(project_root)
     if packages:
         rendered = rendered.replace("CHANGE_ME", packages[0])
+        quoted = ", ".join(f'"{package}"' for package in packages)
+        named = quoted if len(packages) == 1 else f"[{quoted}]"
         rendered = rendered.replace(
             "respect-gitignore",
-            f'import-package = "{packages[0]}"\nrespect-gitignore',
+            f"import-package = {named}\nrespect-gitignore",
             1,
         )
     floor = python_floor_minor(read_requires_python(project_root))

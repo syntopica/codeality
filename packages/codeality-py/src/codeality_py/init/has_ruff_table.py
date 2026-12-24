@@ -1,7 +1,8 @@
 """Detect ruff configuration already living in pyproject.toml."""
 
-import tomllib
 from pathlib import Path
+
+from codeality_py.init.read_toml import read_toml
 
 
 def has_ruff_table(pyproject: Path) -> bool:
@@ -12,10 +13,4 @@ def has_ruff_table(pyproject: Path) -> bool:
     takes precedence over [tool.ruff]. Writing one would discard the project's
     existing selects, ignores, excludes and per-file ignores without a word.
     """
-    if not pyproject.is_file():
-        return False
-    try:
-        document = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except (tomllib.TOMLDecodeError, OSError, UnicodeDecodeError):
-        return False
-    return "ruff" in document.get("tool", {})
+    return "ruff" in read_toml(pyproject).get("tool", {})

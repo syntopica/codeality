@@ -10,16 +10,15 @@ from codeality_py.init.plan_disposition import PlanDisposition
 def plan_shadowed_ruff(project_root: Path) -> ManagedFile | None:
     """Return a conflict when both ruff configurations exist at once.
 
-    Ruff reads one configuration per directory, so a ruff.toml beside a
+    Ruff reads one configuration per directory, so a ruff.toml or .ruff.toml beside a
     pyproject that also declares [tool.ruff] wins outright and the table is
     never read. Nothing warns: the project believes it lints against rules
     that never run. The pair usually appears over time - init writes the file
     when no table exists, and a table arrives later.
     """
-    ruff_toml = project_root / "ruff.toml"
-    if not ruff_toml.is_file():
-        return None
-    if not has_ruff_table(project_root / "pyproject.toml"):
+    standalone = (project_root / ".ruff.toml", project_root / "ruff.toml")
+    ruff_toml = next((path for path in standalone if path.is_file()), None)
+    if ruff_toml is None or not has_ruff_table(project_root / "pyproject.toml"):
         return None
     return ManagedFile(
         ruff_toml,

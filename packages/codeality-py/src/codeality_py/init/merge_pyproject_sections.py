@@ -4,32 +4,25 @@ from pathlib import Path
 
 import tomlkit
 
-from codeality_py.init.first_party_packages import first_party_packages
 from codeality_py.init.merge_quality_group import merge_quality_group
-from codeality_py.init.python_floor_minor import python_floor_minor
+from codeality_py.init.owned_tables import owned_tables
 from codeality_py.init.read_asset import read_asset
-
-OWNED_TABLES = ("deptry", "pytest", "coverage")
-# The quality group carries syntopica-codeality-py, which needs Python 3.11.
-MINIMUM_QUALITY_MINOR = 11
+from codeality_py.init.supports_quality_group import supports_quality_group
 
 
 def merge_pyproject_sections(pyproject_text: str, project_root: Path) -> str:
     """Return the text with the owned tables added where they are absent.
 
     A table the project already declares is left exactly as it is: init adds
-    what is missing and never rewrites what a project decided for itself.
+    what is missing and never rewrites what a project decided for itself. The
+    quality group comes first, because the pytest table depends on whether the
+    project ends up with pytest-xdist.
     """
     document = tomlkit.parse(pyproject_text)
-    asset = tomlkit.parse(read_asset("pyproject-sections.toml"))
-    packages = first_party_packages(project_root)
-    if packages:
-        asset["tool"]["deptry"]["known_first_party"] = list(packages)
+    if supports_quality_group(str(document.get("project", {}).get("requires-python", ""))):
+        merge_quality_group(document, tomlkit.parse(read_asset("pyproject-sections.toml")))
     tool = document.setdefault("tool", tomlkit.table(True))
-    for name in OWNED_TABLES:
-        if name not in tool and name in asset.get("tool", {}):
-            tool[name] = asset["tool"][name]
-    floor = python_floor_minor(str(document.get("project", {}).get("requires-python", "")))
-    if floor is None or floor >= MINIMUM_QUALITY_MINOR:
-        merge_quality_group(document, asset)
+    for name, table in owned_tables(document, project_root).items():
+        if name not in tool:
+            tool[name] = table
     return tomlkit.dumps(document)

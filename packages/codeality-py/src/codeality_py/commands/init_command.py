@@ -40,6 +40,8 @@ def init_command(  # noqa: PLR0913, PLR0917 - one parameter per click option
     profile: str,
 ) -> None:
     """Scaffold the quality configuration by merging, never by shadowing."""
+    if check_only and (should_apply or force):
+        raise click.UsageError("--check only plans; it cannot be combined with --apply or --force")
     root = project.resolve()
     plan = plan_init(root, profile, with_ci)
     for managed in plan:

@@ -1,21 +1,17 @@
 # Sections codeality-py merges into an existing pyproject.toml. It owns these
 # tables and nothing else; comments and key order elsewhere are preserved.
 
-# Without known_first_party, deptry reports every internal import as DEP003.
 [tool.deptry]
+# Without it, deptry reports every internal import as DEP003.
 known_first_party = ["CHANGE_ME"]
 
 [tool.deptry.per_rule_ignores]
-# pytest-xdist is a pytest plugin, loaded by the -n in addopts, never imported.
-DEP002 = ["pytest-xdist"]
+DEP002 = ["pytest-xdist"]  # a pytest plugin, loaded by -n in addopts, never imported
 # Test tooling legitimately lives in a dev group and is imported only by tests.
 DEP004 = ["pytest", "pytest_asyncio", "pytest_cov"]
 
-# One worker per core from the first test, so the suite is written isolated:
-# a test that needs a shared port, file or process serialises on a lock in the
-# code that uses it, never by ordering. `-n 0` runs in-process for a debugger.
 [tool.pytest.ini_options]
-addopts = "-ra -n auto"
+addopts = "-ra -n auto"  # one worker per core; -n 0 runs in-process for a debugger
 testpaths = ["tests"]
 
 [tool.coverage.run]
