@@ -35,6 +35,8 @@ def baseline_check_command(project: Path, check_stale: bool) -> None:
             f"{finding.location.path}:{finding.location.line}: "
             f"{finding.code.value} {finding.message}"
         )
+    for warning in result.warnings:
+        click.echo(f"warning: {warning}", err=True)
     sys.exit(
         ExitCode.FINDINGS
         if classified.new or (check_stale and classified.resolved)

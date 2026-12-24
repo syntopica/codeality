@@ -84,3 +84,34 @@ def test_the_line_after_a_multi_line_query_does_not(check) -> None:
 def test_the_last_line_of_a_class_does_not_answer_for_its_name(check) -> None:
     codes, _ = check(f"class Misnamed:\n    pass  {_IGNORE}[BPY002]\n")
     assert codes == ["BPY002"]
+
+
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "[BPY006,BPY001]",
+        "[bpy006]",
+        " [BPY006]",
+        " BPY006",
+        "-file[BPY001, BPY002] reason: x",
+        "-next-line[BPY006]",
+        "",
+    ],
+)
+def test_a_marker_that_cannot_be_read_is_a_warning(check, marker: str) -> None:
+    codes, warnings = check(f"class Unit:\n    pass\n\n\n{_IGNORE}{marker}\n")
+    assert codes == []
+    assert len(warnings) == 1
+    assert "line 5: ignore comment not understood" in warnings[0]
+
+
+@pytest.mark.parametrize(
+    "comment",
+    [
+        f"{_IGNORE}d files are listed in codeality-py.toml",
+        f"# Write `{_IGNORE}[...]` on the line.",
+        "# codeality-py: see the README",
+    ],
+)
+def test_prose_about_the_marker_is_no_warning(check, comment: str) -> None:
+    assert check(f"{comment}\nclass Unit:\n    pass\n") == ([], ())

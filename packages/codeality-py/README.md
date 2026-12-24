@@ -95,6 +95,19 @@ evidence, and `--json` emits `schemaVersion`, `findings` and `observations`.
 | `BPY005` | `barrel-only-init`  | `__init__.py` holds imports, `__all__` and nothing else.       |
 | `BPY006` | `no-inline-sql`     | SQL lives in resource files, not in string literals.           |
 
+## Suppressions
+
+```python
+cursor.execute("SELECT 1 FROM t")  # codeality-py: ignore[BPY006]
+# codeality-py: ignore-file[BPY001] reason: one protocol with its two messages
+```
+
+`ignore` covers a finding on the same line; for a multi-line string, the opening
+or the closing one. `BPY001`, `BPY003` and `BPY004` judge the whole file and
+need `ignore-file` with a reason. Each marker takes one code, and one comment
+can hold several markers. `check` warns about a marker it cannot read and about
+one that covers nothing. `BPY000` cannot be suppressed.
+
 ## Coverage
 
 ```toml

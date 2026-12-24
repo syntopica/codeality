@@ -73,3 +73,11 @@ def test_update_refuses_a_file_that_does_not_parse(tmp_path: Path) -> None:
     assert result.exit_code == 1
     assert "src/pkg/unit.py" in result.output
     assert not (project / BASELINE_FILENAME).exists()
+
+
+def test_check_prints_the_warnings_about_ignore_comments(tmp_path: Path) -> None:
+    """The gate runs this command once a baseline exists; the hint must not get lost."""
+    project = _project(tmp_path, "# codeality-py: ignore[BPY001]\n" + _TWO_UNITS)
+    result = _invoke("baseline", "check", "--project", str(project))
+    assert result.exit_code == 1
+    assert "warning: src/pkg/unit.py: line 1: BPY001 judges the whole file" in result.stderr
