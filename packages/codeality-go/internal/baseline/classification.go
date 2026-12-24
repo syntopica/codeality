@@ -24,18 +24,39 @@ func Classify(section map[string]int, entries []Entry) Classification {
 	}
 
 	for _, entry := range entries {
-		if !Recordable(entry.Code) || remaining[entry.Fingerprint] == 0 {
+		fingerprint, known := recordedAs(remaining, &entry)
+		if !known {
 			result.States = append(result.States, StateNew)
 			result.New++
 
 			continue
 		}
 
-		remaining[entry.Fingerprint]--
+		remaining[fingerprint]--
 		result.States = append(result.States, StateKnown)
 		result.Known++
 		result.Resolved--
 	}
 
 	return result
+}
+
+// recordedAs returns the fingerprint under which entry still has a recorded
+// finding to use up.
+func recordedAs(remaining map[string]int, entry *Entry) (fingerprint string, known bool) {
+	if !Recordable(entry.Code) {
+		return "", false
+	}
+
+	if remaining[entry.Fingerprint] > 0 {
+		return entry.Fingerprint, true
+	}
+
+	for _, alias := range entry.Aliases {
+		if remaining[alias] > 0 {
+			return alias, true
+		}
+	}
+
+	return "", false
 }

@@ -6,8 +6,10 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/syntopica/codeality/packages/codeality-go/internal/baseline"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/check"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/config"
+	"github.com/syntopica/codeality/packages/codeality-go/internal/finding"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/source"
 )
 
@@ -57,14 +59,7 @@ func TestRunReportsDirectoryBesideGeneratedFile(t *testing.T) {
 func codes(t *testing.T, fsys fstest.MapFS) []string {
 	t.Helper()
 
-	cfg := config.Default()
-
-	module, err := source.Load(fsys, cfg)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	findings := check.Run(module, cfg)
+	findings := findingsOf(t, fsys)
 	found := make([]string, 0, len(findings))
 
 	for index := range findings {
@@ -72,4 +67,75 @@ func codes(t *testing.T, fsys fstest.MapFS) []string {
 	}
 
 	return found
+}
+
+func findingsOf(t *testing.T, fsys fstest.MapFS) []finding.Finding {
+	t.Helper()
+
+	cfg := config.Default()
+
+	module, err := source.Load(fsys, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return check.Run(module, cfg)
+}
+
+func utilsModule(names ...string) fstest.MapFS {
+	fsys := fstest.MapFS{
+		"go.mod":           {Data: []byte("module example.com/demo\n")},
+		"cmd/demo/main.go": {Data: []byte("package main\n\nfunc main() {}\n")},
+	}
+	for _, name := range names {
+		fsys[name] = &fstest.MapFile{Data: []byte("package utils\n")}
+	}
+
+	return fsys
+}
+
+// What is wrong with a directory stays known whichever file comes first in it.
+func TestDirectoryFindingsStayKnown(t *testing.T) {
+	t.Parallel()
+
+	// What 0.2.0 wrote for utils/m.go alone.
+	old := baseline.New("0.2.0")
+	old.Sections[check.Section] = map[string]int{"01e8b461552a308b": 1, "8a20ba194518e079": 1, "5be6d3433fa98792": 1}
+
+	updated := baseline.New("next")
+	recorded := findingsOf(t, utilsModule("utils/m.go"))
+	fingerprints := make([]string, len(recorded))
+
+	for index := range recorded {
+		fingerprints[index] = recorded[index].Fingerprint
+	}
+
+	updated.Record(check.Section, fingerprints)
+
+	for name, test := range map[string]struct {
+		against *baseline.File
+		files   []string
+	}{
+		"old, unchanged":   {old, []string{"utils/m.go"}},
+		"old, file before": {old, []string{"utils/a.go", "utils/m.go"}},
+		"file before":      {updated, []string{"utils/a.go", "utils/m.go"}},
+		"renamed":          {updated, []string{"utils/z.go"}},
+	} {
+		got := check.Classify(findingsOf(t, utilsModule(test.files...)), test.against)
+		if got.New != 0 || got.Known != 3 || got.Resolved != 0 {
+			t.Errorf("%s: %+v, want 3 known", name, got)
+		}
+	}
+}
+
+// A second file with a bad name is new debt, whatever is recorded beside it.
+func TestFindingsAboutAFileHaveNoAlias(t *testing.T) {
+	t.Parallel()
+
+	found := findingsOf(t, utilsModule("internal/job/helpers.go"))
+
+	index := slices.IndexFunc(found, func(one finding.Finding) bool { return one.Subject == "file:helpers" })
+	if index < 0 || found[index].Aliases != nil {
+		t.Errorf("findings = %+v, want file:helpers without aliases", found)
+	}
 }

@@ -5,4 +5,7 @@ package baseline
 type Entry struct {
 	Code        string
 	Fingerprint string
+	// Aliases are the fingerprints an earlier version may have recorded this
+	// finding under.
+	Aliases []string
 }

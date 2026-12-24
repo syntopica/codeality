@@ -10,7 +10,9 @@ func againstBaseline(result *Result, recorded *baseline.File) {
 
 	entries := make([]baseline.Entry, len(result.Items))
 	for index := range result.Items {
-		entries[index] = baseline.Entry{Code: result.Items[index].Code, Fingerprint: result.Items[index].Fingerprint}
+		entries[index] = baseline.Entry{
+			Code: result.Items[index].Code, Fingerprint: result.Items[index].Fingerprint, Aliases: result.Items[index].Aliases,
+		}
 	}
 
 	compared := baseline.Classify(section, entries)

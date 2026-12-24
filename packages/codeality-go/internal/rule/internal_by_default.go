@@ -37,7 +37,7 @@ func checkInternalByDefault(in *Input, file *source.File) []Violation {
 
 	message := "package " + importPath + " is importable by other modules; move it under internal/ or list it in public-packages"
 
-	return []Violation{at(file, 0, importPath, message)}
+	return []Violation{atDirectory(file, 0, importPath, message)}
 }
 
 // importable reports whether files form a package another one can import: Go

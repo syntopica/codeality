@@ -9,4 +9,6 @@ type Item struct {
 	Column        int    `json:"column"`
 	BaselineState string `json:"baseline_state"`
 	Fingerprint   string `json:"fingerprint"`
+	// Aliases are the older fingerprints a baseline may hold it under.
+	Aliases []string `json:"-"`
 }

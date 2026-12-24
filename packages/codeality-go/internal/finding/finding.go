@@ -22,6 +22,8 @@ type Finding struct {
 	// been compared with the recorded debt.
 	Fingerprint   string `json:"fingerprint"`
 	BaselineState string `json:"baseline_state"`
+	// Aliases are the older fingerprints a baseline may hold it under.
+	Aliases []string `json:"-"`
 }
 
 // String renders the finding as a compiler-style diagnostic line.

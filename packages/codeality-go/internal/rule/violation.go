@@ -9,4 +9,7 @@ type Violation struct {
 	// Subject identifies the violation within its file for the baseline.
 	Subject string
 	Message string
+	// OfDirectory marks a violation about the directory or its package. The
+	// file it is reported at is only the first one there.
+	OfDirectory bool
 }

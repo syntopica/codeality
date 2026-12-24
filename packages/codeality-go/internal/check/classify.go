@@ -12,7 +12,9 @@ func Classify(findings []finding.Finding, recorded *baseline.File) baseline.Clas
 
 	entries := make([]baseline.Entry, len(findings))
 	for index := range findings {
-		entries[index] = baseline.Entry{Code: findings[index].Code, Fingerprint: findings[index].Fingerprint}
+		entries[index] = baseline.Entry{
+			Code: findings[index].Code, Fingerprint: findings[index].Fingerprint, Aliases: findings[index].Aliases,
+		}
 	}
 
 	result := baseline.Classify(section, entries)

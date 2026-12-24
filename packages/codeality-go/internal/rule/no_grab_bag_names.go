@@ -42,13 +42,13 @@ func checkNoGrabBagNames(in *Input, file *source.File) []Violation {
 	for segment := range strings.SplitSeq(file.Dir, "/") {
 		if isGrabBag(segment) {
 			violations = append(violations,
-				at(file, 0, "directory:"+segment, "directory "+segment+" says nothing about its content; name it after what it provides"))
+				atDirectory(file, 0, "directory:"+segment, "directory "+segment+" says nothing about its content; name it after what it provides"))
 		}
 	}
 
 	if name := strings.TrimSuffix(file.PackageName(), "_test"); isGrabBag(name) {
 		violations = append(violations,
-			at(file, file.Syntax.Name.Pos(), "package:"+name, "package "+name+" says nothing about its content; name it after what it provides"))
+			atDirectory(file, file.Syntax.Name.Pos(), "package:"+name, "package "+name+" says nothing about its content; name it after what it provides"))
 	}
 
 	return violations

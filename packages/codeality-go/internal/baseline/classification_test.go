@@ -35,3 +35,24 @@ func TestClassifyNeverKnowsCodeThatDoesNotCompile(t *testing.T) {
 		}
 	}
 }
+
+func TestClassifyUsesUpTheEntryAnAliasMatches(t *testing.T) {
+	t.Parallel()
+
+	aliased := baseline.Entry{Fingerprint: "now", Aliases: []string{"never", "before"}}
+
+	for _, test := range []struct {
+		section              map[string]int
+		new, known, resolved int
+	}{
+		{map[string]int{"before": 2}, 0, 2, 0},
+		{map[string]int{"before": 1}, 1, 1, 0},
+		{map[string]int{"now": 1, "before": 1}, 0, 2, 0},
+		{map[string]int{"now": 2, "before": 1}, 0, 2, 1},
+	} {
+		got := baseline.Classify(test.section, []baseline.Entry{aliased, aliased})
+		if got.New != test.new || got.Known != test.known || got.Resolved != test.resolved {
+			t.Errorf("Classify against %v = %+v", test.section, got)
+		}
+	}
+}

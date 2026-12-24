@@ -4,7 +4,6 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/syntopica/codeality/packages/codeality-go/internal/baseline"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/config"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/finding"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/glob"
@@ -36,16 +35,18 @@ func Run(module *source.Module, cfg *config.Config) []finding.Finding {
 			}
 
 			for _, violation := range current.Check(in, file) {
+				fingerprint, aliases := identify(in, file, current.Code, &violation)
+
 				findings = append(findings, finding.Finding{
-					Path:    file.Path,
-					Line:    violation.Line,
-					Column:  violation.Column,
-					Code:    current.Code,
-					Rule:    current.Name,
-					Message: violation.Message,
-					Subject: violation.Subject,
-					Fingerprint: baseline.Fingerprint(
-						Section, current.Code, file.Path, violation.Subject),
+					Path:        file.Path,
+					Line:        violation.Line,
+					Column:      violation.Column,
+					Code:        current.Code,
+					Rule:        current.Name,
+					Message:     violation.Message,
+					Subject:     violation.Subject,
+					Fingerprint: fingerprint,
+					Aliases:     aliases,
 				})
 			}
 		}

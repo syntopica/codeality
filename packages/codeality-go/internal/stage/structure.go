@@ -34,6 +34,7 @@ func runStructure(_ context.Context, env *Env) Result {
 			Line:        found.Line,
 			Column:      found.Column,
 			Fingerprint: found.Fingerprint,
+			Aliases:     found.Aliases,
 		})
 	}
 
