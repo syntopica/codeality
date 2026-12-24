@@ -4,13 +4,19 @@
 
 ### Action required
 
-- `check` exits 2 when a path argument matches no Dart file under the configured
-  roots. A hook that passes staged files must pass only files under those roots.
 - `check`, `baseline` and `gate` exit 2 when none of the `source-roots` exists.
   Before, they read no source and passed, and `baseline update` emptied the
   recorded debt. A package that only has tests sets `source-roots: []`.
 - A file that holds one sealed hierarchy is now one unit, so `BDT002` asks for
   the name of the sealed class: `sealed class Shape` goes in `shape.dart`.
+- (replaces the earlier bullet about path arguments) `check` exits 2 when a path
+  argument does not exist, or is a directory without a checked file.
+
+### Changes
+
+- `check` skips an existing `.dart` file outside the configured roots, or
+  excluded, with a warning on stderr that names it, so a hook can pass every
+  staged file.
 
 ### Changes
 
