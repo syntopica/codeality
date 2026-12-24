@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-56d6c2c1-60a2-47f7-afab-fca0b7b0db8c",
   "title": "Accept an empty codeality-go.yaml as the defaults",
-  "state": "in_progress",
+  "state": "done",
   "category": "baselines",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "An empty file behaves like a missing one, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept an empty codeality-go.yaml as the defaults",
+  "evidence": [
+    "TestLoadFileWithoutSettingsIsDefault: an empty or comment-only file gives the defaults"
   ]
 }

@@ -9,6 +9,44 @@
 - The findings about a folder and its package (BGO003 and BGO007) are reported
   when a generated file sorts first in it. They were lost before. Rename or move
   the package, list it in `public-packages`, or record it in the baseline.
+- The `duplicates` stage no longer passes with nothing compared when a directory
+  above the module has the name of an ignored one, such as `build`, `vendor` or
+  `dist`: it now finds the clones it missed there. When jscpd compares no file
+  of a module that has some to compare, the stage fails to run. Run
+  `codeality-go gate`, and remove the clones or record them with
+  `codeality-go baseline update`.
+- `check` exits 2 for a path with nothing to check in or below it. A typo, or a
+  spelling the tool did not understand, used to print "no findings" and exit 0.
+  An existing Go file that the module leaves out, such as one under `testdata`
+  or an `exclude` glob, is skipped with a note on stderr, so a hook can pass the
+  files of a commit.
+- `check` understands `./...`, `./internal/...`, `internal/` and absolute paths.
+  They used to check nothing. A hook or script that uses one can now report the
+  findings it missed.
+- Files under `exclude` no longer count for the coverage. A module that kept its
+  coverage up with them can fall under `coverage-threshold`: test the rest, or
+  lower the threshold.
+- `init` reports a conflict when the module has a `.golangci.yaml`,
+  `.golangci.toml` or `.golangci.json`. golangci-lint reads any of them before
+  `.golangci.yml`, so the file `init` wrote beside one was never used. `--force`
+  does not write it either: merge the other file into `.golangci.yml` and delete
+  it.
+
+### Changes
+
+- The `format`, `lint` and `duplicates` stages leave out the files under
+  `exclude` and the `generated` globs, as `check` does. `duplicates` also leaves
+  out files with a "Code generated" header and nested modules.
+- `init --ci --force` replaces only the module's own job. It took the first key
+  of that name, also one inside another job such as `matrix: go:`, and missed a
+  key with a comment or quotes, which left two jobs of the same name.
+- `init --ci` indents the job like the jobs already in the file. When it cannot
+  add the job without breaking the workflow, it reports a conflict and writes
+  nothing.
+- The help of `init --check` says what it does: it exits 2 on a conflict, and a
+  missing file is not one.
+- A `codeality-go.yaml` that is empty or holds only comments gives the defaults
+  instead of an EOF error.
 
 ### Changes
 
