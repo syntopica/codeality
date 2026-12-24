@@ -26,6 +26,10 @@ func checkInternalByDefault(in *Input, file *source.File) []Violation {
 		return nil
 	}
 
+	if !importable(in.Siblings(file)) {
+		return nil
+	}
+
 	importPath := path.Join(in.Module.Path, file.Dir)
 	if glob.Any(in.Config.PublicPackages, importPath) {
 		return nil
@@ -34,4 +38,12 @@ func checkInternalByDefault(in *Input, file *source.File) []Violation {
 	message := "package " + importPath + " is importable by other modules; move it under internal/ or list it in public-packages"
 
 	return []Violation{at(file, 0, importPath, message)}
+}
+
+// importable reports whether files form a package another one can import: Go
+// refuses to import a command, and a directory of tests has nothing to import.
+func importable(files []*source.File) bool {
+	return slices.ContainsFunc(files, func(file *source.File) bool {
+		return !strings.HasSuffix(file.Stem, "_test") && file.PackageName() != mainName
+	})
 }
