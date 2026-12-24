@@ -42,6 +42,15 @@ cargo baseline measure [PATH] # run and time all workspace tests and doctests
 `check` exits non-zero if any error-severity rule fires - safe as a CI or
 pre-commit gate. Tips never affect the exit code.
 
+`init` never replaces a file. It leaves a tool's configuration alone under every
+name the tool reads (`.clippy.toml`, `.rustfmt.toml`, `.deny.toml`,
+`.cargo/deny.toml`, `.config/deny.toml`, `rust-toolchain`), in the project and
+in its parent directories up to the repository root. `workspace-lints.toml` is
+written only when a lint table has to be pasted by hand.
+
+`check` scans the workspace members Cargo reports, so `workspace.exclude` and
+member patterns mean what they mean to Cargo.
+
 ## `affected`: the inner-loop test run
 
 `affected` tests the packages your changes reach. It reads every change since
@@ -55,6 +64,10 @@ untracked-but-not-ignored files. It then:
   `.cargo/config*`, `rust-toolchain*`, `.env*`, a deleted crate manifest, or a
   match for `affected_widen`;
 - adds the packages named by `affected_map` when a changed file matches.
+
+`PATH` can be any directory of the workspace. The plan, the globs and
+`baseline.toml` are always those of the workspace root. `audit` works the same
+way.
 
 `--plan` prints what would run and runs nothing. Arguments after `--` go to
 `cargo test`. The last line always says the full gate has not run, or that the
@@ -222,9 +235,11 @@ directory with its own `Cargo.toml`).
 A file is _test scope_ when it is a cargo integration test under
 `<crate>/tests`, sits under a `tests` directory inside `src`
 (`src/db/tests/mod.rs`), is declared by another module as
-`#[cfg(test)] mod name;`, or carries the `#![cfg(test)]` inner attribute. Every
-rule skips test-scope files except `no-inline-sql`: a large fixture reads and
-diffs better as `sql/*.sql` behind `include_str!` wherever it lives.
+`#[cfg(test)] mod name;` (with or without `#[path = "..."]`), or carries the
+`#![cfg(test)]` inner attribute. A file that production code declares as well is
+production. Every rule skips test-scope files except `no-inline-sql`: a large
+fixture reads and diffs better as `sql/*.sql` behind `include_str!` wherever it
+lives.
 
 An inline `#[cfg(test)] mod { ... }` block inside a production file is narrower.
 It is exempt from `one-primary-unit` and `file-matches-item`, its lines do not
