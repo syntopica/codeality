@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-9d561a7f-b222-4bf8-a3d9-021b15fdb91f",
+  "title": "Match .gitignore patterns in codeality-py the way git does",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/traversal/gitignore_matcher.py:29-46",
+    "Input: an allowlist .gitignore (`/*` then `!/src`), and an anchored directory (`/src/data/`).",
+    "Result: `fnmatch` lets `*` cross `/`, so `/*` matches `src/utils.py`, and `!/src` never matches it back: everything is skipped and check passes with nothing scanned. `/src/data/` matches the directory only, so files inside an ignored directory are still reported.",
+    "Evidence: the first fixture printed \"0 findings in 0 files\", exit 0, while `git check-ignore` says src/utils.py is not ignored. The second reported two findings in src/data/misc.py, which git ignores.",
+    "Smallest next step: match every parent prefix of the path with a glob whose `*` stops at `/`, or ask `git check-ignore --stdin` when the project is a git repository."
+  ],
+  "done_when": [
+    "Both fixtures agree with git check-ignore"
+  ],
+  "closed": "2026-12-24",
+  "result": "Match .gitignore patterns in codeality-py the way git does",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}

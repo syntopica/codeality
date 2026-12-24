@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-89920c99-0b8c-4aef-b06a-d1e06a68d5c3",
+  "title": "Read policy names that contain \" on \" in the policy rules",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/policyTable.ts:7",
+    "Input: `create policy \"Users can update on their own\" on public.posts ...` on a table with row level security enabled.",
+    "Result: the pattern stops at the \" on \" inside the quoted name, so the policy is credited to a table called `their`, and public.posts is reported as having no policy (BDB002).",
+    "Evidence: ran the rule on that statement.",
+    "Smallest next step: match the quoted name as one token, as POLICY_CREATE_OR_ALTER.ts already does."
+  ],
+  "done_when": [
+    "A test covers a quoted policy name containing \" on \""
+  ],
+  "closed": "2026-12-24",
+  "result": "Read policy names that contain \" on \" in the policy rules",
+  "evidence": [
+    "Fixed in 67bfa61e and 297eddc0 with tests for each rule; the GitHub CI run 51569237320 (Verify and Quality gates jobs included) is green on 297eddc0."
+  ]
+}

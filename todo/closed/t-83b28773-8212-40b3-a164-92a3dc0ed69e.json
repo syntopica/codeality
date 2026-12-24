@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-83b28773-8212-40b3-a164-92a3dc0ed69e",
+  "title": "Report coverage-in-addopts only when --cov itself is set",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/test_audit/coverage_in_addopts.py:14",
+    "Input: `addopts = \"--cov-report=term-missing\"` without --cov.",
+    "Result: test-audit says coverage is collected on every run and exits 1, while pytest-cov collects nothing without --cov.",
+    "Evidence: reproduced with a small project; the rule matches every option that starts with --cov.",
+    "Smallest next step: match only --cov and --cov=value."
+  ],
+  "done_when": [
+    "A project with only --cov-report has no finding, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report coverage-in-addopts only when --cov itself is set",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}

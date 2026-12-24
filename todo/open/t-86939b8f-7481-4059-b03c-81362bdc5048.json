@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-86939b8f-7481-4059-b03c-81362bdc5048",
+  "title": "Tag the published codeality-py 0.4.4 so pnpm release:check passes",
+  "state": "pending",
+  "category": "release",
+  "type": "untriaged",
+  "priority": "normal",
+  "kind": "waiting",
+  "created": "2026-12-24",
+  "notes": [
+    "pnpm release:check exits 1 only because the annotated tag codeality-py-v0.4.4 is missing; the version is on PyPI. Smallest step: the owner tags the commit that published 0.4.4 and pushes the tag."
+  ],
+  "done_when": [
+    "pnpm release:check passes"
+  ]
+}

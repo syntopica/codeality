@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-46d031a0-ac86-4dd9-ab21-91d281803c63",
+  "title": "Recognise dollar-quote tags that contain digits when splitting SQL",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/sql/quotedSpanEnd.ts:10",
+    "Input: `create function public.f() returns void as $fn1$ select 1; $fn1$ language sql security definer;`",
+    "Result: the tag pattern accepts letters and underscores only, so the body is split at its semicolons and `security definer` is lost: no BDB005. Body lines such as `create table` can become false statements. The same SQL tagged `$fn$` is reported.",
+    "Evidence: ran the rule with both tags.",
+    "Smallest next step: use `/^\\$(?:[a-z_][a-z0-9_]*)?\\$/i`."
+  ],
+  "done_when": [
+    "A test splits a function tagged $fn1$ into one statement"
+  ],
+  "closed": "2026-12-24",
+  "result": "Recognise dollar-quote tags that contain digits when splitting SQL",
+  "evidence": [
+    "Fixed in 67bfa61e and 297eddc0 with tests for each rule; the GitHub CI run 51569237320 (Verify and Quality gates jobs included) is green on 297eddc0."
+  ]
+}

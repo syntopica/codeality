@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-563d2882-567b-45e8-be97-2d78bb49e2a3",
+  "title": "Read inline keys on columns whose type has a comma, such as numeric(10,2)",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/inlineKeyColumns.ts:4,20",
+    "Input: `amount numeric(10,2) primary key` or `code numeric(10, 2) not null unique` in a create table.",
+    "Result: the column is not counted as indexed, because the pattern does not allow a comma before `primary key`, so filters on it are reported as unindexed.",
+    "Evidence: ran the helper on both columns.",
+    "Smallest next step: remove parenthesised groups from the column definition before matching.",
+    "2026-12-24: nested parentheses and commas inside defaults lose keys too: `id uuid default f(1, g(2)) primary key, a text default 'x, y' unique` records neither key (reproduced)."
+  ],
+  "done_when": [
+    "A test covers numeric(10,2) primary key"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read inline keys on columns whose type has a comma, such as numeric(10,2)",
+  "evidence": [
+    "Fixed in 67bfa61e and 297eddc0 with tests for each rule; the GitHub CI run 51569237320 (Verify and Quality gates jobs included) is green on 297eddc0."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-5528f9e9-f3d6-4014-b711-a646b5f3489b",
+  "title": "Do not treat the first column of a composite key as unique",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/recordCreateIndex.ts:15-17, rules/inlineKeyColumns.ts:10-16, rules/recordAlterKey.ts:15-17",
+    "Input: `primary key (org_id, user_id)` or `create unique index on members (org_id, slug)`, and `.from('members').select('id').eq('org_id', x)`.",
+    "Result: org_id is stored as unique, so the filter counts as bounded and BDB802 stays silent for a query that returns every member of the organisation.",
+    "Evidence: reproduced for both forms: the recorded unique column is org_id and there is no finding. README says \"equality on a primary or unique key\".",
+    "Smallest next step: record a column as unique only when the key has one column; keep the first column of a composite key as indexed."
+  ],
+  "done_when": [
+    "Equality on one column of a composite key is not bounded, with tests for the primary key and the unique index"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not treat the first column of a composite key as unique",
+  "evidence": [
+    "Fixed in 67bfa61e and 297eddc0 with tests for each rule; the GitHub CI run 51569237320 (Verify and Quality gates jobs included) is green on 297eddc0."
+  ]
+}

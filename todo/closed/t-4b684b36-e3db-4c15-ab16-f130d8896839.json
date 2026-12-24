@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-4b684b36-e3db-4c15-ab16-f130d8896839",
+  "title": "Never write files in codeality-py init --check",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/commands/init_command.py:53",
+    "Input: `codeality-py init --check --force`.",
+    "Result: it wrote 4 files, replaced an existing mypy.ini and exited 0. The help of --check says \"Plan only\".",
+    "Evidence: ran it on a fixture.",
+    "Smallest next step: reject the combination of --check with --apply or --force."
+  ],
+  "done_when": [
+    "The combination exits with a usage error and writes nothing"
+  ],
+  "closed": "2026-12-24",
+  "result": "Never write files in codeality-py init --check",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}

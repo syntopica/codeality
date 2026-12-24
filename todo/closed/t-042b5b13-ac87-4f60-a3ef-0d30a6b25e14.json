@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-042b5b13-ac87-4f60-a3ef-0d30a6b25e14",
+  "title": "Carry over top-level ruff select and ignore in codeality-py init",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/merge_ruff_config.py:16-20",
+    "Input: `[tool.ruff] select = [\"E\",\"F\",\"S101\"]` and `ignore = [\"E731\"]`, the older spelling, with no lint table.",
+    "Result: init creates `[tool.ruff.lint]` with only the baseline lists, which override the top-level ones: the rules and ignores of the project stop applying. The docstring says they are \"kept and extended, never replaced\".",
+    "Evidence: after init, ruff check reported E731, which the project ignores.",
+    "Smallest next step: start lint.select and lint.ignore from the top-level keys and remove those."
+  ],
+  "done_when": [
+    "The fixture keeps S101 selected and E731 ignored after init"
+  ],
+  "closed": "2026-12-24",
+  "result": "Carry over top-level ruff select and ignore in codeality-py init",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}

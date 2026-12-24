@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-c5c524fb-69eb-4746-b160-e3a7d9a77346",
+  "title": "Report tables whose row level security a later migration disables",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/rlsEnabledTables.ts:11",
+    "Input: one migration creates public.posts and enables row level security; a later one runs `alter table public.posts disable row level security;`.",
+    "Result: no finding: BDB003 passes although the table is exposed through the API.",
+    "Evidence: ran the rule on that migration set; nothing else in src/rules matches `disable`, and no limit is documented.",
+    "Smallest next step: fold enable and disable in migration order, keeping the last state per table."
+  ],
+  "done_when": [
+    "A test with enable then disable reports BDB003, and disable then enable does not"
+  ],
+  "closed": "2026-12-24",
+  "result": "Report tables whose row level security a later migration disables",
+  "evidence": [
+    "Fixed in 67bfa61e and 297eddc0 with tests for each rule; the GitHub CI run 51569237320 (Verify and Quality gates jobs included) is green on 297eddc0."
+  ]
+}

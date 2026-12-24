@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-d127e2c4-3e8d-4cdd-9145-20f22217ea4e",
+  "title": "Do not accept syntax errors as baseline debt in codeality-py",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/engine/check_source_file.py:20-21, packages/codeality-py/src/codeality_py/commands/baseline_update_command.py:18-22",
+    "Input: one file that does not parse when `codeality-py baseline update` runs.",
+    "Result: the baseline stores an empty fingerprint. From then on every syntax error in any file counts as known, `baseline check` says \"0 new\" and the file is not checked by any rule.",
+    "Evidence: reproduced with the command: the entries list is [\"\"], and a later, different syntax error gives \"0 new, 1 known\", exit 0.",
+    "Smallest next step: refuse to record parse errors: exit with an error that names the files, and never match an empty fingerprint."
+  ],
+  "done_when": [
+    "Baseline update fails on a file that does not parse and baseline check reports a new syntax error, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not accept syntax errors as baseline debt in codeality-py",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}

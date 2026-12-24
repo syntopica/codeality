@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-7ac6ebec-8c16-499e-b228-7e1a716a63b4",
+  "title": "Fail codeality-py check when a configured source root does not exist",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/traversal/walk_root.py:14-15, packages/codeality-py/src/codeality_py/config/load_config.py",
+    "Input: a codeality-py.toml with source-roots = [\"src\"] in a project whose code is in lib/, for example after the folder was renamed.",
+    "Result: the check prints \"0 findings in 0 files under src, tests\" and exits 0, so the gate stays green with nothing checked.",
+    "Evidence: reproduced with the command on a fixture. The Swift and Dart checks have the same defect in a task of their own.",
+    "Smallest next step: exit with a configuration error when a source root that codeality-py.toml names does not exist, and when the roots hold no Python file."
+  ],
+  "done_when": [
+    "Both cases exit 2 with the name of the root, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Fail codeality-py check when a configured source root does not exist",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}

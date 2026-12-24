@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-a4c7541d-bc06-4d42-a2c0-10bfd956236a",
+  "title": "Keep ruff settings under tool.ruff when codeality-py init meets dotted keys",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/merge_ruff_config.py:17-28",
+    "Input: a pyproject.toml with `[tool.ruff]` and `lint.select = [\"E\", \"F\"]`, or `[tool]` with `ruff.line-length = 90`, or `lint = { select = [\"E\"] }`; then `codeality-py init --apply`.",
+    "Result: the first two report success and write [lint.per-file-ignores], [lint.pydocstyle] or [ruff.lint] at the top level of the file, where ruff does not read them, so the rules or the test exemptions are lost. The next init stops with a traceback because the key already exists. The third stops with \"Inline tables cannot contain a table\".",
+    "Evidence: reproduced by calling the function: the result has a top-level lint table in the first case and a top-level ruff table in the second. Tables written as [tool.ruff.lint] merge well.",
+    "Smallest next step: turn a dotted or inline lint into a real [tool.ruff.lint] table before merging, and parse the result to check that every added key is under tool.ruff before writing.",
+    "Seen again on 2026-12-24 with the public pyproject.toml of nox, which writes lint.select, lint.ignore and lint.pydocstyle as dotted keys under tool.ruff: init --apply stops with a ParseError (Key pydocstyle already exists)."
+  ],
+  "done_when": [
+    "The three forms give the same ruff settings as the table form and a second init changes nothing, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep ruff settings under tool.ruff when codeality-py init meets dotted keys",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}

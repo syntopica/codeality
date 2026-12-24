@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-a08ad225-60a1-4800-9f59-e3943beb9584",
+  "title": "Clear BDB005 when a later migration sets the search_path or drops the function",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/definerWithoutSearchPath.ts:10-33",
+    "Input: an applied migration that creates a security definer function without search_path, and a newer one with `alter function public.f() set search_path = ''`, `create or replace function ... set search_path = ''` or `drop function public.f()`.",
+    "Result: BDB005 still reports the old file. An applied migration must not be edited, so the only ways out are the baseline or a disable entry. The opposite case is missed: `alter function public.f() security definer` gives no finding.",
+    "Evidence: reproduced with the three later migrations and with the alter to security definer. BDB004 already follows the policy that is in force.",
+    "Smallest next step: keep the last definition of each function across the migrations and report only the ones still open."
+  ],
+  "done_when": [
+    "A function fixed by a later migration gives no BDB005 and one opened by alter does, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Clear BDB005 when a later migration sets the search_path or drops the function",
+  "evidence": [
+    "Fixed in 67bfa61e and 297eddc0 with tests for each rule; the GitHub CI run 51569237320 (Verify and Quality gates jobs included) is green on 297eddc0."
+  ]
+}

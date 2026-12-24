@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-e18e12ad-4c69-4ca3-9570-aaa45887e33a",
+  "title": "Survive tool output that is not UTF-8 in the codeality-py gate",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/gate/run_stage.py:41-48",
+    "Input: a stage whose tool prints a byte that is not valid UTF-8, for example a Latin-1 file name or source line.",
+    "Result: the gate stops with a UnicodeDecodeError traceback, prints no report and does not run the later stages.",
+    "Evidence: reproduced with a stub deptry that prints one such byte.",
+    "Smallest next step: pass errors=\"replace\" to subprocess.run."
+  ],
+  "done_when": [
+    "The stage reports its findings and the later stages run, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Survive tool output that is not UTF-8 in the codeality-py gate",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-855d8fbf-2a1d-42b3-b2a4-85517693244a",
+  "title": "Judge permissive policies on the effective policy, including alter policy and drop policy",
+  "state": "done",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/db-quality/src/rules/permissivePolicy.ts:16",
+    "Input: a safe `create policy p on public.posts ...`, then `alter policy p on public.posts using (true);`. The reverse: a `using (true)` policy that a later migration drops.",
+    "Result: the first gives no BDB001 finding although every row is readable; the second still reports a policy that no longer exists and cannot be fixed without editing an applied migration.",
+    "Evidence: ran the rule on both sets. BDB004 already folds policies in order through applyPolicyChange; the CHANGELOG describes that for BDB004 only.",
+    "Smallest next step: reuse the same fold for BDB001.",
+    "2026-12-24: `using ((true))` is not reported, because the pattern accepts one pair of parentheses (reproduced; packages/db-quality/src/rules/permissivePolicy.ts:17)."
+  ],
+  "done_when": [
+    "Tests cover a policy altered to using (true) and a permissive policy dropped later"
+  ],
+  "closed": "2026-12-24",
+  "result": "Judge permissive policies on the effective policy, including alter policy and drop policy",
+  "evidence": [
+    "Fixed in 67bfa61e and 297eddc0 with tests for each rule; the GitHub CI run 51569237320 (Verify and Quality gates jobs included) is green on 297eddc0."
+  ]
+}

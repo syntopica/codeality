@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-2d12b294-87c8-4b84-8a81-b3c0fe3f7cd9",
+  "title": "Say in the codeality-py init plan only what it adds",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/plan_pyproject.py:29, packages/codeality-py/src/codeality_py/init/merge_pyproject_sections.py:29-34",
+    "Input: a project with requires-python = \">=3.10\" (hatch, httpx, rich), or one that already has pytest and coverage tables.",
+    "Result: the plan and the apply output say \"adds deptry, pytest, coverage and the quality group\" when the quality group is skipped, so the documented uv run codeality-py gate is then not found. With an existing pytest table the comment that explains one worker per core is written after the deptry table on its own.",
+    "Evidence: reproduced with the pyproject.toml of hatch: the text is fixed in plan_pyproject.py and the file has no quality group afterwards. The CHANGELOG says that the group is skipped below Python 3.11, the plan and the README do not.",
+    "Smallest next step: build the text from the sections that changed, and say that the tool needs Python 3.11 when the group is skipped."
+  ],
+  "done_when": [
+    "The plan for a 3.10 project names no quality group and gives the reason, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Say in the codeality-py init plan only what it adds",
+  "evidence": [
+    "Fixed in b8890cfd and 27048a5c with a regression test each: pytest 363 passed, codeality-py gate passed, and the GitHub CI run 51569237320 (Python job included) is green on 297eddc0."
+  ]
+}
