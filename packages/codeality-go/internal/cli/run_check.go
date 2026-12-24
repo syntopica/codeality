@@ -38,7 +38,7 @@ func runCheck(app *App, args []string) exitcode.Code {
 		return app.refuse(err, exitcode.Config)
 	}
 
-	paths, err := modulePaths(app.Dir, module, given)
+	paths, err := modulePaths(app, module, given)
 	if err != nil {
 		return app.refuse(err, exitcode.Config)
 	}

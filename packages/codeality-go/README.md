@@ -54,7 +54,9 @@ codeality-go check               # the structural rules alone
 - `check [PATH...] [--format text|json] [--fail-fast]` runs the structural rules
   and fails on any finding. A path is a file or a directory of the module, in
   any spelling: `internal/api`, `./internal/...` or absolute. One with nothing
-  to check in or below it exits 2.
+  to check in or below it exits 2. An existing Go file that the module leaves
+  out is skipped with a note on stderr, so a hook can pass the files of a
+  commit.
 - `baseline create|update|check` records the lint, structure and duplicate
   findings a module already carries in `.codeality-go-baseline.json`; from then
   on the gate fails only on findings that are not recorded. Format, modules,
