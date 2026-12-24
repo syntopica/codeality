@@ -44,11 +44,9 @@
 - `init --ci` builds a job id GitHub accepts from any path. A project in
   `apps/my app` or `example.app` got an id with a space or a dot, which makes
   GitHub reject the whole workflow.
-
 - `check` skips an existing `.dart` file outside the configured roots, or
   excluded, with a warning on stderr that names it, so a hook can pass every
   staged file.
-
 - The generated CI job uses setup-node v7.2.0, flutter-action v2.24.0 and
   setup-dart v1.9.0.
 - The generated CI job names the exact release of each pinned action. `# v7` is
@@ -62,7 +60,6 @@
   requires them in one library, so `BDT001` could only be suppressed.
 - A widget whose superclass is another stateful widget class, such as Riverpod's
   `ConsumerStatefulWidget`, counts as one unit with its state class.
-
 - `BDT006` no longer reports English such as "Delete from favorites", "Select
   photo from gallery" or "create index: %w". A statement without uppercase
   keywords needs a second sign of SQL: a clause, a placeholder, a column type, a

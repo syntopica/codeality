@@ -4,12 +4,12 @@ use crate::config::BaselineConfig;
 use crate::engine::diagnostic::Diagnostic;
 use crate::engine::diagnostics_for_lines::diagnostics_for_lines;
 use crate::engine::file_context::FileContext;
+use crate::engine::is_binary_root::is_binary_root;
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
 use crate::engine::named_item::named_item;
 use crate::engine::namespace::Namespace;
 use crate::engine::rule::Rule;
 use crate::engine::severity::Severity;
-use crate::rules::is_binary_root::is_binary_root;
 
 pub struct OnePrimaryUnit;
 

@@ -31,13 +31,11 @@ needs the person upgrading to do something says so under `### Action required`.
 
 - `one-primary-unit` treats the crate root of any binary (`src/bin/migrate.rs`)
   like `main.rs`: its argument struct may stay beside `fn main`.
-
 - A `#[cfg(test)] mod name;` in the crate root of a binary (`src/bin/x.rs`)
   makes `src/bin/name.rs` test scope. It was looked for in `src/bin/x/`.
 - `audit` reports the same observations from every directory of the workspace.
 - `init` repairs a workspace whose members inherit a lint table the root does
   not have, which older versions could leave behind.
-
 - `file-matches-item` accepts the crate root of a binary under its own name
   (`src/bin/migrate.rs` with `fn main`). Cargo names the binary after the file.
 - `one-primary-unit` counts the `#[cfg]` variants of one item as one unit, for
@@ -66,7 +64,6 @@ needs the person upgrading to do something says so under `### Action required`.
 - `affected` gives the same plan from every directory of the workspace. From a
   member, a changed `Cargo.lock` reached no package and no test ran.
 - `disabled_rules = ["lints-inheritance"]` now takes effect.
-
 - `no-inline-sql` no longer reports English such as "Delete from favorites",
   "Select photo from gallery" or "create index: %w". A statement without
   uppercase keywords needs a second sign of SQL: a clause, a placeholder, a

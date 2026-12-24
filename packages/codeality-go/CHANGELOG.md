@@ -48,11 +48,9 @@
   checks.
 - `check --format json` with paths counts only the files of those paths in
   `scanned_files`.
-
 - A value built from typed constants of the same file has their type:
   `const All = Read | Write` beside `type Flag` is no longer a BGO001 finding.
 - A finding below a `//line` directive is reported at its real line.
-
 - The `format`, `lint` and `duplicates` stages leave out the files under
   `exclude` and the `generated` globs, as `check` does. `duplicates` also leaves
   out files with a "Code generated" header and nested modules.
@@ -66,7 +64,6 @@
   missing file is not one.
 - A `codeality-go.yaml` that is empty or holds only comments gives the defaults
   instead of an EOF error.
-
 - The generated CI job uses setup-node v7.2.0.
 - The generated CI job names the exact release of each pinned action. `# v7` is
   a tag that moves, and zizmor reports the comment once it does.
@@ -81,7 +78,6 @@
   line, so `acquire_unix.go` and `acquire_other.go` may both declare `Acquire`.
   BGO001, BGO008 and BGO009 find the unit of such a file the same way.
 - BGO007 no longer reports a `main` package or a folder with only tests.
-
 - `BGO006` no longer reports English such as "Delete from favorites", "Select
   photo from gallery" or "create index: %w". A statement without uppercase
   keywords needs a second sign of SQL: a clause, a placeholder, a column type, a
