@@ -14,6 +14,7 @@ def apply_init(plan: tuple[ManagedFile, ...], force: bool) -> tuple[ManagedFile,
         if managed.content is None or not (managed.disposition in _WRITTEN or forced):
             continue
         managed.path.parent.mkdir(parents=True, exist_ok=True)
-        managed.path.write_text(managed.content, encoding="utf-8")
+        # The content already has the line endings the file should have.
+        managed.path.write_text(managed.content, encoding="utf-8", newline="")
         written.append(managed)
     return tuple(written)

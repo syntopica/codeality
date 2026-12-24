@@ -19,12 +19,15 @@ def plan_pyproject(project_root: Path) -> ManagedFile:
     as two entries would have the second overwrite the first, because each
     would start from the untouched file on disk. The result is parsed again
     before it is offered: a layout the merge cannot edit is a conflict, never
-    a file ruff cannot read.
+    a file ruff cannot read. A file that ends every line with CRLF keeps doing
+    so, or the whole of it would show as changed.
     """
     pyproject = project_root / "pyproject.toml"
     if not pyproject.is_file():
         return ManagedFile(pyproject, PlanDisposition.CONFLICT, "no pyproject.toml to merge into")
-    original = pyproject.read_text(encoding="utf-8")
+    raw = pyproject.read_bytes().decode("utf-8")
+    uses_crlf = "\r\n" in raw and "\n" not in raw.replace("\r\n", "")
+    original = raw.replace("\r\n", "\n") if uses_crlf else raw
     before = tomllib.loads(original)
     has_ruff = "ruff" in before.get("tool", {})
     merged = merge_pyproject_sections(
@@ -43,4 +46,5 @@ def plan_pyproject(project_root: Path) -> ManagedFile:
     if after == before:
         return ManagedFile(pyproject, PlanDisposition.UNCHANGED, f"already current{note}")
     detail = f"{describe_pyproject_changes(before, after)}{note}"
-    return ManagedFile(pyproject, PlanDisposition.MERGE, detail, merged)
+    content = merged.replace("\n", "\r\n") if uses_crlf else merged
+    return ManagedFile(pyproject, PlanDisposition.MERGE, detail, content)
