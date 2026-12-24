@@ -3,6 +3,41 @@
 > Reconstructed from this repository's git history, which starts at the monorepo
 > migration. Each entry names the commit that introduced the version.
 
+## Unreleased
+
+### Action required
+
+- Expect new findings in files the presets did not reach before: the scripts of
+  Vue components, `.mts` and `.cts` files, JavaScript test files, and everything
+  under `tests/`. Fix them, or record the existing ones with
+  `eslint --suppress-all` (`lint:suppress` in the templates).
+- Add linted `.mts` and `.cts` files, `.d.mts` included, to the `include` of a
+  `tsconfig.json`. ESLint reports one that no project covers.
+- `eslint-plugin-code-policy` 0.9.0 or newer is required. `/code-quality` uses
+  its `boundaries` preset, which older versions do not have.
+- Remove a local override that turns `consistent-type-definitions`,
+  `no-explicit-any` or `no-empty-object-type` off for `**/*.d.ts`; `/base` does
+  it. An `eslint-disable` comment for them in a declaration file is now unused.
+
+### Changes
+
+- feat: `/vite-vue` applies the base rules to the script of a component, and
+  `/code-quality` applies its size, complexity and SonarJS rules to it.
+- feat: `/base`, `/node`, `/nextjs`, `/vite-react` and `/code-quality` cover
+  `.mts` and `.cts` files.
+- fix: `/testing` covers JavaScript test files and `tests/`, as the test
+  overrides of `/code-quality` already did for `tests/`.
+- fix: the Testing Library rules skip `e2e/` and `playwright/`, where they
+  reported Playwright locators.
+- fix: the React, Vue, Astro, accessibility, Tailwind and code-policy presets
+  skip JSON, Markdown, YAML and CSS files. Combined with `/data-files` they
+  threw on the first such file and stopped the lint run.
+- fix: `interface` is allowed in declaration files, where a `type` cannot merge.
+- fix: `/vite-vue` accepts a label joined to its field by `for`; it asked for
+  nesting as well.
+- fix: `/nestjs` no longer reports a plain object passed or spread as a DTO.
+- fix: `code-policy/view-logic-separation` is off in test files.
+
 ## 0.10.2
 
 - The published package now includes `CHANGELOG.md`, so an installed copy

@@ -1,3 +1,5 @@
+import { skipDataFiles } from './skip-data-files'
+
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const jsxA11y = require('eslint-plugin-jsx-a11y') as {
   flatConfigs: { recommended: unknown; strict: unknown }
@@ -23,4 +25,5 @@ const jsxA11y = require('eslint-plugin-jsx-a11y') as {
  * Spread this as the final layer (after framework config, before architecture):
  *   ...createAccessibilityConfig()
  */
-export const createAccessibilityConfig = () => [jsxA11y.flatConfigs.strict]
+export const createAccessibilityConfig = () =>
+  skipDataFiles([jsxA11y.flatConfigs.strict])

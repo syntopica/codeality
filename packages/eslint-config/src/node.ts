@@ -10,13 +10,16 @@ export const createNodeConfig = () => [
     // suppressions. Scoped by directory rather than by preset: a NestJS
     // service composes this same config and its request handlers must not
     // print to stdout.
-    files: ['**/bin/**/*.{ts,js,mjs,cjs}', '**/scripts/**/*.{ts,js,mjs,cjs}'],
+    files: [
+      '**/bin/**/*.{ts,mts,cts,js,mjs,cjs}',
+      '**/scripts/**/*.{ts,mts,cts,js,mjs,cjs}',
+    ],
     rules: {
       'no-console': 'off',
     },
   },
   {
-    files: ['**/*.{ts,js,mjs,cjs}'],
+    files: ['**/*.{ts,mts,cts,js,mjs,cjs}'],
     languageOptions: {
       globals: { ...globals.node },
     },

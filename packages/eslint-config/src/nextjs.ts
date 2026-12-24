@@ -4,6 +4,8 @@ import { globalIgnores } from 'eslint/config'
 
 import { createFrontendBoundariesConfig } from './frontend-boundaries'
 import { resolveReactVersion } from './react-version'
+import { skipDataFiles } from './skip-data-files'
+import { TYPESCRIPT_FILES } from './typescript-files'
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const react = require('eslint-plugin-react') as {
   configs: { flat: { recommended: unknown; 'jsx-runtime': unknown } }
@@ -42,8 +44,10 @@ export const createNextjsConfig = (options: NextjsConfigOptions = {}) => {
     ]),
 
     // Core React correctness rules + automatic JSX transform (React 17+)
-    react.configs.flat.recommended,
-    react.configs.flat['jsx-runtime'],
+    ...skipDataFiles([
+      react.configs.flat.recommended,
+      react.configs.flat['jsx-runtime'],
+    ]),
 
     // Unscoped on purpose: the two configs above carry no `files` key, so their
     // rules can run on any linted file and each one would otherwise re-enter
@@ -61,7 +65,7 @@ export const createNextjsConfig = (options: NextjsConfigOptions = {}) => {
     // destructures its props (shadcn's whole `ui/` folder) reported
     // "'className' is missing in props validation".
     {
-      files: ['**/*.{ts,tsx}'],
+      files: TYPESCRIPT_FILES,
       rules: { 'react/prop-types': 'off' },
     },
 

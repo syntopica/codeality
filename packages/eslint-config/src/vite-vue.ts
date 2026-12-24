@@ -1,7 +1,11 @@
-import unusedImports from 'eslint-plugin-unused-imports'
+import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 
 import { createFrontendBoundariesConfig } from './frontend-boundaries'
+import { createScriptRulesConfig } from './script-rules'
+import { skipDataFiles } from './skip-data-files'
+import { TYPESCRIPT_RULES } from './typescript-rules'
+import { VUE_FILES } from './vue-files'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const pluginVue = require('eslint-plugin-vue') as {
@@ -37,10 +41,17 @@ export const createViteVueConfig = (options: ViteVueConfigOptions = {}) => {
   const a11yRecommended = vueA11y.configs['flat/recommended'] ?? []
 
   return [
-    ...vueRecommended,
-    ...a11yRecommended,
+    // The base preset covers scripts by extension and cannot reach a component,
+    // whose types only exist once the Vue parser below is in place.
+    { ...js.configs.recommended, files: VUE_FILES },
+    ...tseslint.configs.strictTypeChecked.map((config) => ({
+      ...config,
+      files: VUE_FILES,
+    })),
+    ...createScriptRulesConfig(VUE_FILES),
+    ...skipDataFiles([...vueRecommended, ...a11yRecommended]),
     {
-      files: ['**/*.vue'],
+      files: VUE_FILES,
       languageOptions: {
         parser: vueParser,
         parserOptions: {
@@ -52,26 +63,28 @@ export const createViteVueConfig = (options: ViteVueConfigOptions = {}) => {
           sourceType: 'module',
         },
       },
-      plugins: {
-        'unused-imports': unusedImports,
-      },
       rules: {
+        ...TYPESCRIPT_RULES,
+        // Outside vue-tsc another component is an opaque module, so everything
+        // read from one looks unsafe. vue-tsc sees the real types.
+        '@typescript-eslint/no-unsafe-argument': 'off',
+        '@typescript-eslint/no-unsafe-assignment': 'off',
+        '@typescript-eslint/no-unsafe-call': 'off',
+        '@typescript-eslint/no-unsafe-member-access': 'off',
+        '@typescript-eslint/no-unsafe-return': 'off',
+        // `<script>` and `<script setup>` are parsed as one program, so the
+        // imports of the second block always follow the code of the first.
+        'import/first': 'off',
         // TypeScript (not core ESLint) resolves identifiers inside `<script
         // setup lang="ts">`; core `no-undef` cannot see ambient/global types and
         // would false-positive on them. typescript-eslint disables it for .ts
         // for the same reason — mirror that for .vue SFCs.
         'no-undef': 'off',
-        // Unused-binding handling consistent with the .ts layer: defer to
-        // unused-imports with the `_`-prefix escape hatch.
-        'no-unused-vars': 'off',
-        'unused-imports/no-unused-vars': [
+        // Either way of joining a label to its field is accessible markup; the
+        // recommended set asks for both at once.
+        'vuejs-accessibility/label-has-for': [
           'error',
-          {
-            args: 'after-used',
-            argsIgnorePattern: '^_',
-            varsIgnorePattern: '^_',
-            ignoreRestSiblings: true,
-          },
+          { required: { some: ['nesting', 'id'] } },
         ],
         // raw HTML binding is an XSS vector
         'vue/no-v-html': 'error',

@@ -20,6 +20,11 @@ export const createNestjsConfig = () => [
       // emitDecoratorMetadata. Forcing type-only imports would erase those
       // class references and break injection, so keep value imports here.
       '@typescript-eslint/consistent-type-imports': 'off',
+      // A DTO is a class only so its validation decorators exist at runtime;
+      // the code passes plain objects where one is expected and spreads it into
+      // a response. Neither rule can tell a DTO from a class with behaviour.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+      '@typescript-eslint/no-misused-spread': 'off',
     },
   },
 ]

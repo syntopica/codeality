@@ -3,6 +3,7 @@ import { globalIgnores } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
 import { createFrontendBoundariesConfig } from './frontend-boundaries'
+import { skipDataFiles } from './skip-data-files'
 
 export type AstroConfigOptions = {
   tsconfigRootDir?: string
@@ -21,8 +22,7 @@ export const createAstroConfig = (options: AstroConfigOptions = {}) => {
 
   return [
     globalIgnores(['dist/**', '.astro/**', 'coverage/**']),
-    ...astroRecommended,
-    ...astroA11yRecommended,
+    ...skipDataFiles([...astroRecommended, ...astroA11yRecommended]),
     {
       files: ['**/*.astro'],
       languageOptions: {

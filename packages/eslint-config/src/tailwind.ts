@@ -1,3 +1,5 @@
+import { skipDataFiles } from './skip-data-files'
+
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const tailwindcss = require('eslint-plugin-tailwindcss') as {
   // v4 stable exposes a single flat-config object (v4 beta had 'flat/recommended' as an array).
@@ -49,7 +51,7 @@ export const createTailwindConfig = (options: { cssConfigPath: string }) => {
   }
 
   return [
-    tailwindcss.configs.recommended,
+    ...skipDataFiles([tailwindcss.configs.recommended]),
     {
       files: ['**/*.{js,jsx,ts,tsx,vue,astro,html}'],
       settings: {

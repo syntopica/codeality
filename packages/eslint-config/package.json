@@ -47,10 +47,12 @@
   },
   "scripts": {
     "fix": "pnpm run lint:fix",
-    "lint": "eslint src --max-warnings 0",
-    "lint:fix": "eslint src --fix",
-    "lint:suppress": "eslint src --suppress-all",
-    "lint:prune": "eslint src --prune-suppressions",
+    "lint": "eslint src tests --max-warnings 0",
+    "lint:fix": "eslint src tests --fix",
+    "lint:suppress": "eslint src tests --suppress-all",
+    "lint:prune": "eslint src tests --prune-suppressions",
+    "test": "vitest run",
+    "test:audit": "node ../test-quality/bin/codeality-test.mjs check",
     "type-check": "node node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.json",
     "publish:check": "baseline-licenses && publint --strict && attw --pack . --profile node16 --ignore-rules cjs-resolves-to-esm internal-resolution-error"
   },
@@ -73,7 +75,7 @@
     "eslint-config-next": ">=15.0.0",
     "eslint-plugin-astro": ">=0.34.0",
     "eslint-plugin-boundaries": ">=7.0.0",
-    "eslint-plugin-code-policy": ">=0.4.0",
+    "eslint-plugin-code-policy": ">=0.9.0",
     "eslint-plugin-jsonc": ">=3.0.0",
     "eslint-plugin-jsx-a11y": ">=6.8.0",
     "eslint-plugin-react": ">=7.37.0",
@@ -172,6 +174,7 @@
     "jiti": "^2.7.0",
     "publint": "^0.3.25",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.2",
     "vue-eslint-parser": "^10.5.1"
   }
 }

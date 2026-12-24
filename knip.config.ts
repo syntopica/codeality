@@ -44,7 +44,7 @@ const config: KnipConfig = {
     },
     'packages/eslint-config': {
       entry: ['src/*.ts!'],
-      project: ['src/**/*.ts!'],
+      project: ['src/**/*.ts!', 'tests/**/*.ts'],
     },
     'packages/prettier-config': {
       entry: ['*.mjs!'],

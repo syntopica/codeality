@@ -8,8 +8,13 @@
 
 import codePolicy from 'eslint-plugin-code-policy'
 
+import { CODE_QUALITY_FILES } from './code-quality-files'
 import { createCodeQualitySonarConfig } from './code-quality-sonar'
+import { SIZE_RULES } from './size-rules'
+import { skipDataFiles } from './skip-data-files'
+import { TEST_FILES } from './test-files'
 import { createTestingConfig } from './testing'
+import { VUE_WHEN_LINTED } from './vue-when-linted'
 
 /**
  * `atomic: false` keeps the size, complexity, SonarJS, testing and
@@ -22,29 +27,17 @@ import { createTestingConfig } from './testing'
 export const createCodeQualityConfig = ({
   atomic = true,
 }: { atomic?: boolean } = {}) => [
-  atomic ? codePolicy.configs.recommended : codePolicy.configs.boundaries,
-  {
-    files: ['**/*.{ts,tsx,js,jsx}'],
-    rules: {
-      'max-lines': [
-        'error',
-        { max: 100, skipBlankLines: true, skipComments: true },
-      ],
-      'max-lines-per-function': [
-        'warn',
-        { max: 50, skipBlankLines: true, skipComments: true, IIFEs: true },
-      ],
-      complexity: ['warn', { max: 10 }],
-      'max-depth': ['warn', { max: 4 }],
-      'max-params': ['warn', { max: 4 }],
-    },
-  },
+  ...skipDataFiles([
+    atomic ? codePolicy.configs.recommended : codePolicy.configs.boundaries,
+  ]),
+  { files: CODE_QUALITY_FILES, rules: SIZE_RULES },
+  { ignores: VUE_WHEN_LINTED, rules: SIZE_RULES },
   ...createCodeQualitySonarConfig(),
   ...createTestingConfig(),
   // Tooling and framework entrypoints are allowed to exceed the default file budget.
   {
     files: [
-      '**/*.config.{ts,js,mjs,cjs}',
+      '**/*.config.{ts,mts,cts,js,mjs,cjs}',
       '**/eslint.config.*',
       '**/*.setup.{ts,tsx}',
       '**/next-env.d.ts',
@@ -57,15 +50,10 @@ export const createCodeQualityConfig = ({
     },
   },
   {
-    // Globs match createTestingConfig()'s: a helper under `tests/` or `test/`
-    // that is not itself named `*.test.ts` is still test scaffolding and must
-    // be judged by the same policy, not by the production one.
-    files: [
-      '**/*.{test,spec}.{ts,tsx}',
-      '**/__tests__/**/*.{ts,tsx}',
-      '**/tests/**/*.{ts,tsx}',
-      '**/test/**/*.{ts,tsx}',
-    ],
+    // The same files as createTestingConfig(): a helper under `tests/` or
+    // `test/` that is not itself named `*.test.ts` is still test scaffolding
+    // and must be judged by the same policy, not by the production one.
+    files: TEST_FILES,
     rules: {
       // Tests get a real budget, not an exemption. 200 is deliberately looser
       // than production's 100 - a test file carries arrange scaffolding its
@@ -92,11 +80,13 @@ export const createCodeQualityConfig = ({
       // Test files legitimately colocate inline fixture types, builders, and
       // local helpers next to the cases that use them; the atomic-file/one-unit
       // discipline targets production architecture, not test scaffolding.
-      // Enforcing these three would mean writing twice the code for the same
+      // Enforcing these four would mean writing twice the code for the same
       // tests - every local builder would have to be exported or extracted.
       'code-policy/no-inline-types-in-runtime-files': 'off',
       'code-policy/no-hidden-top-level-declarations': 'off',
       'code-policy/one-primary-unit': 'off',
+      // A harness component that drives a hook with `useState` is a fixture.
+      'code-policy/view-logic-separation': 'off',
     },
   },
   // Next.js App Router special files often coordinate wiring and metadata.
