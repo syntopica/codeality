@@ -83,3 +83,39 @@ fn check_scans_exactly_the_members_cargo_reports() {
         assert!(!stdout.contains("crates/old"), "{stdout}");
     }
 }
+
+/// `check` on one crate made of `files`.
+fn check_crate(files: &[(&str, &str)]) -> String {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let manifest = ("Cargo.toml", "[package]\nname = \"one\"\n");
+    for (path, text) in files.iter().chain([&manifest]) {
+        let path = dir.path().join(path);
+        std::fs::create_dir_all(path.parent().expect("a parent")).expect("create dir");
+        std::fs::write(path, text).expect("write fixture");
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .env("CI", "1")
+        .args(["baseline", "check"])
+        .current_dir(dir.path())
+        .output()
+        .expect("binary runs");
+    String::from_utf8(out.stdout).expect("utf-8")
+}
+
+#[test]
+fn check_has_no_production_findings_for_a_test_file_behind_a_path_attribute() {
+    let tests = "#[test]\nfn first() {}\n#[test]\nfn second() {}\n";
+    let declare = |cfg: &str| {
+        check_crate(&[
+            (
+                "src/lib.rs",
+                &format!("{cfg}#[path = \"store_tests.rs\"]\nmod tests;\n"),
+            ),
+            ("src/store_tests.rs", tests),
+        ])
+    };
+    let stdout = declare("#[cfg(test)]\n");
+    assert!(stdout.contains("0 errors"), "{stdout}");
+    let stdout = declare("");
+    assert!(stdout.contains("store_tests.rs:3: error"), "{stdout}");
+}
