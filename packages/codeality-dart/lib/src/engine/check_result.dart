@@ -17,4 +17,12 @@ final class CheckResult {
 
   /// Why each path argument that named an uncollected file was left out.
   final List<String> skipped;
+
+  CheckResult withFindings(List<Finding> findings) => CheckResult(
+    roots: roots,
+    scannedFiles: scannedFiles,
+    findings: findings,
+    warnings: warnings,
+    skipped: skipped,
+  );
 }
