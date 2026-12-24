@@ -4,7 +4,7 @@ import '../config/dart_config.dart';
 import '../model/finding.dart';
 import '../parsing/parse_source_file.dart';
 import '../traversal/collect_source_files.dart';
-import '../traversal/is_within_any.dart';
+import '../traversal/select_files.dart';
 import 'check_result.dart';
 import 'check_source_file.dart';
 import 'compare_findings.dart';
@@ -19,11 +19,11 @@ CheckResult checkProject(
   bool failFast = false,
 }) {
   final warnings = <String>[];
-  final paths = collectSourceFiles(
+  final paths = selectFiles(
     projectRoot,
-    config,
-    warn: warnings.add,
-  ).where((path) => isWithinAny(path, only)).toList();
+    collectSourceFiles(projectRoot, config, warn: warnings.add),
+    only,
+  );
   final findings = <Finding>[];
   for (final path in paths) {
     final file = parseSourceFile(projectRoot, path, config);

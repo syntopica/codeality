@@ -1,9 +1,8 @@
-/// Whether [path] is one of [targets] or lies under one. No targets means
-/// everything is in scope.
+/// Whether [path] is one of the normalised [targets] or lies under one. No
+/// targets, or the project root itself, means everything is in scope.
 bool isWithinAny(String path, List<String> targets) =>
     targets.isEmpty ||
     targets.any(
       (target) =>
-          path == target ||
-          path.startsWith('${target.replaceFirst(RegExp(r'/+$'), '')}/'),
+          target == '.' || path == target || path.startsWith('$target/'),
     );

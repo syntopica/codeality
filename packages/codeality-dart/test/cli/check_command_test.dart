@@ -168,6 +168,73 @@ void main() {
     expect(out, isNot(contains('lib/a.dart')));
   });
 
+  test('a path may be spelled with ./, a trailing slash or in full', () async {
+    write('lib/sub/x.dart', 'class X {}\nclass Y {}\n');
+    for (final path in [
+      './lib/sub',
+      'lib/sub/',
+      'lib/../lib/sub/x.dart',
+      p.join(project.path, 'lib', 'sub'),
+      p.join(project.path, 'lib', 'sub', 'x.dart'),
+    ]) {
+      final (code, out, _) = await runCliCapture([
+        'check',
+        '--project',
+        project.path,
+        path,
+      ]);
+      expect(code, 1, reason: path);
+      expect(out, contains('lib/sub/x.dart'), reason: path);
+      expect(out, isNot(contains('lib/a.dart')), reason: path);
+    }
+  });
+
+  test('the project root as a path checks everything', () async {
+    for (final path in ['.', './', project.path]) {
+      final (code, out, _) = await runCliCapture([
+        'check',
+        '--project',
+        project.path,
+        path,
+      ]);
+      expect(code, 1, reason: path);
+      expect(out, contains('1 findings in 2 files'), reason: path);
+    }
+  });
+
+  test('an absolute path through a symlink to the project matches', () async {
+    final links = Directory.systemTemp.createTempSync('cd-links-');
+    addTearDown(() => links.deleteSync(recursive: true));
+    final link = Link(p.join(links.path, 'app'))..createSync(project.path);
+    final (code, out, _) = await runCliCapture([
+      'check',
+      '--project',
+      project.path,
+      p.join(link.path, 'lib'),
+    ]);
+    expect(code, 1);
+    expect(out, contains('lib/a.dart'));
+  });
+
+  test('a path that matches no file exits 2 and is named', () async {
+    for (final path in [
+      'lob',
+      'li',
+      '../lib',
+      p.join(project.path, 'lib', 'gone.dart'),
+    ]) {
+      final (code, _, err) = await runCliCapture([
+        'check',
+        '--project',
+        project.path,
+        'lib',
+        path,
+      ]);
+      expect(code, 2, reason: path);
+      expect(err, contains('"$path" matches no Dart file'), reason: path);
+    }
+  });
+
   test('--fail-fast stops after the first file with findings', () async {
     write('lib/z.dart', 'class Z {}\nclass W {}\n');
     final (_, out, _) = await runCliCapture([
