@@ -13,8 +13,11 @@ pub fn read_changed_files(root: &Path, base: &str) -> anyhow::Result<Vec<Changed
     let top = git_output(root, &["rev-parse", "--show-toplevel"])
         .with_context(|| format!("{} is not inside a git repository", root.display()))?;
     let top = std::fs::canonicalize(top.trim())?;
-    let diff = git_output(&top, &["diff", "--name-status", "--no-renames", "-z", base])
-        .with_context(|| format!("git cannot diff against {base}"))?;
+    // The closing `--` keeps git from reading a base that names a directory as
+    // a path, which would compare the index and miss every committed change.
+    let args = ["diff", "--name-status", "--no-renames", "-z", base, "--"];
+    let diff =
+        git_output(&top, &args).with_context(|| format!("git cannot diff against {base}"))?;
     let mut changed = parse_name_status(&top, &diff);
     let untracked = git_output(&top, &["ls-files", "--others", "--exclude-standard", "-z"])?;
     changed.extend(
