@@ -2,7 +2,7 @@
 use std::path::PathBuf;
 
 /// Creates a temp workspace root named `dir_name` plus a member crate at
-/// `crates/a` (with its own `src/`). Callers write both Cargo.toml manifests.
+/// `crates/a` (with an empty `src/lib.rs`, without which Cargo sees no crate). Callers write both Cargo.toml manifests.
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 pub(crate) fn temp_workspace_and_member(dir_name: &str) -> (PathBuf, PathBuf) {
@@ -10,5 +10,6 @@ pub(crate) fn temp_workspace_and_member(dir_name: &str) -> (PathBuf, PathBuf) {
     std::fs::remove_dir_all(&root).ok();
     let member = root.join("crates/a");
     std::fs::create_dir_all(member.join("src")).unwrap();
+    std::fs::write(member.join("src/lib.rs"), "").unwrap();
     (root, member)
 }

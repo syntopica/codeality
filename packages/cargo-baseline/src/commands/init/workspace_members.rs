@@ -1,7 +1,8 @@
 use std::path::Path;
 
-use super::{is_inside, relative_path, repository_root};
+use super::{is_inside, repository_root};
 use crate::engine::read_workspace_packages::read_workspace_packages;
+use crate::engine::relative_path::relative_path;
 
 /// Member directories of the workspace at `root`, relative to it, without the
 /// root package itself. Cargo is asked for them, because its rules for

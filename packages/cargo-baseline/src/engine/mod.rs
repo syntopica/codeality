@@ -26,6 +26,7 @@ pub mod parse_package;
 pub mod parse_target;
 pub mod production_unwrap_lines;
 pub mod read_workspace_packages;
+pub mod relative_path;
 pub mod rule;
 pub mod severity;
 pub mod string_list;

@@ -2,23 +2,14 @@ use std::path::PathBuf;
 
 use crate::engine::crate_info::CrateInfo;
 
-/// Picks the crate directories that `check` should scan for a given root.
-///
-/// For a plain crate (or a workspace root with no members), this is just the
-/// root itself. For a workspace root with members, this is normally the
-/// member roots - but a root manifest can declare both `[package]` and
-/// `[workspace]` (the implicit root member pattern), in which case the root's
-/// own `src/` must be scanned too, or its violations go undetected.
+/// Picks the crate directories that `check` should scan for a given root: the
+/// members Cargo reports, or the root itself for a plain crate and for a
+/// workspace that has no members.
 pub fn select_crate_roots(info: &CrateInfo) -> Vec<PathBuf> {
-    if !info.is_workspace_root || info.member_roots.is_empty() {
+    if info.member_roots.is_empty() {
         return vec![info.root.clone()];
     }
-
-    let mut roots = info.member_roots.clone();
-    if info.manifest.get("package").is_some() {
-        roots.push(info.root.clone());
-    }
-    roots
+    info.member_roots.clone()
 }
 
 #[cfg(test)]
@@ -34,6 +25,7 @@ mod tests {
     fn workspace_root_with_member(dir_name: &str) -> (PathBuf, PathBuf) {
         let (root, member) = temp_workspace_and_member(dir_name);
         std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::write(root.join("src/lib.rs"), "").unwrap();
         std::fs::write(
             root.join("Cargo.toml"),
             "[package]\nname=\"root\"\nversion=\"0.1.0\"\nedition=\"2024\"\n[workspace]\nmembers=[\"crates/a\"]\n",
@@ -61,10 +53,7 @@ mod tests {
 
     #[test]
     fn excludes_root_when_root_manifest_has_no_package() {
-        let root = std::env::temp_dir().join("bl-select-roots-pure-workspace");
-        std::fs::remove_dir_all(&root).ok();
-        let member = root.join("crates/a");
-        std::fs::create_dir_all(member.join("src")).unwrap();
+        let (root, member) = temp_workspace_and_member("bl-select-roots-pure-workspace");
         std::fs::write(
             root.join("Cargo.toml"),
             "[workspace]\nmembers=[\"crates/a\"]\n",

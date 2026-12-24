@@ -34,3 +34,52 @@ fn check_reads_cargo_integration_tests_for_sql_only() {
     assert!(stdout.contains("tests/integration.rs:4: error[no-inline-sql]"));
     assert!(!stdout.contains("tests/integration.rs:11: error[one-primary-unit]"));
 }
+
+/// `check` on a workspace of `crates`, each with two units in one file.
+fn check_workspace(root_manifest: &str, crates: &[&str]) -> String {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let write = |path: String, text: &str| {
+        let path = dir.path().join(path);
+        std::fs::create_dir_all(path.parent().expect("a parent")).expect("create dir");
+        std::fs::write(path, text).expect("write fixture");
+    };
+    write("Cargo.toml".into(), root_manifest);
+    for path in crates {
+        let name = path.replace('/', "-");
+        let manifest = format!("[package]\nname = {name:?}\n");
+        write(format!("{path}/Cargo.toml"), &manifest);
+        write(format!("{path}/src/lib.rs"), "mod store;\n");
+        let source = "pub fn store() {}\npub fn other() {}\n";
+        write(format!("{path}/src/store.rs"), source);
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .env("CI", "1")
+        .args(["baseline", "check"])
+        .current_dir(dir.path())
+        .output()
+        .expect("binary runs");
+    String::from_utf8(out.stdout).expect("utf-8")
+}
+
+#[test]
+fn check_scans_exactly_the_members_cargo_reports() {
+    let crates = ["crates/app-a", "crates/old", "crates/app-b"];
+    let pattern = "[workspace]\nmembers = [\"crates/app-*\"]\n[workspace.lints.clippy]\n";
+    let exclude = "[workspace]\nmembers = [\"crates/*\"]\nexclude = [\"crates/old\"]\n\
+                   [workspace.lints.clippy]\n";
+    for manifest in [pattern, exclude] {
+        let stdout = check_workspace(manifest, &crates);
+        for member in ["a", "b"] {
+            let path = format!("./crates/app-{member}");
+            assert!(
+                stdout.contains(&format!("{path}/src/store.rs:2: error[one-primary-unit]")),
+                "{stdout}"
+            );
+            assert!(
+                stdout.contains(&format!("{path}/Cargo.toml:1: error[lints-inheritance]")),
+                "{stdout}"
+            );
+        }
+        assert!(!stdout.contains("crates/old"), "{stdout}");
+    }
+}
