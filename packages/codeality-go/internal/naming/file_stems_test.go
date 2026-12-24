@@ -25,6 +25,8 @@ func TestFileStems(t *testing.T) {
 		"RunUnix":        {"run_unix"},
 		"Windows":        {"windows"},
 		"test":           {"test"},
+		"IPv4Range":      {"ipv4_range", "i_pv4_range"},
+		"OAuthTest":      {"oauthtest", "oauth_test", "o_authtest", "o_auth_test"},
 		"_hidden":        {"hidden", "_hidden"},
 	}
 

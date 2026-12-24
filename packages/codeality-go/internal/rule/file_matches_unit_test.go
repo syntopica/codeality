@@ -106,10 +106,17 @@ func TestFileMatchesUnitProposesNamesGoBuilds(t *testing.T) {
 		"internal/wrong/foo_sparc.go":      "package job\n\ntype FooSparc struct{}\n",
 		"internal/wrong/doc_function.go":   docType,
 		"internal/wrong/manual.go":         docType,
+		"internal/c/ipv4_range.go":         "package job\n\ntype IPv4Range struct{}\n",
+		"internal/c/oauth2_flow.go":        "package job\n\ntype OAuth2Flow struct{}\n",
+		"internal/d/i_pv4_range.go":        "package job\n\ntype IPv4Range struct{}\n",
+		"internal/d/o_auth2_flow.go":       "package job\n\ntype OAuth2Flow struct{}\n",
+		"internal/d/o_auth2_flow_text.go":  "package job\n\nfunc (f OAuth2Flow) Text() string { return \"\" }\n",
+		"internal/wrong/address.go":        "package job\n\ntype IPv4Range struct{}\n",
 		"internal/wrong/draw.go":           "package job\n\nfunc (r RenderJS) Draw() {}\n",
 		"internal/wrong/linux_amd64_js.go": "package job\n\ntype LinuxAMD64JS struct{}\n",
 	}
 	want := []string{
+		"internal/wrong/address.go: file declares type IPv4Range; name it ipv4_range.go",
 		"internal/wrong/doc_function.go: file declares type Doc; name it doc_type.go",
 		"internal/wrong/draw.go: file holds methods of RenderJS; name it renderjs_<topic>.go",
 		"internal/wrong/foo_sparc.go: file declares type FooSparc; name it foosparc.go",

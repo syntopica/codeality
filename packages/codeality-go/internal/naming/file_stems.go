@@ -7,12 +7,20 @@ import (
 
 // FileStems lists the file stems that spell the Go identifier name. The first
 // is the one to propose, because Go builds a file of that name everywhere. The
-// snake case after it can end in what Go reads as a test marker or a platform,
+// snake case behind it can end in what Go reads as a test marker or a platform,
 // and is right in front of a real one, as in "render_js_linux".
 func FileStems(name string) []string {
-	snake := Snake(name)
+	var stems []string
 
-	return slices.Compact([]string{builtEverywhere(snake), snake})
+	for _, spelled := range Spellings(name) {
+		for _, stem := range []string{builtEverywhere(spelled), spelled} {
+			if !slices.Contains(stems, stem) {
+				stems = append(stems, stem)
+			}
+		}
+	}
+
+	return stems
 }
 
 // builtEverywhere joins to the word before it a last word that Go gives a
