@@ -21,9 +21,69 @@
   could not be loaded, and a `capture-failed` finding is never known. A baseline
   recorded with the server down made every later check pass. Run
   `codeality-ui baseline update` if yours carries one.
+- An empty `viewports` list is now a configuration error. It used to measure
+  nothing and pass. Remove the key to get the default sizes.
+- `dark-scheme-ignored`, `text-scale-ignored` and a `route-uncovered` group with
+  an accent or a space have a new fingerprint. If your baseline accepts one, run
+  `codeality-ui baseline update`.
+- `route-uncovered` now works when `baseUrl` is not the address the sitemap
+  lists, as on localhost: pages are matched by path. A run that passed silently
+  may report uncovered routes.
 
 ### Changes
 
+- Fix: a sign-in the site refuses ends the run at once with exit code 2 and
+  names the credential variables. The same credentials were sent again on every
+  screen, which can lock an account.
+- Fix: a session file that is not a valid Playwright storage state exits 2 and
+  names the file, instead of failing as a browser error.
+- Fix: `route-uncovered` reads addresses in CDATA, numeric entities and gzip
+  sitemaps, matches `/diseño` with its encoded address, and no longer reports a
+  page that only shares the first letters of the base path. It says on stderr
+  how many child sitemaps it did not read and how many pages are on another
+  site.
+- Fix: the rerun command of a finding works for a route with glob characters and
+  for `route-uncovered`. `--routes` takes an exact configured path before it
+  tries the glob.
+- Fix: two routes never share a screenshot file. `/カート` and `/ログイン` were
+  both saved as the root page.
+- Fix: a search or a next page that is still loading when the wait ends is not
+  judged by `filter-broken`, `empty-state-missing` and `pagination-broken`.
+- Fix: `slow-request` no longer lists requests caused by the searches, sorts and
+  page changes of the run itself.
+- Fix: `routes[].localStorage` is written for a route whose address has accents
+  or spaces.
+- Fix: `modal-dismiss` judges only modal dialogs. A cookie banner or a chat
+  widget that leaves the page usable is not reported.
+- Fix: `numeric-alignment` reads where the digits are, so amounts at the right
+  edge of a flex cell or on a right-to-left page are not called left-aligned.
+- Fix: `money-without-unit` accepts a currency sign or code beside the amount,
+  in another element or in the text of the row.
+- Fix: `gray-on-color` leaves out text on its own gradient or image.
+- Fix: `untranslated-text` accepts "No" on Catalan and Galician pages.
+- Fix: `heading-rhythm` measures from the small label over a heading (kicker).
+- Fix: `line-length` measures the lines and not only the box, so an address
+  split by `<br>` in a wide paragraph is not reported.
+- Fix: `bare-url` leaves out addresses in code, buttons and summaries.
+- Fix: `mixed-icon-family` leaves out one icon drawn both filled and outlined,
+  as in a star rating.
+- Fix: `text-clipped` leaves out text wholly outside the box that clips it, such
+  as the next slide of a carousel. A table column past the edge is still
+  reported.
+- Fix: `control-inset` counts a wrapper as a container only when it draws an
+  edge: a border, a distinct fill, or a filled box with a shadow.
+- Fix: `nested-cards` and `card-radius-admin` leave out icon tiles and avatars
+  up to 96px a side.
+- Fix: `text-cramped` accepts one to three characters centred in a circle.
+- Fix: `empty-dialog` counts items that are buttons, links or fields by role,
+  and checkboxes, as content.
+- Fix: `ragged-column` leaves out tab lists, boxes as wide as their content and
+  small tiles such as avatars.
+- Fix: `edge-misaligned` treats a static or sticky sidebar under a full-width
+  header as a rail, and ignores a skip link parked off the page, as do
+  `content-width` and `narrow-page`.
+- Fix: `unbreakable-overflow` leaves out a one-row strip of links that scrolls
+  sideways, without needing the `tablist` role.
 - Fix: the sign-in presses a submit button written without a `type`, and an
   `<input type="submit">`. Every capture waited 30 seconds and failed on a form
   that had only one of those.

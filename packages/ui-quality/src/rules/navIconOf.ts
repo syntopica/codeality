@@ -6,7 +6,7 @@ import { descendantsOf } from '@/rules/descendantsOf.js'
  * entry, or null when it draws none there. A trailing svg is a state the entry
  * is in (approved, stale, a chevron), not what tells entries apart: a plan
  * rail whose approved sections all end in the same check is not a nav reusing
- * an icon (verticagtm, 2026-10).
+ * an icon.
  */
 export const navIconOf = (
   item: ElementBox,

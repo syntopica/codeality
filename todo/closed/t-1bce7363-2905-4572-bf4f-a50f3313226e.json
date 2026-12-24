@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-1bce7363-2905-4572-bf4f-a50f3313226e",
+  "title": "Leave addresses inside code blocks out of bare-url",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/bareUrl.ts, packages/ui-quality/src/rules/URL_CONTAINING_TAGS.ts:3-7",
+    "Input: `<pre><code>curl https://api.example.com/v1/users</code></pre>` on a docs or API key page.",
+    "Result: it asks to wrap the address in a link.",
+    "Evidence: real probe in headless Chromium on a small page, then the real rule. CODE_TAGS exists and other rules already leave code out.",
+    "Smallest next step: skip an element that is, or sits under, one of CODE_TAGS."
+  ],
+  "done_when": [
+    "The curl example passes and an address in a paragraph fails"
+  ],
+  "closed": "2026-12-24",
+  "result": "Leave addresses inside code blocks out of bare-url",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/rules/bareUrl.test.ts, tests/rules/newRules.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

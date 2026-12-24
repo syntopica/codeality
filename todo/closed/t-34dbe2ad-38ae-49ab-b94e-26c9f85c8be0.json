@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-34dbe2ad-38ae-49ab-b94e-26c9f85c8be0",
+  "title": "Say when route coverage did not read every child sitemap",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/sitemap/sitemapPages.ts:15-21, packages/ui-quality/src/sitemap/readCapped.ts:16",
+    "Input: a sitemap index with more than ten children, or whose children are .xml.gz files served as files.",
+    "Result: the children after the tenth are dropped and the compressed ones are read as text with no address, both without a message, so route-uncovered passes for pages nobody looked at.",
+    "Evidence: reproduced with file addresses: 10 of 12 children read, and no page from a gzip child. The README names neither limit.",
+    "Smallest next step: decompress a body that starts with 1f 8b, and print how many children were not read."
+  ],
+  "done_when": [
+    "A gzip child gives its pages and a run that skips children says so, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Say when route coverage did not read every child sitemap",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/sitemap/sitemapPages.test.ts, tests/sitemap/isOnSite.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

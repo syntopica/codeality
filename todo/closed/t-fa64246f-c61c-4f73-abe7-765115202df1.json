@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-fa64246f-c61c-4f73-abe7-765115202df1",
+  "title": "Accept \"No\" as a native word on Catalan and Galician pages",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/ENGLISH_UI_WORDS.ts:39",
+    "Input: `<html lang=\"ca\">` with the text \"No\".",
+    "Result: untranslated-text reports it as English.",
+    "Evidence: ran isEnglishLeak('No', 'ca'): true. The list has it, pt and es only. Galician uses the same word.",
+    "Smallest next step: add ca and gl to that entry."
+  ],
+  "done_when": [
+    "The word passes on ca and gl pages"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept \"No\" as a native word on Catalan and Galician pages",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/rules/untranslatedText.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

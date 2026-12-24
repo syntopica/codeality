@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-7f32b762-84ce-42d5-bc07-b4639574e984",
+  "title": "Read a currency sign in its own element in money-without-unit",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/namesUnit.ts:16-23",
+    "Input: a table row or list row with `<span>€</span><span>4,20</span>`.",
+    "Result: the amount is reported as money without a unit although the sign is beside it.",
+    "Evidence: reproduced with the rule: texts inside a row are never taken as the unit of a figure of the same row.",
+    "Smallest next step: accept a text in the same row that is only a currency sign or code and touches the figure."
+  ],
+  "done_when": [
+    "The row passes and a row without any sign is reported, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Read a currency sign in its own element in money-without-unit",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/rules/moneyWithoutUnit.test.ts, tests/capture/ruleNearMisses.integration.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

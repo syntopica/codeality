@@ -50,7 +50,7 @@ describe('codeality-ui auth.storageState', () => {
     expect(minted.err).not.toContain('UIQ_TEST_MISSING_USER')
   })
 
-  // verticagtm, 2026-12-11: an absolute path was joined under the project root,
+  // An absolute path was joined under the project root,
   // so a session that existed was reported missing under its configured name.
   it('uses an absolute session path as it is', async () => {
     const root = mkdtempSync(join(tmpdir(), 'uiq-'))

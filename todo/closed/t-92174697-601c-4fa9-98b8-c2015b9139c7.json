@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-92174697-601c-4fa9-98b8-c2015b9139c7",
+  "title": "Leave scrolling strips of links out of unbreakable-overflow",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/scrollsOnPurpose.ts:7-20, packages/ui-quality/src/rules/WIDE_CONTENT_ROLES.ts:2-8",
+    "Input: at 390px, a nav with overflow-x: auto and links with white-space: nowrap, one of them \"Umsatzsteuervoranmeldung\".",
+    "Result: \"has nowhere to break and runs 160px past the edge of main > nav.tabs; let it wrap (overflow-wrap: anywhere) or space it\", for text that is reached by scrolling the strip.",
+    "Evidence: reproduced in Chromium. The README says tab strips that scroll on purpose are left out, but only the roles tablist and toolbar count, and a strip of links to pages must not have the tablist role.",
+    "Smallest next step: also accept a frame that scrolls sideways and whose items are links or buttons in one nowrap row."
+  ],
+  "done_when": [
+    "The strip gives no finding and a long word in a normal panel still does, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Leave scrolling strips of links out of unbreakable-overflow",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/capture/layoutExemptions.integration.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

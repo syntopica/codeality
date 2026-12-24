@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-773cf0db-663e-4277-a334-f0cd6a951c32",
+  "title": "Ignore an off-screen skip link when edge-misaligned looks for the left edge",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/alignmentEdgesOf.ts:34, packages/ui-quality/src/rules/inkEdgesOf.ts:18",
+    "Input: a header with a skip link at left:-9999px and a real 24px misalignment.",
+    "Result: the left edge becomes -9999, the offset is above maxOffset, and only the right side is reported.",
+    "Evidence: real probe in headless Chromium on a small page, then the real rule: left and right without the link, right only with it. inkEdgesOf, used by content-width and narrow-page, has the same pattern (by reading).",
+    "Smallest next step: drop the spans that end at or before x = 0."
+  ],
+  "done_when": [
+    "The left side is reported with the skip link present"
+  ],
+  "closed": "2026-12-24",
+  "result": "Ignore an off-screen skip link when edge-misaligned looks for the left edge",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/rules/inkEdgesOf.test.ts, tests/capture/layoutExemptions.integration.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

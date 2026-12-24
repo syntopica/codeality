@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-7f1f5876-42f6-4772-bd70-3bfd286e9676",
+  "title": "Stop the run when the login is rejected instead of retrying it on every screen",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/captureWithRetry.ts:20-28, packages/ui-quality/src/capture/submitLogin.ts:26",
+    "Input: a wrong password with a login page that stays on the form after a failed submit, as single-page applications do.",
+    "Result: the credentials are sent twice for each screen, each with its full wait. Two screens gave 4 POST /signin requests in 2 minutes 5 seconds and ended as capture-failed with exit 1. With many screens an account can be locked.",
+    "Evidence: reproduced in Chromium against a local server that counted the requests.",
+    "Smallest next step: when the password field is still visible after the submit, throw a ConfigError that ends the run with exit code 2."
+  ],
+  "done_when": [
+    "A wrong password gives one login request and exit code 2 whatever the number of screens, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Stop the run when the login is rejected instead of retrying it on every screen",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/loginSite.ts, tests/cli.login-refused.integration.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

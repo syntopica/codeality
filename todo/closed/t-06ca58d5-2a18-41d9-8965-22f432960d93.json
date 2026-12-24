@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-06ca58d5-2a18-41d9-8965-22f432960d93",
+  "title": "Decode CDATA and numeric entities in sitemap addresses",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/sitemap/sitemapLocations.ts:3",
+    "Input: `<loc><![CDATA[https://example.com/a]]></loc>` or `&#38;` in an address.",
+    "Result: the CDATA address is not a usable URL and is dropped, and a numeric entity stays undecoded, so the route is compared with the wrong text.",
+    "Evidence: by reading; not run. Only the named entities are handled.",
+    "Smallest next step: strip the CDATA wrapper and decode numeric entities before parsing."
+  ],
+  "done_when": [
+    "Both forms give the plain address"
+  ],
+  "closed": "2026-12-24",
+  "result": "Decode CDATA and numeric entities in sitemap addresses",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/sitemap/sitemapLocations.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

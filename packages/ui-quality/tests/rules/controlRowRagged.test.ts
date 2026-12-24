@@ -58,10 +58,10 @@ const run = (elements: ElementBox[], options = RULE_DEFAULTS) =>
   controlRowRagged(snapshotOf([card, ...elements]), ruleContext({ options }))
 
 describe('controlRowRagged', () => {
-  // Vertica's inline edit row (2026-10-16): a 12px date input above a
+  // An inline edit row: a 12px date input above a
   // helper text, a text input centred 4px lower in its taller cell, a
   // top-aligned select trigger and a 36px button.
-  const vertica = [
+  const inlineEditRow = [
     field(1, 0, 10, { inputType: 'date', fontSize: 12 }),
     field(2, 158, 14),
     field(3, 316, 10, {
@@ -73,7 +73,7 @@ describe('controlRowRagged', () => {
     button(4, 474, 10, 36),
   ]
   it('reports a line of controls of different heights, centres and font sizes', () => {
-    const findings = run(vertica)
+    const findings = run(inlineEditRow)
     expect(findings).toHaveLength(1)
     expect(findings[0]?.message).toContain(
       '4 controls on one line do not line up (heights 32-36px, centres 4px apart, text 12px vs 14px)',

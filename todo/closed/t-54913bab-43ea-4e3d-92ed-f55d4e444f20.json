@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-54913bab-43ea-4e3d-92ed-f55d4e444f20",
+  "title": "Judge only modal dialogs in the modal-dismiss check",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/OPEN_DIALOG.ts:2-3, packages/ui-quality/src/capture/checkModalDismiss.ts:15-34",
+    "Input: a cookie banner or a chat widget with role=\"dialog\" and no aria-modal on a route that opens nothing.",
+    "Result: modal-dismiss reports \"the open dialog stays open after Escape\" for the banner. A non-modal dialog does not have to close with Escape.",
+    "Evidence: reproduced in Chromium. README.md:244 describes the check as one for a dialog or drawer that the clicks of the route left open.",
+    "Smallest next step: match only :modal and aria-modal=\"true\", or dialogs that the clicks of the route opened."
+  ],
+  "done_when": [
+    "The banner gives no finding and a modal that ignores Escape does, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Judge only modal dialogs in the modal-dismiss check",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/capture/checkModalDismiss.integration.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

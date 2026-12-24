@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-f7247586-a88b-4dc8-a5d2-d64f968363f3",
+  "title": "Do not treat an icon tile as a card inside a card",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/isCardExempt.ts:7-14",
+    "Input: a card with a 40 by 40 tile `rounded-lg bg-blue-100 p-2.5` around one icon, or with an avatar of initials that has padding. Both are common in dashboards.",
+    "Result: nested-cards reports the tile as a card inside a card.",
+    "Evidence: reproduced with the rule on the measurements of such a card.",
+    "Smallest next step: exempt a box whose only content is one icon or image, or one or two characters."
+  ],
+  "done_when": [
+    "The tile and the avatar pass and a real nested card is reported, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not treat an icon tile as a card inside a card",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/rules/nestedCards.test.ts, tests/capture/commonPatterns.integration.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

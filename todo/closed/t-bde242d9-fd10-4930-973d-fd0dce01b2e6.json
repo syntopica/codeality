@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-bde242d9-fd10-4930-973d-fd0dce01b2e6",
+  "title": "Do not report carousel slides that are fully out of view as clipped text",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/textClipped.ts:46-50",
+    "Input: a 400px carousel with overflow hidden and its second slide at x=400, as translate-based carousels lay it out.",
+    "Result: \"text runs 400px past ... which clips it\", once per text on every hidden slide.",
+    "Evidence: real rule on small fact objects. Only scrollers (auto or scroll) end the search. Slides with visibility hidden are not captured, but these stay visible.",
+    "Smallest next step: skip an element that lies wholly outside its clipper; a partial cut is still a finding."
+  ],
+  "done_when": [
+    "The hidden slide passes and a half-cut line fails"
+  ],
+  "closed": "2026-12-24",
+  "result": "Do not report carousel slides that are fully out of view as clipped text",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/rules/textClipped.test.ts, tests/capture/commonPatterns.integration.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-9bd9c079-9511-4255-913a-50778453688c",
+  "title": "Exit 2 on a storageState file that is not valid JSON",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-ui-quality"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/screenContextOptions.ts:25",
+    "Input: auth.storageState names a file with broken JSON.",
+    "Result: the run ends with \"Error reading storage state\" and exit code 3, which is reserved for a failure of the browser. A configuration error has to exit 2.",
+    "Evidence: reproduced with the CLI.",
+    "Smallest next step: parse the file in assertCredentials and raise a ConfigError that names it."
+  ],
+  "done_when": [
+    "A broken storageState file exits 2 with the path in the message, with a test"
+  ],
+  "closed": "2026-12-24",
+  "result": "Exit 2 on a storageState file that is not valid JSON",
+  "evidence": [
+    "Fixed with a test that fails without the change: tests/cli.broken-session.integration.test.ts. A second agent tried to break the fix and checked it."
+  ]
+}
