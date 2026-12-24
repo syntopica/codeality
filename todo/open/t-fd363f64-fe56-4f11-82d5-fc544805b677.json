@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-fd363f64-fe56-4f11-82d5-fc544805b677",
+  "title": "Report addopts or testpaths that cannot be split as a configuration error in codeality-py",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/pytest_config/option_words.py:16, packages/codeality-py/src/codeality_py/pytest_config/read_pytest_config.py, packages/codeality-py/src/codeality_py/gate/gate_stages.py (collected_tests)",
+    "Input: addopts = -m don't in pytest.ini, or testpaths = \"te'sts\" in pyproject.toml.",
+    "Result: a traceback, ValueError: No closing quotation, and exit 1, from gate and test-audit for the first and from check and init for the second. gate runs no stage and prints no report.",
+    "Evidence: reproduced for the four commands. pytest refuses the first file too (exit 4). The gate crash is new since the last release: it reads the tests only for a hint, and before that the pytest stage reported the error.",
+    "Smallest next step: raise ConfigError naming the file and the option; in gate_stages treat it as no hint, so that the stages run and pytest reports the problem.",
+    "Risk: check does not read addopts today and passes with the first file; it must go on doing so."
+  ],
+  "done_when": [
+    "gate runs every stage and its pytest stage fails with pytest's message, with a test",
+    "test-audit, affected, check and init exit 2 naming the file, with a test"
+  ]
+}

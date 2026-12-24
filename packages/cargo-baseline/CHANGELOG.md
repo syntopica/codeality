@@ -57,6 +57,9 @@ needs the person upgrading to do something says so under `### Action required`.
   be disabled.
 - An invalid glob in `affected_widen` or `affected_map` fails every command that
   reads `baseline.toml`, not only `affected` once a file changed.
+- `tauri-command-placement` looks for `commands/` inside the crate also when the
+  crate has no `src`. A crate in a directory called `commands` passed with its
+  commands anywhere; move those it now reports.
 
 ### Changes
 
@@ -149,6 +152,12 @@ needs the person upgrading to do something says so under `### Action required`.
   has that name. It found no change, or refused the word as ambiguous.
 - `check`, `audit` and `affected` end quietly when the reader closes the pipe
   (`| head -1`) and keep their exit code. They panicked with exit code 101.
+- `file-matches-item` lets a library root the manifest names, such as
+  `[lib] path = "src/core.rs"`, keep its name.
+- A glob of `affected_widen` or `affected_map` matches a changed submodule when
+  a file in it matches: `proto/**` was ignored when `proto` is a submodule.
+- `init` writes every planned file when the reader closes the pipe
+  (`| head -1`). It panicked halfway and left part of the configuration.
 
 ## 0.4.0
 

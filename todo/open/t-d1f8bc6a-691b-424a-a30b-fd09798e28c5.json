@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-d1f8bc6a-691b-424a-a30b-fd09798e28c5",
+  "title": "Do not count a sleep that a timeout or a cancel ends in codeality-py test-audit",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/test_audit/literal_sleeps.py",
+    "Input: tests with await asyncio.wait_for(asyncio.sleep(3600), timeout=0.01), with asyncio.create_task(asyncio.sleep(60)) and a cancel, and with await asyncio.sleep(5) inside async with asyncio.timeout(0.01).",
+    "Result: real-sleep-in-tests says that three sleeps add 3665s of idle wall time, exit 1. The three tests take 0.07 s together.",
+    "Evidence: reproduced with test-audit and pytest. The finding cannot be suppressed.",
+    "Smallest next step: count asyncio.sleep only where it is awaited directly and not inside an asyncio.timeout or timeout_at block.",
+    "Risk: counting only direct awaits is not enough, the asyncio.timeout form awaits directly. A gather of real sleeps is missed then, which is the safer error. Say so in the README table.",
+    "On the way: ast.parse can raise RecursionError on a very long expression here and in imports/parse_imports.py; add it to the except beside SyntaxError. Python cannot import such a file either, so it needs no task of its own."
+  ],
+  "done_when": [
+    "The three tests give no finding, with tests",
+    "A plain await asyncio.sleep(2) and time.sleep(2) are still findings, with a test"
+  ]
+}

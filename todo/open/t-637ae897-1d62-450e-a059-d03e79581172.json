@@ -1,0 +1,25 @@
+{
+  "tadu": 2,
+  "id": "t-637ae897-1d62-450e-a059-d03e79581172",
+  "title": "Name schema-version = 1.0 and a non-text override reason in the codeality-py changelog",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/CHANGELOG.md, Unreleased, the bullet \"exits 2 naming the key\"; config/check_schema_version.py, config/parse_overrides.py",
+    "Input: schema-version = 1.0, or reason = 1234 in [[overrides]].",
+    "Result: exit 2, where the last release accepted both. The bullet lists the other values but not these.",
+    "Evidence: both reproduced on main; the first was accepted with exit 0 before the change.",
+    "Smallest next step: add both to the bullet."
+  ],
+  "done_when": [
+    "The bullet names both"
+  ]
+}

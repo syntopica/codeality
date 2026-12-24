@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-934f1460-28be-4c81-9c2f-a9f0235ad32a",
+  "title": "Keep the tests out of the coverage the gate measures for a project of plain modules",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/coverage_packages.py, packages/codeality-py/src/codeality_py/init/owned_tables.py, packages/codeality-py/src/codeality_py/assets/pyproject-sections.toml, packages/codeality-py/src/codeality_py/gate/gate_stages.py (measured)",
+    "Input: calc.py with one 22-line function that no test calls, tests/__init__.py, and tests/test_calc.py with 200 statements; init --apply, then gate.",
+    "Result: init writes source-roots = [\".\"], the gate runs --cov=. with a threshold of 80, and the pytest stage passes at 90% with calc.py at 0%.",
+    "Evidence: reproduced; with omit = [\"tests/*\"] under [tool.coverage.run] the same run reports 0% and fails. The earlier change removed import-package = \"tests\", but the tests still count in the total.",
+    "Smallest next step: when a source root contains a test root, let init write the test roots as omit in the [tool.coverage.run] table it adds.",
+    "Risk: a project with its own [tool.coverage.run] or .coveragerc must not lose it, so it needs the changelog line instead.",
+    "Release note: needs ### Action required, because a green project can turn red. Existing projects with source-roots = [\".\"] add the omit themselves; correct the bullet about import-package = \"tests\" in the same edit."
+  ],
+  "done_when": [
+    "The gate of the input fails on coverage, with a test",
+    "A src layout gets no omit, with a test",
+    "A coverage configuration the project already has keeps its own values"
+  ]
+}

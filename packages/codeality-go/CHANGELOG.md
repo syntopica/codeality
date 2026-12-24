@@ -57,6 +57,14 @@
 - BGO002 knows every platform that Go reads in a file name. `foo_sparc.go`
   passed for `type FooSparc`, although Go leaves that file out of the build:
   rename it to `foosparc.go`.
+- An unknown code under `overrides.disable`, such as `BGO999` or the name of a
+  rule, is a configuration error. It used to be ignored. Correct the code or
+  remove the entry.
+- The gate exits 3 when a tool was killed or gave half an answer: golangci-lint
+  without a list of issues or with an exit code that contradicts it, a partial
+  diff in the `format` stage, a passing `go test` that left no cover profile.
+  These could pass, and `baseline update` could then drop recorded findings. Run
+  the tool the message names to see why it stops.
 
 ### Changes
 
@@ -120,6 +128,15 @@
   about an unusable baseline says how to leave it.
 - The README and the `codeality-go.yaml` that `init` writes describe
   `test-files` and `sql-globs`, and the BGO009 message names `test-files`.
+- An override of a finding about a directory (BGO003, BGO007) holds when it
+  matches the directory or any file in it. It used to end when a file was added
+  before the one it named.
+- The `subject` of a finding is never cut inside a character.
+- The `mod` stage names the modules that `go mod verify` found modified. Its
+  other errors, such as a cache it cannot read, are exit 3 instead of a finding.
+- `check` no longer slows down with the square of the number of files in a
+  package. BGO008 and BGO009 on one of 6000 files take under a second instead
+  of 12.
 
 ## 0.2.0
 

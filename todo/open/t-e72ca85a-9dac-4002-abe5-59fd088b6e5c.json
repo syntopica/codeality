@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-e72ca85a-9dac-4002-abe5-59fd088b6e5c",
+  "title": "Follow relative import_module calls and pytest.importorskip in codeality-py affected",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/imports/dynamic_import_name.py, packages/codeality-py/src/codeality_py/imports/parse_imports.py",
+    "Input: src/p/q/load.py with importlib.import_module(\"..x\", __package__), or import_module(\".y\", \"p\"), or a test with a = pytest.importorskip(\"a\") as its only import of src/a.py; then change the imported module so that the test fails.",
+    "Result: \"no test reaches src/p/x.py; these changes are untested\", exit 0, while pytest fails.",
+    "Evidence: the three forms reproduced. import_module(\".y\", \"p.q\") from inside p/q is found, but only because the leading dot becomes an empty path part under the importer's folder. The README promises a literal import_module; importorskip is not in its list, so that half is an extension.",
+    "Smallest next step: return an ImportReference: turn the leading dots into its level, resolved against a literal package argument (positional or package=), else against the importer's folder; read importorskip like import_module.",
+    "Risk: a literal package is a dotted name under the search roots, not a path beside the importer. A third-party name in importorskip must go on resolving to nothing.",
+    "Release note: needs ### Action required, because a green project can turn red. A commit hook that runs affected starts to run these tests."
+  ],
+  "done_when": [
+    "The three inputs select the test, with tests",
+    "import_module(name) with a computed name is still ignored, with a test",
+    "The README names importorskip"
+  ]
+}

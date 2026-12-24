@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-d7dc77bc-6012-4664-bc89-3638f6d4ea9e",
+  "title": "Honour norecursedirs paths and ignore options in codeality-py test-audit and affected",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/pytest_config/pytest_descends.py, packages/codeality-py/src/codeality_py/test_audit/walked_directories.py",
+    "Input: 120 empty folders in data/raw with norecursedirs = data/raw, or addopts = --ignore=data, --ignore data or --ignore-glob=data/*; no testpaths.",
+    "Result: missing-testpaths, exit 1, with data/ as evidence, although pytest does not walk it. With norecursedirs = data/raw, affected also selects a changed data/raw/test_no.py, which a bare pytest does not collect.",
+    "Evidence: the four settings reproduced against pytest --co. norecursedirs = data and = raw work.",
+    "Smallest next step: match a pattern with a slash against the whole path, as pytest's fnmatch_ex does, and prune with ignored_by_options in walked_directories.",
+    "Risk: a relative pattern with a slash gets a leading */ in pytest, so data/raw also matches below other folders. A norecursedirs of the project replaces the defaults in pytest too, so .git stays in the evidence."
+  ],
+  "done_when": [
+    "The four settings give no finding, and affected does not select the file, with tests",
+    "A pattern without a slash matches the folder name as before"
+  ]
+}

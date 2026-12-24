@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-cdb5cd8a-4e43-4933-9fc8-34a37a07d98a",
+  "title": "See aliased sleeps and conftest.py in codeality-py test-audit",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/test_audit/literal_sleeps.py, packages/codeality-py/src/codeality_py/test_audit/run_test_audit.py",
+    "Input: import time as t with t.sleep(1), from time import sleep as z with z(1), and time.sleep(1) in an autouse fixture of tests/conftest.py.",
+    "Result: \"nothing to report\", exit 0. pytest --durations shows 2 s of call and 1 s of setup.",
+    "Evidence: the three forms reproduced.",
+    "Smallest next step: collect the names that time, asyncio and sleep are imported as, and read the conftest.py files on the way to the collected tests.",
+    "Do it after or together with the task about sleeps that a timeout ends: both edit literal_sleeps.py.",
+    "Risk: the total counts a fixture once, while an autouse fixture sleeps once per test; the message must not promise more.",
+    "Release note: needs ### Action required, because a green project can turn red."
+  ],
+  "done_when": [
+    "The three forms are findings, with tests",
+    "A project function named sleep is still not one"
+  ]
+}

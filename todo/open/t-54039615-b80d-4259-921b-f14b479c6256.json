@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-54039615-b80d-4259-921b-f14b479c6256",
+  "title": "Say when the codeality-py gate cuts the output of a failing stage",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/gate/run_stage.py (output[-2000:]), packages/codeality-py/src/codeality_py/gate/over_budget_detail.py, packages/codeality-py/src/codeality_py/report/stage_output_block.py",
+    "Input: 60 modules with two functions each; codeality-py gate.",
+    "Result: the codeality-py block starts in the middle of a line (\"ne module; b41 belong in their own files\") and shows 18 of the 60 findings. Nothing says that text is missing, in the text report or in gate --json.",
+    "Evidence: reproduced: the detail has exactly 2000 characters for ruff-format and codeality-py.",
+    "Smallest next step: cut at the start of a line and put a line first that says how much was left out and which command prints all of it; use a larger limit.",
+    "Risk: keep the end of the output, where pytest and mypy print their summary, and keep a limit, because a log can be very large. One line longer than the limit must still show something."
+  ],
+  "done_when": [
+    "A long output starts with the note and a whole line, in text and in JSON, with a test",
+    "A short output is unchanged, with a test",
+    "The over-budget detail follows the same rule"
+  ]
+}

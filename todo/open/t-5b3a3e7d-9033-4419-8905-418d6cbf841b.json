@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-5b3a3e7d-9033-4419-8905-418d6cbf841b",
+  "title": "Decide a minimum setup time for the setup-dominates check of codeality-py test-audit",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "chore",
+  "priority": "low",
+  "kind": "decision",
+  "created": "2026-12-24",
+  "notes": [
+    "test-audit reports a test whose setup takes longer than its body, whatever the size: a test at 0.3 ms counts, and the command exits 1. The README documents it and a test pins it.",
+    "Question: should differences below some minimum, for example 50 ms, be left out? It would remove noise and could hide many tiny setups that add up."
+  ],
+  "done_when": [
+    "The choice is recorded and, if there is a minimum, applied with a test"
+  ]
+}

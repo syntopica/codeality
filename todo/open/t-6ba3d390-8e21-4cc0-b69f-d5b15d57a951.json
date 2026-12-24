@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-6ba3d390-8e21-4cc0-b69f-d5b15d57a951",
+  "title": "Accept a codeality-py ignore marker that starts with two hashes",
+  "state": "in_progress",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/suppression/find_markers.py:9, packages/codeality-py/src/codeality_py/suppression/parse_marker.py",
+    "Input: return \"DELETE FROM users WHERE id = 1\"  ## codeality-py: ignore[BPY006]",
+    "Result: BPY006 is reported, exit 1, and no warning mentions the marker. Before the unreleased rewrite the line was suppressed.",
+    "Evidence: reproduced with two and three hashes and with two after a noqa; with one hash it works.",
+    "Smallest next step: allow repeated hashes in the lookahead of find_markers and in the three patterns of parse_marker."
+  ],
+  "done_when": [
+    "The input exits 0, with a test",
+    "A marker quoted in the middle of prose still does nothing, with a test"
+  ]
+}
