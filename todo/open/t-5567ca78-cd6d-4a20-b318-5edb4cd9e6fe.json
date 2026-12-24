@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-5567ca78-cd6d-4a20-b318-5edb4cd9e6fe",
+  "title": "Compare sitemap paths decoded in route-uncovered",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/sitemap/uncoveredRouteFindings.ts:15-21, packages/ui-quality/src/sitemap/routeTemplate.ts:6",
+    "Input: a configured route /diseño and a sitemap that lists https://x.com/dise%C3%B1o, the form the sitemap protocol asks for.",
+    "Result: the route is reported as uncovered although it is configured.",
+    "Evidence: reproduced by calling the function: \"sitemap.xml lists 1 page(s) under /dise%C3%B1o\".",
+    "Smallest next step: decode both sides before grouping, and keep the text as it is when it does not decode."
+  ],
+  "done_when": [
+    "A route with an accent or a space matches its encoded sitemap address, with a test"
+  ]
+}

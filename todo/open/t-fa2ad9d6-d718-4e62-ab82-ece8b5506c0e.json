@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-fa2ad9d6-d718-4e62-ab82-ece8b5506c0e",
+  "title": "Count open shadow root content in blank-route",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/assets/probe.js (the walk of document.body), packages/ui-quality/src/rules/blankRoute.ts:20",
+    "Input: a page whose main region holds a web component (Lit, Stencil) that renders its content in an open shadow root.",
+    "Result: blank-route fails with \"the main region renders nothing\" on a page full of content. No other rule measures that content either.",
+    "Evidence: reproduced in headless Chromium: for <main><my-app></my-app></main> the probe returns only main and my-app, both without text.",
+    "Smallest next step: walk open shadow roots, or at least treat an element with a shadowRoot that has content as ink, and state the limit in the README."
+  ],
+  "done_when": [
+    "A page rendered by a web component does not fail blank-route, with a test"
+  ]
+}

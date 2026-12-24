@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-1d9e603c-1d16-4aa8-b131-2d34c1ce2ca1",
+  "title": "Measure text in the right font when the page sets font-feature-settings",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/assets/probe.js:170,180,304,322-327",
+    "Input: a page with font-feature-settings or font-variation-settings on body, common with Inter and Tailwind.",
+    "Result: Chromium serialises the computed font as an empty string, the canvas ignores that value, and placeholders, line heights, select texts and digit widths are measured in whatever font was set last. A placeholder that fits is reported by placeholder-fit, and one digit result serves every element of the page.",
+    "Evidence: reproduced in headless Chromium: with font-feature-settings on body, a 14px input of 200px got a placeholder width of 384 instead of 113 and a line height of 46 instead of 16. The file already has canvasFontOf (line 368) for this and only measureChOf uses it.",
+    "Smallest next step: use canvasFontOf(style) in the four places and as the key of tabularCache."
+  ],
+  "done_when": [
+    "The measurements of a page are the same with and without font-feature-settings on body, with a test"
+  ]
+}

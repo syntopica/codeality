@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-945c90c4-30b6-4bb1-9840-16513a3b6a4e",
+  "title": "Do not say tests passed in codeality-py affected when pytest ran none",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/commands/affected_command.py:23,76-78",
+    "Input: addopts with `-m \"not slow\"` and a change that only reaches a test marked slow.",
+    "Result: pytest deselects the test and exits 5, and the command prints \"1 test file(s) passed\" and exits 0. The README says it never reports a pass when no test reached the change.",
+    "Evidence: reproduced with a small project. The count is of selected files, not of tests that ran.",
+    "Smallest next step: on exit code 5 say that no test ran and that the change is untested."
+  ],
+  "done_when": [
+    "A run where every test is deselected does not say passed, with a test"
+  ]
+}

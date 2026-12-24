@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-389cdc1c-edea-4e1f-ae6d-32916a6ba0c9",
+  "title": "Type-check and lint Nuxt server middleware, plugins and tasks in the nuxt-app template",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/nuxt-app/tsconfig.json:4, templates/nuxt-app/package.json:21, templates/nuxt-app/eslint.config.ts:37",
+    "Input: a project made from nuxt-app adds server/middleware/log.ts, server/plugins/db.ts or server/tasks/clean.ts.",
+    "Result: vue-tsc never checks the file, so a type error in it passes the type check, and ESLint fails on it with \"was not found by the project service\".",
+    "Evidence: the root tsconfig extends .nuxt/tsconfig.json, whose exclude has ../server/**/*. API routes and server/utils enter the program only because the generated nitro types import them; middleware, plugins and tasks are imported by nothing. Reproduced: the program of the root tsconfig lists server/api/greeting.get.ts and not server/middleware/log.ts, and ESLint gives the parse error.",
+    "Smallest next step: use the root tsconfig Nuxt 4 creates (files: [] and references to .nuxt/tsconfig.app.json, .server.json, .shared.json and .node.json) and run `vue-tsc -b --noEmit`."
+  ],
+  "done_when": [
+    "A type error in server/middleware fails type-check, and a correct file there passes the lint"
+  ]
+}

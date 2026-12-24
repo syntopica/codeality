@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-677d5329-6e65-43d5-934c-fd347377aaf2",
+  "title": "Skip __pycache__ and virtual environments in the test-audit directory walk",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/test_audit/walked_directories.py:19-25",
+    "Input: 60 packages in src/, each with its __pycache__, one test in tests/ and no pytest configuration; or a virtual environment called env/.",
+    "Result: test-audit says pytest walks 121 directories without tests and exits 1. Pytest never enters __pycache__ or a folder with pyvenv.cfg, so the real number is about 61, under the limit of 100.",
+    "Evidence: reproduced with both layouts. The walk applies only norecursedirs, whose default names neither.",
+    "Smallest next step: leave out __pycache__ and folders that hold pyvenv.cfg."
+  ],
+  "done_when": [
+    "Neither kind of folder is counted, with a test"
+  ]
+}

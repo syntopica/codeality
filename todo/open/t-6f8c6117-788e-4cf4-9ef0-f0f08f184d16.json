@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-6f8c6117-788e-4cf4-9ef0-f0f08f184d16",
+  "title": "Give a rerun command that works for every ui-quality finding",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/report/findingDiagnostic.ts:21, packages/ui-quality/src/config/routesMatching.ts:11",
+    "Input: a route-uncovered finding, whose route is a group such as /artistas/*, or a finding on a route such as /list?filter[status]=open.",
+    "Result: the JSON diagnostic says to run `codeality-ui check --routes ...`, and that command stops with \"matches none of the configured routes\". For route-uncovered, --routes also turns the check off.",
+    "Evidence: reproduced with both functions.",
+    "Smallest next step: write a plain `codeality-ui check` for route-uncovered, and let routesMatching accept a path equal to the argument before it tries the glob."
+  ],
+  "done_when": [
+    "The rerun command of each finding runs and can report the same finding, with a test"
+  ]
+}
