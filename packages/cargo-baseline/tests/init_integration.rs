@@ -395,3 +395,53 @@ fn init_plans_nothing_for_a_workspace_cargo_cannot_read() {
     assert!(!out.status.success(), "{out:?}");
     assert_eq!(fs::read_dir(dir.path()).expect("read dir").count(), 1);
 }
+
+/// Runs the clippy step of the workflow init wrote into `root`.
+fn run_clippy_step(root: &std::path::Path) -> std::process::Output {
+    let workflow = fs::read_to_string(root.join(".github/workflows/baseline.yml")).expect("read");
+    let step = workflow
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("- run: cargo clippy "))
+        .expect("a clippy step");
+    Command::new("cargo")
+        .arg("clippy")
+        .args(step.split_whitespace())
+        .current_dir(root)
+        .env("CARGO_TARGET_DIR", root.join("target"))
+        .output()
+        .expect("cargo runs")
+}
+
+#[test]
+fn the_clippy_step_accepts_a_target_that_leaves_a_dependency_unused() {
+    let package = "version = \"0.1.0\"\nedition = \"2024\"\n";
+    let app =
+        format!("[package]\nname = \"app\"\n{package}[dependencies]\nh = {{ path = \"h\" }}\n");
+    let h = format!("[package]\nname = \"h\"\n{package}");
+    let (dir, _) = init_in(
+        &[
+            ("Cargo.toml", app.as_str()),
+            ("src/lib.rs", "pub fn two() -> u8 {\n    h::one() + 1\n}\n"),
+            ("src/main.rs", "fn main() {\n    let _ = app::two();\n}\n"),
+            ("h/Cargo.toml", h.as_str()),
+            ("h/src/lib.rs", "pub fn one() -> u8 {\n    1\n}\n"),
+            (
+                "tests/t.rs",
+                "#[test]\nfn t() {\n    assert_eq!(app::two(), 2);\n}\n",
+            ),
+        ],
+        ".",
+        &["--ci"],
+    );
+    let out = run_clippy_step(dir.path());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{stderr}");
+    assert!(stderr.contains("extern crate `h` is unused"), "{stderr}");
+
+    let unused = "pub fn two() -> u8 {\n    let left = 1;\n    h::one() + 1\n}\n";
+    fs::write(dir.path().join("src/lib.rs"), unused).expect("write fixture");
+    let out = run_clippy_step(dir.path());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success(), "{stderr}");
+    assert!(stderr.contains("unused variable"), "{stderr}");
+}

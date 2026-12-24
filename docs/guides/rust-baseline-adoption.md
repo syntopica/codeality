@@ -101,12 +101,23 @@ Instead:
 
 Bring clippy in gradually rather than blocking CI on day one:
 
-1. The `baseline.yml` workflow from `init` runs
-   `cargo clippy --workspace --all-targets -- -D warnings`. On a codebase that
-   is not clean yet, drop `-- -D warnings` from it for now.
+1. The `baseline.yml` workflow from `init` runs this command. On a codebase that
+   is not clean yet, drop everything from the `--` on for now.
+
+   ```bash
+   cargo clippy --workspace --all-targets -- -D warnings --force-warn unused_crate_dependencies
+   ```
+
 2. Run `cargo clippy --workspace --all-targets` locally and fix what's cheap.
    The lints set to `deny` fail even without the flag.
-3. Once the workspace is clean, put `-- -D warnings` back so it stays clean.
+3. Once the workspace is clean, put the flags back so it stays clean.
+
+`--force-warn unused_crate_dependencies` keeps that lint a warning. It looks at
+one target at a time, so a dependency only the library uses is "unused" in every
+file under `tests/`. Read the warning: a dependency reported for all targets can
+go. Do not delete the lint and do not allow it. A workflow written by an older
+`init` lacks the flag, and `init` never changes an existing file: add it there
+by hand.
 
 ## 6. Tauri commands must be async
 
