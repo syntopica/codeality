@@ -445,3 +445,12 @@ fn the_clippy_step_accepts_a_target_that_leaves_a_dependency_unused() {
     assert!(!out.status.success(), "{stderr}");
     assert!(stderr.contains("unused variable"), "{stderr}");
 }
+
+#[test]
+fn the_deny_config_exempts_a_private_crate_from_the_license_field() {
+    let (dir, _) = init_in(&[("Cargo.toml", "[package]\nname = \"a\"\n")], ".", &[]);
+    let text = fs::read_to_string(dir.path().join("deny.toml")).expect("read");
+    let deny: toml::Table = text.parse().expect("TOML");
+    assert_eq!(deny["licenses"]["private"]["ignore"].as_bool(), Some(true));
+    assert!(deny["licenses"]["allow"].as_array().is_some());
+}

@@ -67,6 +67,9 @@ its pinned `cargo install` line.
   job. Nothing to do.
 - `unchanged ... (exists)` on `baseline.yml`: a workflow of that name exists and
   does not run the check. Merge by hand; do not clobber it.
+- cargo-deny asks every crate for a `license` field, except one with
+  `publish = false`. `cargo new` does not write that key: add it to each private
+  crate, or cargo-deny stops with `error[unlicensed]`. Do not invent a license.
 - The workflow runs on pushes to `main`. Change the branch when the default
   branch has another name.
 
