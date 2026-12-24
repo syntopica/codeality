@@ -121,10 +121,13 @@ The gate measures every package named here. Without `coverage-threshold` the
 
 ## Scope of a check
 
-A `source-roots` entry that does not exist, or roots that hold no Python file,
-are a configuration error (exit 2). The root `.gitignore` is applied with git's
-own rules. `check --format json` marks findings recorded in the baseline with
-`"baseline_state": "known"`.
+Without `source-roots` the check reads `src`, or the packages at the project
+root, plus the folders a pytest `pythonpath` or a hatch wheel names. A
+`source-roots` entry that does not exist is a configuration error (exit 2), and
+so are source roots without a Python file to check, however many tests there
+are. One empty source root among others, or a missing test root, is a warning.
+The root `.gitignore` is applied with git's own rules. `check --format json`
+marks findings recorded in the baseline with `"baseline_state": "known"`.
 
 ## Suite time budget
 
