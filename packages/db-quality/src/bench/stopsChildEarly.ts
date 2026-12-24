@@ -1,8 +1,12 @@
+import { mayStopMergeInputEarly } from '@/bench/mayStopMergeInputEarly.js'
+import { mayStopSubqueryEarly } from '@/bench/mayStopSubqueryEarly.js'
 import type { PlanNode } from '@/bench/PlanNode.js'
 
-/** True when the node may stop reading the child before its last row: below a Limit, or the inner side of a nested loop that needs one match. */
+/** True when the node may stop reading the child before its last row: below a Limit, a subquery that needs one row, an input of a merge join, or the inner side of a nested loop that needs one match. */
 export const stopsChildEarly = (node: PlanNode, child: PlanNode): boolean => {
   if (node['Node Type'] === 'Limit') return true
+  if (mayStopSubqueryEarly(node, child) || mayStopMergeInputEarly(node, child))
+    return true
   const oneMatch =
     node['Inner Unique'] === true ||
     node['Join Type'] === 'Semi' ||

@@ -1,5 +1,5 @@
 import type { PerfConfig } from '@/config/PerfConfig.js'
-import { isPlatformNoise } from '@/perf/isPlatformNoise.js'
+import { refuseHiddenStatements } from '@/perf/refuseHiddenStatements.js'
 import type { StatementStat } from '@/perf/StatementStat.js'
 import { statementStatsSql } from '@/perf/statementStatsSql.js'
 import type { PsqlSession } from '@/postgres/PsqlSessionType.js'
@@ -8,10 +8,10 @@ export const readStatementStats = (
   session: PsqlSession,
   perf: PerfConfig,
 ): StatementStat[] => {
-  const rows = session.rows(statementStatsSql(perf.roles)) as Record<
-    string,
-    unknown
-  >[]
+  const rows = session.rows(
+    statementStatsSql(perf.roles, perf.ignore),
+  ) as Record<string, unknown>[]
+  refuseHiddenStatements(rows)
   return rows
     .map((row) => ({
       role: String(row['role']),
@@ -23,7 +23,6 @@ export const readStatementStats = (
       sharedBlksRead: Number(row['shared_blks_read']),
       tempBlksWritten: Number(row['temp_blks_written']),
     }))
-    .filter((statement) => !isPlatformNoise(statement.text, perf.ignore))
     .sort(
       (a, b) =>
         perf.roles.indexOf(a.role) - perf.roles.indexOf(b.role) ||

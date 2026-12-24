@@ -7,7 +7,10 @@ export type PlanNode = {
   'Join Type'?: string
   'Inner Unique'?: boolean
   'Parent Relationship'?: string
+  'Subplan Name'?: string
+  'Parallel Aware'?: boolean
   Strategy?: string
+  Filter?: string
   'Rows Removed by Filter'?: number
   Plans?: PlanNode[]
 }

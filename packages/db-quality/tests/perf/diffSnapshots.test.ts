@@ -127,18 +127,20 @@ describe('windowTables', () => {
       { name: BIG_TABLE, liveRows: 20000, seqScan: 5000, idxScan: 100 },
     ])
   })
-  it('uses absolute values on a reset, for a new table, or when a counter fell', () => {
-    const previous: PerfSnapshot = {
-      ...snap([], [table(BIG_TABLE, 20000, 100, 100)]),
-      statsReset: 'r1',
-    }
+  it('keeps the delta when only pg_stat_statements was reset', () => {
+    const previous = snap([], [table(BIG_TABLE, 20000, 235, 59)])
     const reset: PerfSnapshot = {
-      ...snap([], [table(BIG_TABLE, 20000, 40, 10)]),
+      ...snap([], [table(BIG_TABLE, 20000, 236, 61)]),
       statsReset: 'r2',
     }
     expect(windowTables(previous, reset)).toEqual([
-      { name: BIG_TABLE, liveRows: 20000, seqScan: 40, idxScan: 10 },
+      { name: BIG_TABLE, liveRows: 20000, seqScan: 1, idxScan: 2 },
     ])
+    expect(diffSnapshots(previous, reset, PERF_DEFAULTS, []).findings).toEqual(
+      [],
+    )
+  })
+  it('uses absolute values for a new table, or when a counter fell', () => {
     const fresh = windowTables(
       snap([], []),
       snap([], [table(SMALL_TABLE, 10, 5, 1)]),

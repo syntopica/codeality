@@ -14,7 +14,7 @@ const statements = JSON.parse(
 ) as unknown[]
 
 describe('takePerfSnapshot', () => {
-  it('reads statements, tables and the reset marker, dropping the noise', () => {
+  it('reads statements, tables and the reset marker', () => {
     const sqls: string[] = []
     const session: PsqlSession = {
       rows: (sql) => {

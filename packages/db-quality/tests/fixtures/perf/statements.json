@@ -18,15 +18,5 @@
     "rows": 50,
     "shared_blks_read": 0,
     "temp_blks_written": 2
-  },
-  {
-    "role": "authenticator",
-    "query_id": "33",
-    "text": "SELECT name FROM pg_timezone_names",
-    "calls": 10,
-    "total_ms": 6000,
-    "rows": 5000,
-    "shared_blks_read": 0,
-    "temp_blks_written": 0
   }
 ]

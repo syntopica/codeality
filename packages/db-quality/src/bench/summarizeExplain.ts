@@ -1,7 +1,7 @@
 import { estimateRatio } from '@/bench/estimateRatio.js'
 import type { ExplainDocument } from '@/bench/ExplainDocument.js'
 import type { ExplainSummary } from '@/bench/ExplainSummary.js'
-import type { SeqScanStat } from '@/bench/SeqScanStat.js'
+import { seqScansIn } from '@/bench/seqScansIn.js'
 import { walkPlan } from '@/bench/walkPlan.js'
 
 export const summarizeExplain = (explainJson: string): ExplainSummary => {
@@ -16,18 +16,10 @@ export const summarizeExplain = (explainJson: string): ExplainSummary => {
   )
     throw new Error('psql output is not an EXPLAIN document')
   const document = first as ExplainDocument
-  const seqScans: SeqScanStat[] = []
   const indexScans: string[] = []
   let worstEstimateRatio = 0
   walkPlan(document.Plan, (node, cutShort) => {
     const relation = node['Relation Name']
-    if (node['Node Type'] === 'Seq Scan' && relation)
-      seqScans.push({
-        relation,
-        rows:
-          (node['Actual Rows'] + (node['Rows Removed by Filter'] ?? 0)) *
-          node['Actual Loops'],
-      })
     if (relation && scanKinds.includes(node['Node Type']))
       indexScans.push(relation)
     worstEstimateRatio = Math.max(
@@ -37,7 +29,7 @@ export const summarizeExplain = (explainJson: string): ExplainSummary => {
   })
   return {
     executionMs: document['Execution Time'],
-    seqScans,
+    seqScans: seqScansIn(document.Plan),
     indexScans,
     worstEstimateRatio,
   }
