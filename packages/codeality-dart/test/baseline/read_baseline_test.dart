@@ -47,4 +47,56 @@ void main() {
       ),
     );
   });
+
+  test('a malformed section, count or version is refused by name', () {
+    final file = File(p.join(project.path, '.codeality-dart-baseline.json'));
+    for (final (section, version, named) in [
+      ('null', '"1"', 'structure'),
+      ('[]', '"1"', 'structure'),
+      ('{"f1": "1"}', '"1"', 'structure'),
+      ('{"f1": 1.5}', '"1"', 'structure'),
+      ('{"f1": -1}', '"1"', 'structure'),
+      ('{"f1": 0}', '"1"', 'structure'),
+      ('{"f1": null}', '"1"', 'structure'),
+      ('{}', '3', 'tool_version'),
+    ]) {
+      file.writeAsStringSync(
+        '{"schema_version": 1, "tool_version": $version, '
+        '"sections": {"structure": $section}}',
+      );
+      expect(
+        () => readBaseline(project.path),
+        throwsA(
+          isA<ConfigError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('.codeality-dart-baseline.json'), contains(named)),
+          ),
+        ),
+        reason: '$section $version',
+      );
+    }
+  });
+
+  test('a file without a tool version still reads', () {
+    File(
+      p.join(project.path, '.codeality-dart-baseline.json'),
+    ).writeAsStringSync('{"schema_version": 1, "sections": {"a": {"f": 2}}}');
+    expect(readBaseline(project.path)!.section('a'), {'f': 2});
+  });
+
+  test('a file that is not UTF-8 is refused by name', () {
+    File(p.join(project.path, '.codeality-dart-baseline.json'))
+        .writeAsBytesSync([0x7b, 0xe9, 0x7d]);
+    expect(
+      () => readBaseline(project.path),
+      throwsA(
+        isA<ConfigError>().having(
+          (e) => e.message,
+          'message',
+          contains('.codeality-dart-baseline.json is not valid UTF-8'),
+        ),
+      ),
+    );
+  });
 }
