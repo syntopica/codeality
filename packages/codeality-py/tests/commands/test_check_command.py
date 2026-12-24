@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
 from codeality_py.cli import cli
@@ -96,4 +97,20 @@ def test_json_marks_recorded_debt_as_known(tmp_path: Path) -> None:
 
 def test_a_byte_order_mark_is_not_a_parse_error(tmp_path: Path) -> None:
     project = _project(tmp_path, "\ufeffclass Parser:\n    pass\n")
+    assert _run(project).exit_code == 0
+
+
+@pytest.mark.parametrize(
+    ("folder", "config"),
+    [("test", ""), ("spec", 'schema-version = 1\ntest-roots = ["spec"]\n')],
+)
+def test_a_factories_module_under_the_test_root_is_clean(
+    tmp_path: Path, folder: str, config: str
+) -> None:
+    project = _project(tmp_path, "class Parser:\n    pass\n")
+    (project / folder).mkdir()
+    two = "def user():\n    pass\n\n\ndef order():\n    pass\n"
+    (project / folder / "factories.py").write_text(two, encoding="utf-8")
+    if config:
+        (project / "codeality-py.toml").write_text(config, encoding="utf-8")
     assert _run(project).exit_code == 0
