@@ -141,6 +141,7 @@ fn init_adds_the_lints_once() {
             "[workspace]\nmembers = [\"crates/*\"]\nexclude = [\"crates/old\"]\n",
         ),
         ("crates/a/Cargo.toml", "[package]\nname = \"a\"\n"),
+        ("crates/a/src/lib.rs", ""),
         ("crates/old/Cargo.toml", "[package]\nname = \"old\"\n"),
         (".github/workflows/ci.yml", "run: cargo baseline check\n"),
     ];
@@ -162,22 +163,96 @@ fn init_adds_the_lints_once() {
     assert_eq!(read("Cargo.toml"), before);
 }
 
+/// `cargo metadata` on `root`, which fails when a member inherits a lint table
+/// the workspace does not have.
+fn assert_cargo_reads(root: &std::path::Path) {
+    let out = Command::new("cargo")
+        .args(["metadata", "--no-deps", "--format-version", "1"])
+        .current_dir(root)
+        .output()
+        .expect("cargo runs");
+    assert!(out.status.success(), "{out:?}");
+}
+
+#[test]
+fn init_writes_the_root_manifest_once_when_it_is_a_member() {
+    for dot in [".", "./", "crates/.."] {
+        let root =
+            format!("[package]\nname = \"root\"\n[workspace]\nmembers = [{dot:?}, \"crates/a\"]\n");
+        let (dir, stdout) = init_in(
+            &[
+                ("Cargo.toml", root.as_str()),
+                ("src/lib.rs", ""),
+                ("crates/a/Cargo.toml", "[package]\nname = \"a\"\n"),
+                ("crates/a/src/lib.rs", ""),
+            ],
+            ".",
+            &[],
+        );
+        assert_eq!(stdout.matches("Cargo.toml").count(), 2, "{dot}: {stdout}");
+        let text = fs::read_to_string(dir.path().join("Cargo.toml")).expect("read");
+        assert!(text.contains("[workspace.lints.clippy]"), "{dot}: {text}");
+        assert_eq!(text.matches("[lints]").count(), 1, "{dot}: {text}");
+        assert_cargo_reads(dir.path());
+    }
+}
+
+#[test]
+fn init_adds_the_lints_to_every_member_cargo_has() {
+    let a = "[package]\nname = \"app-a\"\n[dependencies]\nshared = { path = \"../../shared\" }\n";
+    let (dir, _) = init_in(
+        &[
+            (
+                "Cargo.toml",
+                "[package]\nname = \"root\"\n[dependencies]\napp-a = { path = \"crates/app-a\" }\n\
+                 [workspace]\nmembers = [\"crates/app-*\"]\nexclude = [\"crates/old\"]\n",
+            ),
+            ("src/lib.rs", ""),
+            ("crates/app-a/Cargo.toml", a),
+            ("crates/app-a/src/lib.rs", ""),
+            ("crates/old/Cargo.toml", "[package]\nname = \"old\"\n"),
+            ("crates/old/src/lib.rs", ""),
+            ("shared/Cargo.toml", "[package]\nname = \"shared\"\n"),
+            ("shared/src/lib.rs", ""),
+        ],
+        ".",
+        &[],
+    );
+    let read = |path: &str| fs::read_to_string(dir.path().join(path)).expect("read");
+    assert!(read("crates/app-a/Cargo.toml").contains("[lints]"));
+    assert!(read("shared/Cargo.toml").contains("[lints]"));
+    assert!(!read("crates/old/Cargo.toml").contains("[lints]"));
+    assert_cargo_reads(dir.path());
+}
+
 #[cfg(unix)]
 #[test]
 fn init_writes_nothing_outside_the_repository() {
+    // Cargo refuses the same package under two names, so one run for each.
+    writes_nothing_outside(|_| "linked".to_owned());
+    writes_nothing_outside(|outside| outside.to_string_lossy().into_owned());
+}
+
+#[cfg(unix)]
+fn writes_nothing_outside(member: impl Fn(&std::path::Path) -> String) {
     let outside = tempfile::tempdir().expect("temp dir");
-    let manifest = outside.path().join("Cargo.toml");
-    fs::write(&manifest, "[package]\nname = \"o\"\n").expect("write fixture");
     let root = tempfile::tempdir().expect("temp dir");
+    let manifest = outside.path().join("Cargo.toml");
+    fs::create_dir(outside.path().join("src")).expect("create dir");
+    fs::write(outside.path().join("src/lib.rs"), "").expect("write fixture");
+    let workspace = root.path().to_string_lossy();
+    fs::write(
+        &manifest,
+        format!("[package]\nname = \"o\"\nworkspace = {workspace:?}\n"),
+    )
+    .expect("write fixture");
     std::os::unix::fs::symlink(outside.path(), root.path().join("linked")).expect("link");
     std::os::unix::fs::symlink(outside.path().join("gone"), root.path().join("clippy.toml"))
         .expect("link");
+    let member = member(outside.path());
     fs::write(
         root.path().join("Cargo.toml"),
-        format!(
-            "[workspace]\nmembers = [\"linked\", {:?}]\n",
-            outside.path().to_string_lossy()
-        ),
+        format!("[workspace]\nmembers = [{member:?}]\n"),
     )
     .expect("write fixture");
     let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))

@@ -61,7 +61,7 @@ pub fn plan_manifests(project: &Path) -> anyhow::Result<Vec<PlannedFile>> {
     } else {
         merge(root, text, &addition)
     }];
-    for member in workspace_members(project, &manifest) {
+    for member in workspace_members(project)? {
         let path = format!("{member}/Cargo.toml");
         let text = fs::read_to_string(project.join(&path))?;
         let parsed: Table = text
