@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-43c7cf16-d29d-4fa9-ad41-a43bfad3f439",
+  "title": "Allow a sealed class and its subtypes in one Dart file",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/units/top_level_units.dart:26-31",
+    "Input: `sealed class Shape {}` with `class Circle extends Shape` and `class Square extends Shape` in the same file.",
+    "Result: BDT001 asks for one file each. Dart requires the direct subtypes of a sealed class to be in its library, and BDT007 rejects the `part` files that would allow the split, so only a suppression passes.",
+    "Evidence: check reported BDT001 on the single file and BDT007 on the version with parts. No spec, test or README mentions sealed classes.",
+    "Smallest next step: join the direct subtypes declared in the file to the unit of their sealed parent."
+  ],
+  "done_when": [
+    "A sealed hierarchy in one file reports nothing"
+  ]
+}

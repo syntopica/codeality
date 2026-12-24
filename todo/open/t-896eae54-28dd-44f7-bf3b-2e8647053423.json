@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-896eae54-28dd-44f7-bf3b-2e8647053423",
+  "title": "Apply the affected map to deleted files in codeality-py",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/affected/plan_affected.py:19-21",
+    "Input: `migrations/1.sql` deleted, with `[[affected.map]]` from `migrations/*.sql` to `src/db`.",
+    "Result: only files that still exist are compared with the map, so the plan is \"none\" and no test runs. Editing the same file runs the tests of src/db.",
+    "Evidence: called plan_affected with that change.",
+    "Smallest next step: pass every changed path to mapped_sources and keep the present-only filter for .py sources."
+  ],
+  "done_when": [
+    "Deleting a mapped file selects the same sources as editing it"
+  ]
+}

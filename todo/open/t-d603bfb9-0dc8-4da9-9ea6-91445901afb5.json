@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-d603bfb9-0dc8-4da9-9ea6-91445901afb5",
+  "title": "Write -n auto in codeality-py init only when pytest-xdist is declared",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/merge_pyproject_sections.py:29-34, packages/codeality-py/src/codeality_py/init/merge_quality_group.py:20-24",
+    "Input: a project with `requires-python = \">=3.10\"`, or with its own `quality` group without xdist, or with the tool already declared in another group such as dev.",
+    "Result: the pytest table with `addopts = \"-ra -n auto\"` is written, but the quality group that carries pytest-xdist is not. Every pytest run then fails with \"unrecognized arguments: -n\".",
+    "Evidence: with >=3.10 the merged file had the addopts and no quality group, and pytest without xdist failed with that error on it. The other two cases are by reading.",
+    "Smallest next step: after merging the groups, drop `-n auto` from the added table when no group declares pytest-xdist."
+  ],
+  "done_when": [
+    "A project with requires-python >=3.10 and no xdist runs pytest after init"
+  ]
+}

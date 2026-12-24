@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-0c3e1870-f8a3-4462-a57a-eb52f4781693",
+  "title": "Accept a trailing slash in codeality-dart test-roots",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/roles/is_test_path.dart:6",
+    "Input: `test-roots: [test/]` with `test/helpers.dart`.",
+    "Result: the prefix becomes `test//`, the file is not seen as a test and gets BDT001, from which tests are exempt.",
+    "Evidence: ran check on that fixture.",
+    "Smallest next step: normalise source and test roots when the configuration is read."
+  ],
+  "done_when": [
+    "test and test/ give the same result"
+  ]
+}

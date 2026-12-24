@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-0eecf24b-821f-4649-8974-831b1e97d925",
+  "title": "Reject unknown section names in codeality-swift baseline --sections",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwift/BaselineWrite.swift:5-14",
+    "Input: `codeality-swift baseline create --sections structre`.",
+    "Result: \"recorded structre 0\", exit 0, and a baseline file with nothing useful in it.",
+    "Evidence: ran it with the 0.2.0 binary; the code at HEAD is the same. codeality-dart validates the names. A later gate reports the debt as new, so nothing passes silently.",
+    "Smallest next step: validate against the known sections before recording."
+  ],
+  "done_when": [
+    "The typo exits 2 and writes no file"
+  ]
+}

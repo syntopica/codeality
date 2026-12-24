@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f915f0a3-2ee0-4dd8-b748-ce4258cb1d08",
+  "title": "Do not add a pytest table to pyproject.toml when setup.cfg or tox.ini configures pytest",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/merge_pyproject_sections.py:29-31",
+    "Input: `setup.cfg` with `[tool:pytest]` (markers, `addopts = -m \"not slow\"`) and `codeality-py init --apply`.",
+    "Result: init adds `[tool.pytest.ini_options]` to pyproject.toml, which wins over both files. The markers, deselections and options of the project stop applying without a word.",
+    "Evidence: after init pytest printed \"configfile: pyproject.toml (WARNING: ignoring pytest config in setup.cfg!)\" and \"'slow' not found in markers\". read_pytest_config already knows the order of the files.",
+    "Smallest next step: skip the pytest table, or report a conflict, when read_pytest_config finds another file."
+  ],
+  "done_when": [
+    "init on a project with a pytest section in setup.cfg or tox.ini leaves pytest reading that file"
+  ]
+}

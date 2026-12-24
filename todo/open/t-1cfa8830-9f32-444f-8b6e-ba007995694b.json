@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-1cfa8830-9f32-444f-8b6e-ba007995694b",
+  "title": "Normalise Swift root paths so roots: [.] honours exclude",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/WalkRoot.swift:16-24, packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/CollectSourceFiles.swift:9-18",
+    "Input: `roots: [.]` with `exclude: [\"Vendor/**\"]`.",
+    "Result: the paths come out as `./Vendor/V.swift`, which the glob does not match, so excluded and generated files are checked. `check Sources` then matches nothing. `roots: [Sources/]` gives `Sources//X.swift` in the same way (by reading).",
+    "Evidence: ran both with the 0.2.0 binary; the code at HEAD is the same. codeality-dart normalises in walk_root.",
+    "Smallest next step: normalise each root once and join without a leading `./`."
+  ],
+  "done_when": [
+    "With roots: [.] an excluded file reports nothing and `check Sources` finds the rest"
+  ]
+}

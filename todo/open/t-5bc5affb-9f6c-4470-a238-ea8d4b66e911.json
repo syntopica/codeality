@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-5bc5affb-9f6c-4470-a238-ea8d4b66e911",
+  "title": "Keep the project coverage fail_under when codeality-py has no coverage-threshold",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/gate/gate_stages.py:50, packages/codeality-py/src/codeality_py/config/load_config.py:71",
+    "Input: `[tool.coverage.report] fail_under = 90` in pyproject.toml, and codeality-py.toml absent or without `coverage-threshold`.",
+    "Result: the gate passes `--cov-fail-under=0`, which overrides fail_under, so any coverage passes.",
+    "Evidence: the pytest stage command holds `--cov-fail-under=0`. pytest-cov reads fail_under only when the option is None (pytest_cov/plugin.py:270). The test covers only the case with 80, and the README does not mention the key.",
+    "Smallest next step: make the default None and omit the flag when the key is absent."
+  ],
+  "done_when": [
+    "With fail_under = 90 and no key, the gate fails at 50% coverage"
+  ]
+}

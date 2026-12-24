@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-c207cc2e-1ea1-41fd-ab8b-f14b4798d0ed",
+  "title": "Measure coverage of every package and source root in the codeality-py gate",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/gate/gate_stages.py:21,48",
+    "Input: `src/aaa` and `src/core`: init writes `import-package = \"aaa\"`. Or several `source-roots` and no import-package.",
+    "Result: one `--cov` is passed, for the first package or the first root, so the rest is never measured and cannot lower the figure.",
+    "Evidence: by reading; no suite was run.",
+    "Smallest next step: pass one `--cov` for each first-party package, or each source root when there is no import-package."
+  ],
+  "done_when": [
+    "With two packages the pytest command holds two --cov arguments"
+  ]
+}

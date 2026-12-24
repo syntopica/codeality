@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-370c45ba-de73-49b2-8962-4deb5ec6ae22",
+  "title": "Give each Swift project its own job in codeality.yml",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/SwiftJobId.swift:2, packages/codeality-swift/Sources/CodealitySwiftCore/Init/PlanCiWorkflow.swift:14-26",
+    "Input: a repository with Swift projects apps/a and apps/b: `codeality-swift init --ci --apply` in a, then in b.",
+    "Result: both use the job id `swift`, so b reports \"conflict ... (job swift was edited; use --force to replace it)\". Following that advice replaces the job of a, which loses its CI gate.",
+    "Evidence: after --force codeality.yml held one job, `codeality-swift (apps/b)` (0.2.0 binary; the code at HEAD is the same). The design spec (docs/superpowers/specs/2026-10-19-dart-swift-baseline-design.md, \"CI wiring\") says a second project adds its job; codeality-dart derives the id from the project path.",
+    "Smallest next step: derive the id from the project path, keeping `swift` for a project at the git root."
+  ],
+  "done_when": [
+    "init --ci in both projects leaves two jobs"
+  ]
+}

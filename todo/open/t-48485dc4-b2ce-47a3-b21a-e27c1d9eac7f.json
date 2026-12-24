@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-48485dc4-b2ce-47a3-b21a-e27c1d9eac7f",
+  "title": "Keep flutter_lints in pubspec.yaml while analysis_options.yaml still includes it",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/init/plan_pubspec.dart:31-35, packages/codeality-dart/lib/src/init/plan_analysis_options.dart:25-31",
+    "Input: `include:` written as a list with `package:flutter_lints/flutter.yaml`, then `codeality_dart init --apply`.",
+    "Result: the options file is a conflict and is not written, but the pubspec loses flutter_lints. The include then names a missing package; init exits 0.",
+    "Evidence: ran it on that fixture: the pubspec kept only codeality_lints and the include was unchanged.",
+    "Smallest next step: keep the superseded packages when the analysis_options plan is a conflict that will not be applied."
+  ],
+  "done_when": [
+    "With a conflict, the pubspec keeps flutter_lints"
+  ]
+}

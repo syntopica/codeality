@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-8c43fe93-7e80-4662-9058-ed438fca0898",
+  "title": "Correct the codeality-py README commands that do not exist",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/README.md:21,23",
+    "Input: `codeality-py check src/x.py` and `codeality-py baseline create`, both in the usage block.",
+    "Result: check takes no paths, and baseline has only check and update, so both fail with a usage error.",
+    "Evidence: the click definitions in commands/check_command.py and commands/baseline_command.py.",
+    "Smallest next step: write `check` without paths and `baseline update|check`, or add the path argument, which the Go, Dart and Swift tools have."
+  ],
+  "done_when": [
+    "Every command in the usage block runs"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-51505ddd-2bae-4408-b0f3-3e9304802549",
+  "title": "Count a Riverpod ConsumerStatefulWidget and its ConsumerState as one unit",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/units/top_level_units.dart:15-18",
+    "Input: `class Counter extends ConsumerStatefulWidget` with `class _CounterState extends ConsumerState<Counter>` in one file, the standard Riverpod form.",
+    "Result: BDT001 \"2 top-level declarations (Counter, _CounterState)\". The state class is private, so it cannot move to another library.",
+    "Evidence: ran check on that file. Only the literal superclass StatefulWidget is recognised; no document mentions Riverpod.",
+    "Smallest next step: pair any `X extends *StatefulWidget` with the class whose superclass is `*State<X>` in the same file."
+  ],
+  "done_when": [
+    "The Riverpod pair reports nothing"
+  ]
+}
