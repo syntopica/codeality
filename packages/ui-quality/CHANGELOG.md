@@ -8,9 +8,14 @@
   that names it, in every section. It used to be ignored: a mistyped `selector`
   in a `disable` entry turned the rule off on every element. Correct or remove
   the key.
+- Playwright 1.57 or later is required. Earlier versions do not let the writes
+  of a service worker be blocked.
 
 ### Changes
 
+- Fix: `action-silent` keeps every write off the server: one sent late, one from
+  a window the form opens, and one from a service worker. Windows it opened are
+  closed.
 - Fix: text is measured in its real font when the page sets
   `font-feature-settings`. Line heights, placeholder widths, the height of a
   select's text and tabular digits were read from a 10px default, and a `"tnum"`

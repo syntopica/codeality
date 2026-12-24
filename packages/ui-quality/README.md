@@ -23,6 +23,7 @@ pnpm exec codeality-ui init
 ```
 
 `init` writes `codeality-ui.json` and adds `/.codeality-ui/` to `.gitignore`.
+Playwright 1.57 or later is needed.
 
 ## Configure
 
@@ -311,9 +312,11 @@ items. The route's address is restored afterwards.
 
 `action-silent` answers every request other than GET, HEAD and OPTIONS with HTTP
 500 before it leaves the browser, so the form's own write never reaches the
-server, then submits the form. GET requests, WebSocket messages and the other
-interactions of a capture are not blocked, so point captures with side effects
-at a disposable environment rather than production. Any new text, a new
+server, then submits the form. Writes from a service worker or from a window the
+form opens are answered the same way, and the block stays until the page is
+left, so a late write is caught too. GET requests, WebSocket messages and the
+other interactions of a capture are not blocked, so point captures with side
+effects at a disposable environment rather than production. Any new text, a new
 `role="alert"` or `aria-invalid` field, a dialog or a change of address counts
 as telling the user; a form the browser refuses for its own validation passes.
 Console errors and requests from that step are not recorded, since the failure
