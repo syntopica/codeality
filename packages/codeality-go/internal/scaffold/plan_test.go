@@ -3,9 +3,12 @@ package scaffold_test
 import (
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/syntopica/codeality/packages/codeality-go/internal/config"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/scaffold"
 )
 
@@ -138,5 +141,27 @@ func TestPlanKeepsLocalOverrides(t *testing.T) {
 
 	if read(t, name) != shipped+override {
 		t.Error("forcing did not restore the shipped configuration and keep the override")
+	}
+}
+
+// A key the file does not mention is one nobody finds.
+func TestModuleConfigMentionsEveryKey(t *testing.T) {
+	t.Parallel()
+
+	plan, err := scaffold.NewPlan(t.TempDir(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	index := slices.IndexFunc(plan.Files, func(planned scaffold.PlannedFile) bool { return planned.Path == config.FileName })
+	if index < 0 {
+		t.Fatal("init does not plan " + config.FileName)
+	}
+
+	keys := reflect.TypeFor[config.Config]()
+	for field := range keys.Fields() {
+		if key := field.Tag.Get("yaml"); !strings.Contains(plan.Files[index].Content, key+":") {
+			t.Errorf("%s does not mention %s", config.FileName, key)
+		}
 	}
 }

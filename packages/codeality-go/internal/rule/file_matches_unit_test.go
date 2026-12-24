@@ -125,13 +125,13 @@ func TestFileMatchesUnitProposesNamesGoBuilds(t *testing.T) {
 		"internal/wrong/render_js.go: file declares function RenderJS; name it renderjs.go",
 	}
 
-	if got := messages(t, files); !slices.Equal(got, want) {
+	if got := messages(t, rule.FileMatchesUnit(), files); !slices.Equal(got, want) {
 		t.Errorf("violations = %q\nwant %q", got, want)
 	}
 }
 
-// messages returns what BGO002 says about files, one "path: message" each.
-func messages(t *testing.T, files map[string]string) []string {
+// messages returns what checked says about files, one "path: message" each.
+func messages(t *testing.T, checked rule.Rule, files map[string]string) []string {
 	t.Helper()
 
 	fsys := fstest.MapFS{"go.mod": {Data: []byte("module example.com/demo\n")}}
@@ -149,7 +149,7 @@ func messages(t *testing.T, files map[string]string) []string {
 	var said []string
 
 	for _, file := range module.Files {
-		for _, violation := range rule.FileMatchesUnit().Check(in, file) {
+		for _, violation := range checked.Check(in, file) {
 			said = append(said, file.Path+": "+violation.Message)
 		}
 	}

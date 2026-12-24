@@ -83,6 +83,12 @@ failed.
 | BGO008 | `helper-stays-local`        | An unexported helper used by a second file gets a file of its own.                      |
 | BGO009 | `test-beside-unit`          | A `_test.go` file sits beside the file it tests.                                        |
 
+Go gives a meaning to the end of some file names, so BGO002 joins the last word
+to the one before it when that word is `test`, an operating system or an
+architecture: `ABTest` goes in `abtest.go` and `RenderJS` in `renderjs.go`. A
+unit called `Doc` goes in `doc_type.go` or `doc_function.go`, because `doc.go`
+holds the package comment.
+
 A file that no build includes is not read: one that requires the `ignore` build
 tag, such as a generator script, or whose name starts with `_` or `.`.
 
@@ -101,6 +107,8 @@ generated: []
 roles:
   data: []
 public-packages: []
+sql-globs: ['**/*.sql']
+test-files: []
 limits:
   max-file-lines: 200
   test-max-file-lines: 400
@@ -122,6 +130,19 @@ not count for the coverage. Their tests still run, and the audit still follows
 the calls into them. `generated` files, by these globs or by the standard "Code
 generated ... DO NOT EDIT." header, are not checked for format, lint, structure
 or duplicates.
+
+`sql-globs` names the files that may hold SQL. Add a Go file, such as
+`internal/store/queries.go`, and BGO006 leaves its string literals alone; keep
+`'**/*.sql'` in the list.
+
+`test-files` names the test files that are about no single file, such as
+`'**/lease_flow_test.go'`: BGO009 leaves them alone. `main_test.go`,
+`export_test.go`, `example_test.go`, `doc_test.go`, `bench_test.go`,
+`fuzz_test.go` and `integration_test.go` need no entry.
+
+A malformed glob, a `min-tokens` below 1 or a threshold outside 0 to 100 is a
+configuration error. `threshold: 100` accepts any amount of duplicates, and
+`test-budget-seconds: 0` sets no budget.
 
 Coverage is counted over the whole module (`-coverpkg=./...`), so a package
 tested through its callers is not at zero.

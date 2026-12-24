@@ -2,6 +2,7 @@ package rule_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/config"
@@ -36,5 +37,14 @@ func TestTestBesideUnit(t *testing.T) {
 	got := ruletest.Violations(t, rule.TestBesideUnit(), cfg, files)
 	if !slices.Equal(got, want) {
 		t.Errorf("violations = %q\nwant %q", got, want)
+	}
+}
+
+func TestTestBesideUnitNamesTheWayOut(t *testing.T) {
+	t.Parallel()
+
+	got := messages(t, rule.TestBesideUnit(), map[string]string{"internal/job/flow_test.go": "package job\n"})
+	if len(got) != 1 || !strings.Contains(got[0], "test-files") {
+		t.Errorf("messages = %q, want one that names test-files", got)
 	}
 }

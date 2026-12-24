@@ -40,7 +40,7 @@ func checkTestBesideUnit(in *Input, file *source.File) []Violation {
 		}
 	}
 
-	message := "no " + subject + ".go beside this test; name the test after the file it tests"
+	message := "no " + subject + ".go beside this test; name the test after the file it tests, or list it in test-files"
 
 	return []Violation{at(file, 0, subject, message)}
 }
