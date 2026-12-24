@@ -22,11 +22,16 @@ func runInit(app *App, args []string) exitcode.Code {
 	asJSON := set.Bool("json", false, "print one JSON object per planned file")
 	withCI := set.Bool("ci", false, "also plan the module's job in .github/workflows/codeality.yml")
 
-	if _, err := parseFlags(set, args); err != nil {
+	given, err := parseFlags(set, args)
+	if err != nil {
 		return exitcode.Config
 	}
 
-	if _, err := source.ModulePath(os.DirFS(app.Dir)); err != nil {
+	if err = refuseArguments("init", given); err != nil {
+		return app.refuse(err, exitcode.Config)
+	}
+
+	if _, err = source.ModulePath(os.DirFS(app.Dir)); err != nil {
 		return app.refuse(err, exitcode.Config)
 	}
 

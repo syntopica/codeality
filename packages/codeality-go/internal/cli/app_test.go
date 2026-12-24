@@ -74,12 +74,15 @@ func TestMain(t *testing.T) {
 		{args: []string{"help"}, code: exitcode.Clean, stdout: "Exit codes"},
 		{args: []string{"lint"}, code: exitcode.Config, stderr: `unknown command "lint"`},
 		{args: []string{"gate", "--nope"}, code: exitcode.Config, stderr: "nope"},
+		{args: []string{"gate", "./other", "--json"}, code: exitcode.Config, stderr: `unexpected argument "./other"`},
+		{args: []string{"gate", "./..."}, code: exitcode.Config, stderr: "gate works on the whole module"},
+		{args: []string{"init", "--apply", "./other"}, code: exitcode.Config, stderr: `unexpected argument "./other"`},
 		{args: []string{"baseline"}, code: exitcode.Config, stderr: "usage"},
 		{args: []string{"baseline", "drop"}, code: exitcode.Config, stderr: "usage"},
 		{args: []string{"baseline", "check"}, code: exitcode.Config, stderr: "baseline create"},
 	} {
 		code, stdout, stderr := run(t, dir, &stagetest.Tools{}, test.args...)
-		if code != test.code || !strings.Contains(stdout, test.stdout) || !strings.Contains(stderr, test.stderr) {
+		if code != test.code || !strings.Contains(stdout, test.stdout) || (test.stdout == "" && stdout != "") || !strings.Contains(stderr, test.stderr) {
 			t.Errorf("%v = exit %d\nstdout: %s\nstderr: %s", test.args, code, stdout, stderr)
 		}
 	}

@@ -18,8 +18,13 @@ func runGate(ctx context.Context, app *App, args []string) exitcode.Code {
 	failFast := set.Bool("fail-fast", false, "stop at the first stage that does not pass")
 	asJSON := set.Bool("json", false, "report as JSON")
 
-	if _, err := parseFlags(set, args); err != nil {
+	given, err := parseFlags(set, args)
+	if err != nil {
 		return exitcode.Config
+	}
+
+	if err = refuseArguments("gate", given); err != nil {
+		return app.refuse(err, exitcode.Config)
 	}
 
 	env, err := loadEnv(app)
