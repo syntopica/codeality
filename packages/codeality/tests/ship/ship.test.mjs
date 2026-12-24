@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises'
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -74,6 +74,61 @@ describe('codeality ship', { timeout: 30_000 }, () => {
     expect((await repo.ship()).code).toBe(1)
     expect(repo.remote()).toBe(before)
     expect(await repo.checkouts()).toEqual([])
+    expect(repo.git('worktree', 'list').split('\n')).toHaveLength(1)
+  })
+
+  it('runs the hook of the clone when the checkout has none', async () => {
+    const repo = await shipFixture()
+    const before = repo.remote()
+    // What Husky does when its `prepare` skips CI: hooks that are not tracked.
+    await mkdir(join(repo.root, '.husky/_'), { recursive: true })
+    await writeFile(
+      join(repo.root, '.husky/_/pre-push'),
+      '#!/bin/sh\necho "gate in $PWD"\nexit 1\n',
+      { mode: 0o755 },
+    )
+    repo.git('config', 'core.hooksPath', '.husky/_')
+    await repo.commit('one')
+    const { code, text } = await repo.ship()
+    expect(text).toMatch(/gate in .*\/codeality\/ship\/repo-/)
+    expect(code).toBe(1)
+    expect(repo.remote()).toBe(before)
+  })
+
+  it('refuses when the lefthook hook finds no lefthook', async () => {
+    const repo = await shipFixture()
+    const before = repo.remote()
+    await repo.commit('one')
+    await repo.hook(
+      `call() {\n  if false; then :\n  else\n    echo "Can't find lefthook in PATH"\n  fi\n}\ncall`,
+    )
+    const { code, text } = await repo.ship()
+    expect(text).toContain("Can't find lefthook in PATH")
+    expect(code).toBe(1)
+    expect(repo.remote()).toBe(before)
+  })
+
+  it('leaves the record of a worktree whose folder is away', async () => {
+    const repo = await shipFixture()
+    const other = `${repo.root}-other`
+    repo.git('worktree', 'add', '-q', '--detach', other)
+    await rename(other, `${other}-away`)
+    await repo.commit('one')
+    expect((await repo.ship()).code).toBe(0)
+    await rename(`${other}-away`, other)
+    expect(repo.git('-C', other, 'status', '--porcelain')).toBe('')
+    expect(repo.git('worktree', 'list').split('\n')).toHaveLength(2)
+  })
+
+  it('replaces the record a killed run left without its folder', async () => {
+    const repo = await shipFixture()
+    await repo.hook('echo "tree $PWD"; exit 1')
+    await repo.commit('one')
+    const tree = /^tree (.+)$/m.exec((await repo.ship()).text)[1]
+    repo.git('worktree', 'add', '-q', '--detach', tree)
+    await rm(tree, { recursive: true })
+    await repo.hook('exit 0')
+    expect((await repo.ship()).code).toBe(0)
     expect(repo.git('worktree', 'list').split('\n')).toHaveLength(1)
   })
 

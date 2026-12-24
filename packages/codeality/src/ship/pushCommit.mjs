@@ -16,7 +16,7 @@ export async function pushCommit({ root, tree, commit, branch, env }) {
     () => '',
   )
   const ssh = env.GIT_SSH_COMMAND || configured || 'ssh'
-  const hooks = `core.hooksPath=${await writePushHook(tree)}`
+  const hooks = `core.hooksPath=${await writePushHook({ root, tree })}`
   await runStep(
     'git',
     ['-c', hooks, 'push', 'origin', `${commit}:refs/heads/${branch}`],

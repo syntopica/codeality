@@ -12,7 +12,14 @@ export async function removeCheckout({ root, tree, say }) {
     for (const path of [tree, `${tree}.hooks`, `${tree}.push-hooks`]) {
       await rm(path, { recursive: true, force: true, maxRetries: 3 })
     }
-    await runGit(['worktree', 'prune'], { cwd: root })
+    // Only the record of this checkout: `git worktree prune` also drops those of
+    // the user's worktrees on a disk that is not mounted right now.
+    await runGit(['worktree', 'remove', '--force', tree], {
+      cwd: root,
+      env: { ...process.env, LC_ALL: 'C' },
+    }).catch((error) => {
+      if (!error.stderr?.includes('is not a working tree')) throw error
+    })
   } catch (error) {
     say(`warning: could not remove ${tree}: ${error.message.trim()}`)
   }

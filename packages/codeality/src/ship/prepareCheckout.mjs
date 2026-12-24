@@ -13,7 +13,6 @@ import { runStep } from './runStep.mjs'
  * uncommitted edits in the working checkout never reach the pre-push hook.
  */
 export async function prepareCheckout({ root, tree, commit, env }) {
-  await runGit(['worktree', 'prune'], { cwd: root })
   const exists = await access(join(tree, '.git')).then(
     () => true,
     () => false,
@@ -25,9 +24,11 @@ export async function prepareCheckout({ root, tree, commit, env }) {
   } else {
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- the user's cache directory
     await mkdir(dirname(tree), { recursive: true })
-    await runGit(['worktree', 'add', '-q', '--detach', tree, commit], {
-      cwd: root,
-    })
+    // --force: a killed run may have left the record without the folder.
+    await runGit(
+      ['worktree', 'add', '-q', '--force', '--detach', tree, commit],
+      { cwd: root },
+    )
   }
   const install = installCommand((await detectPackageManager(tree)).name)
   if (install) {
