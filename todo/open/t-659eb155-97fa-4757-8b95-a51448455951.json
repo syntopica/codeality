@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-659eb155-97fa-4757-8b95-a51448455951",
+  "title": "Run the Rust checks of the tauri-app template in its CI",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/tauri-app/package.json (check:ci), templates/tauri-app/.github/workflows/ci.yml, templates/tauri-app/lefthook.yml",
+    "Input: a project made from the template with an unwrap() or broken Rust in src-tauri.",
+    "Result: CI, hooks and check:ci are green: none of them runs cargo. The template ships baseline.toml, clippy.toml, deny.toml and strict lints that nothing applies.",
+    "Evidence: by reading. The templates README says nothing about it, docs/guides/rust-baseline-adoption.md describes a manual step for other projects, and the CI of this repository does not build the crate either.",
+    "Smallest next step: add a rust job with cargo fmt, clippy with -D warnings and cargo baseline check, with src-tauri as its working directory."
+  ],
+  "done_when": [
+    "An unwrap() in src-tauri fails the template CI"
+  ]
+}

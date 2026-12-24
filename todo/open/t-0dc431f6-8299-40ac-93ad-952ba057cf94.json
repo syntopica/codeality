@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-0dc431f6-8299-40ac-93ad-952ba057cf94",
+  "title": "Exempt only proxy.ts itself in no-inline-types-in-runtime-files",
+  "state": "pending",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/no-inline-types-in-runtime-files.ts:39",
+    "Input: `src/http-proxy.ts` with an inline type beside a function.",
+    "Result: nothing is reported: `endsWith(\"proxy.ts\")` exempts any file whose name ends that way.",
+    "Evidence: built plugin and preset run through ESLint on a small fixture. CHANGELOG 0.9.0 says exemptions match the whole name; this rule was left out of that change.",
+    "Smallest next step: use isNextProxyFilename, as the other rules do."
+  ],
+  "done_when": [
+    "http-proxy.ts is reported and proxy.ts is not"
+  ]
+}

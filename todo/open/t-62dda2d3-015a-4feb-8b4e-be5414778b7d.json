@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-62dda2d3-015a-4feb-8b4e-be5414778b7d",
+  "title": "Use NEXT_PUBLIC_SITE_URL in the robots and sitemap files of nextjs-app",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/nextjs-app/app/robots.ts:9, templates/nextjs-app/app/sitemap.ts:6",
+    "Input: NEXT_PUBLIC_SITE_URL=https://shop.example.org.",
+    "Result: canonical and Open Graph tags use that address, but robots.txt and sitemap.xml still point to https://example.com.",
+    "Evidence: by reading. src/seo/siteMetadata.ts already reads the variable, and no README asks the user to edit these two files.",
+    "Smallest next step: import env in both files."
+  ],
+  "done_when": [
+    "Both files use the configured address, with a test"
+  ]
+}

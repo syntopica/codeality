@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-75f70acd-d4f0-4059-8bfa-5b2c77c9633b",
+  "title": "Check codeality-py and cargo-baseline in release:check",
+  "state": "pending",
+  "category": "release",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: scripts/release-check.mjs:126-141 (readPublishablePackages)",
+    "Input: a version in packages/codeality-py/pyproject.toml or packages/cargo-baseline/Cargo.toml that was never tagged or published.",
+    "Result: both packages are skipped without a message and the run ends with \"N packages fully released\".",
+    "Evidence: ran `node scripts/release-check.mjs --no-npm`: \"14 packages fully released\", exit 0, neither is listed. codeality-py declares 0.4.4 and has no git tag for any version; the tags for cargo-baseline are 0.3.0 and 0.4.0. PyPI was not queried. CLAUDE.md says the command checks each package.",
+    "Smallest next step: add a reader for pyproject.toml with a PyPI lookup and one for Cargo.toml with its tag, and decide the tag name of codeality-py. Also print a folder that has no known manifest."
+  ],
+  "done_when": [
+    "Both packages appear in the output"
+  ]
+}

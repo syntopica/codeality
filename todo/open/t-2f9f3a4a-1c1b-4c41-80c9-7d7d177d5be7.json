@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-2f9f3a4a-1c1b-4c41-80c9-7d7d177d5be7",
+  "title": "Report browser errors in nextjs-app when basePath or assetPrefix is set",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/nextjs-app/src/failureReports/browserFailureOf.ts:20, templates/nextjs-app/src/failureReports/createBrowserFailureSender.ts:16",
+    "Input: a project with `basePath: \"/shop\"` or an assetPrefix on a CDN.",
+    "Result: the stack frames do not start with <origin>/_next/static/, so every error is dropped without a message. With basePath the POST to /api/browser-error would also miss the route.",
+    "Evidence: by reading; not run. The templates README mentions neither setting.",
+    "Smallest next step: derive both paths from the Next configuration, or document the limit beside the code."
+  ],
+  "done_when": [
+    "An error is reported with basePath set, or the limit is documented"
+  ]
+}

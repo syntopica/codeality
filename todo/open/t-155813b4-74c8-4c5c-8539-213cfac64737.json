@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-155813b4-74c8-4c5c-8539-213cfac64737",
+  "title": "Do not build a production bundle with the example API address",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/vite-react-app/package.json:7, templates/vue-app/package.json:7, templates/tauri-app/package.json:7, packages/quality-config/bin/baseline-env-init.mjs",
+    "Input: a deploy host that runs `pnpm install && pnpm build` without VITE_API_BASE_URL.",
+    "Result: prepare copies .env.example to .env, so the build succeeds and the app calls https://api.example.com. The comment in .env.example promises that the app fails fast when the variable is missing.",
+    "Evidence: by reading; no build was run. A variable set in the environment wins over .env, so only the missing case is affected. The header of the script gives a fresh clone as its reason, not a deploy.",
+    "Smallest next step: do not create .env when CI or NODE_ENV=production is set, and set the variable in the template CI jobs that need it. Check the example values of the Next, Nuxt and Astro templates for the same effect."
+  ],
+  "done_when": [
+    "install and build with CI=true and no variable fails with the message of src/env.ts"
+  ]
+}

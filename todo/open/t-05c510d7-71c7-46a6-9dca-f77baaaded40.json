@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-05c510d7-71c7-46a6-9dca-f77baaaded40",
+  "title": "Count the overloads of a default-exported function as one unit",
+  "state": "pending",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/one-primary-unit.ts:119-121",
+    "Input: two `export default function f(...)` signatures followed by the implementation.",
+    "Result: two multiplePrimaryUnits errors for one function. Named overloads are not counted.",
+    "Evidence: built plugin and preset run through ESLint on a small fixture.",
+    "Smallest next step: skip an ExportDefaultDeclaration whose declaration is a TSDeclareFunction."
+  ],
+  "done_when": [
+    "The overloaded default export passes"
+  ]
+}

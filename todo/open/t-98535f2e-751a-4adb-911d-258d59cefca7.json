@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-98535f2e-751a-4adb-911d-258d59cefca7",
+  "title": "Allow a barrel to default-export a binding it imported",
+  "state": "pending",
+  "category": "code-policy",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-plugin-code-policy/src/rules/no-mixed-barrel.ts:70-72",
+    "Input: an index.ts with `import { Button } from \"./Button\"`, `export * from \"./types\"` and `export default Button`.",
+    "Result: \"mixes re-exports with inline default declarations\", although nothing is declared in the file.",
+    "Evidence: built plugin and preset run through ESLint on a small fixture.",
+    "Smallest next step: skip a default export that is an identifier bound by an import."
+  ],
+  "done_when": [
+    "The barrel passes"
+  ]
+}
