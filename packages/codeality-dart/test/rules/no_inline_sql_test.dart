@@ -51,6 +51,28 @@ void main() {
     expect(findings("const q = 'SELECT id '\n    'FROM users';"), 1);
   });
 
+  test('a query inside an interpolation of adjacent strings is found', () {
+    int column(String text) => NoInlineSql()
+        .check(project.file('lib/a.dart', text), project.loaded)
+        .single
+        .location
+        .column;
+    const inner = "'SELECT * FROM users'";
+    for (final text in [
+      "final q = 'x \${f($inner)}';",
+      "final q = 'x ' 'y \${f($inner)}';",
+      "final q = 'x \${f($inner)}' ' y';",
+      "final q = 'x ' 'y \${f('a ' 'b \${g($inner)}')}';",
+    ]) {
+      expect(column(text), text.indexOf(inner) + 1, reason: text);
+    }
+  });
+
+  test('a query split over interpolated parts is one finding', () {
+    expect(findings(r"f(t) => 'SELECT id ' 'FROM ${t('a')} ' 'WHERE x';"), 1);
+    expect(findings(r"f(t) => 'SELECT id FROM $t ' 'WHERE id = $t';"), 1);
+  });
+
   test('multi-line strings are read whole', () {
     expect(findings("const q = '''\nSELECT id\nFROM users\n''';"), 1);
   });
