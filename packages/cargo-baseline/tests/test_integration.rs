@@ -41,11 +41,16 @@ fn workspace(second_test: &str) -> tempfile::TempDir {
 }
 
 fn run_test(root: &Path, args: &[&str]) -> Output {
+    run_test_with(root, args, &[])
+}
+
+fn run_test_with(root: &Path, args: &[&str], env: &[(&str, &str)]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
         .args(["baseline", "test"])
         .arg(root)
         .args(args)
         .env("CARGO_TARGET_DIR", root.join("target"))
+        .envs(env.iter().copied())
         .output()
         .expect("binary runs")
 }
@@ -63,6 +68,25 @@ fn runs_every_binary_where_cargo_would_and_adds_the_counts_up() {
     );
     assert!(stdout.contains("a::place"), "{stdout}");
     assert!(stdout.contains("Doc-tests") || stderr.contains("Doc-tests"));
+}
+
+#[test]
+fn counts_the_binaries_whatever_the_terminal_settings_of_cargo() {
+    let dir = workspace("#[test]\nfn second() {}\n");
+    for (name, value) in [
+        ("CARGO_TERM_COLOR", "always"),
+        ("CARGO_TERM_QUIET", "true"),
+        ("CARGO_TERM_VERBOSE", "true"),
+    ] {
+        let out = run_test_with(dir.path(), &[], &[(name, value)]);
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{name}: {stdout}{stderr}");
+        assert!(
+            stdout.contains("4 test binaries") && stdout.contains("2 passed; 0 failed; 1 ignored"),
+            "{name}: {stdout}"
+        );
+    }
 }
 
 #[test]

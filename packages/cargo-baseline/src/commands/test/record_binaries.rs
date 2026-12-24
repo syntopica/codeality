@@ -16,7 +16,11 @@ pub fn record_binaries(root: &Path, build_args: &[String]) -> anyhow::Result<Vec
         .context("this program's path is not UTF-8")?;
     let runner = serde_json::to_string(&[program, "baseline", "record-test-binary", "--"])?;
     let out = Command::new("cargo")
-        .args(["test", "--workspace", "--tests", "--config"])
+        .args(["test", "--workspace", "--tests"])
+        // The `Running` lines are counted below, so neither the caller's
+        // environment nor its Cargo config may colour or silence them.
+        .args(["--color", "never", "--config", "term.quiet=false"])
+        .arg("--config")
         .arg(format!("target.\"cfg(all())\".runner={runner}"))
         .args(build_args)
         .current_dir(root)
