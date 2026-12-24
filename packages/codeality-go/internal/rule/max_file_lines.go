@@ -1,6 +1,7 @@
 package rule
 
 import (
+	"bytes"
 	"fmt"
 	"go/scanner"
 	"go/token"
@@ -22,6 +23,11 @@ func checkMaxFileLines(in *Input, file *source.File) []Violation {
 		limit = in.Config.Limits.TestMaxFileLines
 	}
 
+	// Most files are short enough whatever is on their lines.
+	if bytes.Count(file.Src, []byte("\n")) < limit {
+		return nil
+	}
+
 	lines := codeLines(file.Src)
 	if lines <= limit {
 		return nil
@@ -40,12 +46,13 @@ func codeLines(src []byte) int {
 
 	lexer.Init(file, src, nil, 0)
 
-	occupied := make(map[int]struct{})
+	// The tokens come in order, so a line counts once when it is past the last.
+	occupied, last := 0, 0
 
 	for {
 		pos, tok, literal := lexer.Scan()
 		if tok == token.EOF {
-			return len(occupied)
+			return occupied
 		}
 
 		if tok == token.SEMICOLON && literal == "\n" {
@@ -53,8 +60,8 @@ func codeLines(src []byte) int {
 		}
 
 		first := file.PositionFor(pos, false).Line
-		for line := first; line <= first+strings.Count(literal, "\n"); line++ {
-			occupied[line] = struct{}{}
-		}
+		end := first + strings.Count(literal, "\n")
+		occupied += max(0, end-max(first-1, last))
+		last = max(last, end)
 	}
 }
