@@ -1,7 +1,6 @@
 use std::fs;
 use std::path::Path;
 
-use super::enclosing_workspace::enclosing_workspace;
 use super::workflow_checks::workflow_checks;
 use super::workflow_content::workflow_content;
 use super::workflow_file_names::workflow_file_names;
@@ -10,19 +9,19 @@ use crate::engine::relative_path::relative_path;
 
 /// The CI job, at the repository root, where GitHub reads workflows. A
 /// project below the root gets a working directory. Nothing is planned when a
-/// workflow already checks this project or the workspace it is a member of;
+/// workflow already checks this project or `workspace`, the root of the one it is in;
 /// one that checks another project of the repository leaves this one a file
 /// of its own.
-pub fn plan_workflow(project: &Path) -> anyhow::Result<PlannedFile> {
+pub fn plan_workflow(project: &Path, workspace: Option<&Path>) -> anyhow::Result<PlannedFile> {
     let project = project.canonicalize()?;
     let repository = repository_root(&project);
     let nested = relative_path(&repository, &project);
     let up = "../".repeat(project.strip_prefix(&repository)?.components().count());
     let mut checked = vec![nested.clone()];
     checked.extend(
-        enclosing_workspace(&project)
+        workspace
             .filter(|root| root.starts_with(&repository))
-            .map(|root| relative_path(&repository, &root)),
+            .map(|root| relative_path(&repository, root)),
     );
 
     let mut workflows: Vec<(String, Vec<Option<String>>)> =

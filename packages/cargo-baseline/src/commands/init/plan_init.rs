@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use super::config_asset::ConfigAsset;
+use super::enclosing_workspace::enclosing_workspace;
 use super::needs_manual_lints::needs_manual_lints;
 use super::plan_config::plan_config;
 use super::{PlannedFile, plan_asset, plan_manifests, plan_workflow};
@@ -40,12 +41,14 @@ const CONFIGS: &[ConfigAsset] = &[
 
 /// Everything init would do. It reads; it never writes.
 pub fn plan_init(project: &Path, ci: bool) -> anyhow::Result<Vec<PlannedFile>> {
+    let workspace = enclosing_workspace(project);
+    let workspace = workspace.as_deref();
     let mut planned = CONFIGS
         .iter()
-        .map(|asset| plan_config(project, asset))
+        .map(|asset| plan_config(project, workspace, asset))
         .collect::<anyhow::Result<Vec<PlannedFile>>>()?;
-    let manifests = plan_manifests(project)?;
-    if needs_manual_lints(project)? {
+    let manifests = plan_manifests(project, workspace)?;
+    if needs_manual_lints(project, &manifests)? {
         planned.push(plan_asset(
             project,
             "workspace-lints.toml",
@@ -54,7 +57,7 @@ pub fn plan_init(project: &Path, ci: bool) -> anyhow::Result<Vec<PlannedFile>> {
     }
     planned.extend(manifests);
     if ci {
-        planned.push(plan_workflow(project)?);
+        planned.push(plan_workflow(project, workspace)?);
     }
     Ok(planned)
 }

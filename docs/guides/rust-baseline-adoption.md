@@ -56,9 +56,14 @@ one as an error.
 A manifest that already has a lint table is left alone. Merge the baseline's
 lints into it by hand, from
 [workspace-lints.toml](../../packages/cargo-baseline/assets/workspace-lints.toml);
-`init` writes a copy of that file when it changed no manifest at all. Do not
-paste a table that is already there: Cargo rejects a manifest with a duplicate
-table.
+`init` writes a copy of that file when the table lacks some of the lints, or
+when the manifest writes `workspace` as an inline table and cannot take one. Do
+not paste a table that is already there: Cargo rejects a manifest with a
+duplicate table.
+
+Start `init` at the root of a workspace. In a member it adds `workspace = true`
+when the root has a lint table and leaves the root's `baseline.toml` in charge;
+without a table at the root it gives the member one of its own and says so.
 
 A member that keeps its own `[lints]` does not get the workspace's. That is what
 the `lints-inheritance` rule reports.

@@ -90,8 +90,8 @@ Only a manifest marked `unchanged ... (has a lint table of its own)` needs work,
 and only when that table was there before `init`:
 
 - Root or single crate: merge the missing lints of `workspace-lints.toml` into
-  the existing tables. `init` writes that file only when it changed no manifest;
-  otherwise read it in
+  the existing tables. `init` writes that file only when a person has to merge
+  it; otherwise read it in
   [the assets of the crate](../../packages/cargo-baseline/assets/workspace-lints.toml).
   For a single crate read each `[workspace.lints.X]` header as `[lints.X]`.
 - Workspace member: replace its `[lints.*]` tables with `[lints]` and

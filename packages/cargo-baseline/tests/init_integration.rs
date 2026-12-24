@@ -529,3 +529,177 @@ fn init_leaves_a_workflow_that_covers_the_project_alone() {
         assert_eq!(created, !covered, "{step}: {stdout}");
     }
 }
+
+/// `cargo baseline check` on `project`, its output and whether it passed.
+fn check(project: &std::path::Path) -> (String, bool) {
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .args(["baseline", "check"])
+        .arg(project)
+        .output()
+        .expect("binary runs");
+    (
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+        out.status.success(),
+    )
+}
+
+#[test]
+fn init_in_a_member_inherits_the_lints_of_the_workspace() {
+    let root = "[workspace]\nmembers = [\"a\"]\n[workspace.lints.rust]\nunsafe_code = \"deny\"\n";
+    let files = [
+        ("Cargo.toml", root),
+        ("baseline.toml", "max_file_lines = 99\n"),
+        ("a/Cargo.toml", "[package]\nname = \"a\"\n"),
+        ("a/src/lib.rs", ""),
+    ];
+    let (dir, stdout) = init_in(&files, "a", &[]);
+    let read = |path: &str| fs::read_to_string(dir.path().join(path)).expect("read");
+    assert_eq!(
+        read("a/Cargo.toml"),
+        "[package]\nname = \"a\"\n\n[lints]\nworkspace = true\n"
+    );
+    assert!(!dir.path().join("a/workspace-lints.toml").exists());
+    // A second file would take the member out of the policy of the workspace.
+    assert!(!dir.path().join("a/baseline.toml").exists(), "{stdout}");
+    assert!(
+        stdout.contains("unchanged  ../baseline.toml  (exists)"),
+        "{stdout}"
+    );
+    assert_eq!(read("Cargo.toml"), root);
+    let (report, passed) = check(dir.path());
+    assert!(passed, "{report}");
+}
+
+#[test]
+fn init_in_a_member_says_where_a_table_for_all_belongs() {
+    let files = [
+        ("Cargo.toml", "[workspace]\nmembers = [\"crates/a\"]\n"),
+        ("crates/a/Cargo.toml", "[package]\nname = \"a\"\n"),
+        ("crates/a/src/lib.rs", ""),
+    ];
+    let (dir, stdout) = init_in(&files, "crates/a", &[]);
+    assert!(stdout.contains("run init in ../.. instead"), "{stdout}");
+    let member = fs::read_to_string(dir.path().join("crates/a/Cargo.toml")).expect("read");
+    assert!(member.contains("[lints.clippy]"), "{member}");
+    assert!(dir.path().join("crates/a/baseline.toml").exists());
+    assert_cargo_reads(dir.path());
+}
+
+#[test]
+fn init_gives_a_crate_outside_any_workspace_the_table_itself() {
+    let root = "[workspace]\nmembers = [\"a\"]\nexclude = [\"old\"]\n[workspace.lints.rust]\nunsafe_code = \"deny\"\n";
+    let own_root = "[package]\nname = \"tauri\"\n[workspace]\n";
+    let old = "[package]\nname = \"old\"\n";
+    // Cargo refuses `stray`: the workspace above it does not list it.
+    let stray = "[package]\nname = \"stray\"\n";
+    for (project, manifest, header) in [
+        ("old", old, "[lints.clippy]"),
+        ("src-tauri", own_root, "[workspace.lints.clippy]"),
+        ("stray", stray, "[lints.clippy]"),
+    ] {
+        let path = format!("{project}/Cargo.toml");
+        let source = format!("{project}/src/lib.rs");
+        let files = [
+            ("Cargo.toml", root),
+            ("baseline.toml", ""),
+            ("a/Cargo.toml", "[package]\nname = \"a\"\n"),
+            ("a/src/lib.rs", ""),
+            (path.as_str(), manifest),
+            (source.as_str(), ""),
+        ];
+        let (dir, stdout) = init_in(&files, project, &[]);
+        let text = fs::read_to_string(dir.path().join(&path)).expect("read");
+        assert!(text.contains(header), "{project}: {text}");
+        assert!(stdout.contains("(adds the lint table)"), "{stdout}");
+        assert!(dir.path().join(project).join("baseline.toml").exists());
+    }
+}
+
+#[test]
+fn init_leaves_a_manifest_that_cannot_take_the_table() {
+    let inline = "workspace = { members = [\"a\"] }\n[package]\nname = \"root\"\n";
+    let dotted = "workspace.members = [\"a\"]\npackage = { name = \"root\" }\n";
+    let member = "[package]\nname = \"a\"\n";
+    for (manifest, merged) in [(inline, false), (dotted, true)] {
+        let files = [
+            ("Cargo.toml", manifest),
+            ("src/lib.rs", ""),
+            ("a/Cargo.toml", member),
+            ("a/src/lib.rs", ""),
+        ];
+        let (dir, stdout) = init_in(&files, ".", &[]);
+        let read = |path: &str| fs::read_to_string(dir.path().join(path)).expect("read");
+        assert_eq!(read("Cargo.toml") != manifest, merged, "{stdout}");
+        assert_eq!(read("a/Cargo.toml") != member, merged, "{stdout}");
+        assert_eq!(stdout.contains("by hand"), !merged, "{stdout}");
+        let pasted = dir.path().join("workspace-lints.toml");
+        assert_eq!(pasted.exists(), !merged, "{stdout}");
+        assert_cargo_reads(dir.path());
+    }
+}
+
+/// Runs init on a project it has to refuse, and returns what it said after
+/// making sure that no file was written.
+fn refused(root: &std::path::Path) -> String {
+    let manifest = fs::read(root.join("Cargo.toml")).expect("read");
+    let entries = || fs::read_dir(root).expect("read dir").count();
+    let before = entries();
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .args(["baseline", "init", "--ci"])
+        .arg(root)
+        .output()
+        .expect("binary runs");
+    assert!(!out.status.success(), "{out:?}");
+    assert_eq!(entries(), before);
+    assert_eq!(fs::read(root.join("Cargo.toml")).expect("read"), manifest);
+    String::from_utf8_lossy(&out.stderr).into_owned()
+}
+
+#[test]
+fn init_reports_a_manifest_it_cannot_read() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let latin = b"# caf\xe9\n[package]\nname = \"a\"\n";
+    fs::write(dir.path().join("Cargo.toml"), latin).expect("write fixture");
+    let stderr = refused(dir.path());
+    assert!(stderr.contains("cannot read"), "{stderr}");
+    assert!(stderr.contains("Cargo.toml"), "{stderr}");
+}
+
+#[test]
+fn init_writes_nothing_when_a_directory_is_a_file() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    fs::write(dir.path().join("Cargo.toml"), "[package]\nname = \"a\"\n").expect("write fixture");
+    fs::write(dir.path().join(".github"), "").expect("write fixture");
+    let stderr = refused(dir.path());
+    assert!(stderr.contains("workflows/baseline.yml"), "{stderr}");
+}
+
+#[cfg(unix)]
+#[test]
+fn init_writes_nothing_when_one_target_is_outside_the_repository() {
+    let outside = tempfile::tempdir().expect("temp dir");
+    let dir = tempfile::tempdir().expect("temp dir");
+    fs::write(dir.path().join("Cargo.toml"), "[package]\nname = \"a\"\n").expect("write fixture");
+    std::os::unix::fs::symlink(outside.path(), dir.path().join(".github")).expect("link");
+    let stderr = refused(dir.path());
+    assert!(
+        stderr.contains("resolves outside the repository"),
+        "{stderr}"
+    );
+    assert_eq!(fs::read_dir(outside.path()).expect("read dir").count(), 0);
+}
+
+#[test]
+fn init_keeps_the_line_endings_of_a_manifest() {
+    let crlf = "[package]\r\nname = \"a\"\r\n";
+    let (dir, _) = init_in(&[("Cargo.toml", crlf)], ".", &[]);
+    let text = fs::read_to_string(dir.path().join("Cargo.toml")).expect("read");
+    assert!(text.starts_with(crlf) && text.contains("[lints.clippy]\r\n"));
+    assert!(!text.replace("\r\n", "").contains('\n'), "{text:?}");
+
+    // A file that mixes them keeps every line it has.
+    let mixed = "[package]\r\nname = \"a\"\n";
+    let (dir, _) = init_in(&[("Cargo.toml", mixed)], ".", &[]);
+    let text = fs::read_to_string(dir.path().join("Cargo.toml")).expect("read");
+    assert!(text.starts_with(mixed), "{text:?}");
+}
