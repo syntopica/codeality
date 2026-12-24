@@ -3,6 +3,12 @@
 > Reconstructed from this repository's git history, which starts at the monorepo
 > migration. Each entry names the commit that introduced the version.
 
+## Unreleased
+
+- fix: only a managed block at the top level of a Markdown file is kept byte for
+  byte. One nested in a list or a quote gained indentation or markers on every
+  run, so formatting never settled.
+
 ## 0.3.1
 
 - The published package now includes `CHANGELOG.md`, so an installed copy

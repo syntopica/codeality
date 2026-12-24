@@ -49,3 +49,10 @@ test('ignores an END that closes a different block', async () => {
   )
   assert.equal(output.split(long).length, 1)
 })
+
+test('leaves a block inside a list to Prettier, which keeps it stable', async () => {
+  const nested = `- item\n\n  <!-- BEGIN:x -->\n\n  Some  text.\n\n  <!-- END:x -->\n\n> <!-- BEGIN:y -->\n>\n> Quoted  text.\n>\n> <!-- END:y -->\n`
+  const once = await formatMarkdown(nested)
+  assert.equal(await formatMarkdown(once), once)
+  assert.ok(once.includes('> <!-- END:y -->'))
+})

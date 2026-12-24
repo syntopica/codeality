@@ -3,7 +3,8 @@ import findManagedBlockEnd from './findManagedBlockEnd.mjs'
 import MANAGED_BLOCK_BEGIN from './MANAGED_BLOCK_BEGIN.mjs'
 
 /**
- * Replaces every BEGIN/END managed block under `node` with one verbatim node,
+ * Replaces every top-level BEGIN/END managed block of a document with one
+ * verbatim node,
  * so Prettier keeps the tool's own line breaks inside the block and formats
  * the rest of the file as usual. Mutates the tree in place.
  *
@@ -21,7 +22,6 @@ export default function mergeManagedBlocks(node, text) {
       ? findManagedBlockEnd(node.children, index, begin[1])
       : -1
     if (endIndex === -1) {
-      mergeManagedBlocks(child, text)
       merged.push(child)
       continue
     }
