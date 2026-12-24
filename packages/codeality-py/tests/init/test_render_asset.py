@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from codeality_py.init.plan_init import plan_init
 from codeality_py.init.read_asset import read_asset
 from codeality_py.init.render_asset import render_asset
@@ -81,6 +83,39 @@ def test_a_floor_below_the_tool_is_raised_to_the_tool(tmp_path: Path) -> None:
     project = _project_with_floor(tmp_path, ">=3.9")
     rendered = render_asset(read_asset("codeality-py-ci.yml"), project)
     assert "python-version: ['3.11', '3.13']" in rendered
+
+
+@pytest.mark.parametrize(
+    ("requires_python", "matrix"),
+    [
+        (">=3.11,<3.13", "'3.11', '3.12'"),
+        (">=3.11, <3.13.0", "'3.11', '3.12'"),
+        ("<3.13,>=3.11", "'3.11', '3.12'"),
+        # uv rejects 3.12.3 here: only 3.12.0 is not above 3.12.
+        (">=3.11,<=3.12", "'3.11'"),
+        (">=3.11,<=3.12.9", "'3.11', '3.12'"),
+        ("==3.12.*", "'3.12'"),
+        ("~=3.12.0", "'3.12'"),
+        ("==3.12", "'3.12'"),
+        ("==3.12.4", "'3.12'"),
+        (">=3.11,!=3.13.*", "'3.11', '3.12'"),
+        ("!=3.11.*,>=3.11", "'3.12', '3.13'"),
+        (">=3.11,!=3.13.1", "'3.11', '3.13'"),
+        ("~=3.12", "'3.12', '3.13'"),
+        (">=3.11,<4", "'3.11', '3.13'"),
+        (">=3.11,<4.0", "'3.11', '3.13'"),
+        (">=3.11,<3.13.2", "'3.11', '3.13'"),
+        (">=3.14", "'3.14'"),
+        # Older than the tool itself: the matrix keeps its lowest interpreter.
+        (">=3.8,<3.11", "'3.11'"),
+    ],
+)
+def test_the_ci_matrix_stays_inside_requires_python(
+    tmp_path: Path, requires_python: str, matrix: str
+) -> None:
+    project = _project_with_floor(tmp_path, requires_python)
+    rendered = render_asset(read_asset("codeality-py-ci.yml"), project)
+    assert f"python-version: [{matrix}]" in rendered
 
 
 def test_ruff_targets_the_requires_python_floor(tmp_path: Path) -> None:

@@ -4,6 +4,7 @@ from pathlib import Path, PurePosixPath
 
 from codeality_py.config.discover_source_roots import discover_source_roots
 from codeality_py.config.discover_test_roots import discover_test_roots
+from codeality_py.init.allows_python_minor import allows_python_minor
 from codeality_py.init.coverage_packages import coverage_packages
 from codeality_py.init.current_branch import current_branch
 from codeality_py.init.first_party_packages import first_party_packages
@@ -23,8 +24,8 @@ def render_asset(content: str, project_root: Path) -> str:
 
     When nothing can be discovered, the CHANGE_ME placeholder stays: an honest
     placeholder beats a guessed package name. The CI matrix and ruff's
-    target-version follow the project's requires-python floor: a matrix cell
-    below the floor fails on ``uv sync`` before the gate ever runs. The
+    target-version follow the project's requires-python: a matrix cell outside
+    it fails on ``uv sync`` before the gate ever runs. The
     workflow listens on the branch the project is checked out on: two of the
     first eight adopters lived on ``master`` and on a feature branch, and a
     workflow watching ``main`` never ran for either.
@@ -45,9 +46,14 @@ def render_asset(content: str, project_root: Path) -> str:
             f"import-package = {named}\nrespect-gitignore",
             1,
         )
-    floor = python_floor_minor(read_requires_python(project_root))
+    requires_python = read_requires_python(project_root)
+    floor = python_floor_minor(requires_python)
     lowest = max(floor or _LOWEST_MINOR, _LOWEST_MINOR)
-    minors = sorted({lowest, max(lowest, _NEWEST_MINOR)})
+    newest = max(lowest, _NEWEST_MINOR)
+    allowed = [
+        minor for minor in range(lowest, newest + 1) if allows_python_minor(requires_python, minor)
+    ] or [lowest]
+    minors = sorted({allowed[0], allowed[-1]})
     matrix = ", ".join(f"'3.{minor}'" for minor in minors)
     rendered = rendered.replace("python-version: ['3.11', '3.13']", f"python-version: [{matrix}]")
     rendered = rendered.replace('target-version = "py311"', f'target-version = "py3{lowest}"')
