@@ -395,6 +395,13 @@ fn check_passes_without_a_library_and_fails_without_its_file() {
     let generated = ("target/gen/lib.rs", SQL);
     let stdout = check_crate(&[("Cargo.toml", &lib("target/gen/lib.rs")), generated]);
     assert!(stdout.contains("0 errors"), "{stdout}");
+    let dir = crate_of(&[
+        ("Cargo.toml", "[workspace]\nmembers = [\"a\"]\n"),
+        ("a/Cargo.toml", &lib("../target/gen/lib.rs")),
+        generated,
+    ]);
+    let out = check_in(dir.path()).output().expect("binary runs");
+    assert!(out.status.success(), "{out:?}");
 }
 
 #[cfg(unix)]
@@ -436,4 +443,38 @@ fn check_reports_a_broken_file_below_tests_only_when_cargo_compiles_it() {
     ] {
         assert_eq!(errors(files), ["parse-error"], "{files:?}");
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn check_names_the_linked_directories_it_does_not_read() {
+    let dir = crate_of(&[
+        ("src/lib.rs", "mod shared;\nmod linked;\n"),
+        ("shared/mod.rs", "mod thing;\n"),
+        ("shared/thing.rs", "pub fn a() {}\npub fn b() {}\n"),
+        ("assets/logo.svg", ""),
+        ("linked.rs", "pub fn a() {}\npub fn linked() {}\n"),
+    ]);
+    for (target, link) in [
+        ("../shared", "src/shared"),
+        ("../assets", "src/assets"),
+        ("../linked.rs", "src/linked.rs"),
+    ] {
+        std::os::unix::fs::symlink(target, dir.path().join(link)).expect("link");
+    }
+    let run = || check_in(dir.path()).output().expect("binary runs");
+    let out = run();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("./src/shared is a linked directory"),
+        "{stderr}"
+    );
+    assert_eq!(stderr.lines().count(), 1, "{stderr}");
+    // The linked file is read, and the notice is no error.
+    assert_eq!(
+        errors_in(&out, "").len(),
+        errors_in(&out, "linked.rs").len()
+    );
+    std::fs::write(dir.path().join("linked.rs"), "pub fn linked() {}\n").expect("write");
+    assert!(run().status.success());
 }

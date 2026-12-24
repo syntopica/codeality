@@ -3,6 +3,7 @@ use std::path::Path;
 use super::parse_source_files::parse_source_files;
 use super::run_rules::run_rules;
 use super::run_tips::run_tips;
+use super::warn_linked_directories::warn_linked_directories;
 use crate::config::BaselineConfig;
 use crate::engine::crate_info::CrateInfo;
 use crate::engine::diagnostic::Diagnostic;
@@ -17,6 +18,7 @@ pub(super) fn check_crate(
 ) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
     let files = parse_source_files(root, targets, &mut diagnostics);
+    warn_linked_directories(root, targets, &files);
 
     run_rules(&files, cfg, &mut diagnostics);
 

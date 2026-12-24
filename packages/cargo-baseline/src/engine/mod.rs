@@ -46,5 +46,6 @@ pub mod string_list;
 pub(crate) mod temp_crate_info;
 pub(crate) mod temp_workspace_and_member;
 pub mod unwrap_call_lines;
+pub mod walk_sources;
 pub mod workspace;
 pub mod workspace_package;
