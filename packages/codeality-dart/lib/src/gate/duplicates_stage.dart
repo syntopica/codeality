@@ -7,9 +7,11 @@ import '../assets/jscpd_defaults.dart';
 import '../baseline/baseline_file.dart';
 import '../config/dart_config.dart';
 import 'classify_gate_findings.dart';
+import 'find_scannable_source.dart';
 import 'infrastructure_failure.dart';
 import 'jscpd_config.dart';
 import 'parse_jscpd_report.dart';
+import 'resolved_path.dart';
 import 'run_tool.dart';
 import 'stage_kind.dart';
 import 'stage_result.dart';
@@ -28,7 +30,15 @@ Future<StageResult> duplicatesStage(
   final scratch = Directory.systemTemp.createTempSync('codeality-jscpd-');
   try {
     final configFile = File(p.join(scratch.path, 'jscpd.json'))
-      ..writeAsStringSync(jsonEncode(jscpdConfig(config, scratch.path)));
+      ..writeAsStringSync(
+        jsonEncode(
+          jscpdConfig(
+            config,
+            projectRoot: resolvedPath(projectRoot),
+            outputDirectory: scratch.path,
+          ),
+        ),
+      );
     final roots = [
       ...config.sourceRoots,
       ...config.testRoots,
@@ -53,6 +63,21 @@ Future<StageResult> duplicatesStage(
       reportFile.readAsStringSync(),
       projectRoot: projectRoot,
     );
+    final missed = report.analysedFiles == 0
+        ? findScannableSource(projectRoot, config)
+        : null;
+    if (missed != null) {
+      return infrastructureFailure(
+        name,
+        StageKind.required,
+        ToolRun(
+          command: run.command,
+          exitCode: run.exitCode,
+          stdout: run.stdout,
+          stderr: 'jscpd analysed no files, not even $missed; check .gitignore',
+        ),
+      );
+    }
     final section = baseline?.sections['duplicates'];
     final classified = classifyGateFindings(report.clones, section ?? const {});
     final threshold = config.duplicatesThreshold ?? JscpdDefaults.threshold;

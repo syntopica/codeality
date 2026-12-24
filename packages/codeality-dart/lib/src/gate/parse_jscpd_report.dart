@@ -50,5 +50,6 @@ JscpdReport parseJscpdReport(String json, {String projectRoot = ''}) {
   return JscpdReport(
     clones: clones,
     percentage: total?['percentage'] as num? ?? 0,
+    analysedFiles: total?['sources'] as int? ?? 0,
   );
 }
