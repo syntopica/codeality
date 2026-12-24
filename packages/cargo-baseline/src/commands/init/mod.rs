@@ -1,8 +1,11 @@
+mod check_directories;
 mod config_asset;
 mod disposition;
+mod enclosing_workspace;
 mod find_config;
 mod is_inside;
 mod is_workspace;
+mod join_directory;
 mod needs_manual_lints;
 mod plan_asset;
 mod plan_config;
@@ -12,6 +15,11 @@ mod plan_workflow;
 mod planned_file;
 mod repository_root;
 mod run;
+mod script_check_directories;
+mod visit_check_commands;
+mod workflow_checks;
+mod workflow_content;
+mod workflow_file_names;
 mod workspace_members;
 
 pub use disposition::Disposition;

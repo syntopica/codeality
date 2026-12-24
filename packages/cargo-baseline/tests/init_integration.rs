@@ -126,9 +126,9 @@ fn init_check_json_writes_nothing() {
     let workflow = find("../.github/workflows/baseline.yml")["content"]
         .as_str()
         .expect("content");
-    assert!(workflow.contains("working-directory: src-tauri"));
-    assert!(workflow.contains("workspaces: src-tauri"));
-    assert!(workflow.contains("manifest-path: src-tauri/Cargo.toml"));
+    assert!(workflow.contains("working-directory: \"src-tauri\""));
+    assert!(workflow.contains("workspaces: \"src-tauri\""));
+    assert!(workflow.contains("manifest-path: \"src-tauri/Cargo.toml\""));
     assert!(workflow.contains(concat!("cargo-baseline-v", env!("CARGO_PKG_VERSION"))));
     assert!(!root.path().join("src-tauri/baseline.toml").exists());
 }
@@ -453,4 +453,79 @@ fn the_deny_config_exempts_a_private_crate_from_the_license_field() {
     let deny: toml::Table = text.parse().expect("TOML");
     assert_eq!(deny["licenses"]["private"]["ignore"].as_bool(), Some(true));
     assert!(deny["licenses"]["allow"].as_array().is_some());
+}
+
+/// Runs init again, on `project` of an existing repository.
+fn init_again(root: &std::path::Path, project: &str, args: &[&str]) -> String {
+    let out = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+        .args(["baseline", "init"])
+        .arg(root.join(project))
+        .args(args)
+        .output()
+        .expect("binary runs");
+    assert!(out.status.success(), "{out:?}");
+    String::from_utf8(out.stdout).expect("utf-8")
+}
+
+#[test]
+fn init_gives_every_crate_of_a_repository_its_own_workflow() {
+    let one = "[package]\nname = \"one\"\n";
+    let two = "[package]\nname = \"two\"\n";
+    let files = [
+        (".git/HEAD", ""),
+        ("apps/one/Cargo.toml", one),
+        ("apps/one/src/lib.rs", ""),
+        ("apps/two/Cargo.toml", two),
+        ("apps/two/src/lib.rs", ""),
+    ];
+    let (dir, _) = init_in(&files, "apps/one", &["--ci"]);
+    let stdout = init_again(dir.path(), "apps/two", &["--ci"]);
+    let path = ".github/workflows/baseline-apps-two.yml";
+    assert!(
+        stdout.contains(&format!("create  ../../{path}")),
+        "{stdout}"
+    );
+    let text = fs::read_to_string(dir.path().join(path)).expect("read");
+    assert!(text.contains("working-directory: \"apps/two\""), "{text}");
+
+    for project in ["apps/one", "apps/two"] {
+        let stdout = init_again(dir.path(), project, &["--ci"]);
+        assert!(!stdout.contains("create"), "{stdout}");
+        assert!(stdout.contains("already runs"), "{stdout}");
+    }
+    let workflows = fs::read_dir(dir.path().join(".github/workflows")).expect("read dir");
+    assert_eq!(workflows.count(), 2);
+}
+
+#[test]
+fn init_leaves_a_workflow_that_covers_the_project_alone() {
+    let steps = |step: &str| format!("jobs:\n  a:\n    steps:\n      - {step}\n");
+    let matrix = "run: cargo baseline check\n        working-directory: ${{ matrix.crate }}";
+    for (step, project, covered) in [
+        (matrix, "apps/two", true),
+        ("run: cargo baseline check apps/two", "apps/two", true),
+        ("run: cargo baseline check apps/one", "apps/two", false),
+        ("run: cargo baseline check", "apps/two", false),
+        ("run: cargo baseline check", "ws/member", false),
+        ("run: cd ws && cargo baseline check", "ws/member", true),
+        ("run: ls # TODO: add cargo baseline check", ".", false),
+        ("run: cargo baseline check", ".", true),
+    ] {
+        let workflow = steps(step);
+        let (_, stdout) = init_in(
+            &[
+                (".git/HEAD", ""),
+                (".github/workflows/ci.yml", workflow.as_str()),
+                ("apps/two/Cargo.toml", "[package]\nname = \"two\"\n"),
+                ("apps/two/src/lib.rs", ""),
+                ("ws/Cargo.toml", "[workspace]\nmembers = [\"member\"]\n"),
+                ("ws/member/Cargo.toml", "[package]\nname = \"member\"\n"),
+                ("ws/member/src/lib.rs", ""),
+            ],
+            project,
+            &["--ci"],
+        );
+        let created = stdout.contains(".github/workflows/baseline.yml");
+        assert_eq!(created, !covered, "{step}: {stdout}");
+    }
 }

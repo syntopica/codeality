@@ -38,7 +38,9 @@ This does everything the baseline needs in the repository:
   repository, where GitHub reads it. For a crate in a subdirectory the workflow
   already carries the working directory, the cache path and the manifest path,
   and it installs `cargo-baseline` from the tag of the version that wrote it.
-  Nothing is written when a workflow there already runs `cargo baseline check`.
+  Nothing is written when a workflow there already runs `cargo baseline check`
+  on this crate or its workspace. When `baseline.yml` checks another crate of
+  the repository, this one gets `baseline-<directory>.yml`.
 
 Keep the `--tag` in the workflow: `codeality doctor` reports an install without
 one as an error.

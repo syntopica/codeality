@@ -63,8 +63,12 @@ every layout. For layout B it already sets the working directory, the cache
 workspace and the manifest path of cargo-deny. Do not move it, and do not edit
 its pinned `cargo install` line.
 
-- `unchanged ... (already runs cargo baseline check)`: another workflow does the
-  job. Nothing to do.
+- `unchanged ... (already runs cargo baseline check)`: another workflow checks
+  this crate or its workspace. Nothing to do. A workflow that takes the
+  directory from an expression (`${{ matrix.crate }}`) counts too: make sure the
+  crate is in its list.
+- `create ... baseline-<directory>.yml`: `baseline.yml` checks another crate of
+  the repository, so this one has its own.
 - `unchanged ... (exists)` on `baseline.yml`: a workflow of that name exists and
   does not run the check. Merge by hand; do not clobber it.
 - cargo-deny asks every crate for a `license` field, except one with
@@ -128,7 +132,7 @@ Record the summary line (`baseline: N errors, M tips`) and the per-rule counts
 
 Commit exactly these paths (nothing else):
 
-- `.github/workflows/baseline.yml` (repo root)
+- The workflow `init --ci` created under `.github/workflows/` (repo root)
 - `$CRATE_DIR/{baseline.toml,clippy.toml,rustfmt.toml,deny.toml,rust-toolchain.toml}`
 - `$CRATE_DIR/.baseline-versions.json`, which the first `check` writes
 - The edited Cargo.toml(s)
