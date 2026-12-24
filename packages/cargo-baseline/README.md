@@ -46,7 +46,9 @@ pre-commit gate. Tips never affect the exit code.
 name the tool reads (`.clippy.toml`, `.rustfmt.toml`, `.deny.toml`,
 `.cargo/deny.toml`, `.config/deny.toml`, `rust-toolchain`), in the project and
 in its parent directories up to the repository root. `workspace-lints.toml` is
-written only when a lint table has to be pasted by hand.
+written only when a lint table has to be pasted by hand. In a workspace member
+it inherits the root's lint table and leaves the root's `baseline.toml` in
+charge. It writes nothing when it cannot carry out the whole plan.
 
 `check` scans the workspace members Cargo reports, so `workspace.exclude` and
 member patterns mean what they mean to Cargo.
@@ -142,7 +144,9 @@ enabled. Wall times include compilation and runner startup. A failed nextest or
 doctest run exits nonzero. `audit` itself runs no tests.
 
 `--ci` writes the workflow at the repository root, with the crate's directory as
-its working directory when the crate is below it.
+its working directory when the crate is below it. When `baseline.yml` checks
+another crate, this one gets `baseline-<directory>.yml`. Nothing is written when
+a workflow already checks this crate or its workspace.
 
 ## Enforcement
 
@@ -153,15 +157,16 @@ its working directory when the crate is below it.
 | `max-file-lines`          | Hard cap on code lines per file (blank/comment lines don't count).                                                                                                                                                            | 150     |
 | `one-primary-unit`        | One public item (struct/enum/trait/fn/type alias) per file; its inherent and trait impls stay with it, private helper fns are banned. The `#[cfg]` variants of one item (one for unix, one for windows) count once.           | -       |
 | `no-inline-sql`           | No SQL string literals in `.rs` files; load queries via `include_str!`.                                                                                                                                                       | -       |
-| `max-trait-methods`       | Cap on methods per trait - root-causes god traits that force monolithic `impl` blocks.                                                                                                                                        | 12      |
+| `max-trait-methods`       | Cap on methods per trait - root-causes god traits that force monolithic `impl` blocks. Inline modules included.                                                                                                               | 12      |
 | `barrel-only-mod`         | `mod.rs` / `lib.rs` hold only `mod` declarations and `pub use` re-exports (plus a `run()` fn carve-out in `lib.rs` for the Tauri entrypoint).                                                                                 | -       |
-| `tauri-command-placement` | `#[tauri::command]` fns only under `commands/`, one command per file, thin wrapper delegating to a domain fn.                                                                                                                 | -       |
-| `sync-tauri-command`      | No `#[tauri::command]` on a sync fn: Tauri runs it on the main thread. Make it an `async fn`, or declare it `#[tauri::command(async)]`.                                                                                       | -       |
+| `tauri-command-placement` | `#[tauri::command]` fns only under `commands/` below the crate's `src`, one command per file, thin wrapper delegating to a domain fn. Inline modules included.                                                                | -       |
+| `sync-tauri-command`      | No `#[tauri::command]` on a sync fn: Tauri runs it on the main thread. Make it an `async fn`, or declare it `#[tauri::command(async)]`. Inline modules included.                                                              | -       |
 | `file-matches-item`       | File name must be the snake_case of its primary item; grab-bag names (`utils.rs`, `helpers.rs`, `misc.rs`, `common.rs`) are banned outright. The crate root of a binary (`src/bin/migrate.rs` with `fn main`) keeps its name. | -       |
 | `lints-inheritance`       | Every workspace member's `Cargo.toml` has `[lints]` `workspace = true`.                                                                                                                                                       | -       |
 
 A Tauri command that is genuinely in-memory opts out of `sync-tauri-command`
-with a comment on the line directly above its attributes:
+with a comment on the line directly above its attributes, or on a `//` line of
+its own between the doc comment and the `fn`:
 
 ```rust
 // baseline:allow sync-tauri-command
@@ -239,8 +244,9 @@ This works with rusqlite as-is and matches sqlx's `query_file!` convention.
 
 A string is SQL when its keywords are uppercase, or when it starts like a
 statement and shows a second sign of one: a clause, a placeholder, a column
-type, a `snake_case` name or a closing semicolon. "Delete from favorites" is a
-label and stays. Doc comments are not read.
+type, a `snake_case` name or a closing semicolon. `concat!` is judged as the
+string it makes. "Delete from favorites" is a label and stays. Doc comments are
+not read.
 
 ## Test exemptions
 
