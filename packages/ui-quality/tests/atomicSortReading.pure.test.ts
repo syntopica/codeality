@@ -39,7 +39,7 @@ describe('atomic sort evidence (pure DOM-capability doubles)', () => {
       fakeSortCell(COUNT_YEAR_TEXT, [fakeSortDeclaration('1')]),
       fakeSortCell('1 año\n2024', [fakeSortDeclaration('1')]),
       fakeSortCell('2 años\n2025 · 2023', [fakeSortDeclaration('2')]),
-    ]).map(sortKeyFromReading)
+    ]).map((reading) => sortKeyFromReading(reading))
     expect(keys).toEqual([1, 1, 2])
     expect(columnOrderOf(keys)).toBe('asc')
     expect(
@@ -71,22 +71,24 @@ describe('atomic sort evidence (pure DOM-capability doubles)', () => {
   )
   it('does not infer absent/unsupported type and accepts zero', () => {
     expect(
-      cellSortReadings([fakeSortCell('1\n2026')]).map(sortKeyFromReading),
+      cellSortReadings([fakeSortCell('1\n2026')]).map((reading) =>
+        sortKeyFromReading(reading),
+      ),
     ).toEqual(['1 2026'])
     expect(
       cellSortReadings([
         fakeSortCell('1\n2026', [fakeSortDeclaration('1', null)]),
-      ]).map(sortKeyFromReading),
+      ]).map((reading) => sortKeyFromReading(reading)),
     ).toEqual(['1 2026'])
     expect(
       cellSortReadings([
         fakeSortCell('1\n2026', [fakeSortDeclaration('1', 'text')]),
-      ]).map(sortKeyFromReading),
+      ]).map((reading) => sortKeyFromReading(reading)),
     ).toEqual(['1 2026'])
     expect(
       cellSortReadings([
         fakeSortCell('0 años', [fakeSortDeclaration('0')]),
-      ]).map(sortKeyFromReading),
+      ]).map((reading) => sortKeyFromReading(reading)),
     ).toEqual([0])
   })
   it('falls back for duplicate declarations even when one is hidden', () => {
@@ -97,7 +99,9 @@ describe('atomic sort evidence (pure DOM-capability doubles)', () => {
       ]),
     ])
     expect(readings.at(0)?.declaration).toBeNull()
-    expect(readings.map(sortKeyFromReading)).toEqual(['1 2026'])
+    expect(readings.map((reading) => sortKeyFromReading(reading))).toEqual([
+      '1 2026',
+    ])
   })
   it('falls back for hidden, zero-geometry and unsupported visibility declarations', () => {
     const unsupported = fakeSortDeclaration('1')
@@ -132,7 +136,7 @@ describe('atomic sort evidence (pure DOM-capability doubles)', () => {
         ['-2\n€', '0\n€', '1 234,50\n€', 'USD\n1 234,50', '1,25\n%'].map(
           (text) => fakeSortCell(text),
         ),
-      ).map(sortKeyFromReading),
+      ).map((reading) => sortKeyFromReading(reading)),
     ).toEqual([-2, 0, 1234.5, 1234.5, 1.25])
   })
 })

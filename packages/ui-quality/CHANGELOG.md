@@ -28,6 +28,16 @@
 - Fix: `action-silent` keeps every write off the server: one sent late, one from
   a window the form opens, and one from a service worker. Windows it opened are
   closed.
+- Fix: a sort header that is disabled or cannot be clicked no longer hides a
+  `sort-broken` found on another one.
+- Fix: `sort-broken` reads "1,200" as twelve hundred. A correct column of $950,
+  $1,200 and $3,000 was reported as out of order. In a column that writes
+  decimals with a comma, "1,234" stays a decimal.
+- Fix: rows hidden by CSS no longer count when judging search and paging.
+- Fix: a toggle group is left as it was, also when several options or none were
+  on.
+- Fix: the Tab pass goes on past a date or time field, whose parts each take a
+  Tab.
 - Fix: text is measured in its real font when the page sets
   `font-feature-settings`. Line heights, placeholder widths, the height of a
   select's text and tabular digits were read from a 10px default, and a `"tnum"`

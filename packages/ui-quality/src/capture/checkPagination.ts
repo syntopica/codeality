@@ -23,7 +23,7 @@ export const checkPagination = async (
   const next = await pageControlOf(page, main, NEXT_PAGE_NAME, 'next')
   if (!next) {
     const failure = unpagedFailureOf(
-      await table.locator('tbody tr').count(),
+      await table.locator('tbody tr').filter({ visible: true }).count(),
       await hasPageControl(page, main),
       MAX_UNPAGED_ROWS,
     )
