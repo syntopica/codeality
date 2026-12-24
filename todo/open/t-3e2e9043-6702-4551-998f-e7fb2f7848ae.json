@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-3e2e9043-6702-4551-998f-e7fb2f7848ae",
+  "title": "Expand matrix values in the CI run steps",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/ci/traceWorkflows.mjs:42-50, packages/codeality/src/conformance/ciEntrypoints.mjs:6",
+    "Input: a job with `strategy.matrix.task: [lint, test, type-check]` and `run: pnpm run ${{ matrix.task }}`.",
+    "Result: the gates are reported as never invoked although CI runs each one.",
+    "Evidence: reproduced with doctor on a fixture repository (eleven false errors).",
+    "Smallest next step: replace ${{ matrix.<name> }} by each literal value of the matrix, include entries too, before the scripts are read."
+  ],
+  "done_when": [
+    "Gates named in a literal matrix count, with a test"
+  ]
+}

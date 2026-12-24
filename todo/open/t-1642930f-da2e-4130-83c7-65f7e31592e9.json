@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-1642930f-da2e-4130-83c7-65f7e31592e9",
+  "title": "Treat a shifted typed constant as owned by its type in codeality-go",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/unit/extract.go:138-149",
+    "Input: flag.go with `type Flag uint8` and `const FlagRead = Flag(1) << iota`.",
+    "Result: the constant is reported as a free value beside the type, although its type is Flag. `const FlagRead Flag = 1 << iota` passes.",
+    "Evidence: by reading and with the check: expressionType has no case for a binary expression.",
+    "Smallest next step: for a binary expression, take the type of the left operand, and of the right one for operators other than shifts."
+  ],
+  "done_when": [
+    "The shifted form passes and `Flag(1) == 2` does not count as Flag, with tests"
+  ]
+}

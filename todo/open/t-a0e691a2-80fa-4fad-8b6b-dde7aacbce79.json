@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-a0e691a2-80fa-4fad-8b6b-dde7aacbce79",
+  "title": "Evaluate WITH and bracketed SPDX expressions in baseline-licenses",
+  "state": "pending",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/bin/baseline-licenses.mjs:95-108",
+    "Input: dependencies with the licence `Apache-2.0 WITH LLVM-exception` or `MIT OR (GPL-3.0 AND CC-BY-4.0)`.",
+    "Result: both fail as not permissive. An exception only adds permissions and the second one offers MIT. The brackets are removed before the split, so AND is applied first.",
+    "Evidence: reproduced with the function on both strings.",
+    "Smallest next step: parse the brackets, bind AND tighter than OR and judge the part before WITH."
+  ],
+  "done_when": [
+    "Both pass and `(MIT OR ISC) AND GPL-3.0` fails, with tests"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-a97961ec-c380-4b25-8bd4-4a517d34ce77",
+  "title": "Strip a UTF-8 byte order mark before doctor parses JSON files",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/scaffold/readManifest.mjs:16",
+    "Input: a package.json or baseline.exceptions.json saved with a byte order mark, which npm and pnpm accept in package.json.",
+    "Result: doctor says that the baseline is not adopted in a repository that has adopted it.",
+    "Evidence: reproduced with doctor on a fixture repository.",
+    "Smallest next step: remove a leading U+FEFF in the shared JSON readers."
+  ],
+  "done_when": [
+    "A repository with such a package.json gives the same result as without the mark, with a test"
+  ]
+}

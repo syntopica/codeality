@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b440bee2-cca2-4482-8fc2-e17be5c794b7",
+  "title": "Find uncached ESLint and Prettier runs through pnpm, yarn and short flags",
+  "state": "pending",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/test-quality/src/model/UNCACHED_TOOLS.ts:8-19",
+    "Input: scripts with `pnpm eslint .`, `yarn eslint .`, `node_modules/.bin/eslint .`, `prettier -c .` or `prettier -w .`.",
+    "Result: the audit does not report the missing cache, while `eslint .` and `prettier --check .` are reported.",
+    "Evidence: reproduced with the expressions on each string.",
+    "Smallest next step: accept pnpm, yarn and a node_modules/.bin/ path before the tool, and -c, -w and -l as short forms."
+  ],
+  "done_when": [
+    "The five forms are reported and their --cache variants are not, with tests"
+  ]
+}

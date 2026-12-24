@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7cfb44cd-131a-411f-a515-160e6973dc28",
+  "title": "Read Python files with a byte order mark in affected and test-audit",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/imports/parse_imports.py:18-20, packages/codeality-py/src/codeality_py/test_audit/literal_sleeps.py:15-17",
+    "Input: a test saved as UTF-8 with a byte order mark, which Python runs without trouble.",
+    "Result: it is read as a file without imports and without sleeps, so affected does not run it for the modules that it tests, and test-audit does not report its sleeps. No message says so.",
+    "Evidence: reproduced with both functions: empty results, because ast.parse rejects U+FEFF in a string.",
+    "Smallest next step: read with the function that check uses, or parse the bytes."
+  ],
+  "done_when": [
+    "A test with the mark is selected and its sleep is reported, with tests"
+  ]
+}

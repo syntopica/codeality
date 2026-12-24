@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-5dd36ddd-4e51-436f-aad6-edb9f0d10a1f",
+  "title": "Do not write mypy.ini or ruff.toml beside the configuration a project already has",
+  "state": "pending",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/init/managed_asset_files.py:3-6, packages/codeality-py/src/codeality_py/init/plan_ruff.py:19-21",
+    "Input: a project with [tool.mypy] in pyproject.toml (plugins, overrides) and a .ruff.toml, when `codeality-py init` runs.",
+    "Result: init plans to create both files. mypy reads mypy.ini first and ignores [tool.mypy] from then on, so its plugins and overrides are lost. Ruff reads .ruff.toml before ruff.toml, so the rules that were installed never apply.",
+    "Evidence: the plan was reproduced with init --project on a fixture; the order of the files is the documented one of each tool. The same care already exists for [tool.ruff].",
+    "Smallest next step: when .mypy.ini, [tool.mypy] or a mypy section in setup.cfg exists, or .ruff.toml, report a conflict with the lines to merge instead of a new file."
+  ],
+  "done_when": [
+    "Init creates neither file in those projects, with tests"
+  ]
+}

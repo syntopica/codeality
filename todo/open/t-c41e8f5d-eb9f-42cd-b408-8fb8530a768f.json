@@ -13,7 +13,8 @@
     "Input: a typing error in a key: `sqlite.querys`, `perf.ingate`, `supabase.appliedthrough` in codeality-db.json; `palete` or `rules.content-widht` in the codeality-ui configuration; `widens` in codeality-test.json.",
     "Result: the key is ignored and the check it configures does not run, or runs with its default value, with exit 0. With `widens`, affected runs fewer tests than the project asked for.",
     "Evidence: reproduced for sqlite.querys: 0 findings and exit 0, and BDB404 with exit 1 when the key is written right. The others by reading: no code compares the keys with a known list. codeality-db already rejects an unknown key at the top level, so the strict reading is intended.",
-    "Smallest next step: compare the keys of each section with the ones it reads and raise ConfigError with the unknown name. Start with codeality-db, then the other two."
+    "Smallest next step: compare the keys of each section with the ones it reads and raise ConfigError with the unknown name. Start with codeality-db, then the other two.",
+    "Also: a mistyped key inside a disable entry of the ui-quality configuration (selectr, routes, messages) leaves that filter empty, so the entry turns the rule off on every route and selector (packages/ui-quality/src/config/disableEntryFrom.ts, packages/ui-quality/src/config/isDisabled.ts; reproduced with isDisabled)."
   ],
   "done_when": [
     "A mistyped key in each configuration ends with exit 2 and its name, with tests"

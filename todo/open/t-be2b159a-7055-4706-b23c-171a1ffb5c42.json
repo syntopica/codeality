@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-be2b159a-7055-4706-b23c-171a1ffb5c42",
+  "title": "Read the accessible name of a close button in the empty-dialog rule",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/rules/CLOSE_CONTROL_NAME.ts:2-3, src/rules/isCloseControl.ts:5-7, assets/probe.js:103-110,734",
+    "Input: an empty dialog whose only button is an icon with `<span class=\"sr-only\">Close</span>`, or one labelled in a language that is not in the list, such as Schließen.",
+    "Result: the close button counts as an action, so the empty dialog is not reported.",
+    "Evidence: reproduced with the rule on the measurements the probe gives. The probe takes the label only from aria-label and skips the hidden one pixel text, so the name arrives empty.",
+    "Smallest next step: record the accessible name (aria-labelledby and text content too) and treat an icon button without a known name in the top corner of the dialog as its close button."
+  ],
+  "done_when": [
+    "An empty dialog with an sr-only close button and one with a German label are reported, with tests"
+  ]
+}

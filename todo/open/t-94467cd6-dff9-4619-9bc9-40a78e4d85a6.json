@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-94467cd6-dff9-4619-9bc9-40a78e4d85a6",
+  "title": "Skip package manager flags when doctor reads which script CI runs",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/conformance/ciEntrypoints.mjs:6, packages/codeality/src/conformance/expandScripts.mjs:4",
+    "Input: a CI step or a script with `pnpm -s run check:ci`, `pnpm --silent check:ci` or `npm run --if-present lint`.",
+    "Result: the script is not found and ten gates are reported as never invoked.",
+    "Evidence: reproduced with doctor on a fixture repository for `pnpm -s run check:ci`.",
+    "Smallest next step: skip flags between the package manager, run and the script name, with their value for --filter, -C and --dir."
+  ],
+  "done_when": [
+    "The listed forms reach the script, with tests"
+  ]
+}

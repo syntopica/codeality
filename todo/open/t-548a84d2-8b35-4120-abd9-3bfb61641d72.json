@@ -13,7 +13,8 @@
     "Input: a monorepo whose root has no lint or test script and whose CI runs `pnpm turbo run lint type-check test knip`. Also a root script with `turbo lint test`, `turbo run --filter=web lint test`, `nx run-many -t lint test`, `npm run lint --workspaces` or `yarn workspaces foreach -A run lint`.",
     "Result: lint and test are reported as never invoked. `turbo run lint test` and `pnpm -r lint` are followed.",
     "Evidence: reproduced with a fixture for the first case and by calling expandScripts for the others. Line 38 drops targets that are not root scripts, although the comment says turbo targets count.",
-    "Smallest next step: keep turbo targets that a member defines, and add the listed forms."
+    "Smallest next step: keep turbo targets that a member defines, and add the listed forms.",
+    "Also: scripts that run others with run-s, run-p, npm-run-all or concurrently (`run-s lint:fast type-check lint test`) are not followed, so doctor reports five false gate errors (reproduced on a fixture repository)."
   ],
   "done_when": [
     "Each form reaches the scripts of the members, with tests"

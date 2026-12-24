@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-0a9d0010-33e3-4548-881a-fca45bbafce0",
+  "title": "Accept the string and list forms of on in the ci-workflow check",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/conformance/checkCiWorkflow.mjs:4,37",
+    "Input: a workflow with `on: [push, pull_request]` or `on: push` that runs check:ci.",
+    "Result: doctor fails with \"no workflow runs on push or pull request\". Both are standard forms.",
+    "Evidence: reproduced with doctor on a fixture repository. The check searches the text for `push:`, while ci/automaticTriggers.mjs reads every form.",
+    "Smallest next step: use automaticTriggers in this check."
+  ],
+  "done_when": [
+    "The three forms pass and a workflow with only workflow_dispatch fails, with tests"
+  ]
+}

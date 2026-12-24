@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-8597bfb2-8d64-46ad-8da5-ee991305c257",
+  "title": "Accept a Vue label joined to its field by the for attribute",
+  "state": "pending",
+  "category": "eslint-config",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-config/src/vite-vue.ts:28",
+    "Input: a Vue or Nuxt component with `<label for=\"order-search\">Search</label><input id=\"order-search\">`, or `<label :for=\"id\">` with `<input :id=\"id\">`.",
+    "Result: the lint fails with \"Form label must have an associated control\" on correct, accessible markup, so an ordinary form cannot pass the gate.",
+    "Evidence: reproduced with ESLint and the full configuration of templates/vue-app. The recommended set of eslint-plugin-vuejs-accessibility asks in label-has-for for the nesting and the id at the same time.",
+    "Smallest next step: set 'vuejs-accessibility/label-has-for' to ['error', { required: { some: ['nesting', 'id'] } }] in the Vue and Nuxt presets."
+  ],
+  "done_when": [
+    "A label with for and a label around its input pass and a label without a field is reported, with tests"
+  ]
+}

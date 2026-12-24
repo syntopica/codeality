@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-b5a6f7b0-5226-4886-8a91-95f9b15ad12e",
+  "title": "Do not report the example package of a Dart package as not adopted",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/discovery/detectProjects.mjs:92-97",
+    "Input: a Dart or Flutter package that has adopted the baseline and has the usual example/ directory with its own pubspec.yaml.",
+    "Result: doctor reports a second project that lacks the baseline.",
+    "Evidence: reproduced with doctor on a fixture repository. pub.dev asks for example/ and it is not a project of its own.",
+    "Smallest next step: leave out example/ when its parent has a pubspec.yaml with a package it depends on by path."
+  ],
+  "done_when": [
+    "The example is not reported and an independent package in another folder is, with a test"
+  ]
+}

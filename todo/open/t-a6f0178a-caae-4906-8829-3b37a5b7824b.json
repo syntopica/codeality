@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-a6f0178a-caae-4906-8829-3b37a5b7824b",
+  "title": "Accept the platform variants of one item in the cargo-baseline one-primary-unit rule",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/rules/one_primary_unit.rs:22-36",
+    "Input: open_path.rs with `#[cfg(unix)] pub fn open_path()` and `#[cfg(windows)] pub fn open_path()`.",
+    "Result: the second one is reported as an extra unit. They are one item, and only one of them exists in a build.",
+    "Evidence: reproduced with the check on such a file. Only cfg(test) items are left out.",
+    "Smallest next step: count items with the same name and kind as one unit when each has a cfg attribute."
+  ],
+  "done_when": [
+    "The two variants pass and a second name is reported, with tests"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-15df2596-1dc4-46c1-b588-082726720a92",
+  "title": "Resolve start and end alignment on right-to-left pages in numeric-alignment",
+  "state": "pending",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/rules/LEFT_TEXT_ALIGNS.ts:2-7, src/rules/isLeftAligned.ts:17-20, assets/probe.js:659",
+    "Input: a table on a page with dir=\"rtl\" whose numeric cells have the default text-align start, or an explicit end.",
+    "Result: start is read as left, so columns that are aligned to the right are reported, and end, which is left there, is not.",
+    "Evidence: by reading and with the rule on measurements with those values: getComputedStyle returns start and end unresolved.",
+    "Smallest next step: turn start and end into left or right with the computed direction in the probe."
+  ],
+  "done_when": [
+    "Both cases on a right-to-left table give the right answer, with tests"
+  ]
+}

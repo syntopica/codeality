@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-ba59db2f-d3e6-4f91-ab0d-446beda25f24",
+  "title": "Exempt the files Nuxt loads by convention from no-orphans",
+  "state": "pending",
+  "category": "quality-config",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/quality-config/src/dependency-cruiser.ts:24-55",
+    "Input: a Nuxt app with app/middleware/auth.ts, app/plugins/x.ts, app/layouts/default.vue, app/error.vue or a server/api handler that use only auto-imports.",
+    "Result: the deps:graph gate fails with \"error no-orphans\" on each, although Nuxt loads them by path. Only app/app.vue and app/pages/ are exempt.",
+    "Evidence: reproduced with dependency-cruiser and the shared configuration. The nuxt template cruises app/, so the app/ files fail there; the server files fail where server/ is cruised.",
+    "Smallest next step: add app/(middleware|plugins|layouts|components|composables|utils)/, app/error.vue and server/(api|routes|middleware|plugins|utils)/, in forms that safe-regex accepts, and only when the project has nuxt."
+  ],
+  "done_when": [
+    "The listed files give no finding and an unused module outside them does, with tests"
+  ]
+}

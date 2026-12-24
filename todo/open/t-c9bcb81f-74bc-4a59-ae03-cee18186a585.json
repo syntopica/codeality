@@ -5,7 +5,7 @@
   "state": "pending",
   "category": "baselines",
   "type": "bug",
-  "priority": "low",
+  "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
   "notes": [
@@ -13,7 +13,8 @@
     "Input: a module at `src/target/thing.rs` with two public functions.",
     "Result: every directory named target is skipped, so check prints \"0 errors\" and exits 0.",
     "Evidence: ran check on that layout.",
-    "Smallest next step: skip `target` only beside a Cargo.toml or when it holds CACHEDIR.TAG."
+    "Smallest next step: skip `target` only beside a Cargo.toml or when it holds CACHEDIR.TAG.",
+    "Raised from low: the module is skipped without a message and the check passes. The same defect in codeality-py is a task of its own."
   ],
   "done_when": [
     "A violation in src/target/thing.rs is reported and the build directory stays skipped"

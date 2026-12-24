@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-18c9e93a-10f1-4f27-9dff-82075d47f182",
+  "title": "Audit the members of a Dart workspace with the lock file of its root",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/gate/audit_stage.dart:15-31",
+    "Input: a package with `resolution: workspace` in its pubspec.yaml. Dart keeps a single pubspec.lock, at the workspace root.",
+    "Result: the audit stage says that pubspec.lock is missing and asks to run pub get, which does not create one there, so the gate of a member can never pass.",
+    "Evidence: by reading: the stage looks only in the project directory, and nothing in codeality-dart handles workspaces. Not run.",
+    "Smallest next step: when pubspec.yaml has resolution: workspace, look for the lock file in the parent directories up to the one whose pubspec.yaml lists the member."
+  ],
+  "done_when": [
+    "The audit of a member uses the root lock file, with a test"
+  ]
+}

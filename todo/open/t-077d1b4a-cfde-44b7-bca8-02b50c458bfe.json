@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-077d1b4a-cfde-44b7-bca8-02b50c458bfe",
+  "title": "Check the actions used inside local composite actions in workflow:pins",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/conformance/listActionRefs.mjs:27, packages/codeality/src/conformance/readWorkflows.mjs:10-28",
+    "Input: a workflow with `uses: ./.github/actions/setup` whose action.yml has `uses: foo/bar@main`.",
+    "Result: the check ends with 0 findings, so a third-party action on a moving branch runs in CI without a warning.",
+    "Evidence: reproduced with doctor --only workflow:pins on a fixture repository.",
+    "Smallest next step: read .github/actions/**/action.yml and action.yaml with the workflows."
+  ],
+  "done_when": [
+    "The unpinned action is reported with its file, with a test"
+  ]
+}
