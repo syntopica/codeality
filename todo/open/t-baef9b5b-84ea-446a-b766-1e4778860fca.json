@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-baef9b5b-84ea-446a-b766-1e4778860fca",
   "title": "Keep the code-policy rules off data files",
-  "state": "pending",
+  "state": "in_progress",
   "category": "eslint-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-config/src/code-quality.ts (the unscoped codePolicy config), packages/eslint-plugin-code-policy/src/configs/recommended.ts",
     "Input: base, code-quality and data-files on `i18n/helpers/en.json`.",

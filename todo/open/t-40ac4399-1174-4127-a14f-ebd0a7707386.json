@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-40ac4399-1174-4127-a14f-ebd0a7707386",
   "title": "Apply the base rules to the scripts of Vue components",
-  "state": "pending",
+  "state": "in_progress",
   "category": "eslint-config",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-config/src/base.ts:81-84,137, packages/eslint-config/src/vite-vue.ts",
     "Input: the vue-app preset stack (base, vite-vue, code-quality) on a .vue file with `const a: any = 1; if (a == 2) console.log(a)`.",

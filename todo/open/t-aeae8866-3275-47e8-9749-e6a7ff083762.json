@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-aeae8866-3275-47e8-9749-e6a7ff083762",
   "title": "Do not apply the Testing Library rules to Playwright specs",
-  "state": "pending",
+  "state": "in_progress",
   "category": "eslint-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-config/src/testing.ts:14-18,32",
     "Input: e2e/home.spec.ts with `await expect(page.getByRole('heading')).toBeVisible()`. docs/standards/testing.md names Playwright as the E2E layer.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-10e7e890-1d71-40ed-9570-70a4c48691d2",
   "title": "Apply the testing rules to JavaScript test files",
-  "state": "pending",
+  "state": "in_progress",
   "category": "eslint-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-config/src/testing.ts:14-18",
     "Input: `src/a.test.js` or `a.test.jsx` with `it.only(...)`.",

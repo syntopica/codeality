@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-fa365025-f290-4140-a304-4ba0dd770198",
   "title": "Scope the React and Vue presets to code files so data-files does not crash ESLint",
-  "state": "pending",
+  "state": "in_progress",
   "category": "eslint-config",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-config/src/nextjs.ts:45-46, packages/eslint-config/src/vite-react.ts:22-23, packages/eslint-config/src/vite-vue.ts (the vueRecommended and a11y spreads)",
     "Input: base plus the Next, Vite React or Vite Vue preset plus createDataFilesConfig, with a README.md in the project.",

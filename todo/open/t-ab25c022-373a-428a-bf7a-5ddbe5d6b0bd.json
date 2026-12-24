@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ab25c022-373a-428a-bf7a-5ddbe5d6b0bd",
   "title": "Allow plain objects for DTO classes in the NestJS preset",
-  "state": "pending",
+  "state": "in_progress",
   "category": "eslint-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-config/src/nestjs.ts:8-26",
     "Input: a service method that takes a CreateOrderDto class: a test that calls `service.create({ customerId: 'c1', total: 10 })`, and a service that returns `{ id, status, ...dto }`.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-eee97834-b764-443e-addc-2faf9bb33323",
   "title": "Lint .mts and .cts files with the base preset",
-  "state": "pending",
+  "state": "in_progress",
   "category": "eslint-config",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/eslint-config/src/base.ts:81-84,137",
     "Input: `src/a.mts` or `src/b.cts` with `export const a: any = 1`.",
