@@ -3,6 +3,7 @@ use syn::spanned::Spanned;
 use crate::config::BaselineConfig;
 use crate::engine::diagnostic::Diagnostic;
 use crate::engine::file_context::FileContext;
+use crate::engine::has_async_command_argument::has_async_command_argument;
 use crate::engine::has_tauri_command_attribute::has_tauri_command_attribute;
 use crate::engine::is_cfg_test_item::is_cfg_test_item;
 use crate::engine::rule::Rule;
@@ -27,7 +28,7 @@ impl Rule for SyncTauriCommand {
             if is_cfg_test_item(&f.attrs) || f.sig.asyncness.is_some() {
                 continue;
             }
-            if !has_tauri_command_attribute(&f.attrs) {
+            if !has_tauri_command_attribute(&f.attrs) || has_async_command_argument(&f.attrs) {
                 continue;
             }
 
@@ -110,6 +111,23 @@ mod tests {
         assert_eq!(
             check("#[cfg(test)]\nmod tests {\n    #[tauri::command]\n    pub fn a() {}\n}\n"),
             0
+        );
+    }
+
+    #[test]
+    fn the_async_argument_is_as_good_as_an_async_fn() {
+        assert_eq!(check("#[tauri::command(async)]\npub fn greet() {}\n"), 0);
+        assert_eq!(
+            check("#[tauri::command(rename_all = \"snake_case\", async)]\npub fn greet() {}\n"),
+            0
+        );
+    }
+
+    #[test]
+    fn other_arguments_leave_a_sync_command_flagged() {
+        assert_eq!(
+            check("#[tauri::command(rename_all = \"async\")]\npub fn greet() {}\n"),
+            1
         );
     }
 }

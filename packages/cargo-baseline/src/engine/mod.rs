@@ -10,6 +10,7 @@ pub mod doctest_args;
 pub mod file_context;
 pub mod git_command;
 pub mod git_output;
+pub mod has_async_command_argument;
 pub mod has_tauri_command_attribute;
 pub mod hook_git_variables;
 pub mod is_cfg_test_item;
