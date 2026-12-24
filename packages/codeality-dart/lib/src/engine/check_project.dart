@@ -27,7 +27,9 @@ CheckResult checkProject(
     warn: skipped.add,
   );
   final findings = <Finding>[];
+  var scannedFiles = 0;
   for (final path in paths) {
+    scannedFiles++;
     final file = parseSourceFile(projectRoot, path, config);
     for (final finding in checkSourceFile(file, config, warn: warnings.add)) {
       findings.add(
@@ -47,7 +49,7 @@ CheckResult checkProject(
   findings.sort(compareFindings);
   return CheckResult(
     roots: [...config.sourceRoots, ...config.testRoots],
-    scannedFiles: paths.length,
+    scannedFiles: scannedFiles,
     findings: findings,
     warnings: warnings,
     skipped: skipped,

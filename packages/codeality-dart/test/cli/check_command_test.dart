@@ -196,6 +196,16 @@ void main() {
     ]);
     expect(out, contains('lib/a.dart'));
     expect(out, isNot(contains('lib/z.dart')));
+    expect(out, contains('1 findings in 1 files'));
+    final (_, json, _) = await runCliCapture([
+      'check',
+      '--project',
+      project.path,
+      '--fail-fast',
+      '--format',
+      'json',
+    ]);
+    expect((jsonDecode(json) as Map)['scanned_files'], 1);
   });
 
   test('baseline create records the analyzer section by default', () async {
