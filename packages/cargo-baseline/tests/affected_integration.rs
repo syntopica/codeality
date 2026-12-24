@@ -113,3 +113,56 @@ fn a_base_that_names_a_directory_is_read_as_a_revision() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("1 package(s): a"), "{stdout}");
 }
+
+#[test]
+fn a_glob_reaches_above_the_workspace_only_with_two_dots() {
+    for (config, expected) in [
+        (
+            "affected_map = [{ when = \"../proto/**\", to = [\"a\"] }]\n",
+            "1 package(s): a",
+        ),
+        (
+            "affected_widen = [\"../proto/*.proto\"]\n",
+            "whole workspace (../proto/a.proto matches an affected_widen glob)",
+        ),
+        (
+            "affected_widen = [\"**/*.proto\"]\naffected_map = []\n",
+            "no package reached",
+        ),
+    ] {
+        let dir = repository(&[
+            ("ws/Cargo.toml", "[workspace]\nmembers = [\"a\"]\n"),
+            ("ws/baseline.toml", config),
+            ("ws/a/Cargo.toml", "[package]\nname = \"a\"\n"),
+            ("ws/a/src/lib.rs", ""),
+        ]);
+        write(dir.path(), "proto/a.proto", "");
+        let printed = plan(dir.path(), "ws");
+        assert!(printed.contains(expected), "{config}: {printed}");
+    }
+}
+
+#[test]
+fn an_invalid_glob_fails_before_any_file_changes() {
+    for config in [
+        "affected_widen = [\"sql/[\"]\n",
+        "affected_map = [{ when = \"sql/[\", to = [\"a\"] }]\n",
+    ] {
+        let dir = repository(&[
+            ("Cargo.toml", "[package]\nname = \"a\"\n"),
+            ("baseline.toml", config),
+            ("src/lib.rs", ""),
+        ]);
+        let out = run_plan(dir.path(), "", &[]);
+        assert!(!out.status.success(), "{out:?}");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.contains("invalid glob `sql/[`"), "{stderr}");
+        let check = Command::new(env!("CARGO_BIN_EXE_cargo-baseline"))
+            .args(["baseline", "check"])
+            .arg(dir.path())
+            .env("CI", "1")
+            .output()
+            .expect("binary runs");
+        assert!(!check.status.success(), "{check:?}");
+    }
+}

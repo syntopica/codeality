@@ -4,6 +4,7 @@ use anyhow::Context;
 use serde::Deserialize;
 
 use super::affected_map_entry::AffectedMapEntry;
+use super::check_affected_globs::check_affected_globs;
 use super::check_disabled_names::check_disabled_names;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -48,7 +49,9 @@ impl BaselineConfig {
             .with_context(|| format!("reading {}", path.display()))?;
         let cfg: Self =
             toml::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
-        check_disabled_names(&cfg).with_context(|| format!("checking {}", path.display()))?;
+        check_disabled_names(&cfg)
+            .and_then(|()| check_affected_globs(&cfg))
+            .with_context(|| format!("checking {}", path.display()))?;
         Ok(cfg)
     }
 }

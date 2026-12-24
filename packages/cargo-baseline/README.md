@@ -206,7 +206,8 @@ affected_map = [{ when = "sql/**", to = ["db"] }]
 - `test_binaries_max` - integration-test file count above which `audit` reports
   `test-binaries`.
 - `affected_widen` - globs (relative to the workspace root) that make `affected`
-  run the whole workspace.
+  run the whole workspace. Here and in `affected_map`, a glob that starts with
+  `../` sees the files above the root, and no other glob does.
 - `affected_map` - `when` glob to `to` package names; a matching change also
   selects those packages. An unknown package name is an error.
 

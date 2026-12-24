@@ -24,11 +24,8 @@ pub fn mapped_packages(
             }
         }
         for file in changed {
-            let Ok(local) = file.path.strip_prefix(root) else {
-                continue;
-            };
             let when = std::slice::from_ref(&entry.when);
-            if matches_any_glob(when, &local.to_string_lossy())? {
+            if matches_any_glob(when, root, &file.path)? {
                 mapped.extend(entry.to.iter().cloned());
             }
         }

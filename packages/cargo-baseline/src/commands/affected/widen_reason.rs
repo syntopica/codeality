@@ -4,6 +4,7 @@ use super::ambient_widen_reason::ambient_widen_reason;
 use super::changed_file::ChangedFile;
 use super::matches_any_glob::matches_any_glob;
 use crate::config::BaselineConfig;
+use crate::engine::relative_path::relative_path;
 
 /// Why these changes need the whole workspace, or None when the tests of the
 /// changed packages and their dependents suffice: a file every test may depend
@@ -18,14 +19,12 @@ pub fn widen_reason(
         if let Some(reason) = ambient_widen_reason(&file.path, root) {
             return Ok(Some(reason));
         }
-        let Ok(local) = file.path.strip_prefix(root) else {
-            continue;
-        };
-        let local_text = local.to_string_lossy();
-        if matches_any_glob(&cfg.affected_widen, &local_text)? {
+        let local_text = relative_path(root, &file.path);
+        if matches_any_glob(&cfg.affected_widen, root, &file.path)? {
             return Ok(Some(format!("{local_text} matches an affected_widen glob")));
         }
-        if file.deleted && file.path.file_name().is_some_and(|n| n == "Cargo.toml") {
+        let manifest = file.path.file_name().is_some_and(|n| n == "Cargo.toml");
+        if file.deleted && manifest && file.path.starts_with(root) {
             return Ok(Some(format!(
                 "{local_text} was deleted, so the crate it declared is no longer traceable"
             )));
