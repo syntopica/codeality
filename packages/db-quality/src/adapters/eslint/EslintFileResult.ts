@@ -1,9 +1,3 @@
-export type EslintFileResult = {
-  filePath: string
-  messages: {
-    ruleId: string | null
-    message: string
-    line?: number
-    fatal?: boolean
-  }[]
-}
+import type { EslintMessage } from '@/adapters/eslint/EslintMessage.js'
+
+export type EslintFileResult = { filePath: string; messages: EslintMessage[] }

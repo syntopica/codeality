@@ -1,8 +1,10 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { relative } from 'node:path'
 
 import { assertEslintParsed } from '@/adapters/eslint/assertEslintParsed.js'
 import type { EslintFamily } from '@/adapters/eslint/EslintFamily.js'
 import type { EslintFileResult } from '@/adapters/eslint/EslintFileResult.js'
+import { reportedSource } from '@/adapters/eslint/reportedSource.js'
 import type { DisableEntry } from '@/config/DisableEntry.js'
 import { isDisabled } from '@/config/isDisabled.js'
 import type { Finding } from '@/model/Finding.js'
@@ -23,8 +25,12 @@ export const parseEslintReport = (
     throw new Error(`eslint produced no JSON report: ${stdout.slice(0, 200)}`)
   }
   assertEslintParsed(files)
-  return files.flatMap((file) =>
-    file.messages.flatMap((message) => {
+  return files.flatMap((file) => {
+    const source =
+      file.messages.length > 0 && existsSync(file.filePath)
+        ? readFileSync(file.filePath, 'utf8')
+        : ''
+    return file.messages.flatMap((message) => {
       if (!message.ruleId?.startsWith(prefix)) return []
       const rule = message.ruleId.slice(prefix.length)
       const code = `${family.code}/${rule}`
@@ -40,9 +46,12 @@ export const parseEslintReport = (
       return [
         {
           ...partial,
-          fingerprint: fingerprintFinding(partial, message.message),
+          fingerprint: fingerprintFinding(
+            partial,
+            reportedSource(source, message) ?? message.message,
+          ),
         },
       ]
-    }),
-  )
+    })
+  })
 }

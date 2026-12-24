@@ -7,7 +7,7 @@ const stderr =
 
 describe('parsePrismaLintReport', () => {
   it('maps a violation to a BDB200 finding', () => {
-    expect(parsePrismaLintReport(stderr, [])[0]).toMatchObject({
+    expect(parsePrismaLintReport(stderr, '/nowhere', [])[0]).toMatchObject({
       code: 'BDB200/require-field-index',
       severity: 'error',
       path: 'prisma/schema.prisma',
@@ -17,12 +17,12 @@ describe('parsePrismaLintReport', () => {
   })
   it('drops disabled codes, accepts empty output, rejects garbage', () => {
     expect(
-      parsePrismaLintReport(stderr, [
+      parsePrismaLintReport(stderr, '/nowhere', [
         { code: 'BDB200/require-field-index', reason: 'test' },
       ]),
     ).toEqual([])
-    expect(parsePrismaLintReport('', [])).toEqual([])
-    expect(() => parsePrismaLintReport('Error: boom', [])).toThrow(
+    expect(parsePrismaLintReport('', '/nowhere', [])).toEqual([])
+    expect(() => parsePrismaLintReport('Error: boom', '/nowhere', [])).toThrow(
       /no JSON report/,
     )
   })

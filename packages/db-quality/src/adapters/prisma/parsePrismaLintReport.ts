@@ -1,3 +1,4 @@
+import { modelNameAt } from '@/adapters/prisma/modelNameAt.js'
 import type { PrismaLintReport } from '@/adapters/prisma/PrismaLintReport.js'
 import type { PrismaViolation } from '@/adapters/prisma/PrismaViolation.js'
 import type { DisableEntry } from '@/config/DisableEntry.js'
@@ -7,6 +8,7 @@ import { fingerprintFinding } from '@/model/fingerprintFinding.js'
 
 export const parsePrismaLintReport = (
   stderr: string,
+  root: string,
   disabled: DisableEntry[],
 ): Finding[] => {
   if (!stderr.trim()) return []
@@ -29,10 +31,14 @@ export const parsePrismaLintReport = (
       message: violation.message,
       subject: /Field "([^"]+)"/.exec(violation.message)?.[1] ?? '',
     }
+    // prisma-lint's message names the field only, so two models with a `userId`
+    // would share one fingerprint.
+    const model = modelNameAt(root, partial.path, partial.line)
+    const context = model ? `${model}: ${violation.message}` : violation.message
     return [
       {
         ...partial,
-        fingerprint: fingerprintFinding(partial, violation.message),
+        fingerprint: fingerprintFinding(partial, context),
       },
     ]
   })
