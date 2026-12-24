@@ -1,11 +1,9 @@
-/** Every `<loc>` of a sitemap or sitemap index, entities decoded. */
+import { decodeXmlEntities } from '@/sitemap/decodeXmlEntities.js'
+
+/** Every `<loc>` of a sitemap or sitemap index, out of CDATA or decoded. */
 export const sitemapLocations = (xml: string): string[] =>
-  [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) =>
-    (match[1] ?? '')
-      .trim()
-      .replaceAll('&amp;', '&')
-      .replaceAll('&apos;', "'")
-      .replaceAll('&quot;', '"')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>'),
+  [
+    ...xml.matchAll(/<loc>(?:\s*<!\[CDATA\[([^<]*)\]\]>\s*|([^<]*))<\/loc>/g),
+  ].map(([, literal, text]) =>
+    (literal ?? decodeXmlEntities(text ?? '')).trim(),
   )

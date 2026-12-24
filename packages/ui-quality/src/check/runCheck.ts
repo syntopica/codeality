@@ -25,7 +25,7 @@ export const runCheck = async (
     routeGlob === null
       ? uncoveredRouteFindings(
           config.baseUrl,
-          await sitemapPages(config.baseUrl),
+          await sitemapPages(config.baseUrl, log),
           config.routes,
         )
       : []

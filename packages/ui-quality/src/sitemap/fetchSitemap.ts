@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { MAX_SITEMAP_BYTES } from '@/sitemap/MAX_SITEMAP_BYTES.js'
 import { readCapped } from '@/sitemap/readCapped.js'
 import { SITEMAP_TIMEOUT_MS } from '@/sitemap/SITEMAP_TIMEOUT_MS.js'
+import { sitemapText } from '@/sitemap/sitemapText.js'
 
 /**
  * The document at `url`, or null when there is none to read: no sitemap is
@@ -20,7 +21,7 @@ export const fetchSitemap = async (
       const file = fileURLToPath(url)
       return (await stat(file)).size > MAX_SITEMAP_BYTES
         ? null
-        : await readFile(file, 'utf8')
+        : sitemapText(await readFile(file))
     }
     const response = await fetch(url, {
       redirect,

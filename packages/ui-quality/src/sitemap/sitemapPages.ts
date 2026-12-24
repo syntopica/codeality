@@ -1,22 +1,28 @@
+import { childSitemapPages } from '@/sitemap/childSitemapPages.js'
 import { fetchSitemap } from '@/sitemap/fetchSitemap.js'
-import { isOnSite } from '@/sitemap/isOnSite.js'
-import { MAX_CHILD_SITEMAPS } from '@/sitemap/MAX_CHILD_SITEMAPS.js'
+import { isSitemapIndex } from '@/sitemap/isSitemapIndex.js'
+import { siteAddresses } from '@/sitemap/siteAddresses.js'
 import { sitemapLocations } from '@/sitemap/sitemapLocations.js'
 
 /**
- * The page addresses `baseUrl/sitemap.xml` lists, following one level of a
- * sitemap index; empty when the site publishes none. The index is remote
- * content, so only the children it names on the site itself are fetched.
+ * The pages of the site that `baseUrl/sitemap.xml` lists, following one level
+ * of a sitemap index; empty when the site publishes none. What is left out is
+ * said through `log`, so a silent run means every listed page was compared.
  */
-export const sitemapPages = async (baseUrl: string): Promise<string[]> => {
+export const sitemapPages = async (
+  baseUrl: string,
+  log: (text: string) => void,
+): Promise<string[]> => {
   const root = await fetchSitemap(`${baseUrl}/sitemap.xml`)
   if (root === null) return []
-  if (!root.includes('<sitemapindex')) return sitemapLocations(root)
-  const children = await Promise.all(
-    sitemapLocations(root)
-      .filter((child) => isOnSite(child, baseUrl))
-      .slice(0, MAX_CHILD_SITEMAPS)
-      .map(async (child) => await fetchSitemap(child, 'manual')),
-  )
-  return children.flatMap((xml) => (xml === null ? [] : sitemapLocations(xml)))
+  const listed = isSitemapIndex(root)
+    ? await childSitemapPages(root, baseUrl, log)
+    : sitemapLocations(root)
+  const pages = siteAddresses(listed, baseUrl)
+  const elsewhere = listed.length - pages.length
+  if (elsewhere > 0)
+    log(
+      `route-uncovered: ${String(elsewhere)} of ${String(listed.length)} sitemap pages are on another site and are not checked\n`,
+    )
+  return pages
 }
