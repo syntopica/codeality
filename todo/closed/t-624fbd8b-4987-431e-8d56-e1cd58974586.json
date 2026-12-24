@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-624fbd8b-4987-431e-8d56-e1cd58974586",
+  "title": "Stop the login step from filling and submitting signed-in forms",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/openRoute.ts:32-42, packages/ui-quality/src/capture/hasVisibleLoginForm.ts:13-20, packages/ui-quality/src/capture/submitLogin.ts:13-28",
+    "Input: form auth configured, the session signed in, and a route such as /users/new whose form has an email and a password field.",
+    "Result: the runner types its own credentials into that form and submits it on every capture, so the application receives a create request with the login address and password. The run ends without a capture-failed finding.",
+    "Evidence: reproduced in Chromium against a local page: the server logged the create requests. README.md:57 says that auth fills a form when a route bounces to loginPath, which is not the case here. openRoute treats any visible email and password form as the login, and the only exclusion is a path equal to loginPath. The password itself was not found in report.json.",
+    "Smallest next step: once the context has a saved session, treat a form as the login only when the page was redirected there, and never fill a field with autocomplete=\"new-password\"."
+  ],
+  "done_when": [
+    "A signed-in route with a user form receives no submit from the runner, and an expired session still signs in again, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Stop the login step from filling and submitting signed-in forms",
+  "evidence": [
+    "fixed in 86dc900 with a regression test; ui-quality and gate-kit suites green in headless Chromium"
+  ]
+}

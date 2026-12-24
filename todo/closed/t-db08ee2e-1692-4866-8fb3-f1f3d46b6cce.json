@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-db08ee2e-1692-4866-8fb3-f1f3d46b6cce",
+  "title": "Limit repeated-row-action to table rows",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/repeatedRowAction.ts:14-18, packages/ui-quality/src/rules/rowTablesOf.ts:13-29",
+    "Input: a list of 8 product cards, each with an \"Add to cart\" button, at 390px, where the cards stack in one column.",
+    "Result: an error on the list: \"8 rows carry the button \"Add to cart\"; use an icon with a tooltip\". A phone has no hover for the tooltip, and the main action of a card loses its label.",
+    "Evidence: reproduced in Chromium in light and dark. rowTablesOf returns any run of stacked siblings, while the README (line 225) says \"4 or more rows of one table\".",
+    "Smallest next step: require the rows to be table or grid rows, or leave out siblings that are drawn as cards."
+  ],
+  "done_when": [
+    "The product list gives no finding and a table with a text button in each row still does, with tests"
+  ],
+  "closed": "2026-12-24",
+  "result": "Limit repeated-row-action to table rows",
+  "evidence": [
+    "fixed in 3e5dc59 with a regression test; ui-quality and gate-kit suites green in headless Chromium"
+  ]
+}

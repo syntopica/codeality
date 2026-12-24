@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-6ab6f6b7-3bae-4db8-af52-21c4365a7ee5",
+  "title": "Keep the failed write of action-silent off the server when a service worker is active",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/failWrites.ts:27, packages/ui-quality/src/capture/screenContextOptions.ts",
+    "Input: an installed-app site whose service worker answers with `fetch(event.request)`, and a POST form in main, with `action-silent` on.",
+    "Result: page.route does not see requests the service worker makes, so the write that should fail reaches the server, even against production.",
+    "Evidence: ran it: the test server logged a POST to /save. The README promises that the write never reaches the server and that the rule is safe in production. By reading, a form with target=\"_blank\" posts from a new page, which page.route does not cover either.",
+    "Smallest next step: set `serviceWorkers: \"block\"` in the screen context and register the route on `page.context()` instead of the page."
+  ],
+  "done_when": [
+    "A test with a pass-through service worker sees no write on the server"
+  ],
+  "closed": "2026-12-24",
+  "result": "Keep the failed write of action-silent off the server when a service worker is active",
+  "evidence": [
+    "fixed in 09626b6 with a regression test; ui-quality and gate-kit suites green in headless Chromium"
+  ]
+}

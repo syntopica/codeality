@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-5ac58ac8-b0c0-4cbd-ab4d-731a58a0d483",
+  "title": "Judge clipped-popover by the boxes that really clip an absolute element",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/clippingAncestorsOf.ts:15-16; README.md:226; tests/rules/layers.test.ts:63",
+    "Input: (a) a card with overflow hidden around a position:relative wrapper that holds the menu, the usual dropdown in a card. (b) a relative box, inside it a static box with overflow hidden, inside that the absolute menu.",
+    "Result: CSS clips an absolute box at its containing block and the ancestors above it. The rule looks at the opposite set, from the parent up to the containing block. So (a) passes with the menu cut, and (b) fails with the menu fully visible.",
+    "Evidence: real probe in headless Chromium on a small page, then the real rule. A hit test showed the menu cut in (a), where the rule gave nothing, and visible in (b), where the rule reported it. The README row and the test \"ignores a clip above the containing block\" state the same wrong behaviour.",
+    "Smallest next step: take the chain from the containing block upwards, then correct the test and the README row. A wrapper with no size is not in the snapshot, so its position has to come from the probe."
+  ],
+  "done_when": [
+    "Case (a) is reported and case (b) is not"
+  ],
+  "closed": "2026-12-24",
+  "result": "Judge clipped-popover by the boxes that really clip an absolute element",
+  "evidence": [
+    "fixed in 3e5dc59 with a regression test; ui-quality and gate-kit suites green in headless Chromium"
+  ]
+}
