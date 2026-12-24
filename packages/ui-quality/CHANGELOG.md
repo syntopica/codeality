@@ -38,6 +38,8 @@
   on.
 - Fix: the Tab pass goes on past a date or time field, whose parts each take a
   Tab.
+- Fix: `slow-request` times a GET again at the address it was sent to, and an
+  error answer no longer counts as a fast one.
 - Fix: text is measured in its real font when the page sets
   `font-feature-settings`. Line heights, placeholder widths, the height of a
   select's text and tabular digits were read from a 10px default, and a `"tnum"`

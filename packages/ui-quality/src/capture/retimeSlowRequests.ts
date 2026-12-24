@@ -6,8 +6,8 @@ import type { RequestTiming } from '@/model/RequestTiming.js'
 /**
  * Times every GET slower than `maxMs` once more, after the page settled, so a
  * request slowed by a loaded machine is told apart from a slow endpoint. Only
- * GETs are repeated: anything else could write. A repeat that fails keeps the
- * first timing alone.
+ * GETs are repeated: anything else could write. A repeat that fails, or that is
+ * refused for want of a header the page sent, keeps the first timing alone.
  */
 export const retimeSlowRequests = async (
   page: Page,
@@ -22,10 +22,8 @@ export const retimeSlowRequests = async (
     }
     const started = performance.now()
     const ok = await page.request
-      .get(new URL(request.path, page.url()).href, {
-        timeout: RETIME_TIMEOUT_MS,
-      })
-      .then(() => true)
+      .get(request.url, { timeout: RETIME_TIMEOUT_MS })
+      .then((response) => response.ok())
       .catch(() => false)
     retimed.push(
       ok

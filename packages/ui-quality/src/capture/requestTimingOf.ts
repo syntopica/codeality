@@ -12,6 +12,7 @@ export const requestTimingOf = (request: Request): RequestTiming | null => {
   const url = new URL(request.url())
   return {
     method: request.method(),
+    url: url.href,
     path: url.pathname + url.search,
     action: request.headers()['next-action'] ?? null,
     durationMs: Math.round(responseEnd),
