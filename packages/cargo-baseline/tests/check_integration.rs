@@ -409,3 +409,31 @@ fn check_reads_a_linked_src_once() {
     let out = check_in(dir.path()).output().expect("binary runs");
     assert_eq!(errors_in(&out, "").len(), 1, "{out:?}");
 }
+
+#[test]
+fn check_reports_a_broken_file_below_tests_only_when_cargo_compiles_it() {
+    let broken = "fn main() { let = ; }\n";
+    let errors = |files: &[(&str, &str)]| {
+        let dir = crate_of(&[&[("src/lib.rs", "")], files].concat());
+        let out = check_in(dir.path()).output().expect("binary runs");
+        errors_in(&out, "")
+    };
+    let runs_cases = ("tests/ui.rs", "#[test]\nfn ui() {}\n");
+    let case_with_module = ("tests/ui/ok.rs", "mod bad;\nfn main() {}\n");
+    assert!(errors(&[runs_cases, ("tests/ui/bad.rs", broken), case_with_module]).is_empty());
+
+    let common = ("tests/common/mod.rs", broken);
+    for files in [
+        &[("tests/x.rs", broken)][..],
+        &[("tests/x/main.rs", broken)],
+        &[("tests/x.rs", "mod common;\n"), common],
+        &[
+            ("tests/x/main.rs", "mod deep;\n"),
+            ("tests/x/deep.rs", "mod down;\n"),
+            ("tests/x/deep/down.rs", broken),
+        ],
+        &[("src/ui.rs", broken)],
+    ] {
+        assert_eq!(errors(files), ["parse-error"], "{files:?}");
+    }
+}

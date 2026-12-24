@@ -1,18 +1,25 @@
+use std::cell::LazyCell;
 use std::path::Path;
 
 use super::source_files::source_files;
+use crate::engine::compiled_files::compiled_files;
 use crate::engine::diagnostic::Diagnostic;
 use crate::engine::file_context::FileContext;
 use crate::engine::package_target::PackageTarget;
 use crate::engine::severity::Severity;
 
 /// Parses every file of the crate that `source_files` lists.
+///
+/// A file below `tests` that no target leads to is data of a test, such as a
+/// compile-fail case, and may hold what rustc rejects on purpose: one that does
+/// not parse is left out instead of reported.
 pub(super) fn parse_source_files(
     root: &Path,
     targets: &[PackageTarget],
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Vec<FileContext> {
     let mut files = Vec::new();
+    let compiled = LazyCell::new(|| compiled_files(targets.iter().map(|t| t.src_path.clone())));
     for path in source_files(root, targets) {
         let parsed = std::fs::read_to_string(&path)
             .map_err(anyhow::Error::from)
@@ -25,6 +32,7 @@ pub(super) fn parse_source_files(
                 }
                 files.push(ctx);
             }
+            Err(_) if path.starts_with(root.join("tests")) && !compiled.contains(&path) => {}
             Err(err) => diagnostics.push(Diagnostic {
                 path,
                 line: 1,

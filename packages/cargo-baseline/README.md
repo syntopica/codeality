@@ -172,7 +172,8 @@ pub fn greet(name: &str) -> String {
 ```
 
 `parse-error` is also emitted (error severity) when a `.rs` file fails to parse
-with `syn`.
+with `syn`. A file below `tests` that no test target leads to, such as a
+compile-fail case of `trybuild`, may be broken on purpose and is left out.
 
 ### Tips (advisory, non-blocking)
 
