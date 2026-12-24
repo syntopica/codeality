@@ -76,3 +76,16 @@ def test_test_roots_are_scanned_too(tmp_path: Path) -> None:
     (tmp_path / "tests" / "test_unit.py").write_text("", encoding="utf-8")
     found = collect_source_files(_config(tmp_path, respect_gitignore=False))
     assert _relative(tmp_path, found) == ["src/unit.py", "tests/test_unit.py"]
+
+
+def test_a_package_named_like_an_environment_is_scanned(tmp_path: Path) -> None:
+    for folder in ("src/app/env", "src/app/build", "src/app/node_modules", "src/app/venv/lib"):
+        (tmp_path / folder).mkdir(parents=True)
+        (tmp_path / folder / "unit.py").write_text("", encoding="utf-8")
+    for package in ("env", "build", "node_modules"):
+        (tmp_path / "src/app" / package / "__init__.py").write_text("", encoding="utf-8")
+    found = _relative(tmp_path, collect_source_files(_config(tmp_path, respect_gitignore=False)))
+    assert [path for path in found if path.endswith("unit.py")] == [
+        "src/app/build/unit.py",
+        "src/app/env/unit.py",
+    ]

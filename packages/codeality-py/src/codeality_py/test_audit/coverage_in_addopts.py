@@ -1,5 +1,6 @@
 """Finding: coverage is collected on every pytest run."""
 
+from codeality_py.pytest_config.coverage_options import coverage_options
 from codeality_py.pytest_config.pytest_settings import PytestSettings
 from codeality_py.test_audit.audit_finding import AuditFinding
 
@@ -11,7 +12,7 @@ def coverage_in_addopts(settings: PytestSettings) -> tuple[AuditFinding, ...]:
     only adds the tracing cost to the runs that do not want it: a single test,
     ``affected``, an editor run.
     """
-    options = tuple(option for option in settings.addopts if option.startswith("--cov"))
+    options = coverage_options(settings)
     if not options:
         return ()
     return (

@@ -50,3 +50,20 @@ def test_a_declared_root_missing_on_disk_is_not_trusted(tmp_path: Path) -> None:
     )
     (tmp_path / "src").mkdir()
     assert discover_source_roots(tmp_path) == ("src",)
+
+
+def test_a_pythonpath_naming_only_the_tests_leaves_src_as_the_source_root(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\npythonpath = [".", "tests"]\n', encoding="utf-8"
+    )
+    assert discover_source_roots(tmp_path) == ("src",)
+
+
+def test_the_native_pytest_table_is_read_too(tmp_path: Path) -> None:
+    (tmp_path / "checks").mkdir()
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.pytest]\ntestpaths = ["checks"]\n', encoding="utf-8"
+    )
+    assert discover_test_roots(tmp_path) == ("checks",)

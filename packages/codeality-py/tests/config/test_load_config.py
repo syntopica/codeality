@@ -136,3 +136,47 @@ def test_a_budget_variable_that_is_not_a_positive_integer_is_fatal(
     _write(tmp_path, "schema-version = 1\ntest-budget-seconds = 120\n")
     with pytest.raises(ConfigError, match="CODEALITY_PY_TEST_BUDGET_SECONDS"):
         load_config(tmp_path)
+
+
+def test_the_projects_own_coverage_floor_stays_when_no_threshold_is_named(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    assert load_config(tmp_path).coverage_threshold is None
+
+
+def test_a_source_root_that_does_not_exist_is_fatal(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    _write(tmp_path, 'schema-version = 1\nsource-roots = ["src", "srcs"]\n')
+    with pytest.raises(ConfigError, match="does not exist: srcs"):
+        load_config(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("body", "named"),
+    [
+        ('source-roots = "src"', "source-roots"),
+        ('test-roots = "tests"', "test-roots"),
+        ('sql-resource-globs = "sql/*.sql"', "sql-resource-globs"),
+        ('[audit]\nignore-vulns = "CVE-1"', "ignore-vulns"),
+        ('[[overrides]]\npaths = "src/a.py"\nreason = "x"', "paths"),
+    ],
+)
+def test_a_string_where_a_list_belongs_is_fatal(tmp_path: Path, body: str, named: str) -> None:
+    """tuple("src") would read it as the three roots s, r and c."""
+    (tmp_path / "src").mkdir()
+    _write(tmp_path, f"schema-version = 1\n{body}\n")
+    with pytest.raises(ConfigError, match=named):
+        load_config(tmp_path)
+
+
+@pytest.mark.parametrize(("value", "names"), [('"a"', ("a",)), ('["a", "b"]', ("a", "b"))])
+def test_import_package_takes_one_name_or_several(
+    tmp_path: Path, value: str, names: tuple[str, ...]
+) -> None:
+    (tmp_path / "src").mkdir()
+    _write(tmp_path, f"schema-version = 1\nimport-package = {value}\n")
+    assert load_config(tmp_path).import_packages == names
+
+
+def test_a_test_folder_named_test_is_the_test_root(tmp_path: Path) -> None:
+    (tmp_path / "test").mkdir()
+    assert load_config(tmp_path).test_roots == ("test",)

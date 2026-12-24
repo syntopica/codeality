@@ -18,16 +18,18 @@ uv add --dev syntopica-codeality-py
 ```bash
 codeality-py init [--check|--apply|--force]  # scaffold ruff, mypy, deptry,
                                             # pytest, coverage and CI config
-codeality-py check [PATH...]                 # run the structural rules
+codeality-py check                           # run the structural rules
 codeality-py gate                            # run the whole quality chain
-codeality-py baseline create|update|check    # track migration debt
+codeality-py baseline update|check           # track migration debt
 codeality-py affected [--base REF] [-- ...]  # run only the tests a change reaches
 codeality-py test-audit [--json]             # find what makes the suite costly
 ```
 
 `init` never overwrites: it merges into existing configuration, or reports a
-conflict. `check` never writes. `gate` fails when a required tool is absent
-rather than skipping it.
+conflict. When mypy, ruff or pytest is already configured in another file those
+tools read, `init` writes no second one and names the settings that file lacks.
+`check` never writes. `gate` fails when a required tool is absent rather than
+skipping it.
 
 ## Inner loop: `affected`
 
@@ -92,6 +94,24 @@ evidence, and `--json` emits `schemaVersion`, `findings` and `observations`.
 | `BPY004` | `max-file-lines`    | Code-line cap per file; tests get their own, looser cap.       |
 | `BPY005` | `barrel-only-init`  | `__init__.py` holds imports, `__all__` and nothing else.       |
 | `BPY006` | `no-inline-sql`     | SQL lives in resource files, not in string literals.           |
+
+## Coverage
+
+```toml
+# codeality-py.toml
+import-package = ["api", "jobs"]   # one name or a list; default: every source root
+coverage-threshold = 80
+```
+
+The gate measures every package named here. Without `coverage-threshold` the
+`fail_under` of the project's own coverage configuration decides.
+
+## Scope of a check
+
+A `source-roots` entry that does not exist, or roots that hold no Python file,
+are a configuration error (exit 2). The root `.gitignore` is applied with git's
+own rules. `check --format json` marks findings recorded in the baseline with
+`"baseline_state": "known"`.
 
 ## Suite time budget
 

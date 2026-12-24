@@ -75,3 +75,25 @@ def test_bpy000_can_never_be_suppressed(tmp_path: Path) -> None:
     marker = "# codeality-py: " + "ignore[BPY000]"
     project = _project(tmp_path, f"def broken(  {marker}\n")
     assert _run(project).exit_code == 1
+
+
+def test_roots_without_a_python_file_exit_2(tmp_path: Path) -> None:
+    """A check of nothing must not pass."""
+    (tmp_path / "src").mkdir()
+    result = _run(tmp_path)
+    assert result.exit_code == 2
+    assert "no Python file under src" in result.output
+
+
+def test_json_marks_recorded_debt_as_known(tmp_path: Path) -> None:
+    project = _project(tmp_path, "class A:\n    pass\n\n\nclass B:\n    pass\n")
+    CliRunner().invoke(cli, ["baseline", "update", "--project", str(project)])
+    (project / "src/pkg/utils.py").write_text("def utils():\n    pass\n", encoding="utf-8")
+    findings = json.loads(_run(project, "--format", "json").stdout)["findings"]
+    states = {finding["path"]: finding["baseline_state"] for finding in findings}
+    assert states == {"src/pkg/parser.py": "known", "src/pkg/utils.py": "new"}
+
+
+def test_a_byte_order_mark_is_not_a_parse_error(tmp_path: Path) -> None:
+    project = _project(tmp_path, "\ufeffclass Parser:\n    pass\n")
+    assert _run(project).exit_code == 0

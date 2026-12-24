@@ -67,3 +67,8 @@ def test_namespace_init_role_is_exempt(make_source, config) -> None:
 def test_an_ordinary_module_is_not_subject_to_the_barrel_grammar(make_source, config) -> None:
     source = make_source("def run() -> None:\n    return None\n", "src/pkg/run.py")
     assert barrel_only_init(source, config) == ()
+
+
+def test_the_hooks_python_calls_on_a_module_are_allowed(make_source, config) -> None:
+    body = "def __getattr__(name):\n    raise AttributeError(name)\n\n\ndef __dir__():\n    return []\n"
+    assert barrel_only_init(_barrel(make_source, body), config) == ()

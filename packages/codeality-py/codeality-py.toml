@@ -22,6 +22,8 @@ data = [
   "src/codeality_py/affected/hook_git_variables.py",
   "src/codeality_py/affected/widen_file_names.py",
   "src/codeality_py/pytest_config/default_norecursedirs.py",
+  "src/codeality_py/units/module_hooks.py",
+  "src/codeality_py/init/legacy_lint_keys.py",
 ]
 entrypoint = ["src/codeality_py/cli.py"]
 

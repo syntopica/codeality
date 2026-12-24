@@ -44,6 +44,7 @@ def run_stage(stage: Stage, project_root: Path) -> StageResult:
         env=repository_discovery_env(os.environ),
         capture_output=True,
         text=True,
+        errors="replace",
         check=False,
     )
     elapsed = time.monotonic() - started

@@ -16,10 +16,13 @@ from codeality_py.config.environment_test_budget import (
 )
 from codeality_py.config.limits import Limits
 from codeality_py.config.parse_affected import parse_affected
+from codeality_py.config.parse_import_packages import parse_import_packages
 from codeality_py.config.parse_overrides import parse_overrides
 from codeality_py.config.parse_roles import parse_roles
 from codeality_py.config.read_config_document import read_config_document
 from codeality_py.config.reject_unknown_keys import reject_unknown_keys
+from codeality_py.config.require_existing_roots import require_existing_roots
+from codeality_py.config.string_list import string_list
 
 CONFIG_FILENAME = "codeality-py.toml"
 
@@ -52,13 +55,16 @@ def load_config(project_root: Path) -> BaselineConfig:
     reject_unknown_keys(limits, _LIMIT_KEYS, "[limits]")
     audit = document.get("audit", {})
     reject_unknown_keys(audit, _AUDIT_KEYS, "[audit]")
-    source_roots = tuple(document.get("source-roots", ())) or discover_source_roots(project_root)
+    named_roots = string_list(document.get("source-roots", []), "source-roots")
+    require_existing_roots(project_root, named_roots)
+    test_roots = string_list(document.get("test-roots", []), "test-roots")
+    threshold = document.get("coverage-threshold")
     budget_override = environment_test_budget(os.environ)
     return BaselineConfig(
         project_root=project_root,
         schema_version=SUPPORTED_SCHEMA_VERSION,
-        source_roots=source_roots,
-        test_roots=tuple(document.get("test-roots", ())) or discover_test_roots(project_root),
+        source_roots=named_roots or discover_source_roots(project_root),
+        test_roots=test_roots or discover_test_roots(project_root),
         respect_gitignore=bool(document.get("respect-gitignore", True)),
         limits=Limits(
             max_file_lines=int(limits.get("max-file-lines", 150)),
@@ -66,10 +72,12 @@ def load_config(project_root: Path) -> BaselineConfig:
         ),
         roles=parse_roles(document.get("roles", {})),
         overrides=parse_overrides(document.get("overrides", ())),
-        sql_resource_globs=tuple(document.get("sql-resource-globs", ("sql/**/*.sql",))),
-        import_package=document.get("import-package"),
-        coverage_threshold=int(document.get("coverage-threshold", 0)),
-        audit_ignore_vulns=tuple(audit.get("ignore-vulns", ())),
+        sql_resource_globs=string_list(
+            document.get("sql-resource-globs", ["sql/**/*.sql"]), "sql-resource-globs"
+        ),
+        import_packages=parse_import_packages(document.get("import-package", [])),
+        coverage_threshold=None if threshold is None else int(threshold),
+        audit_ignore_vulns=string_list(audit.get("ignore-vulns", []), "[audit] ignore-vulns"),
         test_budget_seconds=(
             budget_override
             if budget_override is not None

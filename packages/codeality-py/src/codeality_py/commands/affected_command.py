@@ -73,7 +73,10 @@ def affected_command(
     if code is None:
         click.echo("infrastructure error: pytest is not installed", err=True)
         sys.exit(ExitCode.INFRASTRUCTURE)
-    if code not in (0, _NO_TESTS_COLLECTED):
+    if code == _NO_TESTS_COLLECTED:
+        click.echo("affected: pytest ran no test; these changes are untested")
+        sys.exit(ExitCode.OK)
+    if code != 0:
         sys.exit(ExitCode.FINDINGS)
     click.echo(affected_outcome(len(tests)))
     sys.exit(ExitCode.OK)

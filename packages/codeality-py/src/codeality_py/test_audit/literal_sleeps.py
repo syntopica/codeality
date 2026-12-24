@@ -12,7 +12,7 @@ def literal_sleeps(path: Path) -> tuple[tuple[int, float], ...]:
     the real one.
     """
     try:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        tree = ast.parse(path.read_bytes(), filename=str(path))
     except (SyntaxError, ValueError, OSError):
         return ()
     imported = any(

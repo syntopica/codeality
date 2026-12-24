@@ -9,7 +9,9 @@ from codeality_py.gate.stage_kind import StageKind
 def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
     """Return the ordered stages for this project.
 
-    Coverage is collected rather than merely configured. pip-audit audits the
+    Coverage is collected rather than merely configured, for every package or
+    source root; without a coverage-threshold the project's own ``fail_under``
+    decides, which a zero on the command line would override. pip-audit audits the
     installed environment, which the CI workflow builds with "uv sync
     --locked", so what is audited is exactly what the lockfile pins.
 
@@ -18,7 +20,8 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
     creeping towards it is visible before it gets there.
     """
     roots = [*config.source_roots, *config.test_roots]
-    package = config.import_package or config.source_roots[0]
+    measured = config.import_packages or config.source_roots
+    threshold = config.coverage_threshold
     # A recorded baseline is the migration plan; the gate must honor it, or
     # recording debt could never turn the gate green.
     structural = (
@@ -45,9 +48,9 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
             StageKind.REQUIRED,
             (
                 "pytest",
-                f"--cov={package}",
+                *(f"--cov={name}" for name in measured),
                 "--cov-report=term-missing",
-                f"--cov-fail-under={config.coverage_threshold}",
+                *(() if threshold is None else (f"--cov-fail-under={threshold}",)),
                 "--durations=10",
             ),
             budget_seconds=float(config.test_budget_seconds),

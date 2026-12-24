@@ -18,7 +18,8 @@ def plan_affected(
         return AffectedPlan(kind="full", reason=reason)
     present = tuple(file.path for file in changed if not file.deleted)
     modules = tuple(path for path in present if path.suffix == ".py")
-    mapped = mapped_sources(present, config, root)
+    # A deleted file still counts as a change to what the map points at.
+    mapped = mapped_sources(tuple(file.path for file in changed), config, root)
     ignored = tuple(path for path in present if path.suffix != ".py" and path not in mapped)
     sources = tuple(dict.fromkeys((*modules, *mapped)))
     if not sources:

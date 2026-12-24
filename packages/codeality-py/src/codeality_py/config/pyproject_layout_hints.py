@@ -3,6 +3,9 @@
 import tomllib
 from pathlib import Path
 
+from codeality_py.pytest_config.option_words import option_words
+from codeality_py.pytest_config.pytest_table import pytest_table
+
 
 def pyproject_layout_hints(
     project_root: Path,
@@ -23,8 +26,8 @@ def pyproject_layout_hints(
     except (tomllib.TOMLDecodeError, OSError, UnicodeDecodeError):
         return ((), ())
     tool = document.get("tool", {})
-    pytest_options = tool.get("pytest", {}).get("ini_options", {})
-    sources = tuple(item for item in pytest_options.get("pythonpath", ()) if isinstance(item, str))
+    pytest_options = pytest_table(document) or {}
+    sources = option_words(pytest_options.get("pythonpath"))
     if not sources:
         wheel = tool.get("hatch", {}).get("build", {}).get("targets", {}).get("wheel", {})
         sources = tuple(
@@ -32,5 +35,4 @@ def pyproject_layout_hints(
             for item in wheel.get("packages", ())
             if isinstance(item, str) and "/" in item
         )
-    tests = tuple(item for item in pytest_options.get("testpaths", ()) if isinstance(item, str))
-    return (sources, tests)
+    return (sources, option_words(pytest_options.get("testpaths")))

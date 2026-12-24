@@ -157,3 +157,28 @@ def test_a_bad_base_is_a_configuration_error(project: Path) -> None:
 def test_an_invalid_affected_table_is_a_configuration_error(project: Path) -> None:
     _write(project, "codeality-py.toml", "schema-version = 1\n[affected]\nwiden = 3\n")
     assert _run(project, "--plan").exit_code == 2
+
+
+def test_a_run_that_collects_no_test_is_not_a_pass(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PYTHONPATH", str(project / "src"))
+    _write(project, "src/pkg/alpha.py", "VALUE = 3\n")
+    result = _run(project, "--", "-k", "nothing_matches")
+    assert "ran no test" in result.output
+    assert "passed" not in result.output
+
+
+def test_deleting_a_mapped_file_selects_its_tests(project: Path) -> None:
+    _write(
+        project,
+        "codeality-py.toml",
+        "schema-version = 1\n[[affected.map]]\nwhen = 'db/*.sql'\nto = ['src/pkg/beta.py']\n",
+    )
+    _write(project, "db/one.sql", "")
+    _git(project, "add", "-A")
+    _git(project, "commit", "-q", "-m", "map")
+    (project / "db/one.sql").unlink()
+    result = _run(project, "--plan")
+    assert "tests/test_beta.py" in result.output
+    assert "tests/test_alpha.py" not in result.output

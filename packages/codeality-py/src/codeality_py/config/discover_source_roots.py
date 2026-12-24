@@ -16,8 +16,13 @@ def discover_source_roots(project_root: Path) -> tuple[str, ...]:
     pyproject.toml can reveal.
     """
     declared, _ = pyproject_layout_hints(project_root)
-    # A pythonpath of "." declares nothing the scan below would not find.
-    hinted = tuple(root for root in declared if root != "." and (project_root / root).is_dir())
+    # A pythonpath of "." declares nothing the scan below would not find, and
+    # one naming the tests only lets them import their own helpers.
+    hinted = tuple(
+        root
+        for root in declared
+        if root != "." and _SKIPPED.isdisjoint(Path(root).parts) and (project_root / root).is_dir()
+    )
     if hinted:
         return hinted
     if (project_root / "src").is_dir():

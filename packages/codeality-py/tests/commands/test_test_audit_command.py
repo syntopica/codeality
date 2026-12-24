@@ -114,3 +114,18 @@ def test_json_output_has_a_schema_version(tmp_path: Path) -> None:
     document = json.loads(_run(tmp_path, "--json").output)
     assert document["schemaVersion"] == 1
     assert document["findings"][0]["rule"] == "coverage-in-addopts"
+
+
+def test_a_coverage_report_option_alone_collects_nothing(tmp_path: Path) -> None:
+    _write(tmp_path, "pytest.ini", "[pytest]\naddopts = --cov-report=xml\ntestpaths = tests\n")
+    _write(tmp_path, "tests/test_a.py", "def test_a():\n    pass\n")
+    assert "coverage-in-addopts" not in _run(tmp_path).output
+
+
+def test_an_environment_folder_is_not_walked(tmp_path: Path) -> None:
+    _write(tmp_path, "tests/test_a.py", "def test_a():\n    pass\n")
+    _write(tmp_path, "py312/pyvenv.cfg", "")
+    for number in range(120):
+        _write(tmp_path, f"py312/lib/p{number}/m.py", "")
+        _write(tmp_path, f"src/p{number}/__pycache__/m.pyc", "") if number < 40 else None
+    assert "missing-testpaths" not in _run(tmp_path).output

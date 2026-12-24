@@ -9,10 +9,12 @@ def classify_findings(findings: tuple[Finding, ...], baseline: BaselineFile) -> 
     """Return the findings split against the baseline.
 
     A baseline entry with no current finding is resolved, and reporting it is
-    what stops dead debt being carried forever.
+    what stops dead debt being carried forever. A parse error has no
+    fingerprint, so an empty one never matches.
     """
-    new = tuple(finding for finding in findings if finding.fingerprint not in baseline.entries)
-    known = tuple(finding for finding in findings if finding.fingerprint in baseline.entries)
-    current = {finding.fingerprint for finding in findings}
+    recorded = baseline.entries - {""}
+    new = tuple(finding for finding in findings if finding.fingerprint not in recorded)
+    known = tuple(finding for finding in findings if finding.fingerprint in recorded)
+    current = {finding.fingerprint for finding in known}
     resolved = tuple(sorted(baseline.entries - current))
     return ClassifiedFindings(new=new, known=known, resolved=resolved)

@@ -65,3 +65,11 @@ def test_check_does_not_write_a_baseline(tmp_path: Path) -> None:
     project = _project(tmp_path, _TWO_UNITS)
     _invoke("check", "--project", str(project))
     assert not (project / BASELINE_FILENAME).exists()
+
+
+def test_update_refuses_a_file_that_does_not_parse(tmp_path: Path) -> None:
+    project = _project(tmp_path, "def broken(:\n")
+    result = _invoke("baseline", "update", "--project", str(project))
+    assert result.exit_code == 1
+    assert "src/pkg/unit.py" in result.output
+    assert not (project / BASELINE_FILENAME).exists()

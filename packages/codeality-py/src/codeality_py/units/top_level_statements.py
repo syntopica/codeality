@@ -2,6 +2,7 @@
 
 import ast
 
+from codeality_py.units.bound_name import bound_name
 from codeality_py.units.is_main_guard import is_main_guard
 
 
@@ -16,5 +17,9 @@ def top_level_statements(tree: ast.Module) -> list[ast.stmt]:
         statements.append(statement)
         if isinstance(statement, ast.If) and not is_main_guard(statement):
             statements.extend(statement.body)
-            statements.extend(statement.orelse)
+            # The same name in the other branch is the same unit written twice.
+            declared = {bound_name(inner) for inner in statement.body} - {None}
+            statements.extend(
+                inner for inner in statement.orelse if bound_name(inner) not in declared
+            )
     return statements

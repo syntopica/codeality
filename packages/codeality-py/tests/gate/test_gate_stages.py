@@ -15,7 +15,9 @@ def _commands(config: BaselineConfig) -> dict[str, tuple[str, ...]]:
 
 
 def test_coverage_is_collected_not_merely_configured() -> None:
-    config = BaselineConfig(project_root=Path("/p"), import_package="demo", coverage_threshold=80)
+    config = BaselineConfig(
+        project_root=Path("/p"), import_packages=("demo",), coverage_threshold=80
+    )
     pytest_command = _commands(config)["pytest"]
     assert "--cov=demo" in pytest_command
     assert "--cov-fail-under=80" in pytest_command
@@ -71,7 +73,7 @@ def test_a_missing_required_tool_still_fails_to_run(tmp_path: Path) -> None:
 
 def test_pytest_reports_its_slowest_tests_on_every_run() -> None:
     """The measurement a slow suite is fixed from is in the output already."""
-    config = BaselineConfig(project_root=Path("/p"), import_package="demo")
+    config = BaselineConfig(project_root=Path("/p"), import_packages=("demo",))
     assert "--durations=10" in _commands(config)["pytest"]
 
 
@@ -96,3 +98,23 @@ def test_the_pytest_stage_carries_where_its_budget_came_from() -> None:
 def test_an_unbudgeted_pytest_stage_names_no_source() -> None:
     config = BaselineConfig(project_root=Path("/p"))
     assert {stage.name: stage.budget_source for stage in gate_stages(config)}["pytest"] == ""
+
+
+def _pytest_command(config: BaselineConfig) -> tuple[str, ...]:
+    return next(stage.command for stage in gate_stages(config) if "pytest" in stage.command)
+
+
+def test_every_first_party_package_is_measured() -> None:
+    config = BaselineConfig(project_root=Path("/p"), import_packages=("one", "two"))
+    assert {"--cov=one", "--cov=two"} <= set(_pytest_command(config))
+
+
+def test_every_source_root_is_measured_without_an_import_package() -> None:
+    config = BaselineConfig(project_root=Path("/p"), source_roots=("api", "jobs"))
+    assert {"--cov=api", "--cov=jobs"} <= set(_pytest_command(config))
+
+
+def test_no_threshold_leaves_fail_under_to_the_project() -> None:
+    """A zero on the command line would override [tool.coverage.report]."""
+    command = _pytest_command(BaselineConfig(project_root=Path("/p")))
+    assert not any(option.startswith("--cov-fail-under") for option in command)

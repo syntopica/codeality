@@ -6,6 +6,52 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Action required
+
+- `source-roots` entries that do not exist, roots without a Python file, and a
+  plain string where a list belongs (`source-roots`, `test-roots`,
+  `sql-resource-globs`, `[audit] ignore-vulns`, `[[overrides]] paths`) now stop
+  the check with exit 2. Before, they checked nothing and passed. Correct the
+  key the message names.
+- Without `coverage-threshold` the gate no longer passes `--cov-fail-under=0`,
+  so the project's own `fail_under` applies and can fail a gate that was green.
+- Packages named `build`, `dist`, `env` or `venv` below the project root,
+  `typing.NamedTuple`, `namedtuple` and dotted `TypeAlias` declarations, and
+  source roots hidden behind a `pythonpath` of test folders are checked now. Run
+  `codeality-py baseline update` to record what they add.
+
+### Added
+
+- `import-package` accepts a list, and the gate measures coverage of every
+  package in it. Without the key it measures every source root, not the first.
+- `check --format json` marks findings recorded in the baseline as `known`.
+
+### Fixed
+
+- `init` merges into a ruff configuration written with dotted keys, as an inline
+  table or with lint options directly under `[tool.ruff]`. Before, the result
+  could be invalid TOML or switch the project's own rules off.
+- `init` does not ignore a rule the project selects by name.
+- `init` writes no `mypy.ini`, `ruff.toml` or pytest table beside an existing
+  `.mypy.ini`, `[tool.mypy]`, `.ruff.toml`, `pytest.ini`, `tox.ini` or
+  `setup.cfg` configuration. It lists the missing mypy and ruff settings.
+- `init` adds `-n auto` only when the project declares pytest-xdist, uses a
+  `test/` folder as `testpaths`, reads `~=3.N` and `==3.N` floors, and says what
+  it really changes. `--check` cannot be combined with `--apply` or `--force`.
+- `.gitignore` patterns are matched as git does: `/*` with `!/src`, anchored
+  folders and re-included files.
+- `affected` no longer reports a pass when pytest ran no test, follows deleted
+  files through `[[affected.map]]`, and counts `pytest_plugins` as imports.
+- `baseline update` refuses to record a file that does not parse, which hid
+  every later finding in it.
+- A name defined in both branches of a condition counts once, and a module's
+  `__getattr__` and `__dir__` are neither a unit nor a barrel violation.
+- `test-audit` skips virtual environments and `__pycache__`, and only `--cov`
+  itself counts as coverage in `addopts`.
+- `[tool.pytest]` is read as well as `[tool.pytest.ini_options]`.
+- Files with a byte order mark are read, and tool output that is not UTF-8 no
+  longer stops the gate.
+
 ### Changed
 
 - The generated CI workflow uses setup-uv v10.4.2.

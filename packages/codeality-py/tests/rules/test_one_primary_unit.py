@@ -232,3 +232,35 @@ def test_an_entrypoint_with_two_units_is_reported(make_source, config) -> None:
 
 def test_an_ordinary_module_without_a_declaration_is_reported(make_source, config) -> None:
     assert not _clean(make_source, config, "from pkg.run import run\n\nrun()\n")
+
+
+def test_one_name_defined_in_both_branches_is_one_unit(make_source, config) -> None:
+    body = (
+        "import sys\nif sys.platform == 'win32':\n    def lock(): ...\nelse:\n    def lock(): ...\n"
+    )
+    assert not list(one_primary_unit(make_source(body), config))
+
+
+def test_two_names_under_a_condition_are_still_two_units(make_source, config) -> None:
+    body = (
+        "import sys\nif sys.platform == 'win32':\n    def lock(): ...\nelse:\n    def free(): ...\n"
+    )
+    assert list(one_primary_unit(make_source(body), config))
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        'Row = typing.NamedTuple("Row", [("a", int)])',
+        'Row = collections.namedtuple("Row", "a")',
+        "Row: typing.TypeAlias = dict[str, int]",
+    ],
+)
+def test_a_dotted_type_form_is_a_unit(make_source, config, second: str) -> None:
+    body = f"import collections\nimport typing\n\n{second}\n\n\ndef load(): ...\n"
+    assert list(one_primary_unit(make_source(body), config))
+
+
+def test_a_module_getattr_beside_a_unit_is_not_a_second_unit(make_source, config) -> None:
+    body = "def load(): ...\n\n\ndef __getattr__(name): ...\n"
+    assert not list(one_primary_unit(make_source(body), config))

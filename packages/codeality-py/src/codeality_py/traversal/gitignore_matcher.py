@@ -3,15 +3,16 @@
 Only the root .gitignore is read in v1; nested ignore files are not consulted.
 """
 
-from fnmatch import fnmatch
 from pathlib import Path
+
+from codeality_py.traversal.gitignore_rule import GitignoreRule
 
 
 class GitignoreMatcher:
     """Decide whether a project-relative path is ignored by git."""
 
     def __init__(self, patterns: tuple[str, ...]) -> None:
-        self._patterns = patterns
+        self._rules = tuple(GitignoreRule.from_line(pattern) for pattern in patterns)
 
     @classmethod
     def from_project(cls, project_root: Path) -> "GitignoreMatcher":
@@ -25,20 +26,19 @@ class GitignoreMatcher:
         )
 
     def is_ignored(self, relative_path: str) -> bool:
-        """Return whether git would ignore this path, honouring negation."""
-        ignored = False
-        for pattern in self._patterns:
-            negated = pattern.startswith("!")
-            candidate = pattern[1:] if negated else pattern
-            if self._matches(candidate.rstrip("/"), relative_path):
-                ignored = not negated
-        return ignored
+        """Return whether git would ignore this file.
 
-    @staticmethod
-    def _matches(pattern: str, relative_path: str) -> bool:
-        if pattern.startswith("/"):
-            return fnmatch(relative_path, pattern.lstrip("/"))
-        if "/" in pattern:
-            return fnmatch(relative_path, pattern) or fnmatch(relative_path, f"**/{pattern}")
-        segments = relative_path.split("/")
-        return any(fnmatch(segment, pattern) for segment in segments)
+        The last matching rule decides for each directory from the root down,
+        and nothing inside an ignored directory can be included again.
+        """
+        parts = relative_path.split("/")
+        return any(
+            self._decides_ignored("/".join(parts[:depth]), is_directory=depth < len(parts))
+            for depth in range(1, len(parts) + 1)
+        )
+
+    def _decides_ignored(self, path: str, is_directory: bool) -> bool:
+        for rule in reversed(self._rules):
+            if rule.matches(path, is_directory):
+                return not rule.negated
+        return False

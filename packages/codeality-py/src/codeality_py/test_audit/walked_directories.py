@@ -4,7 +4,7 @@ import os
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-from codeality_py.pytest_config.default_norecursedirs import DEFAULT_NORECURSEDIRS
+from codeality_py.pytest_config.pytest_descends import pytest_descends
 
 
 def walked_directories(
@@ -16,12 +16,11 @@ def walked_directories(
     directory, descending into every directory ``norecursedirs`` does not name.
     A directory holding a test file, or an ancestor of one, is not waste.
     """
-    skipped = norecursedirs or DEFAULT_NORECURSEDIRS
     walked: list[Path] = []
     useful: set[Path] = set()
     for directory, children, files in os.walk(root):
-        children[:] = [c for c in children if not any(fnmatchcase(c, p) for p in skipped)]
         here = Path(directory)
+        children[:] = [c for c in children if pytest_descends(here / c, norecursedirs)]
         walked.append(here)
         if any(fnmatchcase(f, p) for f in files for p in python_files):
             useful.update((here, *here.parents))

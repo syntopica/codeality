@@ -4,7 +4,7 @@ import os
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-from codeality_py.pytest_config.default_norecursedirs import DEFAULT_NORECURSEDIRS
+from codeality_py.pytest_config.pytest_descends import pytest_descends
 
 
 def find_test_files(
@@ -18,7 +18,6 @@ def find_test_files(
     Directories pytest does not recurse into are pruned, with its defaults
     unless the project sets ``norecursedirs``.
     """
-    skipped = norecursedirs or DEFAULT_NORECURSEDIRS
     found: set[Path] = set()
     for name in test_roots:
         start = (root / name).resolve()
@@ -27,7 +26,9 @@ def find_test_files(
             continue
         for directory, children, files in os.walk(start):
             children[:] = [
-                child for child in children if not any(fnmatchcase(child, p) for p in skipped)
+                child
+                for child in children
+                if pytest_descends(Path(directory) / child, norecursedirs)
             ]
             found.update(
                 Path(directory) / file

@@ -23,8 +23,10 @@ class BaselineConfig:
     roles: Mapping[ModuleRole, tuple[str, ...]] = field(default_factory=dict)
     overrides: tuple[Override, ...] = ()
     sql_resource_globs: tuple[str, ...] = ("sql/**/*.sql",)
-    import_package: str | None = None
-    coverage_threshold: int = 0
+    # What the gate measures coverage of; empty means every source root.
+    import_packages: tuple[str, ...] = ()
+    # None leaves the project's own coverage ``fail_under`` in charge.
+    coverage_threshold: int | None = None
     audit_ignore_vulns: tuple[str, ...] = ()
     # Seconds the pytest stage may take before the gate reports it. Zero
     # leaves the suite unbudgeted.
