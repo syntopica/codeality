@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0c3e1870-f8a3-4462-a57a-eb52f4781693",
   "title": "Accept a trailing slash in codeality-dart test-roots",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "test and test/ give the same result"
+  ],
+  "closed": "2026-12-24",
+  "result": "Accept a trailing slash in codeality-dart test-roots",
+  "evidence": [
+    "A test root may be written with a trailing slash or ./: roots are normalised when the configuration loads"
   ]
 }

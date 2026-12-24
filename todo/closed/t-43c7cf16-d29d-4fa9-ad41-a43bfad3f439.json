@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-43c7cf16-d29d-4fa9-ad41-a43bfad3f439",
   "title": "Allow a sealed class and its subtypes in one Dart file",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "A sealed hierarchy in one file reports nothing"
+  ],
+  "closed": "2026-12-24",
+  "result": "Allow a sealed class and its subtypes in one Dart file",
+  "evidence": [
+    "A sealed class and its direct subtypes are one unit, named after the sealed class"
   ]
 }
