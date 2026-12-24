@@ -71,8 +71,10 @@ key that does not exist), `run` (a package manager command), `conflict` and
   that may write with its token and an existing Dependabot file are `manual`.
 - **`--write`** refuses a dirty tree unless `--allow-dirty` is given, records
   every file it will touch in a journal under the git directory, writes
-  atomically, and restores the journal if a command fails. It then plans again
-  and prints what is left under `after install:`.
+  atomically, and restores the journal if a command fails. The next `--write`
+  after a killed run restores it too, unless one of its files was edited since:
+  then it refuses. It then plans again and prints what is left under
+  `after install:`.
 
 `--workspace`, `--json`, `--offline` and `--only` work as in `doctor`. Exit
 codes: `0` nothing to do and nothing failing, `1` something is planned, in
@@ -113,7 +115,9 @@ where each push deploys and the next one cancels it.
 - **A clean checkout.** The push, and so the pre-push hook, runs in a worktree
   under `~/.cache/codeality/ship` with dependencies installed from the lockfile.
   Uncommitted edits do not reach it, and neither do ignored files such as
-  `.env`. `ship` deletes it when the push ends, published or not.
+  `.env`. `ship` deletes it when the push ends, published or not. A checkout
+  without the pre-push hook of the clone runs that of the clone, and a lefthook
+  hook that finds no lefthook stops the push.
 - **`--live <command>`** is a shell command, run at the repository root, that
   prints the commit production runs. `ship` then waits up to 4 minutes for the
   release before it, and up to 15 for its own. Without it, `ship` ends at the
@@ -214,9 +218,10 @@ An expired waiver is a finding, and so is one that no longer matches anything. A
 ## Migrations
 
 A release whose CHANGELOG has an `### Action required` section ships a record in
-its package's `migrations.json`. `doctor` evaluates every record between the
-version stamped in `.baseline-versions.json` and the installed one on each run,
-with a closed set of declarative predicates, so a migration stays a finding
-until its result is visible in the repository (or a waiver of `migration:<id>`
-confirms it was done by hand). `release:check` fails when an `Action required`
-section has no record.
+its package's `migrations.json`. `doctor` evaluates every record up to the
+installed version on each run, for the root and each workspace member that
+declares the package, with a closed set of declarative predicates, so a
+migration stays a finding until its result is visible in the repository (or a
+waiver of `migration:<id>` confirms it was done by hand). Printing the release
+notes does not close it. `release:check` fails when an `Action required` section
+has no record.

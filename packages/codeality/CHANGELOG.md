@@ -4,6 +4,43 @@
 
 - A Next.js app with a Tauri window is detected as Next.js, so `doctor` no
   longer asks it for the `vite-react` ESLint preset.
+- `doctor` no longer counts a CI command that cannot stop the build: a line
+  ending in `|| true` in the middle of a step, a job or step with `if: false`, a
+  comment or the text `echo` prints. A repository that relied on one gets a new
+  `ci:gates` finding.
+- The CI workflow checks of the npm and Python adopters accept every form of
+  `on` GitHub does (`on: push`, `on: [push]`) and the merge queue.
+- `install --write` no longer overwrites work done after a run that was killed.
+  It undoes that run only while its files still hold what it wrote; otherwise it
+  refuses and names the files and the journal. A dry run says that a journal was
+  left.
+- `ship` no longer pushes without the pre-push gate. When its checkout has no
+  hook (a Husky `prepare` that skips CI), it runs the hook of the clone, and a
+  lefthook hook that finds no lefthook refuses the push.
+- `ship` removes only the record of its own worktree. It ran
+  `git worktree prune`, which also dropped worktrees on a disk that was not
+  mounted.
+- `migration` reports every undone migration up to the installed version. The
+  stamp `baseline-changes` writes when it prints the notes no longer hides them,
+  and a package that only a workspace member declares is covered.
+- Workspace members are found the way pnpm lists them: `**`, partial names such
+  as `app-*`, and `!` patterns are honoured, and a folder without a
+  `package.json` is not a member.
+- Every config name lefthook loads is read (`lefthook`, `.lefthook` and
+  `.config/lefthook`, as yml, yaml, json, jsonc or toml), and `install` no
+  longer writes a `lefthook.yml` that would take the place of one of them.
+- `version:<package>` judges registry ranges only. A git, file or URL source, an
+  alias of a fork, and a union or hyphen range that admits the current version
+  are left alone; `install` used to replace them.
+- A tool pinned to a release newer than this CLI knows (`codeality-py`,
+  `codeality_dart`, `codeality_lints`, `codeality-go`, `codeality-swift`) is no
+  longer reported, and `install` never plans a lower version.
+- A member of a uv workspace is checked against the `uv.lock` of the workspace
+  root.
+- `install` writes the Tailwind layer of an adopted ESLint config only when a
+  stylesheet of the project imports `tailwindcss`, and points it at that file.
+  ESLint stopped on the missing `src/styles.css` before.
+- The adopted `lint` script names only folders the project has, or `.`.
 
 ## 0.5.0
 
