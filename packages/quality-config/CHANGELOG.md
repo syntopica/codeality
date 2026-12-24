@@ -1,5 +1,12 @@
 # @syntopica/quality-config
 
+## 0.17.4
+
+- perf: `baseline-type-coverage` checks two projects at a time instead of one. A
+  repository with several tsconfigs waits less for the same work: same projects,
+  same percentages, and reports in the same order. Peak memory is that of the
+  two largest projects together.
+
 ## 0.17.3
 
 - fix: the dependency-cruiser config excludes the scripts of an HTML coverage

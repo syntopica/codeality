@@ -37,6 +37,8 @@ import { dirname, relative, resolve } from 'node:path'
 import { argv, cwd, exit } from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { localNodeToolCommand } from './localNodeToolCommand.mjs'
+import { mapWithLimit } from './mapWithLimit.mjs'
+import { runCapturedCommand } from './runCapturedCommand.mjs'
 
 const IGNORED_FILES = ['.next/**', '.nuxt/**', 'tests/**', '**/*.test.*']
 const SKIPPED_DIRECTORIES = new Set([
@@ -217,30 +219,41 @@ if (!workspaces.length) {
   exit(1)
 }
 
+// Two at a time: each project is a separate TypeScript program, so they share
+// nothing, and one can hold more than 2 GB. The reports keep the order in which
+// the workspaces were found.
+const CONCURRENT_PROJECTS = 2
+const results = await mapWithLimit(
+  workspaces,
+  CONCURRENT_PROJECTS,
+  (workspace) => {
+    const [node, tool] = localNodeToolCommand(
+      'type-coverage',
+      workspace.directory,
+    )
+    return runCapturedCommand(
+      node,
+      [
+        tool,
+        '--strict',
+        '--at-least',
+        threshold,
+        ...(workspace.project ? ['-p', workspace.project] : []),
+        ...[...IGNORED_FILES, ...extraIgnores].flatMap((glob) => [
+          '--ignore-files',
+          glob,
+        ]),
+      ],
+      workspace.directory,
+    )
+  },
+)
+
 let failed = false
-for (const workspace of workspaces) {
+for (const [index, workspace] of workspaces.entries()) {
   const label = relative(cwd(), workspace.project ?? workspace.directory) || '.'
-  const [node, tool] = localNodeToolCommand(
-    'type-coverage',
-    workspace.directory,
-  )
-  const result = spawnSync(
-    node,
-    [
-      tool,
-      '--strict',
-      '--at-least',
-      threshold,
-      ...(workspace.project ? ['-p', workspace.project] : []),
-      ...[...IGNORED_FILES, ...extraIgnores].flatMap((glob) => [
-        '--ignore-files',
-        glob,
-      ]),
-    ],
-    { cwd: workspace.directory, encoding: 'utf8' },
-  )
-  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim()
-  if (result.status === 0) {
+  const { status, output } = results[index]
+  if (status === 0) {
     console.log(
       `type-coverage: ok    ${label}  ${output.split('\n').at(-2) ?? output}`,
     )
