@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 # allows is not reported, and it is resolved, or its constraint is not read.
 expect_known_rules() {
   local set=$1 stale='undefined_lint|removed_lint|replaced_lint'
-  local package output sdk
+  local package output sdk status=0
   sdk=$(dart --version 2>&1 | sed -nE 's/^Dart SDK version: ([^ ]+).*/\1/p')
   package=$(mktemp -d)
   mkdir "$package/lib"
@@ -21,18 +21,21 @@ expect_known_rules() {
   printf 'name: known_rules\npublish_to: none\nenvironment:\n  sdk: ^%s\n' \
     "$sdk" >"$package/pubspec.yaml"
   (cd "$package" && dart pub get >/dev/null)
-  output=$(cd "$package" && dart analyze --format=machine . 2>&1 || true)
+  output=$(cd "$package" && dart analyze --format=machine . 2>&1) || status=$?
   rm -rf "$package"
   if grep -qiE "$stale" <<<"$output"; then
     echo "$set: the lint set names a rule this SDK does not know:" >&2
     grep -iE "$stale" <<<"$output" >&2
     exit 1
   fi
+  # The SDK also prints notices of its own, such as the one for running as root.
+  # Only a diagnostic, or a failure without one, says that the check is void.
+  local found other
+  found=$(grep -E '^(ERROR|WARNING|INFO)\|' <<<"$output" || true)
   # A deprecated rule still fires, and an SDK release must not break the build.
-  if grep -i '|deprecated_lint|' <<<"$output" >&2; then
-    output=$(grep -vi '|deprecated_lint|' <<<"$output" || true)
-  fi
-  if [ -n "$output" ]; then
+  grep -i '|deprecated_lint|' <<<"$found" >&2 || true
+  other=$(grep -vi '|deprecated_lint|' <<<"$found" || true)
+  if [ -n "$other" ] || { [ "$status" -ne 0 ] && [ -z "$found" ]; }; then
     echo "$set: the lint set could not be checked:" >&2
     echo "$output" >&2
     exit 1
