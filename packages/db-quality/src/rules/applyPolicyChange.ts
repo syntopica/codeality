@@ -4,7 +4,7 @@ import { policyClauseFrom } from '@/rules/policyClauseFrom.js'
 import { removePolicy } from '@/rules/removePolicy.js'
 import type { StatementRef } from '@/rules/StatementRef.js'
 
-/** Folds one policy statement into the effective policies, keyed by table and name. */
+/** Folds one policy statement into the effective policies of its table, keyed by name. */
 export const applyPolicyChange = (
   policies: Map<string, EffectivePolicy>,
   change: PolicyChange,
@@ -14,9 +14,11 @@ export const applyPolicyChange = (
     removePolicy(policies, change)
     return
   }
-  const key = `${change.table}\0${change.name}`
-  const base = change.kind === 'create' ? {} : (policies.get(key) ?? {})
+  const base = change.kind === 'create' ? {} : (policies.get(change.name) ?? {})
   const using = policyClauseFrom(ref, change.using) ?? base.using
   const check = policyClauseFrom(ref, change.check) ?? base.check
-  policies.set(key, { ...(using && { using }), ...(check && { check }) })
+  policies.set(change.name, {
+    ...(using && { using }),
+    ...(check && { check }),
+  })
 }

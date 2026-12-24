@@ -8,4 +8,8 @@ export const policyClauseFrom = (
 ): PolicyClause | undefined =>
   expression === undefined
     ? undefined
-    : { ref, unwrapped: UNWRAPPED_AUTH_CALL.test(expression) }
+    : {
+        ref,
+        unwrapped: UNWRAPPED_AUTH_CALL.test(expression),
+        permissive: /^[( ]*true[) ]*$/.test(expression),
+      }

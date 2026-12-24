@@ -1,6 +1,6 @@
-import { normalizeSqlText } from '@/model/normalizeSqlText.js'
 import { makeSqlFinding } from '@/rules/makeSqlFinding.js'
-import { policyTable } from '@/rules/policyTable.js'
+import { parsePolicyChange } from '@/rules/parsePolicyChange.js'
+import { policyStatements } from '@/rules/policyStatements.js'
 import type { SqlRule } from '@/rules/SqlRule.js'
 
 export const permissivePolicy: SqlRule = {
@@ -8,22 +8,12 @@ export const permissivePolicy: SqlRule = {
   name: 'permissive-policy',
   severity: 'error',
   run: (set) =>
-    set.flatMap((file) =>
-      file.statements
-        .filter((statement) => {
-          const text = normalizeSqlText(statement.text)
-          return (
-            text.startsWith('create policy') &&
-            /(?:using|with check) \( ?true ?\)/.test(text)
-          )
-        })
-        .map((statement) =>
-          makeSqlFinding(
-            permissivePolicy,
-            { file, statement },
-            policyTable(statement) ?? '',
-            'policy is permissive: using (true) or with check (true) lets every row through for the granted role',
-          ),
-        ),
+    policyStatements(set, 'permissive').map((ref) =>
+      makeSqlFinding(
+        permissivePolicy,
+        ref,
+        parsePolicyChange(ref.statement)?.table ?? '',
+        'policy is permissive: using (true) or with check (true) lets every row through for the granted role',
+      ),
     ),
 }

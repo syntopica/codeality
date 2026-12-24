@@ -127,11 +127,11 @@ reason.
 
 | Code               | Source                      | What it means                                                                                                             |
 | ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `BDB001`           | permissive-policy           | a policy uses `using (true)` or `with check (true)`                                                                       |
-| `BDB002`           | rls-enabled-no-policy       | RLS on, no policy in any migration: service role only                                                                     |
-| `BDB003`           | table-without-rls           | a `public` table never enables row level security                                                                         |
+| `BDB001`           | permissive-policy           | a policy in force uses `using (true)` or `with check (true)`                                                              |
+| `BDB002`           | rls-enabled-no-policy       | RLS on, and the migrations leave no policy: service role only                                                             |
+| `BDB003`           | table-without-rls           | a `public` table the migrations leave without row level security                                                          |
 | `BDB004`           | auth-uid-not-wrapped        | `auth.uid()` in a policy without `(select ...)`: evaluated per row                                                        |
-| `BDB005`           | definer-without-search-path | `SECURITY DEFINER` function without `set search_path`                                                                     |
+| `BDB005`           | definer-without-search-path | a `SECURITY DEFINER` function the migrations leave without `set search_path`                                              |
 | `BDB100/<rule>`    | squawk                      | migration lock and schema hazards, Supabase profile                                                                       |
 | `BDB200/<rule>`    | prisma-lint                 | relation field without an index                                                                                           |
 | `BDB300/<rule>`    | eslint-plugin-drizzle       | `delete` or `update` without `.where()`                                                                                   |
@@ -384,15 +384,17 @@ call chains rooted at `.from('<table>')` or `.rpc('<fn>')`:
 
 Table knowledge for `BDB802` and `BDB803` comes from the same migration set the
 `BDB00x` rules already read: the leading column of every
-`create [unique] index`, `primary key` and `unique` constraint. A chain on a
-table the migrations never created — a view, a table in another schema — is
-exempt from `BDB803` rather than reported as a false positive, and a chain whose
-table or column is not a string literal is exempt from every rule: each rule
-reports only what it can prove. `.select('*')` inside `.rpc()` is not `BDB801`:
-a function returns what it returns. A chain rooted at `<expr>.storage.from(...)`
-(e.g. `supabase.storage.from('bucket')`) is a Supabase Storage call, not
-PostgREST, and is skipped by every rule; a bucket reached through an aliased
-variable is not recognized.
+`create [unique] index`, `primary key` and `unique` constraint still in place at
+the end of the set. Only a key of a single column counts as unique: equality on
+one column of a composite key can still match many rows. A chain on a table the
+migrations never created — a view, a table in another schema — is exempt from
+`BDB803` rather than reported as a false positive, and a chain whose table or
+column is not a string literal is exempt from every rule: each rule reports only
+what it can prove. `.select('*')` inside `.rpc()` is not `BDB801`: a function
+returns what it returns. A chain rooted at `<expr>.storage.from(...)` (e.g.
+`supabase.storage.from('bucket')`) is a Supabase Storage call, not PostgREST,
+and is skipped by every rule; a bucket reached through an aliased variable is
+not recognized.
 
 What these rules cannot see: a table or column name built from a variable
 instead of a string literal, a filter reached through `.match()` rather than a
@@ -614,15 +616,20 @@ migration: new files carry later versions. The value must be a string of digits,
 otherwise the configuration is rejected (exit 2). `init` does not write it; a
 file name with no leading digits is always checked.
 
-## BDB004 judges the effective policy
+## The static rules judge the schema the migrations leave
 
-`BDB004` follows each policy by qualified table and name across the ordered
-migration set: `alter policy ... using (...)` and `... with check (...)` replace
-that expression, `rename to` renames, `drop policy [if exists]` removes. It
-reports only a policy whose final USING or WITH CHECK still holds an unwrapped
-`auth.uid()` or `auth.jwt()`, on the statement that last set that expression. A
-`create policy` that a later `alter policy` wrapped is no longer reported, so a
-legacy migration needs no edit.
+An applied migration must not be edited, so `BDB001` to `BDB005` read the whole
+ordered set and report only what is still true at its end, on the statement that
+made it so:
+
+- Policies (`BDB001`, `BDB002`, `BDB004`), by qualified table and name:
+  `alter policy ... using (...)` and `... with check (...)` replace that
+  expression, `rename to` renames, `drop policy [if exists]` removes.
+- Tables (`BDB002`, `BDB003`): `drop table`, `rename to`, `set schema`, and the
+  last `enable` or `disable row level security`. Temporary tables are left out.
+- Functions (`BDB005`), by name and argument types: `create or replace`,
+  `alter function ... set search_path`, `reset search_path`,
+  `security definer | invoker`, `rename to`, `set schema` and `drop function`.
 
 ## Squawk under Supabase
 

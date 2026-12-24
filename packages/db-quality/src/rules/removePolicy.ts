@@ -6,9 +6,8 @@ export const removePolicy = (
   policies: Map<string, EffectivePolicy>,
   change: PolicyChange,
 ): void => {
-  const key = `${change.table}\0${change.name}`
-  const current = policies.get(key)
-  policies.delete(key)
+  const current = policies.get(change.name)
+  policies.delete(change.name)
   if (current && change.newName !== undefined)
-    policies.set(`${change.table}\0${change.newName}`, current)
+    policies.set(change.newName, current)
 }

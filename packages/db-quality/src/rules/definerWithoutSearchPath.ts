@@ -1,35 +1,24 @@
-import { normalizeSqlText } from '@/model/normalizeSqlText.js'
+import { functionsAfter } from '@/rules/functionsAfter.js'
+import type { FunctionState } from '@/rules/FunctionState.js'
+import { isOpenDefiner } from '@/rules/isOpenDefiner.js'
 import { makeSqlFinding } from '@/rules/makeSqlFinding.js'
+import { normalizedStatements } from '@/rules/normalizedStatements.js'
 import type { SqlRule } from '@/rules/SqlRule.js'
-import { qualifiedName } from '@/sql/qualifiedName.js'
 
 export const definerWithoutSearchPath: SqlRule = {
   code: 'BDB005',
   name: 'definer-without-search-path',
   severity: 'error',
   run: (set) =>
-    set.flatMap((file) =>
-      file.statements.flatMap((statement) => {
-        const text = normalizeSqlText(statement.text)
-        const head =
-          /^create (?:or replace )?(?:function|procedure) ((?:"[^"]+"|[\w$]+)(?:\.(?:"[^"]+"|[\w$]+))?)\s*\(/.exec(
-            text,
-          )
-        if (
-          !head?.[1] ||
-          !text.includes(' security definer') ||
-          text.includes(' set search_path')
-        ) {
-          return []
-        }
-        return [
-          makeSqlFinding(
-            definerWithoutSearchPath,
-            { file, statement },
-            qualifiedName(head[1]),
-            'SECURITY DEFINER function without "set search_path": a caller can shadow the objects it touches',
-          ),
-        ]
-      }),
-    ),
+    normalizedStatements(set)
+      .reduce<FunctionState[]>(functionsAfter, [])
+      .filter(isOpenDefiner)
+      .map((state) =>
+        makeSqlFinding(
+          definerWithoutSearchPath,
+          state.ref,
+          state.name,
+          'SECURITY DEFINER function without "set search_path": a caller can shadow the objects it touches',
+        ),
+      ),
 }

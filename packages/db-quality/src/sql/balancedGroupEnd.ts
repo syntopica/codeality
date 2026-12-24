@@ -1,10 +1,19 @@
-/** The index of the `)` closing the `(` at `start`, or the last index when it never closes. */
+import { quotedSpanEnd } from '@/sql/quotedSpanEnd.js'
+
+/** The index of the `)` closing the `(` at `start`, or the last index when it never closes. Parentheses inside quotes do not count. */
 export const balancedGroupEnd = (text: string, start: number): number => {
   let depth = 0
-  for (let end = start; end < text.length; end += 1) {
-    if (text[end] === '(') depth += 1
-    if (text[end] === ')') depth -= 1
-    if (depth === 0) return end
+  let index = start
+  while (index < text.length) {
+    const quoted = quotedSpanEnd(text, index)
+    if (quoted !== undefined) {
+      index = quoted
+      continue
+    }
+    if (text[index] === '(') depth += 1
+    if (text[index] === ')') depth -= 1
+    if (depth === 0) return index
+    index += 1
   }
   return text.length - 1
 }

@@ -23,4 +23,26 @@ describe('rlsEnabledNoPolicy', () => {
         .map((f) => [f.path, f.line, f.subject, f.severity]),
     ).toEqual([['m/a.sql', 5, 'public.service_only', 'error']])
   })
+
+  const subjects = (sql: string): string[] =>
+    rlsEnabledNoPolicy
+      .run(migrationSetFrom({ 'm.sql': sql }))
+      .map((f) => f.subject)
+  const table =
+    'create table posts (id int); alter table posts enable row level security;'
+
+  it('reads a policy name that contains " on "', () => {
+    expect(
+      subjects(
+        `${table} create policy "Users can update on their own" on public.posts for select using (id = 1);`,
+      ),
+    ).toEqual([])
+  })
+  it('reports a table whose only policy was dropped', () => {
+    expect(
+      subjects(
+        `${table} create policy p on posts using (id = 1); drop policy p on posts;`,
+      ),
+    ).toEqual(['public.posts'])
+  })
 })

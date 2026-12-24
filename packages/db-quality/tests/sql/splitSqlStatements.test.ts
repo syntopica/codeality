@@ -23,4 +23,17 @@ describe('splitSqlStatements', () => {
   it('keeps a trailing statement that has no semicolon', () => {
     expect(splitSqlStatements('select 1;\nselect 2')).toHaveLength(2)
   })
+
+  it('reads a dollar-quote tag that contains digits', () => {
+    expect(
+      splitSqlStatements('do $fn1$ begin perform 1; end; $fn1$; select 1;'),
+    ).toHaveLength(2)
+  })
+  it("ends an E'' string after its escaped quotes, and a plain one at its first", () => {
+    expect(
+      splitSqlStatements(
+        String.raw`select E'it\'s; \\'; select 'a\'; select date'x\';`,
+      ),
+    ).toHaveLength(3)
+  })
 })

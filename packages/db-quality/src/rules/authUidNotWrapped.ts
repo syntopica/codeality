@@ -1,14 +1,14 @@
 import { makeSqlFinding } from '@/rules/makeSqlFinding.js'
 import { parsePolicyChange } from '@/rules/parsePolicyChange.js'
+import { policyStatements } from '@/rules/policyStatements.js'
 import type { SqlRule } from '@/rules/SqlRule.js'
-import { unwrappedPolicyStatements } from '@/rules/unwrappedPolicyStatements.js'
 
 export const authUidNotWrapped: SqlRule = {
   code: 'BDB004',
   name: 'auth-uid-not-wrapped',
   severity: 'error',
   run: (set) =>
-    unwrappedPolicyStatements(set).map((ref) =>
+    policyStatements(set, 'unwrapped').map((ref) =>
       makeSqlFinding(
         authUidNotWrapped,
         ref,

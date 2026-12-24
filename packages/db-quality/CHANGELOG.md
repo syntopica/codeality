@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased
+
+### Action required
+
+- `BDB001`, `BDB003` and `BDB802` can report problems the previous release
+  missed, and stop reporting others. Fix or record what is new, then run
+  `codeality-db baseline update` to drop the entries that no longer apply.
+
+### Minor Changes
+
+- feat: the static rules judge the schema the whole migration set leaves, so a
+  problem a later migration fixed is no longer a permanent finding and one it
+  introduced is reported. `BDB001` follows `alter policy` and `drop policy`;
+  `BDB003` follows `drop table`, `rename to`, `set schema` and
+  `disable row level security`; `BDB005` follows `alter function`,
+  `create or replace` and `drop function`. Findings still reported keep their
+  fingerprint.
+- feat: `BDB802` and `BDB803` know the keys that `alter table ... add column`
+  and a second action of one `alter table` add, and forget the ones a migration
+  drops.
+
+### Patch Changes
+
+- fix: `BDB004` reads the quoted `"auth"."uid"()` that `supabase db dump`
+  writes, and accepts a wrapped call written across several lines.
+- fix: `BDB001` reports `using ((true))`.
+- fix: `BDB002` reads a policy whose quoted name contains `on`.
+- fix: `BDB003` leaves temporary tables out and reads
+  `enable row level security` among several actions.
+- fix: `BDB005` reads the options of a function and not its body, and the quoted
+  `SET "search_path"` a dump writes.
+- fix: `BDB802` no longer takes equality on one column of a composite key for a
+  unique match.
+- fix: `BDB803` reads `using "btree"`, and inline keys on a column whose type,
+  default or check has a comma or parentheses.
+- fix: a dollar-quote tag with digits (`$fn1$`) and an escaped quote in an
+  `E'...'` string no longer break the split into statements.
+
 ## 0.9.1
 
 ### Patch Changes

@@ -26,4 +26,28 @@ describe('permissivePolicy', () => {
     })
     expect(findings[0]?.fingerprint).toMatch(/^[0-9a-f]{16}$/)
   })
+
+  const lines = (...statements: string[]): number[] =>
+    permissivePolicy
+      .run(migrationSetFrom({ 'm.sql': `${statements.join(';\n')};` }))
+      .map((f) => f.line)
+  const safe = 'create policy p on public.posts for select using (id = 1)'
+  const open = 'create policy p on public.posts for select using ((true))'
+
+  it('reports the alter that opens a policy', () => {
+    expect(lines(safe, 'alter policy p on public.posts using (true)')).toEqual([
+      2,
+    ])
+  })
+  it('stops reporting a policy that was narrowed or dropped, or whose table was', () => {
+    expect(lines(open)).toEqual([1])
+    expect(lines(open, 'alter policy p on posts using (id = 1)')).toEqual([])
+    expect(lines(open, 'drop policy p on posts')).toEqual([])
+    expect(lines(open, 'drop table posts')).toEqual([])
+  })
+  it('does not take a predicate that only contains true for an open one', () => {
+    expect(lines('create policy p on t using ((true) and (id = 1))')).toEqual(
+      [],
+    )
+  })
 })

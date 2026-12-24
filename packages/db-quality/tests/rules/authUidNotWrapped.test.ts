@@ -81,4 +81,21 @@ describe('authUidNotWrapped', () => {
       }),
     ).toEqual(['a.sql:1'])
   })
+
+  it('reads the quoted form a database dump writes', () => {
+    expect(
+      lines({
+        'a.sql': 'create policy p on t using (("auth"."uid"() = "id"));',
+        'b.sql':
+          'create policy q on t using ((( SELECT "auth"."uid"() AS "uid") = "id"));',
+      }),
+    ).toEqual(['a.sql:1'])
+  })
+  it('accepts a wrapped call written across several lines', () => {
+    expect(
+      lines({
+        'a.sql': 'create policy p on t using ((\n  select auth.uid()\n) = id);',
+      }),
+    ).toEqual([])
+  })
 })
