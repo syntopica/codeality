@@ -4,6 +4,7 @@ from pathlib import Path, PurePosixPath
 
 from codeality_py.config.discover_source_roots import discover_source_roots
 from codeality_py.config.discover_test_roots import discover_test_roots
+from codeality_py.init.coverage_packages import coverage_packages
 from codeality_py.init.current_branch import current_branch
 from codeality_py.init.first_party_packages import first_party_packages
 from codeality_py.init.python_floor_minor import python_floor_minor
@@ -35,8 +36,10 @@ def render_asset(content: str, project_root: Path) -> str:
     packages = first_party_packages(project_root)
     if packages:
         rendered = rendered.replace("CHANGE_ME", packages[0])
-        quoted = ", ".join(f'"{package}"' for package in packages)
-        named = quoted if len(packages) == 1 else f"[{quoted}]"
+    measured = coverage_packages(project_root)
+    if measured:
+        quoted = ", ".join(f'"{package}"' for package in measured)
+        named = quoted if len(measured) == 1 else f"[{quoted}]"
         rendered = rendered.replace(
             "respect-gitignore",
             f"import-package = {named}\nrespect-gitignore",
