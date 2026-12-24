@@ -111,4 +111,72 @@ duplicates:
     writeConfig('coverage-threshold: high\n');
     expect(() => loadConfig(project.path), throwsA(isA<ConfigError>()));
   });
+
+  test('a scalar or a list in place of a mapping is refused by its key', () {
+    for (final (text, key) in [
+      ('limits: 50', 'limits'),
+      ('limits: []', 'limits'),
+      ('roles: [lib/a.dart]', 'roles'),
+      ('duplicates: 3', 'duplicates'),
+    ]) {
+      writeConfig('$text\n');
+      expect(
+        () => loadConfig(project.path),
+        throwsA(
+          isA<ConfigError>().having(
+            (e) => e.message,
+            'message',
+            contains('"$key" must be a mapping'),
+          ),
+        ),
+        reason: text,
+      );
+    }
+  });
+
+  test('an empty mapping keeps the defaults', () {
+    writeConfig('limits:\nroles:\nduplicates:\n');
+    final config = loadConfig(project.path);
+    expect(config.maxFileLines, 150);
+    expect(config.roles['data'], isEmpty);
+  });
+
+  test('a glob that does not parse is refused by its key', () {
+    for (final (text, key) in [
+      ("roles:\n  data: ['lib/[']", 'roles.data'),
+      ("roles:\n  generated: ['lib/{a']", 'roles.generated'),
+      ("roles:\n  entrypoint: ['[z-a]']", 'roles.entrypoint'),
+      ("sql-globs: ['lib/[']", 'sql-globs'),
+    ]) {
+      writeConfig('$text\n');
+      expect(
+        () => loadConfig(project.path),
+        throwsA(
+          isA<ConfigError>().having(
+            (e) => e.message,
+            'message',
+            contains('"$key" holds the invalid glob'),
+          ),
+        ),
+        reason: text,
+      );
+    }
+  });
+
+  test('a line limit under 1 is refused', () {
+    for (final limit in ['max-file-lines: -5', 'test-max-file-lines: 0']) {
+      writeConfig('limits:\n  $limit\n');
+      expect(
+        () => loadConfig(project.path),
+        throwsA(
+          isA<ConfigError>().having(
+            (e) => e.message,
+            'message',
+            contains('must be at least 1'),
+          ),
+        ),
+        reason: limit,
+      );
+    }
+  });
 }

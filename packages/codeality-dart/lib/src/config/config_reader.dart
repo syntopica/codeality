@@ -24,6 +24,13 @@ final class ConfigReader {
 
   int integer(String path, int fallback) => _typed<int>(path, fallback);
 
+  /// An integer of at least 1.
+  int positive(String path, int fallback) {
+    final value = integer(path, fallback);
+    if (value >= 1) return value;
+    throw ConfigError('"$path" must be at least 1, got $value');
+  }
+
   int? optionalInteger(String path) => _typed<int?>(path, null);
 
   num? optionalNumber(String path) => _typed<num?>(path, null);
