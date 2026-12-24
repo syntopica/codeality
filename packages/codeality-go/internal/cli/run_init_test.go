@@ -36,6 +36,23 @@ func TestInit(t *testing.T) {
 	}
 }
 
+// The help, the README and the exit code agree that a missing file is not a
+// conflict.
+func TestInitCheckOnAModuleWithoutConfiguration(t *testing.T) {
+	t.Parallel()
+
+	dir := module(t, nil)
+
+	code, stdout, _ := run(t, dir, &stagetest.Tools{}, "init", "--check", "--apply")
+	if code != exitcode.Clean || strings.Count(stdout, "create ") != 2 || strings.Contains(stdout, "wrote") {
+		t.Errorf("exit %d\n%s", code, stdout)
+	}
+
+	if _, _, help := run(t, dir, &stagetest.Tools{}, "init", "--help"); !strings.Contains(help, "exit 2 on a conflict, not on a missing file") {
+		t.Errorf("help of --check:\n%s", help)
+	}
+}
+
 func TestInitForceKeepsAConflictItCannotSolve(t *testing.T) {
 	t.Parallel()
 

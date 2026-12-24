@@ -48,8 +48,9 @@ codeality-go check               # the structural rules alone
   first: merge it into `.golangci.yml` and delete it. `--ci` adds the module's
   job to `.github/workflows/codeality.yml` at the repository root, leaving the
   jobs of other tools byte-identical. The job keys the Go cache from the
-  module's `go.mod` and includes `go.sum` when present. `--check` exits 2 on a
-  conflict.
+  module's `go.mod` and includes `go.sum` when present. `--check` writes
+  nothing, also with `--apply`, and exits 2 on a conflict. A file that is
+  missing is not one: it is listed as `create` and the exit code stays 0.
 - `check [PATH...] [--format text|json] [--fail-fast]` runs the structural rules
   and fails on any finding. A path is a file or a directory of the module, in
   any spelling: `internal/api`, `./internal/...` or absolute. One with nothing

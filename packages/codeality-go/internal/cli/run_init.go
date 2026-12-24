@@ -16,7 +16,7 @@ func runInit(app *App, args []string) exitcode.Code {
 	set := flag.NewFlagSet("init", flag.ContinueOnError)
 	set.SetOutput(app.Stderr)
 
-	checkOnly := set.Bool("check", false, "fail when a file differs from what init would write")
+	checkOnly := set.Bool("check", false, "write nothing, also with --apply; exit 2 on a conflict, not on a missing file")
 	apply := set.Bool("apply", false, "write the files")
 	force := set.Bool("force", false, "with --apply, also replace the files that differ")
 	asJSON := set.Bool("json", false, "print one JSON object per planned file")
