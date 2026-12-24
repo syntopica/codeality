@@ -353,12 +353,16 @@ baseline does not carry, or carries at a better value. Two rules are measured:
 `horizontal-overflow` (excess width in px, tolerance 1) and the `a11y/*` axe
 rules (affected elements, exact). `baseline create|update` records each value
 per screen under `measurements`, and a carried finding that rises past its
-tolerance on any screen is reported as new, `worse than recorded`. The
+tolerance on any screen is reported as new, `worse than recorded`. A screen the
+record does not name, such as a viewport added later, is compared with 0. The
 comparison is always against the recorded value, so it cannot creep. A baseline
 written without measurements is compared by count until it is updated; an older
 `codeality-ui` rewriting the file drops them. Exit codes: 0 passed, 1 findings,
 2 invalid usage or configuration, 3 browser failure. A single page that fails
-twice is a `capture-failed` finding, not an exit 3.
+twice is a `capture-failed` finding, not an exit 3, except under
+`baseline create|update`: those exit 3 and leave the file alone, since a
+baseline needs every screen. A `capture-failed` finding is always new, whatever
+the baseline carries.
 
 `--routes <glob>` measures only the configured routes whose path matches
 (`/admin/**`, or `'/!(admin)**'` for everything else). A full run with `auth`

@@ -3,15 +3,16 @@ import { join } from 'node:path'
 
 import { BASELINE_FILENAME } from '@/baseline/BASELINE_FILENAME.js'
 import { baselineActionFrom } from '@/baseline/baselineActionFrom.js'
+import { classifyRun } from '@/baseline/classifyRun.js'
 import { recordedMeasurements } from '@/baseline/recordedMeasurements.js'
 import { renderClassified } from '@/baseline/renderClassified.js'
-import { UI_MEASUREMENT_POLICY } from '@/baseline/UI_MEASUREMENT_POLICY.js'
+import { isCaptureFailure } from '@/check/isCaptureFailure.js'
 import { runCheck } from '@/check/runCheck.js'
 import { writeReport } from '@/check/writeReport.js'
 import type { CommandIo } from '@/commands/CommandIo.js'
 import { readConfig } from '@/config/readConfig.js'
 import { PACKAGE_VERSION } from '@/packageVersion.js'
-import { classifyFindings } from '@syntopica/gate-kit/classifyFindings'
+import { renderFindings } from '@/report/renderFindings.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
 import { ExitCode } from '@syntopica/gate-kit/ExitCode'
 import { parseCommandArgs } from '@syntopica/gate-kit/parseCommandArgs'
@@ -37,6 +38,13 @@ export const baselineCommand = async (
     const result = await runCheck(io.root, config, io.stderr)
     writeReport(io.root, result)
     if (action !== 'check') {
+      const failed = result.findings.filter(isCaptureFailure)
+      if (failed.length > 0) {
+        io.stderr(
+          `${renderFindings(failed)}\n${BASELINE_FILENAME} was not written: a baseline needs every screen to load\n`,
+        )
+        return ExitCode.INFRASTRUCTURE
+      }
       writeBaseline(io.root, BASELINE_FILENAME, {
         schemaVersion: 1,
         toolVersion: PACKAGE_VERSION,
@@ -48,10 +56,9 @@ export const baselineCommand = async (
       )
       return ExitCode.OK
     }
-    const classified = classifyFindings(
+    const classified = classifyRun(
       result.findings,
       readBaseline(io.root, BASELINE_FILENAME, 'codeality-ui'),
-      UI_MEASUREMENT_POLICY,
     )
     io.stdout(`${renderClassified(classified)}\n`)
     const stale =

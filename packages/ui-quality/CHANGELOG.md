@@ -17,6 +17,10 @@
 - A known finding that spreads to a screen the baseline has no value for is now
   new: an overflow accepted at 390px hid one of 1720px at 1280px. After adding a
   viewport or a colour scheme, run `codeality-ui baseline update`.
+- `baseline create` and `baseline update` exit 3 and write nothing when a screen
+  could not be loaded, and a `capture-failed` finding is never known. A baseline
+  recorded with the server down made every later check pass. Run
+  `codeality-ui baseline update` if yours carries one.
 
 ### Changes
 

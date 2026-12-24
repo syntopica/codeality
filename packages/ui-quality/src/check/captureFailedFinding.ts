@@ -1,4 +1,5 @@
 import type { FailedCapture } from '@/capture/FailedCapture.js'
+import { CAPTURE_FAILED } from '@/check/CAPTURE_FAILED.js'
 import type { Finding } from '@/model/Finding.js'
 import { toFinding } from '@/report/toFinding.js'
 
@@ -9,7 +10,7 @@ export const captureFailedFinding = ({
 }: FailedCapture): Finding =>
   toFinding(
     {
-      rule: 'capture-failed',
+      rule: CAPTURE_FAILED,
       severity: 'error',
       message: `the page could not be loaded or measured, twice: ${error.split('\n')[0] ?? error}`,
       subject: 'page',
