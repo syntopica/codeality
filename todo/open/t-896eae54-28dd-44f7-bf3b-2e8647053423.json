@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-896eae54-28dd-44f7-bf3b-2e8647053423",
   "title": "Apply the affected map to deleted files in codeality-py",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/affected/plan_affected.py:19-21",
     "Input: `migrations/1.sql` deleted, with `[[affected.map]]` from `migrations/*.sql` to `src/db`.",

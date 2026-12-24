@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-22c935ba-62d5-4c17-9c03-1732c8911e90",
   "title": "Find the tests of a Python project that keeps them in test/",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/config/discover_test_roots.py:8-12",
     "Input: a project without testpaths and without test-roots whose tests are in test/.",

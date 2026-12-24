@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-5bc5affb-9f6c-4470-a238-ea8d4b66e911",
   "title": "Keep the project coverage fail_under when codeality-py has no coverage-threshold",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/gate/gate_stages.py:50, packages/codeality-py/src/codeality_py/config/load_config.py:71",
     "Input: `[tool.coverage.report] fail_under = 90` in pyproject.toml, and codeality-py.toml absent or without `coverage-threshold`.",

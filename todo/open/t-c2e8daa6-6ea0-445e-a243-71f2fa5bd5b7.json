@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c2e8daa6-6ea0-445e-a243-71f2fa5bd5b7",
   "title": "Ignore test directories in pytest pythonpath when codeality-py discovers source roots",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/config/discover_source_roots.py:20-22, packages/codeality-py/src/codeality_py/config/pyproject_layout_hints.py",
     "Input: `[tool.pytest.ini_options] pythonpath = [\".\", \"tests\"]`, the package in `src/pkg`, and no `source-roots` in codeality-py.toml.",

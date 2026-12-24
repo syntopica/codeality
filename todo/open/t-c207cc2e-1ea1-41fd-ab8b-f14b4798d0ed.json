@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c207cc2e-1ea1-41fd-ab8b-f14b4798d0ed",
   "title": "Measure coverage of every package and source root in the codeality-py gate",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/gate/gate_stages.py:21,48",
     "Input: `src/aaa` and `src/core`: init writes `import-package = \"aaa\"`. Or several `source-roots` and no import-package.",

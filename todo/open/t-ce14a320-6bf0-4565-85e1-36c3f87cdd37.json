@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ce14a320-6bf0-4565-85e1-36c3f87cdd37",
   "title": "Report recorded debt as known in codeality-py check --format json",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/model/finding.py:21, packages/codeality-py/src/codeality_py/engine/fingerprint_findings.py:30, packages/codeality-py/src/codeality_py/report/finding_document.py:22",
     "Input: codeality-py baseline update followed by codeality-py check --format json.",

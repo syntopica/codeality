@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2d12b294-87c8-4b84-8a81-b3c0fe3f7cd9",
   "title": "Say in the codeality-py init plan only what it adds",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/init/plan_pyproject.py:29, packages/codeality-py/src/codeality_py/init/merge_pyproject_sections.py:29-34",
     "Input: a project with requires-python = \">=3.10\" (hatch, httpx, rich), or one that already has pytest and coverage tables.",

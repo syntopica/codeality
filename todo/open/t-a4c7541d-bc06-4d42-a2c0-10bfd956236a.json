@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-a4c7541d-bc06-4d42-a2c0-10bfd956236a",
   "title": "Keep ruff settings under tool.ruff when codeality-py init meets dotted keys",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/init/merge_ruff_config.py:17-28",
     "Input: a pyproject.toml with `[tool.ruff]` and `lint.select = [\"E\", \"F\"]`, or `[tool]` with `ruff.line-length = 90`, or `lint = { select = [\"E\"] }`; then `codeality-py init --apply`.",

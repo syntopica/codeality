@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-696fd337-2c1d-4f14-ba7f-52b00cee0fcf",
   "title": "Do not count module-level __getattr__ and __dir__ as units in codeality-py",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/rules/ordinary_unit_findings.py, packages/codeality-py/src/codeality_py/rules/barrel_only_init.py",
     "Input: fetch_user.py with def fetch_user and a module-level def __getattr__(name) that keeps a deprecated name working (PEP 562).",

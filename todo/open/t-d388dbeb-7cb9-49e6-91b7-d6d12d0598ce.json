@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d388dbeb-7cb9-49e6-91b7-d6d12d0598ce",
   "title": "Count typing.TypeAlias, typing.NewType and namedtuple as declarations in codeality-py",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/units/legacy_type_alias.py:20-34",
     "Input: a module with `X: typing.TypeAlias = int`, `UserId = typing.NewType(\"UserId\", int)` or `Point = namedtuple(\"Point\", \"x y\")` beside another unit.",

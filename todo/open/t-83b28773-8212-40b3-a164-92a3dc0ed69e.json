@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-83b28773-8212-40b3-a164-92a3dc0ed69e",
   "title": "Report coverage-in-addopts only when --cov itself is set",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/test_audit/coverage_in_addopts.py:14",
     "Input: `addopts = \"--cov-report=term-missing\"` without --cov.",

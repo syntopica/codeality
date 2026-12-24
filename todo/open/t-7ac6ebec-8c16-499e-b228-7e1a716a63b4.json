@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7ac6ebec-8c16-499e-b228-7e1a716a63b4",
   "title": "Fail codeality-py check when a configured source root does not exist",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/traversal/walk_root.py:14-15, packages/codeality-py/src/codeality_py/config/load_config.py",
     "Input: a codeality-py.toml with source-roots = [\"src\"] in a project whose code is in lib/, for example after the folder was renamed.",

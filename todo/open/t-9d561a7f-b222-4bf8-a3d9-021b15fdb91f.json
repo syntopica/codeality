@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-9d561a7f-b222-4bf8-a3d9-021b15fdb91f",
   "title": "Match .gitignore patterns in codeality-py the way git does",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/traversal/gitignore_matcher.py:29-46",
     "Input: an allowlist .gitignore (`/*` then `!/src`), and an anchored directory (`/src/data/`).",

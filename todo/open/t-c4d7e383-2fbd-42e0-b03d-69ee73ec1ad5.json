@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-c4d7e383-2fbd-42e0-b03d-69ee73ec1ad5",
   "title": "Scan Python packages named build, env, dist or venv inside a source root",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/traversal/default_excludes.py:3-25, packages/codeality-py/src/codeality_py/traversal/walk_root.py:18",
     "Input: a source package such as src/x/build/ or src/x/env/ with files that break the rules.",

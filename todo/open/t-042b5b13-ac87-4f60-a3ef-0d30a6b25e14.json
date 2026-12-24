@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-042b5b13-ac87-4f60-a3ef-0d30a6b25e14",
   "title": "Carry over top-level ruff select and ignore in codeality-py init",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/init/merge_ruff_config.py:16-20",
     "Input: `[tool.ruff] select = [\"E\",\"F\",\"S101\"]` and `ignore = [\"E731\"]`, the older spelling, with no lint table.",

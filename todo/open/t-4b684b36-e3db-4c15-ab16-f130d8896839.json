@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-4b684b36-e3db-4c15-ab16-f130d8896839",
   "title": "Never write files in codeality-py init --check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/commands/init_command.py:53",
     "Input: `codeality-py init --check --force`.",

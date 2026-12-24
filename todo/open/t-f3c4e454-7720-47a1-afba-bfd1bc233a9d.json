@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f3c4e454-7720-47a1-afba-bfd1bc233a9d",
   "title": "Reject a string where codeality-py.toml expects a list",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/config/load_config.py:55,61,69,72, packages/codeality-py/src/codeality_py/config/parse_overrides.py (paths)",
     "Input: `source-roots = \"src\"`.",

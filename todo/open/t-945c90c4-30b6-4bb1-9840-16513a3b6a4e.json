@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-945c90c4-30b6-4bb1-9840-16513a3b6a4e",
   "title": "Do not say tests passed in codeality-py affected when pytest ran none",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/commands/affected_command.py:23,76-78",
     "Input: addopts with `-m \"not slow\"` and a change that only reaches a test marked slow.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-5dd36ddd-4e51-436f-aad6-edb9f0d10a1f",
   "title": "Do not write mypy.ini or ruff.toml beside the configuration a project already has",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/init/managed_asset_files.py:3-6, packages/codeality-py/src/codeality_py/init/plan_ruff.py:19-21",
     "Input: a project with [tool.mypy] in pyproject.toml (plugins, overrides) and a .ruff.toml, when `codeality-py init` runs.",

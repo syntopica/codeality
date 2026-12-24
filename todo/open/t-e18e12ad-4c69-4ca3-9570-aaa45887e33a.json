@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-e18e12ad-4c69-4ca3-9570-aaa45887e33a",
   "title": "Survive tool output that is not UTF-8 in the codeality-py gate",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/gate/run_stage.py:41-48",
     "Input: a stage whose tool prints a byte that is not valid UTF-8, for example a Latin-1 file name or source line.",

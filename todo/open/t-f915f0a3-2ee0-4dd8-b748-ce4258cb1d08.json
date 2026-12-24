@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f915f0a3-2ee0-4dd8-b748-ce4258cb1d08",
   "title": "Do not add a pytest table to pyproject.toml when setup.cfg or tox.ini configures pytest",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:lane"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/init/merge_pyproject_sections.py:29-31",
     "Input: `setup.cfg` with `[tool:pytest]` (markers, `addopts = -m \"not slow\"`) and `codeality-py init --apply`.",
