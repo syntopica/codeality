@@ -8,3 +8,15 @@ pub struct PackageTarget {
     pub src_path: PathBuf,
     pub doctest: bool,
 }
+
+impl PackageTarget {
+    /// Whether this is a library, of whatever crate type, or a binary, and not
+    /// an example, a test, a bench or the build script.
+    pub fn is_product(&self) -> bool {
+        let others = ["example", "test", "bench", "custom-build"];
+        !self
+            .kinds
+            .iter()
+            .any(|kind| others.contains(&kind.as_str()))
+    }
+}

@@ -23,12 +23,18 @@ pub fn read_workspace(dir: &Path) -> anyhow::Result<Workspace> {
         );
     }
     let mut workspace = parse_metadata(&String::from_utf8_lossy(&out.stdout))?;
-    let packages = workspace
-        .packages
-        .iter_mut()
-        .map(|package| &mut package.dir);
-    for dir in packages.chain([&mut workspace.root]) {
-        *dir = std::fs::canonicalize(&*dir).unwrap_or_else(|_| dir.clone());
+    let canonical = |dir: &Path| std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    workspace.root = canonical(&workspace.root);
+    for package in &mut workspace.packages {
+        let dir = canonical(&package.dir);
+        let named = std::mem::replace(&mut package.dir, dir);
+        // A target keeps its place in the package. Its own links stay as they
+        // are: resolved, a linked `src` would seem to lie somewhere else.
+        for target in &mut package.targets {
+            if let Ok(local) = target.src_path.strip_prefix(&named) {
+                target.src_path = package.dir.join(local);
+            }
+        }
     }
     Ok(workspace)
 }

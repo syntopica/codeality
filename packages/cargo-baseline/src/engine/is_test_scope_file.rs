@@ -31,7 +31,7 @@ pub fn is_test_scope_file(ctx: &FileContext, declared_test_scope: &HashSet<PathB
         return true;
     }
     let components: Vec<_> = ctx
-        .path
+        .local
         .components()
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect();

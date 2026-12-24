@@ -81,7 +81,10 @@ mod tests {
         let roots = select_crate_roots(&info);
         let cfg = BaselineConfig::default();
 
-        let diagnostics: Vec<_> = roots.iter().flat_map(|r| check_crate(r, &cfg)).collect();
+        let diagnostics: Vec<_> = roots
+            .iter()
+            .flat_map(|r| check_crate(r, &[], &cfg))
+            .collect();
 
         assert!(
             diagnostics

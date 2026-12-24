@@ -244,7 +244,11 @@ label and stays. Doc comments are not read.
 ## Test exemptions
 
 `check` walks `<crate>/src` and `<crate>/tests`, skipping any nested crate (a
-directory with its own `Cargo.toml`).
+directory with its own `Cargo.toml`). A library or binary whose `path` lies
+outside `src` brings its own directory. When that is the directory of the crate,
+of its examples or benches, or one outside the crate, only the files its `mod`
+declarations lead to are read. A target whose file cannot be read is an error.
+Examples, benches, `build.rs` and code generated below `target` are not read.
 
 A file is _test scope_ when it is a cargo integration test under
 `<crate>/tests`, sits under a `tests` directory inside `src`

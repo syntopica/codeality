@@ -4,6 +4,7 @@ pub mod cfg_test_module_paths;
 pub mod code_lines;
 pub mod collect_module_declarations;
 pub mod collect_rust_files;
+pub mod compiled_files;
 pub mod crate_info;
 pub mod crate_module_declarations;
 pub mod diagnostic;

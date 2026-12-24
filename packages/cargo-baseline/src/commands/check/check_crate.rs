@@ -6,12 +6,17 @@ use super::run_tips::run_tips;
 use crate::config::BaselineConfig;
 use crate::engine::crate_info::CrateInfo;
 use crate::engine::diagnostic::Diagnostic;
+use crate::engine::package_target::PackageTarget;
 
-/// Parses every `.rs` file under `root/src`, runs the rule set and the tip
+/// Parses the source files of the crate in `root`, runs the rule set and the tip
 /// set over them, and returns every diagnostic produced for this one crate.
-pub(super) fn check_crate(root: &Path, cfg: &BaselineConfig) -> Vec<Diagnostic> {
+pub(super) fn check_crate(
+    root: &Path,
+    targets: &[PackageTarget],
+    cfg: &BaselineConfig,
+) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
-    let files = parse_source_files(root, &mut diagnostics);
+    let files = parse_source_files(root, targets, &mut diagnostics);
 
     run_rules(&files, cfg, &mut diagnostics);
 

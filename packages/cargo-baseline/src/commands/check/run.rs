@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::check_crate::check_crate;
 use super::configuration_dir::configuration_dir;
+use super::crate_targets::crate_targets;
 use super::lints_scope::lints_scope;
 use super::partition_by_severity::partition_by_severity;
 use super::print_diagnostics::print_diagnostics;
@@ -26,7 +27,7 @@ pub fn run(path: &Path) -> anyhow::Result<()> {
 
     let mut diagnostics: Vec<Diagnostic> = roots
         .iter()
-        .flat_map(|root| check_crate(root, &cfg))
+        .flat_map(|root| check_crate(root, &crate_targets(root, &workspace), &cfg))
         .collect();
     // The one rule that reads the workspace and not a file, so `run_rules`
     // does not see it.

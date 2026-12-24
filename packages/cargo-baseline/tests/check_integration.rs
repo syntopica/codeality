@@ -274,3 +274,138 @@ fn check_in_a_member_with_its_own_configuration_keeps_it() {
     );
     assert!(!stderr.contains("n/baseline.toml"), "{stderr}");
 }
+
+/// `pub fn all`, which returns an SQL literal on line 2.
+const SQL: &str = include_str!("fixtures/inline_sql.rs.txt");
+
+#[test]
+fn check_reads_a_library_and_a_binary_outside_src() {
+    // Below a directory called `tests`: only the crate's own directories
+    // decide what is test scope.
+    let dir = crate_of(&[
+        (
+            "tests/one/Cargo.toml",
+            "[package]\nname = \"one\"\n[lib]\npath = \"lib/core.rs\"\n[workspace]\n",
+        ),
+        (
+            "tests/one/lib/core.rs",
+            "#[cfg(test)]\nmod cases;\nmod store;\n",
+        ),
+        (
+            "tests/one/lib/cases.rs",
+            "#[test]\nfn a() {}\n#[test]\nfn b() {}\n",
+        ),
+        (
+            "tests/one/lib/store.rs",
+            "pub fn store() {}\npub fn other() {}\n",
+        ),
+        ("tests/one/lib/all.rs", SQL),
+        (
+            "tests/one/lib/other/Cargo.toml",
+            "[package]\nname = \"other\"\n",
+        ),
+        ("tests/one/lib/other/all.rs", SQL),
+    ]);
+    let out = check_in(dir.path())
+        .arg("tests/one")
+        .output()
+        .expect("binary runs");
+    assert_eq!(
+        errors_in(&out, "lib/store.rs:2"),
+        ["one-primary-unit"],
+        "{out:?}"
+    );
+    assert_eq!(
+        errors_in(&out, "lib/all.rs:2"),
+        ["no-inline-sql"],
+        "{out:?}"
+    );
+    assert_eq!(errors_in(&out, "").len(), 2, "{out:?}");
+
+    let with_main = format!("{SQL}fn main() {{}}\n");
+    let stdout = check_crate(&[
+        (
+            "Cargo.toml",
+            "[package]\nname = \"one\"\n[[bin]]\nname = \"one\"\npath = \"main.rs\"\n",
+        ),
+        ("main.rs", "mod all;\nmod inner;\nfn main() {}\n"),
+        ("all.rs", SQL),
+        ("inner/mod.rs", "mod deep;\n"),
+        ("inner/deep.rs", SQL),
+        ("loose.rs", SQL),
+        ("build.rs", &with_main),
+        ("examples/show.rs", &with_main),
+    ]);
+    assert!(
+        stdout.contains("./all.rs:2: error[no-inline-sql]"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("./inner/deep.rs:2: error[no-inline-sql]"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("inner/deep.rs:1: error[file-matches-item]"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("baseline: 3 errors"), "{stdout}");
+}
+
+#[test]
+fn check_reads_a_target_beside_other_code_through_its_modules_only() {
+    let bin = |path: &str| {
+        format!(
+            "[package]\nname = \"one\"\n[[bin]]\nname = \"one\"\npath = {path:?}\n[workspace]\n"
+        )
+    };
+    let main = "mod all;\nfn main() {}\n";
+    let dir = crate_of(&[
+        ("a/Cargo.toml", &bin("../shared/main.rs")),
+        ("shared/main.rs", main),
+        ("shared/all.rs", SQL),
+        ("shared/loose.rs", SQL),
+        ("b/Cargo.toml", &bin("examples/main.rs")),
+        ("b/examples/main.rs", main),
+        ("b/examples/all.rs", SQL),
+        ("b/examples/loose.rs", SQL),
+    ]);
+    for (path, file) in [("a", "shared/all.rs"), ("b", "examples/all.rs")] {
+        let out = check_in(&dir.path().join(path))
+            .output()
+            .expect("binary runs");
+        assert_eq!(errors_in(&out, file), ["no-inline-sql"], "{out:?}");
+        assert_eq!(errors_in(&out, "").len(), 1, "{out:?}");
+    }
+}
+
+#[test]
+fn check_passes_without_a_library_and_fails_without_its_file() {
+    let example = ("examples/show.rs", "fn main() {}\npub fn other() {}\n");
+    let stdout = check_crate(&[example]);
+    assert!(stdout.contains("0 errors"), "{stdout}");
+
+    let lib = |path: &str| format!("[package]\nname = \"one\"\n[lib]\npath = {path:?}\n");
+    let stdout = check_crate(&[("Cargo.toml", &lib("gen/lib.rs"))]);
+    assert!(
+        stdout.contains("./gen/lib.rs:1: error[parse-error]"),
+        "{stdout}"
+    );
+
+    // Generated code is not the author's to fix.
+    let generated = ("target/gen/lib.rs", SQL);
+    let stdout = check_crate(&[("Cargo.toml", &lib("target/gen/lib.rs")), generated]);
+    assert!(stdout.contains("0 errors"), "{stdout}");
+}
+
+#[cfg(unix)]
+#[test]
+fn check_reads_a_linked_src_once() {
+    let dir = crate_of(&[
+        ("Cargo.toml", "[package]\nname = \"one\"\n"),
+        ("code/lib.rs", "mod store;\n"),
+        ("code/store.rs", "pub fn store() {}\npub fn other() {}\n"),
+    ]);
+    std::os::unix::fs::symlink("code", dir.path().join("src")).expect("link");
+    let out = check_in(dir.path()).output().expect("binary runs");
+    assert_eq!(errors_in(&out, "").len(), 1, "{out:?}");
+}

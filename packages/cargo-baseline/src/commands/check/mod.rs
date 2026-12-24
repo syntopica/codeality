@@ -1,5 +1,6 @@
 mod check_crate;
 mod configuration_dir;
+mod crate_targets;
 mod file_rules;
 mod lints_scope;
 mod parse_source_files;
@@ -9,6 +10,7 @@ mod run;
 mod run_rules;
 mod run_tips;
 mod select_crate_roots;
+mod source_files;
 mod tip_findings;
 mod warn_unread_configurations;
 
