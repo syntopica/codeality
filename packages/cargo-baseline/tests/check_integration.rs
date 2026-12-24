@@ -480,6 +480,27 @@ fn check_names_the_linked_directories_it_does_not_read() {
 }
 
 #[test]
+fn check_takes_the_directories_of_a_crate_without_src_from_the_crate() {
+    let manifest = "[package]\nname = \"app\"\n[lib]\npath = \"lib/lib.rs\"\n[workspace]\n";
+    let command = "#[tauri::command]\npub async fn greet() {}\n";
+    let dir = crate_of(&[
+        ("src/lib.rs", ""),
+        ("commands/app/Cargo.toml", manifest),
+        ("commands/app/lib/lib.rs", "mod commands;\nmod greet;\n"),
+        ("commands/app/lib/greet.rs", command),
+        ("commands/app/lib/commands/mod.rs", "mod greet;\n"),
+        ("commands/app/lib/commands/greet.rs", command),
+    ]);
+    let out = check_in(dir.path())
+        .arg("commands/app")
+        .output()
+        .expect("binary runs");
+    let misplaced = errors_in(&out, "lib/greet.rs");
+    assert_eq!(misplaced, ["tauri-command-placement"], "{out:?}");
+    assert_eq!(errors_in(&out, "").len(), 1, "{out:?}");
+}
+
+#[test]
 fn check_leaves_a_library_root_the_name_the_manifest_gives_it() {
     let item = "mod part;\npub struct Engine;\n";
     let dir = crate_of(&[

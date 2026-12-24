@@ -17,10 +17,9 @@ impl Rule for TauriCommandPlacement {
     }
 
     fn check(&self, ctx: &FileContext, _cfg: &BaselineConfig) -> Vec<Diagnostic> {
-        // Only below the crate's own `src`: a crate may itself live in a
-        // directory named `commands`, and the path holds it or not depending on
-        // where the check was started.
-        let parts: Vec<_> = ctx.path.iter().collect();
+        // Only inside the crate, below its `src` when it has one: a crate may
+        // itself live in a directory named `commands`.
+        let parts: Vec<_> = ctx.local.iter().collect();
         let source = parts.iter().rposition(|part| *part == "src").unwrap_or(0);
         if parts.iter().skip(source).any(|part| *part == "commands") {
             return Vec::new();
