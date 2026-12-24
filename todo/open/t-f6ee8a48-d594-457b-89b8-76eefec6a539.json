@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f6ee8a48-d594-457b-89b8-76eefec6a539",
   "title": "Remove the old version from the first step of the codeality-db adoption table",
-  "state": "pending",
+  "state": "in_progress",
   "category": "docs",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-db-quality"
+  ],
   "notes": [
     "Where: packages/db-quality/README.md:576",
     "Input: a project that follows the table from phase 0.",
