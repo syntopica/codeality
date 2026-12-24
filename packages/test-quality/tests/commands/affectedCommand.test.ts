@@ -94,6 +94,13 @@ describe('affected', () => {
       [],
     )
     expect(await runCli(['affected'], bad)).toBe(2)
+    const mistyped = commandIoFor(
+      { '/repo/codeality-test.json': '{"widens": ["db/**"]}' },
+      [],
+      [],
+    )
+    expect(await runCli(['affected'], mistyped)).toBe(2)
+    expect(mistyped.err.join('')).toContain('unknown key "widens"')
     const broken = commandIoFor({ '/repo/codeality-test.json': '{' }, [], [])
     expect(await runCli(['affected'], broken)).toBe(2)
   })

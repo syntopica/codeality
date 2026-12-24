@@ -2,10 +2,13 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { configFromDocument } from '@/config/configFromDocument.js'
+import { gateExitCode } from '@/gate/gateExitCode.js'
 import { gateStages } from '@/gate/gateStages.js'
+import { runGate } from '@/gate/runGate.js'
+import type { StageResult } from '@/gate/StageResult.js'
 import type { CommandRunner } from '@/tools/CommandRunner.js'
 
 const runner: CommandRunner = () => ({
@@ -16,6 +19,9 @@ const runner: CommandRunner = () => ({
 })
 
 describe('gateStages', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
   it('uses check without a baseline and baseline-check with one', () => {
     const root = mkdtempSync(join(tmpdir(), 'dbq-'))
     const config = configFromDocument({ schemaVersion: 1 })
@@ -33,7 +39,8 @@ describe('gateStages', () => {
     expect(stages[0]?.name).toBe('baseline-check')
     expect(stages[0]?.run()).toEqual([])
   })
-  it('marks audit not applicable when unlinked or switched off, and runs it when linked', () => {
+  it('marks audit not applicable without Supabase or switched off, and runs it when linked', () => {
+    vi.stubEnv('SUPABASE_ACCESS_TOKEN', '')
     const root = mkdtempSync(join(tmpdir(), 'dbq-'))
     const on = configFromDocument({ schemaVersion: 1 })
     expect(gateStages({ root, config: on, runner })[1]?.run()).toBe(
@@ -49,6 +56,25 @@ describe('gateStages', () => {
     expect(gateStages({ root, config: off, runner })[1]?.run()).toBe(
       'not-applicable',
     )
+  })
+  it('never lets an unlinked Supabase project look audited', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dbq-'))
+    mkdirSync(join(root, 'supabase'))
+    const config = configFromDocument({ schemaVersion: 2 })
+    const results = (): StageResult[] =>
+      runGate(gateStages({ root, config, runner }))
+    vi.stubEnv('SUPABASE_ACCESS_TOKEN', '')
+    expect(results()[1]).toMatchObject({
+      status: 'skipped-not-applicable',
+      detail: expect.stringContaining('not linked') as string,
+    })
+    expect(gateExitCode(results())).toBe(0)
+    vi.stubEnv('SUPABASE_ACCESS_TOKEN', 'token')
+    expect(results()[1]).toMatchObject({
+      status: 'failed-to-run',
+      detail: expect.stringContaining('supabase link') as string,
+    })
+    expect(gateExitCode(results())).toBe(3)
   })
   it('appends the perf stage, which names why it skipped without a target', () => {
     const root = mkdtempSync(join(tmpdir(), 'dbq-'))

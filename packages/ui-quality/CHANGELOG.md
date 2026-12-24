@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Action required
+
+- A key `codeality-ui.json` does not know is now a configuration error (exit 2)
+  that names it, in every section. It used to be ignored: a mistyped `selector`
+  in a `disable` entry turned the rule off on every element. Correct or remove
+  the key.
+
 ## 0.12.0
 
 - New: `viewports[].textScale` measures a page with the reader's larger default

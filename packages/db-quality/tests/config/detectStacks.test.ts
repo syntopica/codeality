@@ -21,6 +21,7 @@ describe('detectStacks', () => {
     writeFileSync(join(root, 'prisma/schema.prisma'), '')
     writeFileSync(join(root, 'drizzle.config.ts'), '')
     mkdirSync(join(root, SRC))
+    writeFileSync(join(root, SRC_INDEX_TS), '')
     mkdirSync(join(root, 'data'))
     writeFileSync(join(root, 'data/app.db'), '')
     mkdirSync(join(root, 'node_modules/x'), { recursive: true })

@@ -104,14 +104,15 @@ a dependency:
 }
 ```
 
-Every section is optional. `audit.soda` names a directory holding a Soda Core
-`checks.yml`; it runs only with `--db-url`, because a linked project carries no
-database password. `postgrest.roots` names the directories scanned for `.ts` and
-`.tsx` files. The `perf` values above are the built-in defaults except `inGate`,
-which `init` always writes as `false` — the gate measures nothing until a
-project reaches phase 4. `sqlite.queries` is optional and never written by
-`init`; see [SQLite query files](#sqlite-query-files). The `kysely` section is
-described under [Kysely](#kysely).
+Every section is optional. A key a section does not know, such as `perf.ingate`,
+is a configuration error (exit 2) that names it. `audit.soda` names a directory
+holding a Soda Core `checks.yml`; it runs only with `--db-url`, because a linked
+project carries no database password. `postgrest.roots` names the directories
+scanned for `.ts` and `.tsx` files. The `perf` values above are the built-in
+defaults except `inGate`, which `init` always writes as `false` — the gate
+measures nothing until a project reaches phase 4. `sqlite.queries` is optional
+and never written by `init`; see [SQLite query files](#sqlite-query-files). The
+`kysely` section is described under [Kysely](#kysely).
 
 Every file `codeality-db` writes (`codeality-db.json`, `package.json`, the bench
 README, `.codeality-db-bench.json`, `.codeality-db-perf.json`) is passed through
@@ -189,12 +190,12 @@ installing 0.2.0 alone changes nothing for a `schemaVersion: 1` project.
 
 A `kysely` section is proposed by `init` when `package.json` depends on
 `kysely`: `roots` are the directories among `src`, `server`, `app`, `lib` and
-`db` that exist, `objectNames` defaults to `["db", "trx"]`, and `migrations` is
-filled in only when exactly one `migrations/index.ts` or
-`migrations/migrationList.ts` exists under the roots, with the `dialects` the
-installed drivers imply written out; otherwise `init` says it left it out.
-Additive: `schemaVersion` stays 2. `kysely.databaseType` turns on the live
-[type drift](#type-drift) audit.
+`db` that hold a JavaScript or TypeScript file, `objectNames` defaults to
+`["db", "trx"]`, and `migrations` is filled in only when exactly one
+`migrations/index.ts` or `migrations/migrationList.ts` exists under the roots,
+with the `dialects` the installed drivers imply written out; otherwise `init`
+says it left it out. Additive: `schemaVersion` stays 2. `kysely.databaseType`
+turns on the live [type drift](#type-drift) audit.
 
 ### Code rules
 
@@ -671,8 +672,22 @@ are excluded: `prefer-robust-stmts`, `require-lock-timeout`,
 
 `supabase db advisors --linked` answers 401 or 403 when the logged-in CLI
 account has no privileges on the project. The gate reports that as
-`failed-to-run` (exit 3) rather than passing silently; set
-`"audit": { "inGate": false }` for a CI job that has no token.
+`failed-to-run` (exit 3) rather than passing silently.
+
+The audit needs the project linked, and git ignores the folder that holds the
+link, so a CI job has to link it. The workflow `init` writes installs the
+Supabase CLI and runs `supabase link` before the gate when the repository has:
+
+- the secret `SUPABASE_ACCESS_TOKEN`, a token of an account that owns the
+  project;
+- the variable `SUPABASE_PROJECT_ID`, the project ref;
+- the secret `SUPABASE_DB_PASSWORD`, only for `perf.inGate: true`.
+
+In a Supabase project that is not linked, the audit stage is `failed-to-run`
+when `SUPABASE_ACCESS_TOKEN` is set. Without a token, as in a pull request from
+a fork, it is `skipped-not-applicable` and says why. The perf stage does the
+same with `SUPABASE_DB_PASSWORD`. Set `"audit": { "inGate": false }` to leave
+the audit out of the gate.
 
 With `--db-url`, the advisors and inspect run only when the host is a Supabase
 one (`*.supabase.co` or `*.pooler.supabase.com`); any other Postgres gets the

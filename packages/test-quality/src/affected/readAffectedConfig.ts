@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 
+import { affectedDocumentFrom } from '@/affected/affectedDocumentFrom.js'
 import { isStringList } from '@/affected/isStringList.js'
 import type { CommandIo } from '@/commands/CommandIo.js'
 import { AFFECTED_CONFIG_FILE } from '@/model/AFFECTED_CONFIG_FILE.js'
@@ -10,14 +11,7 @@ import { ConfigError } from '@syntopica/gate-kit/ConfigError'
 export const readAffectedConfig = (io: CommandIo): AffectedConfig => {
   const text = io.readText(join(io.root, AFFECTED_CONFIG_FILE))
   if (text === undefined) return { widen: [], map: [] }
-  let raw: Record<string, unknown>
-  try {
-    raw = JSON.parse(text) as typeof raw
-  } catch (error) {
-    throw new ConfigError(
-      `${AFFECTED_CONFIG_FILE}: ${(error as Error).message}`,
-    )
-  }
+  const raw = affectedDocumentFrom(text)
   const ignore = raw['ignore'] ?? []
   const widen = raw['widen'] ?? []
   const map = raw['map'] ?? []

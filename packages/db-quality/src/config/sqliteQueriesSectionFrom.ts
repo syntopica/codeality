@@ -3,10 +3,16 @@ import { isPositiveInteger } from '@/config/isPositiveInteger.js'
 import { isStringList } from '@/config/isStringList.js'
 import { SQLITE_QUERY_MIN_ROWS } from '@/config/SQLITE_QUERY_MIN_ROWS.js'
 import type { SqliteQueriesConfig } from '@/config/SqliteQueriesConfig.js'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 export const sqliteQueriesSectionFrom = (
   raw: Record<string, unknown>,
 ): SqliteQueriesConfig => {
+  rejectUnknownKeys(
+    raw,
+    ['paths', 'database', 'exclude', 'minRows'],
+    'sqlite.queries',
+  )
   const paths = raw['paths']
   const database = raw['database']
   const exclude = raw['exclude'] ?? []

@@ -15,9 +15,24 @@ import { stringField } from '@/config/stringField.js'
 import { stringList } from '@/config/stringList.js'
 import type { UiQualityConfig } from '@/config/UiQualityConfig.js'
 import { viewportFrom } from '@/config/viewportFrom.js'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 export const configFromDocument = (document: unknown): UiQualityConfig => {
   expectConfig(isRecord(document), 'the configuration must be a JSON object')
+  rejectUnknownKeys(document, [
+    'baseUrl',
+    'auth',
+    'routes',
+    'viewports',
+    'colorSchemes',
+    'palette',
+    'register',
+    'enable',
+    'rules',
+    'disable',
+    'axe',
+    'initScripts',
+  ])
   const baseUrl = stringField(document, 'baseUrl', '', 'config').replace(
     /\/$/,
     '',

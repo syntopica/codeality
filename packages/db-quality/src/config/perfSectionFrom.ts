@@ -5,10 +5,12 @@ import { PERF_DEFAULTS } from '@/config/PERF_DEFAULTS.js'
 import type { PerfConfig } from '@/config/PerfConfig.js'
 import { ROLE_NAME_PATTERN } from '@/config/ROLE_NAME_PATTERN.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 export const perfSectionFrom = (
   raw: Record<string, unknown> | undefined,
 ): PerfConfig => {
+  rejectUnknownKeys(raw ?? {}, Object.keys(PERF_DEFAULTS), 'perf')
   const merged: Record<string, unknown> = { ...PERF_DEFAULTS, ...raw }
   for (const key of [
     'slowMs',

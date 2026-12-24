@@ -6,6 +6,7 @@ import { disableEntriesFrom } from '@/config/disableEntriesFrom.js'
 import { perfSectionFrom } from '@/config/perfSectionFrom.js'
 import { stackSectionsFrom } from '@/config/stackSectionsFrom.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 /** Validates a parsed codeality-db.json and fills its defaults; ConfigError on any defect. */
 export const configFromDocument = (document: unknown): DbQualityConfig => {
@@ -17,9 +18,7 @@ export const configFromDocument = (document: unknown): DbQualityConfig => {
     throw new ConfigError('configuration must be an object')
   }
   const raw = document as Record<string, unknown>
-  for (const key of Object.keys(raw)) {
-    if (!CONFIG_KEYS.has(key)) throw new ConfigError(`unknown key "${key}"`)
-  }
+  rejectUnknownKeys(raw, CONFIG_KEYS)
   const schemaVersion = raw['schemaVersion']
   if (schemaVersion !== 1 && schemaVersion !== 2)
     throw new ConfigError('schemaVersion must be 1 or 2')

@@ -4,10 +4,12 @@ import { isRecord } from '@/config/isRecord.js'
 import { optionalString } from '@/config/optionalString.js'
 import type { PaletteConfig } from '@/config/PaletteConfig.js'
 import { stringList } from '@/config/stringList.js'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 export const paletteFrom = (value: unknown): PaletteConfig | null => {
   if (value === undefined || value === null) return null
   expectConfig(isRecord(value), 'palette must be an object')
+  rejectUnknownKeys(value, ['variablePrefixes', 'colors', 'accent'], 'palette')
   const colors = stringList(value['colors'], 'palette.colors')
   expectConfig(
     colors.every((color) => HEX_COLOR_PATTERN.test(color)),

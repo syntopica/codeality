@@ -19,6 +19,7 @@ export const spawnRunner: CommandRunner = (command, args, options) => {
   const child = spawnSync(command, args, {
     cwd: options.cwd,
     encoding: 'utf8',
+    input: options.input,
     maxBuffer: 64 * 1024 * 1024,
     env: { ...processEnv, ...options.env, PATH: path },
   })

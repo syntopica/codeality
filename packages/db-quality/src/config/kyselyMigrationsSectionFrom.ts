@@ -2,10 +2,23 @@ import { kyselyDialectsFrom } from '@/config/kyselyDialectsFrom.js'
 import type { KyselyMigrationsConfig } from '@/config/KyselyMigrationsConfig.js'
 import { kyselyQueryResponsesFrom } from '@/config/kyselyQueryResponsesFrom.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 export const kyselyMigrationsSectionFrom = (
   raw: Record<string, unknown>,
 ): KyselyMigrationsConfig => {
+  rejectUnknownKeys(
+    raw,
+    [
+      'module',
+      'folder',
+      'export',
+      'dialects',
+      'moneyColumns',
+      'queryResponses',
+    ],
+    'kysely.migrations',
+  )
   const { module, folder } = raw
   const exportName = raw['export'] ?? 'migrations'
   const moneyColumns = raw['moneyColumns'] ?? false

@@ -2,6 +2,7 @@ import type { DisableEntry } from '@/config/DisableEntry.js'
 import { disableSubjectFrom } from '@/config/disableSubjectFrom.js'
 import { LEGACY_DISABLE_REASON } from '@/config/LEGACY_DISABLE_REASON.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 /** One raw `disable` entry, validated against its schemaVersion's shape. */
 export const disableEntryFrom = (
@@ -16,6 +17,11 @@ export const disableEntryFrom = (
   }
   if (typeof raw !== 'object' || raw === null)
     throw new ConfigError('disable entries must be objects')
+  rejectUnknownKeys(
+    raw as Record<string, unknown>,
+    ['code', 'reason', 'subject'],
+    'disable',
+  )
   const { code, reason, subject } = raw as Record<string, unknown>
   if (typeof code !== 'string')
     throw new ConfigError('disable code must be a string')

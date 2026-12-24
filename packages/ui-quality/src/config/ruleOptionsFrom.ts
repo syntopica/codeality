@@ -4,10 +4,18 @@ import { numericOptions } from '@/config/numericOptions.js'
 import { RULE_DEFAULTS } from '@/config/RULE_DEFAULTS.js'
 import type { RuleOptions } from '@/config/RuleOptions.js'
 import { ruleSection } from '@/config/ruleSection.js'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 export const ruleOptionsFrom = (value: unknown): RuleOptions => {
   const rules = value ?? {}
   expectConfig(isRecord(rules), 'rules must be an object')
+  rejectUnknownKeys(
+    rules,
+    Object.keys(RULE_DEFAULTS).map((name) =>
+      name.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+    ),
+    'rules',
+  )
   const read = <T extends Record<string, number>>(
     name: string,
     defaults: T,

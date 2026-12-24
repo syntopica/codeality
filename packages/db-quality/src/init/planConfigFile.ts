@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { CONFIG_FILENAME } from '@/config/CONFIG_FILENAME.js'
 import { configFromDocument } from '@/config/configFromDocument.js'
 import { detectStacks } from '@/config/detectStacks.js'
+import { ignoredSqliteNote } from '@/init/ignoredSqliteNote.js'
 import { kyselyMigrationsNote } from '@/init/kyselyMigrationsNote.js'
 import type { ManagedFile } from '@/init/ManagedFile.js'
 import { PERF_INIT_SECTION } from '@/init/PERF_INIT_SECTION.js'
@@ -21,7 +22,7 @@ export const planConfigFile = (root: string, force: boolean): ManagedFile => {
     return {
       path: CONFIG_FILENAME,
       disposition: 'create',
-      detail: `from the detected stacks${kyselyMigrationsNote(detected)}`,
+      detail: `from the detected stacks${kyselyMigrationsNote(detected)}${ignoredSqliteNote(root)}`,
       content: freshContent,
     }
   }

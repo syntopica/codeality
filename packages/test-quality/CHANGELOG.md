@@ -4,6 +4,8 @@
 
 ### Action required
 
+- `affected` exits 2 on a key `codeality-test.json` does not know. A mistyped
+  `widen` used to run fewer tests than the project asked for.
 - `measure` now exits 1 with `suite-failed` when the suite it runs fails. It
   used to print the timings of a failed run and exit 0. Fix the suite before
   reading its measurements.

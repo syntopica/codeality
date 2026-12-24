@@ -1,3 +1,4 @@
+import { existsSync, realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { COMMANDS } from '@/cli/COMMANDS.js'
@@ -20,6 +21,8 @@ export const runCli = (argv: string[], io: CommandIo): number => {
   let root = io.root
   if (args[0] === '--project') {
     root = resolve(io.root, args[1] ?? '')
+    // The tools report real paths, which must be made relative to this root.
+    if (existsSync(root)) root = realpathSync(root)
     args.splice(0, 2)
   }
   const [command, ...rest] = args

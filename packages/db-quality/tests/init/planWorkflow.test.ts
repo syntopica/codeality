@@ -42,7 +42,7 @@ describe('planWorkflow', () => {
     expect(plan.content).toBe(readFileSync(assetPath('db-quality.yml'), 'utf8'))
   })
 
-  it.each(['0.2.1', '0.6.1', '0.8.0'])(
+  it.each(['0.2.1', '0.6.1', '0.8.0', '0.9.1'])(
     'upgrades a workflow it shipped as %s without --force',
     (version) => {
       const fixture = fileURLToPath(
@@ -59,6 +59,22 @@ describe('planWorkflow', () => {
       )
     },
   )
+
+  it('links the project before the gate, without giving the token to the install', () => {
+    const steps = readFileSync(assetPath('db-quality.yml'), 'utf8').split(
+      '\n      - ',
+    )
+    const at = (text: string): number =>
+      steps.findIndex((step) => step.includes(text))
+    expect(at('supabase/setup-cli@')).toBeGreaterThan(0)
+    expect(at('supabase link --project-ref')).toBeGreaterThan(
+      at('supabase/setup-cli@'),
+    )
+    expect(at('codeality-db gate')).toBeGreaterThan(
+      at('supabase link --project-ref'),
+    )
+    expect(steps[at('pnpm install')]).not.toContain('secrets.')
+  })
 
   it('still conflicts on a locally edited workflow', () => {
     const root = withWorkflow('name: edited\n')

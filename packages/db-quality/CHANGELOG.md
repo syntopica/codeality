@@ -19,6 +19,13 @@
   `codeality-db baseline update --accept-edit <name>`.
 - The hash of a Kysely migration that inserts generated values changes once.
   Accept it the same way.
+- A key that a section of `codeality-db.json` does not know is now a
+  configuration error (exit 2). Correct or remove the key the message names.
+- The gate fails (exit 3) in a Supabase project that has `SUPABASE_ACCESS_TOKEN`
+  set and is not linked; the audit used to be skipped without a word. Run
+  `codeality-db init --apply` to get the workflow that links the project and set
+  the repository variable `SUPABASE_PROJECT_ID`, or set `audit.inGate` to
+  `false`. The perf stage does the same with `SUPABASE_DB_PASSWORD`.
 - `BDB310/dynamic-raw-sql`, `BDB320/float-money` and `BDB330/column-type-drift`
   can report problems the previous release missed.
 
@@ -38,9 +45,18 @@
   deleted or renamed, which Kysely's migrator refuses at deploy time.
 - feat: `kysely.camelCase` compares the live schema with a type written for
   Kysely's `CamelCasePlugin`.
+- feat: the workflow `init` writes installs the Supabase CLI and links the
+  project, so the audit and perf stages run in CI. An untouched earlier workflow
+  is upgraded.
 
 ### Patch Changes
 
+- fix: `init` leaves out of the Drizzle and Kysely roots a folder that holds no
+  JavaScript or TypeScript file; it made the next `check` stop with exit 3.
+- fix: `init` leaves out of `sqlite.files` the databases git ignores, and names
+  them.
+- fix: `--project` through a symbolic link reports paths relative to the
+  project.
 - fix: `BDB004` reads the quoted `"auth"."uid"()` that `supabase db dump`
   writes, and accepts a wrapped call written across several lines.
 - fix: `BDB001` reports `using ((true))`.

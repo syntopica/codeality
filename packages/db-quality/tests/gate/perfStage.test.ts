@@ -52,6 +52,17 @@ describe('perfStage', () => {
       skipped: 'no linked project with SUPABASE_DB_PASSWORD',
     })
   })
+  it('fails with a password and no link instead of skipping', () => {
+    env['SUPABASE_DB_PASSWORD'] = 'pw'
+    const config = configFromDocument({
+      schemaVersion: 2,
+      perf: { inGate: true },
+    })
+    const root = mkdtempSync(join(tmpdir(), 'dbq-'))
+    expect(() => perfStage({ root, config, runner }).run()).toThrow(
+      'supabase link',
+    )
+  })
   it('says why it skipped without a snapshot or a bench record', () => {
     env['SUPABASE_DB_PASSWORD'] = 'pw'
     const config = configFromDocument({

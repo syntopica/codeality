@@ -6,6 +6,7 @@ import { sqliteSectionFrom } from '@/config/sqliteSectionFrom.js'
 import type { StackSections } from '@/config/StackSections.js'
 import { supabaseSectionFrom } from '@/config/supabaseSectionFrom.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 export const stackSectionsFrom = (
   raw: Record<string, unknown>,
@@ -15,6 +16,7 @@ export const stackSectionsFrom = (
   if (supabase) stacks.supabase = supabaseSectionFrom(supabase)
   const prisma = configSection(raw, 'prisma')
   if (prisma) {
+    rejectUnknownKeys(prisma, ['schema'], 'prisma')
     const schema = prisma['schema']
     if (typeof schema !== 'string')
       throw new ConfigError('prisma.schema must be a string')

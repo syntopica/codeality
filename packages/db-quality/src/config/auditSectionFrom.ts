@@ -1,9 +1,11 @@
 import type { DbQualityConfig } from '@/config/DbQualityConfig.js'
 import { expectConfig } from '@/config/expectConfig.js'
+import { rejectUnknownKeys } from '@syntopica/gate-kit/rejectUnknownKeys'
 
 export const auditSectionFrom = (
   audit: Record<string, unknown> | undefined,
 ): DbQualityConfig['audit'] => {
+  rejectUnknownKeys(audit ?? {}, ['inGate', 'bloatThreshold', 'soda'], 'audit')
   const inGate = audit?.['inGate'] ?? true
   const bloatThreshold = audit?.['bloatThreshold'] ?? 5
   const soda = audit?.['soda']
