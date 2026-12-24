@@ -8,9 +8,11 @@ from codeality_py.units.collect_declarations import collect_declarations
 from codeality_py.units.declaration import Declaration
 
 
-def count_primary_declarations(tree: ast.Module, relative_path: str) -> tuple[Declaration, ...]:
+def count_primary_declarations(
+    tree: ast.Module, relative_path: str, *, fallbacks: bool = False
+) -> tuple[Declaration, ...]:
     """Return the declarations that count, public first, in source order."""
-    declarations = collect_declarations(tree, relative_path)
+    declarations = collect_declarations(tree, relative_path, fallbacks=fallbacks)
     declarations = coalesce_overloads(declarations)
     declarations = coalesce_singledispatch(declarations)
     public = tuple(declaration for declaration in declarations if declaration.is_public)

@@ -8,6 +8,7 @@ from codeality_py.rules.data_unit_findings import data_unit_findings
 from codeality_py.rules.entrypoint_unit_findings import entrypoint_unit_findings
 from codeality_py.rules.ordinary_unit_findings import ordinary_unit_findings
 from codeality_py.units.count_primary_declarations import count_primary_declarations
+from codeality_py.units.module_units import module_units
 
 COUNTED_ROLES = frozenset({ModuleRole.ORDINARY, ModuleRole.DATA, ModuleRole.ENTRYPOINT})
 
@@ -22,4 +23,5 @@ def one_primary_unit(source: SourceFile, config: BaselineConfig) -> tuple[Findin
         return data_unit_findings(source.relative_path, declarations)
     if source.role is ModuleRole.ENTRYPOINT:
         return entrypoint_unit_findings(source.relative_path, declarations)
-    return ordinary_unit_findings(source.relative_path, declarations)
+    units = module_units(source.tree, source.relative_path)
+    return ordinary_unit_findings(source.relative_path, units)

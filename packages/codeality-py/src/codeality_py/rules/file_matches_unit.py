@@ -6,7 +6,7 @@ from codeality_py.model.finding import Finding
 from codeality_py.model.rule_code import RuleCode
 from codeality_py.model.severity import Severity
 from codeality_py.parsing.source_file import SourceFile
-from codeality_py.units.count_primary_declarations import count_primary_declarations
+from codeality_py.units.module_units import module_units
 from codeality_py.units.names_file import names_file
 from codeality_py.units.to_snake_case import to_snake_case
 
@@ -16,7 +16,7 @@ def file_matches_unit(source: SourceFile, config: BaselineConfig) -> tuple[Findi
     del config
     if source.role is not ModuleRole.ORDINARY or source.tree is None:
         return ()
-    declarations = count_primary_declarations(source.tree, source.relative_path)
+    declarations = module_units(source.tree, source.relative_path)
     if len(declarations) != 1:
         return ()
     name = declarations[0].name
