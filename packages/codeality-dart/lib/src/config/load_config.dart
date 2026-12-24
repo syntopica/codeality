@@ -6,6 +6,7 @@ import 'package:yaml/yaml.dart';
 import 'config_error.dart';
 import 'config_reader.dart';
 import 'dart_config.dart';
+import 'normalize_roots.dart';
 import 'reject_duplicate_role_claims.dart';
 import 'reject_unknown_keys.dart';
 import 'supported_schema_version.dart';
@@ -51,8 +52,12 @@ DartConfig loadConfig(String projectRoot) {
   rejectDuplicateRoleClaims(roles);
   return DartConfig(
     schemaVersion: schemaVersion,
-    sourceRoots: read.strings('source-roots', const ['lib', 'bin']),
-    testRoots: read.strings('test-roots', const ['test', 'integration_test']),
+    sourceRoots: normalizeRoots(
+      read.strings('source-roots', const ['lib', 'bin']),
+    ),
+    testRoots: normalizeRoots(
+      read.strings('test-roots', const ['test', 'integration_test']),
+    ),
     respectGitignore: read.boolean('respect-gitignore', true),
     coverageThreshold: read.integer('coverage-threshold', 80),
     testBudgetSeconds: read.integer('test-budget-seconds', 300),

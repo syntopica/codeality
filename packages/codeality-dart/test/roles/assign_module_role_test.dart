@@ -54,6 +54,23 @@ void main() {
     expect(roleOf('lib/a_test.dart', 'void main() {}'), ModuleRole.test);
   });
 
+  test('a test root may be written with a trailing slash or ./', () {
+    for (final root in ['checks', 'checks/', './checks']) {
+      File(p.join(project.path, 'codeality-dart.yaml'))
+          .writeAsStringSync('test-roots: [$root]\n');
+      expect(
+        roleOf('checks/fake.dart', 'class A {}'),
+        ModuleRole.test,
+        reason: root,
+      );
+      expect(
+        roleOf('checks_ui/fake.dart', 'class A {}'),
+        ModuleRole.ordinary,
+        reason: root,
+      );
+    }
+  });
+
   test('a file of only export directives is a barrel', () {
     const text = "library;\nexport 'src/a.dart';\nexport 'src/b.dart';\n";
     expect(roleOf('lib/x.dart', text), ModuleRole.barrel);

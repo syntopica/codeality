@@ -54,6 +54,13 @@ duplicates:
     expect(config.duplicatesThreshold, 2);
   });
 
+  test('roots are normalised and named once', () {
+    writeConfig('source-roots: [lib/, ./lib, .]\ntest-roots: [./test/]\n');
+    final config = loadConfig(project.path);
+    expect(config.sourceRoots, ['lib', '.']);
+    expect(config.testRoots, ['test']);
+  });
+
   test('an unknown key is a configuration error naming it', () {
     writeConfig('limits:\n  max-lines: 10\n');
     expect(
