@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/config"
@@ -33,6 +34,30 @@ func TestLoadMissingFileIsDefault(t *testing.T) {
 	}
 }
 
+func TestLoadFileWithoutSettingsIsDefault(t *testing.T) {
+	t.Parallel()
+
+	for name, content := range map[string]string{
+		"empty":           "",
+		"blank lines":     "\n\n",
+		"only comments":   "# schema-version: 1\n\n# race: false\n",
+		"document marker": "---\n# nothing yet\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			cfg, err := config.Load(writeConfig(t, content))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if !reflect.DeepEqual(cfg, config.Default()) {
+				t.Errorf("Load = %+v, want the defaults", cfg)
+			}
+		})
+	}
+}
+
 func TestLoadOverlaysDefaults(t *testing.T) {
 	t.Parallel()
 
@@ -58,6 +83,7 @@ func TestLoadRejects(t *testing.T) {
 		"coverage out of range":   "coverage-threshold: 101\n",
 		"override without reason": "overrides:\n  - paths: [a.go]\n    disable: [BGO006]\n",
 		"malformed yaml":          "limits: [\n",
+		"cut short":               "exclude: ['a",
 	}
 
 	for name, content := range cases {
