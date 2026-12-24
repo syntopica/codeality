@@ -6,21 +6,13 @@ package, a Flutter app, a Swift package and a Go module.
 
 ## Published dependencies
 
-Templates depend on **`@syntopica/*` packages at `^0.1.0`**. Until those
-versions are published to npm, the monorepo root may use **`pnpm.overrides`** to
-pull them from GitHub; see the root [README.md](../README.md).
-
-When you **copy a template out** of this repository, keep **npm semver** ranges,
-for example:
-
-```json
-"@syntopica/eslint-config": "^0.1.0",
-"@syntopica/prettier-config": "^0.1.0",
-"@syntopica/tsconfig": "^0.1.0"
-```
-
-Then run `pnpm install` or `npm install`. See
-[docs/migration.md](../docs/migration.md).
+Inside this repository the templates take the `@syntopica/*` packages and
+`eslint-plugin-code-policy` as `workspace:*`. When you **copy a template out**,
+replace each of those with the published range, for example `^0.10.2` for
+`@syntopica/eslint-config` (`npm view <package> version` prints the current
+one). A copy also needs its own `pnpm-workspace.yaml`, with the allowed build
+scripts and the overrides its template names: see
+[docs/adoption/new-repo.md](../docs/adoption/new-repo.md).
 
 ## nextjs-app: failure reports
 

@@ -14,21 +14,24 @@ pnpm add -D @syntopica/eslint-config @syntopica/prettier-config @syntopica/tscon
 Add framework peers as required by the ESLint layers you will import (see
 `@syntopica/eslint-config` README).
 
-### Allow the build scripts pnpm 11 blocks
+### Allow the build scripts pnpm blocks
 
-pnpm 11 refuses to run a dependency's install scripts until you say which are
-allowed, so a fresh repo fails with `ERR_PNPM_IGNORED_BUILDS` naming `lefthook`,
-`unrs-resolver` and `sharp`. The `pnpm.onlyBuiltDependencies` field the error
-suggests putting in `package.json` is **ignored by pnpm 11**. The working form
-is `allowBuilds:` in `pnpm-workspace.yaml`, which is what this monorepo uses -
-and the file is needed even in a single-package repo:
+pnpm 11 and later refuse to run a dependency's install scripts until you say
+which are allowed, so a fresh repo fails with `ERR_PNPM_IGNORED_BUILDS` naming
+`esbuild`, `lefthook`, `unrs-resolver` or `sharp`. The
+`pnpm.onlyBuiltDependencies` field the error suggests putting in `package.json`
+is **ignored since pnpm 11**. The working form is `allowBuilds:` in
+`pnpm-workspace.yaml`, which is what this monorepo uses - and the file is needed
+even in a single-package repo:
 
 ```yaml
 # pnpm-workspace.yaml
 allowBuilds:
   lefthook: true
   unrs-resolver: true
-  # Only if you use it - sharp is next's image optimiser.
+  # nuxt-app only.
+  esbuild: true
+  # nextjs-app and astro-site: their image optimiser.
   sharp: true
 ```
 
@@ -67,8 +70,9 @@ is right.
 
 `check:ci` does not run the audit, on purpose: advisories are published daily,
 so an audit inside `check:ci` would turn an unchanged commit red overnight.
-`check:security` runs it in its own CI job; run `pnpm check:security` locally
-before a release to see the same result.
+`check:security` runs it in its own CI job, after a secret scan that needs the
+`gitleaks` binary on `PATH` (`brew install gitleaks`); run `pnpm check:security`
+locally before a release to see the same result.
 
 ### Next.js 16.3+ with the TypeScript alias needs one config flag
 
