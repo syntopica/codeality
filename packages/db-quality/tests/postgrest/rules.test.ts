@@ -11,7 +11,10 @@ const context = {
   knowledge: new Map([
     [
       'public.orders',
-      { indexed: new Set(['id', 'status']), unique: new Set(['id']) },
+      [
+        { name: 'orders_pkey', columns: ['id'], unique: true },
+        { name: 'orders_status_idx', columns: ['status'], unique: false },
+      ],
     ],
   ]),
 }

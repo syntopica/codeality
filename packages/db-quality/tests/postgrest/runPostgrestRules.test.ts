@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { runPostgrestRules } from '@/postgrest/runPostgrestRules.js'
-import type { TableKnowledge } from '@/rules/TableKnowledge.js'
 
 const fixture = (name: string): string =>
   readFileSync(
@@ -13,8 +12,8 @@ const fixture = (name: string): string =>
     'utf8',
   )
 
-const knowledge = new Map<string, TableKnowledge>([
-  ['public.orders', { indexed: new Set(['id']), unique: new Set(['id']) }],
+const knowledge = new Map([
+  ['public.orders', [{ name: 'orders_pkey', columns: ['id'], unique: true }]],
 ])
 
 const codeCounts = (codes: string[]): Record<string, number> =>

@@ -1,3 +1,4 @@
+import { capsRows } from '@/postgrest/capsRows.js'
 import { chainSelectCall } from '@/postgrest/chainSelectCall.js'
 import { makePostgrestFinding } from '@/postgrest/makePostgrestFinding.js'
 import type { PostgrestRule } from '@/postgrest/PostgrestRule.js'
@@ -12,7 +13,8 @@ export const exactCountUnbounded: PostgrestRule = {
       return undefined
     if (
       [...chain.calls, ...chain.laterCalls].some(
-        (call) => call.name === 'limit' || call.name === 'range',
+        (call) =>
+          (call.name === 'limit' || call.name === 'range') && capsRows(call),
       )
     )
       return undefined

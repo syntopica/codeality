@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { runPostgrestRules } from '@/postgrest/runPostgrestRules.js'
 
 const knowledge = new Map([
-  ['public.jobs', { indexed: new Set(['id']), unique: new Set(['id']) }],
+  ['public.jobs', [{ name: 'jobs_pkey', columns: ['id'], unique: true }]],
 ])
 const codesOf = (body: string): string[] => {
   const root = mkdtempSync(join(tmpdir(), 'dbq-proven-'))

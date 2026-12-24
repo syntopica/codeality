@@ -1,36 +1,27 @@
 import type ts from 'typescript'
 
-import type { CollectedCall } from '@/postgrest/CollectedCall.js'
+import { callSequence } from '@/postgrest/callSequence.js'
 import { isBuiltInReceiver } from '@/postgrest/isBuiltInReceiver.js'
 import { isInsideLoop } from '@/postgrest/isInsideLoop.js'
 import { isStorageReceiver } from '@/postgrest/isStorageReceiver.js'
 import { isStringLiteralArgument } from '@/postgrest/isStringLiteralArgument.js'
 import { laterCalls } from '@/postgrest/laterCalls.js'
-import { literalArgument } from '@/postgrest/literalArgument.js'
 import type { PostgrestCall } from '@/postgrest/PostgrestCall.js'
 import type { PostgrestChain } from '@/postgrest/PostgrestChain.js'
 import type { TypeScriptModule } from '@/postgrest/TypeScriptModule.js'
 
-/** The chain ending at `outer`, or undefined when no `.from('x')`/`.rpc('f')` with a literal sits in it. */
+/**
+ * The chain ending at `outer`, or undefined when no `.from('x')`/`.rpc('f')`
+ * with a literal sits in it. A bare `.from('x')` has no later calls: each query
+ * its variable starts is a chain of its own.
+ */
 export const chainFromCall = (
   compiler: TypeScriptModule,
   outer: ts.CallExpression,
   file: ts.SourceFile,
   path: string,
 ): PostgrestChain | undefined => {
-  const calls: CollectedCall[] = []
-  let current: ts.Expression = outer
-  while (
-    compiler.isCallExpression(current) &&
-    compiler.isPropertyAccessExpression(current.expression)
-  ) {
-    calls.unshift({
-      name: current.expression.name.text,
-      args: current.arguments.map((node) => literalArgument(compiler, node)),
-      node: current,
-    })
-    current = current.expression.expression
-  }
+  const { calls, receiver } = callSequence(compiler, outer)
   const rootIndex = calls.findIndex(
     (call) =>
       (call.name === 'from' || call.name === 'rpc') &&
@@ -40,8 +31,8 @@ export const chainFromCall = (
   if (!root) return undefined
   if (
     rootIndex === 0 &&
-    (isStorageReceiver(compiler, current) ||
-      isBuiltInReceiver(compiler, current))
+    (isStorageReceiver(compiler, receiver) ||
+      isBuiltInReceiver(compiler, receiver))
   )
     return undefined
   const schemaCall = calls
@@ -57,7 +48,7 @@ export const chainFromCall = (
     schema: schemaCall ? (schemaCall.args[0] ?? '?') : 'public',
     target: root.args[0] ?? '',
     calls: rest,
-    laterCalls: laterCalls(compiler, outer),
+    laterCalls: rest.length === 0 ? [] : laterCalls(compiler, outer),
     inLoop: isInsideLoop(compiler, outer),
     text: outer.getText(file).replaceAll(/\s+/g, ' '),
   }

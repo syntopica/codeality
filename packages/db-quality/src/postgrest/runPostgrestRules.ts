@@ -9,12 +9,12 @@ import { collectPostgrestChains } from '@/postgrest/collectPostgrestChains.js'
 import { loadTypeScript } from '@/postgrest/loadTypeScript.js'
 import { POSTGREST_RULES } from '@/postgrest/POSTGREST_RULES.js'
 import { sourceFilesUnder } from '@/postgrest/sourceFilesUnder.js'
-import type { TableKnowledge } from '@/rules/TableKnowledge.js'
+import type { TableIndexes } from '@/rules/TableIndexes.js'
 
 export const runPostgrestRules = (
   root: string,
   roots: string[],
-  knowledge: Map<string, TableKnowledge>,
+  knowledge: TableIndexes,
   disabled: DisableEntry[],
 ): Finding[] => {
   const rules = POSTGREST_RULES.filter(

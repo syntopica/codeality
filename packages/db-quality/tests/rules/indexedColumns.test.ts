@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { indexedColumns } from '@/rules/indexedColumns.js'
+import type { TableIndex } from '@/rules/TableIndex.js'
 import { migrationSetFrom } from '@tests/rules/migrationSetFrom.js'
 
 const sql = readFileSync(
@@ -10,50 +11,54 @@ const sql = readFileSync(
   'utf8',
 )
 
+type Columns = { indexed: string[]; unique: string[] }
+
+/** The columns that lead an index, and those unique on their own. */
+const leadingColumns = (indexes: TableIndex[] = []): Columns => {
+  const names = (list: TableIndex[]): string[] =>
+    [...new Set(list.flatMap(({ columns }) => columns[0] ?? []))].sort()
+  return {
+    indexed: names(indexes),
+    unique: names(
+      indexes.filter(({ columns, unique }) => unique && columns.length === 1),
+    ),
+  }
+}
+
 describe('indexedColumns', () => {
   const knowledge = indexedColumns(migrationSetFrom({ 'm/a.sql': sql }))
   it('collects inline keys, table constraints, create index and alter table', () => {
-    const orders = knowledge.get('public.orders')
-    expect([...(orders?.indexed ?? [])].sort()).toEqual([
+    const orders = leadingColumns(knowledge.get('public.orders'))
+    expect(orders.indexed).toEqual([
       'created_at',
       'email',
       'id',
       'organization_id',
     ])
-    expect([...(orders?.unique ?? [])].sort()).toEqual(['email', 'id'])
+    expect(orders.unique).toEqual(['email', 'id'])
   })
   it('ignores expression indexes and records gin indexes by their column', () => {
-    const notes = knowledge.get('public.notes')
-    expect([...(notes?.indexed ?? [])].sort()).toEqual(['body', 'id'])
-    expect([...(notes?.unique ?? [])].sort()).toEqual(['body', 'id'])
+    const notes = leadingColumns(knowledge.get('public.notes'))
+    expect(notes.indexed).toEqual(['body', 'id'])
+    expect(notes.unique).toEqual(['body', 'id'])
   })
   it('lower-cases quoted identifiers', () => {
-    const quoted = knowledge.get('public.quoted')
-    expect([...(quoted?.indexed ?? [])].sort()).toEqual(['id', 'ownerid'])
+    const quoted = leadingColumns(knowledge.get('public.quoted'))
+    expect(quoted.indexed).toEqual(['id', 'ownerid'])
   })
   it('knows a created table with no index at all', () => {
     const set = migrationSetFrom({
       'm/b.sql': 'create table public.bare (a int);',
     })
-    expect(indexedColumns(set).get('public.bare')).toEqual({
-      indexed: new Set(),
-      unique: new Set(),
-    })
+    expect(indexedColumns(set).get('public.bare')).toEqual([])
   })
 
-  const columnsOf = (
-    ...statements: string[]
-  ): { indexed: string[]; unique: string[] } | undefined => {
-    const found = indexedColumns(
-      migrationSetFrom({ 'm/t.sql': `${statements.join(';\n')};` }),
-    ).get('public.t')
-    return (
-      found && {
-        indexed: [...found.indexed].sort(),
-        unique: [...found.unique].sort(),
-      }
+  const columnsOf = (...statements: string[]): Columns =>
+    leadingColumns(
+      indexedColumns(
+        migrationSetFrom({ 'm/t.sql': `${statements.join(';\n')};` }),
+      ).get('public.t'),
     )
-  }
   it('counts the first column of a composite key as indexed, not as unique', () => {
     expect(
       columnsOf(
@@ -102,6 +107,7 @@ describe('indexedColumns', () => {
   it('reads the quoted index method a database dump writes', () => {
     expect(
       columnsOf(
+        'create table t (a int, b text)',
         'create index "t_a" on "public"."t" using "btree" ("a" desc, lower(b))',
       ),
     ).toEqual({ indexed: ['a'], unique: [] })

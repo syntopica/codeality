@@ -3,6 +3,7 @@ import type ts from 'typescript'
 import { chainFromCall } from '@/postgrest/chainFromCall.js'
 import { isInnerCall } from '@/postgrest/isInnerCall.js'
 import type { PostgrestChain } from '@/postgrest/PostgrestChain.js'
+import { startedChains } from '@/postgrest/startedChains.js'
 import type { TypeScriptModule } from '@/postgrest/TypeScriptModule.js'
 
 export const collectPostgrestChains = (
@@ -21,7 +22,8 @@ export const collectPostgrestChains = (
   const visit = (node: ts.Node): void => {
     if (compiler.isCallExpression(node) && !isInnerCall(compiler, node)) {
       const chain = chainFromCall(compiler, node, file, path)
-      if (chain) chains.push(chain)
+      if (chain)
+        chains.push(chain, ...startedChains(compiler, node, file, chain))
     }
     compiler.forEachChild(node, visit)
   }

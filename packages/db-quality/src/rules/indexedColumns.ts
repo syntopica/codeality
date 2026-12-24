@@ -1,18 +1,18 @@
 import { effectiveIndexes } from '@/rules/effectiveIndexes.js'
-import type { TableKnowledge } from '@/rules/TableKnowledge.js'
+import type { TableIndexes } from '@/rules/TableIndexes.js'
+import { tableStates } from '@/rules/tableStates.js'
 import type { MigrationFile } from '@/sql/MigrationFile.js'
 
-/** Every table the migrations leave in place, mapped to the columns they index or constrain unique. */
-export const indexedColumns = (
-  set: MigrationFile[],
-): Map<string, TableKnowledge> =>
-  new Map(
-    [...effectiveIndexes(set)].map(([table, indexes]) => {
-      const single = indexes.filter(
-        ({ columns, unique }) => unique && columns.length === 1,
-      )
-      const leading = (list: typeof indexes): Set<string> =>
-        new Set(list.flatMap(({ columns }) => columns[0] ?? []))
-      return [table, { indexed: leading(indexes), unique: leading(single) }]
-    }),
+/**
+ * Every table the migrations create and leave in place, mapped to its indexes
+ * and keys. A table they only index or alter is left out: its other keys,
+ * the primary key first, were made where the migrations do not say.
+ */
+export const indexedColumns = (set: MigrationFile[]): TableIndexes => {
+  const states = tableStates(set)
+  return new Map(
+    [...effectiveIndexes(set)].filter(
+      ([table]) => states.get(table)?.created !== undefined,
+    ),
   )
+}
