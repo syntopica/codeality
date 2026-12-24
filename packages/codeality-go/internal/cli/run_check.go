@@ -4,9 +4,7 @@ import (
 	"errors"
 	"flag"
 	"os"
-	"path"
-	"path/filepath"
-	"strings"
+	"slices"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/check"
 	"github.com/syntopica/codeality/packages/codeality-go/internal/exitcode"
@@ -25,7 +23,7 @@ var errFormat = errors.New("--format must be text or json")
 // runCheck is "check": the structural rules over the module, or over the
 // paths given. Any finding fails it; the baseline only labels them.
 func runCheck(app *App, args []string) exitcode.Code {
-	paths, format, failFast, err := checkFlags(app, args)
+	given, format, failFast, err := checkFlags(app, args)
 	if err != nil {
 		return app.refuse(err, exitcode.Config)
 	}
@@ -40,6 +38,11 @@ func runCheck(app *App, args []string) exitcode.Code {
 		return app.refuse(err, exitcode.Config)
 	}
 
+	paths, err := modulePaths(app.Dir, module, given)
+	if err != nil {
+		return app.refuse(err, exitcode.Config)
+	}
+
 	findings := under(check.Run(module, env.Config), paths)
 	if failFast && len(findings) > 1 {
 		findings = findings[:1]
@@ -49,7 +52,7 @@ func runCheck(app *App, args []string) exitcode.Code {
 
 	text := report.CheckText(findings)
 	if format == formatJSON {
-		text, err = report.CheckJSON(roots(paths), len(module.Files), findings)
+		text, err = report.CheckJSON(roots(given), len(module.Files), findings)
 	}
 
 	if err != nil {
@@ -102,13 +105,8 @@ func under(findings []finding.Finding, paths []string) []finding.Finding {
 	var kept []finding.Finding
 
 	for index := range findings {
-		for _, given := range paths {
-			root := path.Clean(filepath.ToSlash(given))
-			if root == "." || findings[index].Path == root || strings.HasPrefix(findings[index].Path, root+"/") {
-				kept = append(kept, findings[index])
-
-				break
-			}
+		if slices.ContainsFunc(paths, func(root string) bool { return isWithin(findings[index].Path, root) }) {
+			kept = append(kept, findings[index])
 		}
 	}
 
