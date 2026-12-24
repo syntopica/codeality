@@ -13,7 +13,8 @@
     "Input: `let q = supabase.from('jobs').select('id'); if (x) q = q.eq('a', x); q = q.limit(10)`, the usual way to build optional filters.",
     "Result: BDB802 is reported on the first line although the query has a limit. README says each rule reports only what it can prove, and \"What these rules cannot see\" does not mention this case.",
     "Evidence: reproduced.",
-    "Smallest next step: when the chain is assigned to a variable, skip it or read the later calls on that variable; otherwise document the limit in the README."
+    "Smallest next step: when the chain is assigned to a variable, skip it or read the later calls on that variable; otherwise document the limit in the README.",
+    "2026-12-24: BDB805 has the same false report when the chain asks for an exact count and range() comes in a later statement (reproduced; packages/db-quality/src/postgrest/exactCountUnbounded.ts)."
   ],
   "done_when": [
     "A query that gets its limit in a later statement gives no BDB802, with a test"

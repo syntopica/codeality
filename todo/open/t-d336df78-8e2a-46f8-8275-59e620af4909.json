@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-d336df78-8e2a-46f8-8275-59e620af4909",
+  "title": "Recognise INSERT OR IGNORE, REPLACE INTO and CREATE UNIQUE INDEX as SQL in the inline SQL rules",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/rules/looks_like_sql.py:9-14, packages/codeality-go/internal/rule/looks_like_sql.go:8-16, packages/codeality-dart/lib/src/rules/sql_patterns.dart:4-16, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/SqlPatterns.swift:4-19, packages/cargo-baseline/src/rules/sql_visitor.rs:9-12",
+    "Input: a string literal with INSERT OR IGNORE INTO, INSERT OR REPLACE INTO, INSERT IGNORE INTO, REPLACE INTO, CREATE UNIQUE INDEX, CREATE TEMP TABLE, CREATE OR REPLACE VIEW, CREATE MATERIALIZED VIEW, UPDATE users AS u SET, UPDATE ONLY users SET or TRUNCATE TABLE.",
+    "Result: none is reported, so the check passes with SQL in the source. The first ones are everyday SQLite.",
+    "Evidence: reproduced with the Python function: False for the eleven forms and True for a plain INSERT INTO. The other four tools use the same expressions, by reading.",
+    "Smallest next step: allow the optional words between the verb and the object (or <word>, ignore, unique, temp, temporary, or replace, materialized, virtual, an alias or only in update) and add replace into and truncate table, with one shared list of cases for the five tools."
+  ],
+  "done_when": [
+    "The eleven forms are reported by the five tools, with tests"
+  ]
+}

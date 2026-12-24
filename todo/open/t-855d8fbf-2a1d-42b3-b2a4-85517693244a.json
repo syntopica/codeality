@@ -13,7 +13,8 @@
     "Input: a safe `create policy p on public.posts ...`, then `alter policy p on public.posts using (true);`. The reverse: a `using (true)` policy that a later migration drops.",
     "Result: the first gives no BDB001 finding although every row is readable; the second still reports a policy that no longer exists and cannot be fixed without editing an applied migration.",
     "Evidence: ran the rule on both sets. BDB004 already folds policies in order through applyPolicyChange; the CHANGELOG describes that for BDB004 only.",
-    "Smallest next step: reuse the same fold for BDB001."
+    "Smallest next step: reuse the same fold for BDB001.",
+    "2026-12-24: `using ((true))` is not reported, because the pattern accepts one pair of parentheses (reproduced; packages/db-quality/src/rules/permissivePolicy.ts:17)."
   ],
   "done_when": [
     "Tests cover a policy altered to using (true) and a permissive policy dropped later"

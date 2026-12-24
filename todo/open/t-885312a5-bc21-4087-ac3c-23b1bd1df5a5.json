@@ -13,7 +13,8 @@
     "Input: a CI step with `cargo install --locked --git ... cargo-baseline \\` and `--tag cargo-baseline-v0.3.0` on the next line.",
     "Result: the error \"CI installs cargo-baseline unpinned\". When the crate name is on the second line, as in the README of cargo-baseline, the install is not found at all.",
     "Evidence: reproduced by calling the function with both forms.",
-    "Smallest next step: join lines that end in a backslash before matching."
+    "Smallest next step: join lines that end in a backslash before matching.",
+    "2026-12-24: the equals form is not read either: `cargo install --git <url> --tag=cargo-baseline-v0.3.0` or `--rev=<sha>` gives pinned null and ref null, and doctor reports an unpinned install (reproduced; packages/codeality/src/discovery/findRustConsumers.mjs:16-21). Use `[\\s=]+` as --version does."
   ],
   "done_when": [
     "Both forms return the tag, with tests"

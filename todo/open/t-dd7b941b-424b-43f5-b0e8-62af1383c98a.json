@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-dd7b941b-424b-43f5-b0e8-62af1383c98a",
+  "title": "Do not report a bad row estimate for a plan node below a LIMIT",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/src/bench/summarizeExplain.ts:33-41, bench/benchFindings.ts:50-55",
+    "Input: a benchmark query with `order by created_at desc limit 10`: the index scan has 50000 planned rows and 10 actual rows, because the plan stopped after ten.",
+    "Result: BDB913 says that the estimate is off by thousands of times and asks to run ANALYZE. The estimate is right and ANALYZE changes nothing, so the finding cannot be fixed; with perf.inGate it fails the gate.",
+    "Evidence: reproduced with summarizeExplain on such a plan (ratio 4545).",
+    "Smallest next step: when a node is below a Limit, or on the inner side of a semi join, ignore it when the actual rows are fewer than planned."
+  ],
+  "done_when": [
+    "A LIMIT query with a right estimate gives no BDB913 and an underestimate below a Limit still does, with tests"
+  ]
+}
