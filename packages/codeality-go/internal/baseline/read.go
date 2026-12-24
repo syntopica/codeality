@@ -29,11 +29,13 @@ func Read(dir string) (file *File, found bool, err error) {
 
 	file = New("")
 	if err := json.Unmarshal(raw, file); err != nil {
-		return nil, false, fmt.Errorf("%w: %s: %w", ErrUnreadable, FileName, err)
+		return nil, false, fmt.Errorf("%w: %s: %w; resolve its merge conflict, or delete it and run baseline create",
+			ErrUnreadable, FileName, err)
 	}
 
 	if file.SchemaVersion != schemaVersion {
-		return nil, false, fmt.Errorf("%w: %s: unsupported schema version %d", ErrUnreadable, FileName, file.SchemaVersion)
+		return nil, false, fmt.Errorf("%w: %s: schema version %d is not the one this codeality-go reads; install the version that wrote it",
+			ErrUnreadable, FileName, file.SchemaVersion)
 	}
 
 	return file, true, nil

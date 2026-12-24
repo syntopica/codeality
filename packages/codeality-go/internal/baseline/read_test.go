@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/syntopica/codeality/packages/codeality-go/internal/baseline"
@@ -39,20 +40,21 @@ func TestReadRoundTrip(t *testing.T) {
 func TestReadRejectsUnusableFiles(t *testing.T) {
 	t.Parallel()
 
-	for name, content := range map[string]string{
-		"not json":      "{",
-		"wrong version": `{"schemaVersion": 9, "sections": {}}`,
+	for name, test := range map[string]struct{ content, advice string }{
+		"cut short":      {"{", "delete it and run baseline create"},
+		"merge conflict": {"<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> other\n", "resolve its merge conflict"},
+		"wrong version":  {`{"schemaVersion": 9, "sections": {}}`, "install the version that wrote it"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			dir := t.TempDir()
-			if err := os.WriteFile(filepath.Join(dir, baseline.FileName), []byte(content), 0o600); err != nil {
+			if err := os.WriteFile(filepath.Join(dir, baseline.FileName), []byte(test.content), 0o600); err != nil {
 				t.Fatal(err)
 			}
 
-			if _, _, err := baseline.Read(dir); !errors.Is(err, baseline.ErrUnreadable) {
-				t.Fatalf("Read error = %v, want ErrUnreadable", err)
+			if _, _, err := baseline.Read(dir); !errors.Is(err, baseline.ErrUnreadable) || !strings.Contains(err.Error(), test.advice) {
+				t.Fatalf("Read error = %v, want ErrUnreadable that says %q", err, test.advice)
 			}
 		})
 	}
