@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7be583a1-3eb0-4f53-a836-9ab96ac3b1b3",
+  "title": "Use flutter create --empty in the instructions of the flutter-app template",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/README.md:69",
+    "Input: a copy of flutter-app and the documented `flutter create --platforms ios,android .`.",
+    "Result: Flutter also writes test/widget_test.dart, which uses MyApp. The template has no such class, so analyze, test and the gate fail. The README says the command leaves the project as it is.",
+    "Evidence: the command was run on a copy with --no-pub: \"test/widget_test.dart (created)\", and line 16 calls `const MyApp()`. The tests were not run after it.",
+    "Smallest next step: add --empty, which skips that file, or tell the reader to delete it."
+  ],
+  "done_when": [
+    "The documented command adds only platform folders"
+  ]
+}

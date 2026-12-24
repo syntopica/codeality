@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7b980217-cf07-48f7-87fe-f6df0f109933",
+  "title": "Update the versions and the snippets of the standards documents",
+  "state": "pending",
+  "category": "docs",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: docs/standards/code-quality.md:40-41, docs/standards/accessibility.md:14-25,33-34, docs/standards/migration.md:10, docs/standards/scripts.md:53",
+    "Input: a reader copies the snippets.",
+    "Result: eslint-plugin-code-policy ^0.2.1 is outside the >=0.4.0 peer range of eslint-config, and the templates use eslint-plugin-sonarjs ^4.2.3, not ^3.0.0. The accessibility config calls createCodeQualityConfig without importing it, so it does not load, and astro-site does not include that preset although the text says so. packageManager pins pnpm 9.15.4 while the templates use 12.28.0.",
+    "Evidence: by reading the manifests, the exports and the eslint.config.ts of the templates.",
+    "Smallest next step: correct the snippets, and take the versions from the templates."
+  ],
+  "done_when": [
+    "The snippets load, and their versions agree with the templates"
+  ]
+}

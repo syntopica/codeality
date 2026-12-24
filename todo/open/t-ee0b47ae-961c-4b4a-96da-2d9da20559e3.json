@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-ee0b47ae-961c-4b4a-96da-2d9da20559e3",
+  "title": "Correct the examples of the standards that the shipped rules reject or ignore",
+  "state": "pending",
+  "category": "docs",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: docs/standards/code-quality.md:68-71,210,316, docs/standards/typescript-frontend-architecture.md:64,70,74,122-123",
+    "Input: files written as the documents show: src/utils/format-date.ts, or an import from @/features/billing/utils/format-date.",
+    "Result: the \"Right\" example is a lint error: file-kind-placement forbids utils folders (\"Generic grouping folders like utils or helpers are forbidden\"), and packages/eslint-config/src/code-quality.ts:91 turns it on. The \"Wrong\" deep import gives no error from no-cross-module-deep-imports, which reads relative paths.",
+    "Evidence: both reproduced by linting the examples with the plugin.",
+    "Smallest next step: use folders such as formatters/ in the examples and trees, and a relative path in the deep-import example."
+  ],
+  "done_when": [
+    "Every \"Right\" example lints clean and every \"Wrong\" one gives the error of its rule"
+  ]
+}

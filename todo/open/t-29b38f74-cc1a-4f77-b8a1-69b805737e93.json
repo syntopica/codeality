@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-29b38f74-cc1a-4f77-b8a1-69b805737e93",
+  "title": "List every preset in the package documents",
+  "state": "pending",
+  "category": "docs",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/eslint-config/README.md:72-86, packages/eslint-config/PUBLIC_API.md, packages/tsconfig/README.md:21-26, docs/maintainers.md:34,73",
+    "Input: a reader looks for the packages that a preset needs, or opens a link.",
+    "Result: the table \"Install alongside\" has no /data-files row, and its three optional peers (@eslint/markdown, eslint-plugin-jsonc, eslint-plugin-yml) are needed to load it. PUBLIC_API.md lacks vite-vue and data-files, the tsconfig table lacks vite-vue.json and nestjs.json, and the two links in maintainers.md point to docs/docs/.",
+    "Evidence: by comparing the documents with the exports of the packages.",
+    "Smallest next step: add the rows and correct the links. A test that compares the tables with the exports keeps them equal."
+  ],
+  "done_when": [
+    "Every exported preset has a row, and the links open"
+  ]
+}

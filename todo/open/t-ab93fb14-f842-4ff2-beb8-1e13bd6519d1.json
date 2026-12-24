@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-ab93fb14-f842-4ff2-beb8-1e13bd6519d1",
+  "title": "Make three template tests fail when the behaviour they name is removed",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/vue-app/src/services/fetchGreeting.test.ts:32-35, templates/astro-site/src/seo/site.test.ts:8-12, templates/nextjs-app/src/seo/siteMetadata.test.ts:3,10,21",
+    "Input: delete the response.ok check in fetchGreeting, or replace the site URL variable with its default.",
+    "Result: the tests stay green. The fetch mock has no json(), so the call rejects anyway with \"r.json is not a function\". The two SEO tests set the variable to https://example.com, which is also the default in env.ts.",
+    "Evidence: the first was proved with a copy of the function without the check. The other two by reading.",
+    "Smallest next step: give the mock a valid json() and expect the status in the message, and use another URL in the SEO tests."
+  ],
+  "done_when": [
+    "Each test fails when its behaviour is removed"
+  ]
+}

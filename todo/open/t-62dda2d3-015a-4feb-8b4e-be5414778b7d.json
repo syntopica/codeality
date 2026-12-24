@@ -13,7 +13,8 @@
     "Input: NEXT_PUBLIC_SITE_URL=https://shop.example.org.",
     "Result: canonical and Open Graph tags use that address, but robots.txt and sitemap.xml still point to https://example.com.",
     "Evidence: by reading. src/seo/siteMetadata.ts already reads the variable, and no README asks the user to edit these two files.",
-    "Smallest next step: import env in both files."
+    "Smallest next step: import env in both files.",
+    "Also: templates/astro-site/public/robots.txt:3 names https://example.com/sitemap-index.xml, but the template has no sitemap integration, so the address is fixed and the file never exists."
   ],
   "done_when": [
     "Both files use the configured address, with a test"

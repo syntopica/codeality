@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-5dec15ec-1ddf-4ceb-b508-58b81ce0d569",
+  "title": "Commit the app icons and the Tauri CLI that the tauri-app template needs to build",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/tauri-app/src-tauri/src/lib.rs:6, templates/tauri-app/src-tauri/tauri.conf.json, templates/tauri-app/package.json",
+    "Input: a copy of the template, built on macOS or Linux.",
+    "Result: tauri::generate_context!() reads src-tauri/icons/icon.png, and the template has no icons folder, so the Rust crate does not compile. package.json has no @tauri-apps/cli and no tauri script either, so nothing can run `tauri dev` or `tauri build`.",
+    "Evidence: read in tauri-codegen 2.8.1, src/context.rs: on every target except Windows it loads the first .png of bundle.icon, or icons/icon.png, and returns the error when the file is missing. `git ls-files templates/tauri-app` lists no image. The crate was not built in this review. The task \"Run the Rust checks of the tauri-app template in its CI\" would hit this first.",
+    "Smallest next step: generate src-tauri/icons with `tauri icon`, commit it, name it in bundle.icon, and add @tauri-apps/cli with a `tauri` script."
+  ],
+  "done_when": [
+    "cargo check passes in src-tauri of a fresh copy, and `pnpm tauri dev` starts"
+  ]
+}

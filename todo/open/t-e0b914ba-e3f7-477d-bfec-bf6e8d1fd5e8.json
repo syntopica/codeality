@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-e0b914ba-e3f7-477d-bfec-bf6e8d1fd5e8",
+  "title": "Reject unknown arguments in create-baseline",
+  "state": "pending",
+  "category": "create-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/legacy/parseLegacyFlags.mjs:9-23, docs/adoption/new-repo.md:204",
+    "Input: `create-baseline --chek` in CI, or the documented `pnpm dlx @syntopica/create-baseline exec baseline-estate ~/p`.",
+    "Result: unknown arguments are dropped and the run becomes --soft: it prints an install line and exits 0. The misspelled check passes for ever, and the documented estate command never prints an estate report.",
+    "Evidence: reproduced by calling the bin with `exec baseline-estate <dir>`: exit 0 and only the install line.",
+    "Smallest next step: print the unknown argument and exit 2. In new-repo.md use `pnpm --package=@syntopica/create-baseline dlx baseline-estate ~/p`, or `codeality doctor --workspace`."
+  ],
+  "done_when": [
+    "An unknown argument exits 2, with a test, and the documented command prints the report"
+  ]
+}

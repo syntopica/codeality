@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-7b22e3db-4f5a-4cfd-8ca0-ebe0678ef2a0",
+  "title": "Move the skip link of three templates out of its own target",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: templates/vite-react-app/src/App.tsx:2-3, templates/tauri-app/src/App.tsx:2-3, templates/astro-site/src/pages/index.astro:18-19",
+    "Input: a keyboard user opens \"Skip to content\" and presses Tab again.",
+    "Result: the link is the first child of <main id=\"content\">, so the next Tab stops at the same link: nothing is skipped. Projects made from the templates copy the pattern.",
+    "Evidence: by reading: after following a fragment link the browser continues from the target element. Not tried in a browser. The nextjs-app template targets a section after the link and is correct.",
+    "Smallest next step: put the link before <main>."
+  ],
+  "done_when": [
+    "The skip link is outside its target in every template"
+  ]
+}
