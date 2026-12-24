@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codeality_dart/src/config/config_error.dart';
 import 'package:codeality_dart/src/config/load_config.dart';
 import 'package:codeality_dart/src/traversal/collect_source_files.dart';
 import 'package:path/path.dart' as p;
@@ -101,5 +102,37 @@ void main() {
     expect(files, ['lib/a.dart']);
     expect(warnings, contains('source root bin does not exist'));
     expect(warnings, contains('test root test does not exist'));
+  });
+
+  test('no existing source root is a configuration error', () {
+    write('source/a.dart');
+    write('test/a_test.dart');
+    expect(
+      () => collectSourceFiles(
+        project.path,
+        loadConfig(project.path),
+        warn: (_) {},
+      ),
+      throwsA(
+        isA<ConfigError>().having(
+          (e) => e.message,
+          'message',
+          contains('no source root exists (lib, bin)'),
+        ),
+      ),
+    );
+  });
+
+  test('a project with only tests declares no source roots', () {
+    write('codeality-dart.yaml', 'source-roots: []\n');
+    write('test/a_test.dart');
+    List<String> collect() => collectSourceFiles(
+      project.path,
+      loadConfig(project.path),
+      warn: (_) {},
+    );
+    expect(collect(), ['test/a_test.dart']);
+    Directory(p.join(project.path, 'test')).deleteSync(recursive: true);
+    expect(collect, throwsA(isA<ConfigError>()));
   });
 }

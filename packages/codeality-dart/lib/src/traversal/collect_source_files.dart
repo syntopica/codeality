@@ -4,15 +4,18 @@ import 'package:path/path.dart' as p;
 
 import '../config/dart_config.dart';
 import 'git_visible_files.dart';
+import 'require_source_root.dart';
 import 'walk_root.dart';
 
 /// Every `.dart` file the rules look at, sorted and project-relative. A root
-/// that does not exist is reported through [warn], not thrown.
+/// that does not exist is reported through [warn]; only when no source root
+/// exists is it an error.
 List<String> collectSourceFiles(
   String projectRoot,
   DartConfig config, {
   required void Function(String) warn,
 }) {
+  requireSourceRoot(projectRoot, config);
   final visible = config.respectGitignore ? gitVisibleFiles(projectRoot) : null;
   final files = <String>{};
   void collect(String kind, List<String> roots) {

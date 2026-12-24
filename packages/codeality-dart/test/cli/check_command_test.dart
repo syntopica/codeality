@@ -235,6 +235,37 @@ void main() {
     }
   });
 
+  test('a renamed source root exits 2 and keeps the baseline', () async {
+    await runCliCapture([
+      'baseline',
+      'create',
+      '--project',
+      project.path,
+      '--sections',
+      'structure',
+    ]);
+    final baseline = File(
+      p.join(project.path, '.codeality-dart-baseline.json'),
+    );
+    final recorded = baseline.readAsStringSync();
+    Directory(p.join(project.path, 'lib'))
+        .renameSync(p.join(project.path, 'source'));
+    for (final command in [
+      ['check'],
+      ['baseline', 'check'],
+      ['baseline', 'update', '--sections', 'structure'],
+    ]) {
+      final (code, _, err) = await runCliCapture([
+        ...command,
+        '--project',
+        project.path,
+      ]);
+      expect(code, 2, reason: '$command');
+      expect(err, contains('no source root exists'), reason: '$command');
+    }
+    expect(baseline.readAsStringSync(), recorded);
+  });
+
   test('--fail-fast stops after the first file with findings', () async {
     write('lib/z.dart', 'class Z {}\nclass W {}\n');
     final (_, out, _) = await runCliCapture([
