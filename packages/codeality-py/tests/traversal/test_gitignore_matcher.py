@@ -54,3 +54,9 @@ def test_agrees_with_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, patter
     )
     matcher = GitignoreMatcher.from_project(tmp_path)
     assert [name for name in _FILES if matcher.is_ignored(name)] == answer.stdout.split()
+
+
+@pytest.mark.parametrize("pattern", ["src[", "src/[z-a]"])
+def test_a_broken_bracket_ignores_nothing(pattern: str) -> None:
+    """Git reads such a line without complaint; the check may not crash on it."""
+    assert not GitignoreMatcher((pattern,)).is_ignored("src/a.py")

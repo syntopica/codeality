@@ -10,6 +10,7 @@ from codeality_py.baseline.classify_findings import classify_findings
 from codeality_py.baseline.read_baseline import read_baseline
 from codeality_py.commands.checked_project import checked_project
 from codeality_py.commands.project_option import PROJECT_OPTION
+from codeality_py.config.config_error import ConfigError
 from codeality_py.report.exit_code import ExitCode
 
 
@@ -19,7 +20,12 @@ from codeality_py.report.exit_code import ExitCode
 def baseline_check_command(project: Path, check_stale: bool) -> None:
     """Fail on new findings, and on stale debt when asked."""
     root, result = checked_project(project)
-    classified = classify_findings(result.findings, read_baseline(root / BASELINE_FILENAME))
+    try:
+        baseline = read_baseline(root / BASELINE_FILENAME)
+    except ConfigError as error:
+        click.echo(f"configuration error: {error}", err=True)
+        sys.exit(ExitCode.CONFIGURATION)
+    classified = classify_findings(result.findings, baseline)
     click.echo(
         f"{len(classified.new)} new, {len(classified.known)} known, "
         f"{len(classified.resolved)} resolved"

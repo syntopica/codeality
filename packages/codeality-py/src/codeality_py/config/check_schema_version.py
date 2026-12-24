@@ -12,5 +12,6 @@ def check_schema_version(document: dict[str, Any]) -> None:
     if not document:
         return
     version = document.get("schema-version")
-    if version != SUPPORTED_SCHEMA_VERSION:
+    # The exact type: true and 1.0 both equal 1.
+    if type(version) is not int or version != SUPPORTED_SCHEMA_VERSION:
         raise ConfigError(f"schema-version must be {SUPPORTED_SCHEMA_VERSION}, found {version!r}")

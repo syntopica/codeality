@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 from codeality_py.roles.compile_glob import compile_glob
 
+_MATCHES_NOTHING = re.compile(r"(?!)")
+
 
 @dataclass(frozen=True, slots=True)
 class GitignoreRule:
@@ -22,7 +24,12 @@ class GitignoreRule:
         body = pattern.rstrip("/")
         anchored = "/" in body
         glob = body.removeprefix("/") if anchored else f"**/{body}"
-        return cls(negated, pattern.endswith("/"), compile_glob(glob.replace("[!", "[^")))
+        try:
+            expression = compile_glob(glob.replace("[!", "[^"))
+        except ValueError:
+            # Git reads a pattern with a broken bracket and matches nothing by it.
+            expression = _MATCHES_NOTHING
+        return cls(negated, pattern.endswith("/"), expression)
 
     def matches(self, path: str, is_directory: bool) -> bool:
         """Return whether the pattern names exactly this path."""
