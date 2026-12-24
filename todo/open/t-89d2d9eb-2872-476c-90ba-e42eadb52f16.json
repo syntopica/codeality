@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-89d2d9eb-2872-476c-90ba-e42eadb52f16",
+  "title": "Report a malformed codeality-dart baseline as a configuration error",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/baseline/read_baseline.dart:15-41",
+    "Input: .codeality-dart-baseline.json with section `null` or `[]`, a count of `\"1\"`, `1.5` or `-1`, a numeric tool_version, or bytes that are not UTF-8.",
+    "Result: a stack trace and exit 255. The count -1 prints \"-1 resolved\" and exits 0.",
+    "Evidence: ran each with `baseline check`. codeality-go exits 2 for a list and for a string count.",
+    "Decision: exit 2 naming the section. A count is an integer of at least 1, and tool_version is a string or absent. Build the map while reading: the present cast is lazy and fails later, outside any handler.",
+    "Smallest next step: replace the cast with a checked copy that throws ConfigError."
+  ],
+  "done_when": [
+    "Each input exits 2 with a message that names the file and the section, with tests"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "tadu": 2,
+  "id": "t-3e4f13e7-1c8d-412f-9236-b8b00e48c823",
+  "title": "Fail codeality-dart check when it reads no file, and read roots outside the project directory",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/traversal/collect_source_files.dart:18-35, packages/codeality-dart/lib/src/traversal/git_visible_files.dart:6, packages/codeality-dart/lib/src/traversal/walk_root.dart:11-26",
+    "Input: in a git repository, (a) `source-roots: [../shared/lib]`, (b) an absolute path to the own lib folder, (c) lib as a symlink to another folder, (d) a project inside a gitignored folder. Also (e) lib/alpha.dart as a symlink to a file with two classes, and (f) a machine without git.",
+    "Result: (a) to (d) print \"0 findings in 0 files\" and exit 0 although the files hold violations. (e) is skipped silently. (f) ends in a ProcessException stack trace, exit 255.",
+    "Evidence: ran each on a fixture. Without git, (a) and (c) report BDT001 and exit 1. codeality-py reports (a), and fails when no file is found. codeality-py and codeality-go read a linked file and do not enter a linked directory. `git ls-files` in the project root lists only paths below it.",
+    "Decision, git: run git ls-files once per existing root with that root as working directory and join the answers to the configured root. This was tried by hand for (a) and (c) and lists the files. Spell an absolute root inside the project relative to it, because paths enter fingerprints and role globs.",
+    "Decision, nothing read: exit 2 when all roots together give no file, naming `respect-gitignore: false` if git hid them. Do not fail per root: an empty bin or test folder is normal. Generated files count as files, and `source-roots: []` with tests keeps working. Warn when a source root is wholly hidden by git while tests remain.",
+    "Decision, by design: keep skipping ignored files, and submodules below a root, as nested pubspec projects are.",
+    "Decision, symlinks: read a linked .dart file, skip a broken link, and do not follow a linked directory below a root but warn that it was skipped.",
+    "Decision, no git: exit 3 naming git and `respect-gitignore: false`, never a silent scan of everything. A project with no .git in any parent does not need git and is scanned.",
+    "Needs ### Action required: a green project can turn red or exit 2.",
+    "Smallest next step: query git per root, then add the error for zero files."
+  ],
+  "done_when": [
+    "Tests cover an outside root, an absolute root and a symlinked root in a git repository, and each reports the violation",
+    "A run that reads no file exits 2, while an empty bin folder beside a full lib does not",
+    "A linked file is checked, a linked directory gives a warning, and a missing git exits 3 without a stack trace"
+  ]
+}

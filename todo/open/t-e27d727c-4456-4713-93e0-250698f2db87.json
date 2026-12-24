@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-e27d727c-4456-4713-93e0-250698f2db87",
+  "title": "Read codeality-dart suppressions from comments only, and require a reason for file-level rules",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/suppression/parse_suppressions.dart:6-16, packages/codeality-dart/lib/src/suppression/is_suppressed.dart:6-13",
+    "Input: (a) `const a = '// codeality-dart: ignore-file[BDT001] reason: doc';` above two classes; (b) `// codeality-dart: ignore[BDT001]` on line 1 above two classes, or `ignore[BDT004]` on line 1 of a file over the limit.",
+    "Result: (a) the string silences the rule for the whole file. (b) the inline form silences the whole file without the reason that ignore-file requires. Both print 0 findings, exit 0.",
+    "Evidence: ran both. Prose that quotes the marker inside a comment silences too. The Python design spec allows an inline ignore for the same statement only and says a file-level rule needs the explicit file scope with a reason.",
+    "Decision (a): take comments from the token stream (precedingComments of every token, the end-of-file token included) and match the marker only at the start of a single-line comment. Comments after code, indented comments, a comment on the last line and CRLF must keep working. A `///` marker works today: keep it, or say in the changelog that it stops.",
+    "Decision (b): an inline ignore never covers BDT001, BDT003 or BDT004, which are reported at 1:1. BDT002, BDT005, BDT006 and BDT007 have a line of their own and are unchanged. Print a warning that names the ignore-file form, or the finding beside an ignore looks like a defect.",
+    "Needs ### Action required for (b). codeality-py and codeality-swift behave the same today and have tasks of their own.",
+    "Smallest next step: collect the comment tokens in parse_suppressions and add the file-level codes to is_suppressed."
+  ],
+  "done_when": [
+    "A marker inside a string silences nothing, and a marker comment after code or on the last line still works, with tests",
+    "An inline ignore of BDT001, BDT003 or BDT004 leaves the finding and prints a warning; ignore-file with a reason still works"
+  ]
+}

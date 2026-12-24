@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-310a1945-11be-4d48-8cf4-17d1da2dd0ea",
+  "title": "Identify a recorded multi-line SQL string by its query in codeality-dart",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/baseline/fingerprint_context.dart:6-13, packages/codeality-dart/lib/src/baseline/line_context.dart",
+    "Input: `const sql = '''` with a SELECT on the next line, recorded with `baseline create`; then the body is replaced with `DELETE FROM songs WHERE id = 1`.",
+    "Result: \"0 new, 1 known\", exit 0. The fingerprint holds only the opening line, so any new query in that string passes.",
+    "Evidence: ran it. The same edit in a one-line string gives 1 new and 1 resolved, exit 1. codeality-go fingerprints the query text.",
+    "Decision: a literal on one line keeps its present context, so recorded baselines stay valid. A literal over several lines uses the opening line plus its whole text with whitespace collapsed: re-indenting stays known, changed SQL is new. Use the full text, not a prefix, or a changed WHERE at the end stays known.",
+    "Decision: do not raise fingerprintVersion. It is hashed into every entry and would turn all recorded debt new.",
+    "Needs ### Action required: each recorded multi-line query shows once as new and resolved; run `baseline update --sections structure`.",
+    "Smallest next step: give the BDT006 finding its query text as subject and use it when the literal spans lines."
+  ],
+  "done_when": [
+    "Changing the body of a recorded multi-line query is reported as new and re-indenting it is not, with tests",
+    "A test freezes the fingerprint of a one-line query at its present value"
+  ]
+}

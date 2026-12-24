@@ -1,0 +1,23 @@
+{
+  "tadu": 2,
+  "id": "t-16a9ada4-258d-4bca-9fdd-3423a60a0b16",
+  "title": "Bring codeality-swift suppressions, baseline and generated marker in line with codeality-dart",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/ParseSuppressions.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/IsSuppressed.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Baseline/RecordSections.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Baseline/FingerprintContext.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Roles/GeneratedMarkerPattern.swift:5-7",
+    "Input: (a) a string holding `// codeality-swift: ignore-file[BSW001] reason: doc`; (b) `// codeality-swift: ignore[BSW001]` on line 1; (c) `baseline create` with a file that does not parse; (d) a recorded multi-line SQL string whose body changes; (e) a hand-written file under `// DO NOT EDIT without asking the platform team.`",
+    "Result: (a) and (b) silence the whole file; (c) records the syntax error as known debt; (d) stays known; (e) is exempt from every rule.",
+    "Evidence: by reading, not run: the code follows the same steps as codeality-dart, where each case was reproduced.",
+    "Decision: the same as in the Dart tasks. Markers count only in comments. File-level rules (BSW001 to BSW004, all reported at 1:1) need ignore-file with a reason. BSW000 is refused by create and update and is always new. A literal over several lines is identified by its whole collapsed text, one on a single line as today, with no change of the fingerprint version. `DO NOT EDIT` and `Generated code` count only at the end of a sentence.",
+    "Needs ### Action required for (b), (c), (d) and (e).",
+    "Smallest next step: reproduce the five cases with the binary, then port the Dart fixes with their tests."
+  ],
+  "done_when": [
+    "Each of the five cases has a test that fails before the fix"
+  ]
+}

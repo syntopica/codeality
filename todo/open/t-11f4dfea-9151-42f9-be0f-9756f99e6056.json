@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-11f4dfea-9151-42f9-be0f-9756f99e6056",
+  "title": "Report a codeality-dart source or configuration file that is not UTF-8 instead of crashing",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/parsing/parse_source_file.dart:13, packages/codeality-dart/lib/src/config/load_config.dart:22",
+    "Input: a Dart file, or codeality-dart.yaml, with a Latin-1 byte (0xE9) in a comment.",
+    "Result: FileSystemException with a stack trace, exit 255. One such file ends the whole run without a report on the others.",
+    "Evidence: ran check on both. `dart analyze` accepts the source file with no issue, so a project can hold one unnoticed. codeality-go reports a parse-error finding and codeality-py exits 3 with a message.",
+    "Decision: for a source file report BDT000 at 1:1 saying it is not valid UTF-8 and go on with the other files. For the configuration file raise a ConfigError, exit 2. A file that cannot be read at all is an InfrastructureError, exit 3. Never decode with replacement characters and pass.",
+    "Smallest next step: read the bytes and decode them separately, so that a decoding failure and a read failure can be told apart."
+  ],
+  "done_when": [
+    "A file with a Latin-1 byte gives a BDT000 finding and the findings of the other files, exit 1, with a test",
+    "A configuration file with a Latin-1 byte exits 2 without a stack trace, with a test"
+  ]
+}

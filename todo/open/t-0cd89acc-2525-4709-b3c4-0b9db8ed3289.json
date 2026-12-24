@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-0cd89acc-2525-4709-b3c4-0b9db8ed3289",
+  "title": "Reject wrong value types and invalid globs in codeality-dart.yaml",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/config/config_reader.dart:9-15, packages/codeality-dart/lib/src/config/reject_unknown_keys.dart:6-16, packages/codeality-dart/lib/src/config/load_config.dart, packages/codeality-dart/lib/src/roles/matches_any_glob.dart:5-6",
+    "Input: `limits: 50`, `limits: []`, `roles: [lib/a.dart]` or `duplicates: 3`; `roles.data: ['lib/[']` or `roles.generated: ['lib/{a']`; `sql-globs: ['lib/[']`; `limits.max-file-lines: -5`.",
+    "Result: a scalar or list in place of a mapping is ignored and the defaults apply. An invalid role glob ends in a stack trace, exit 255. An invalid sql-globs entry and a negative limit are accepted.",
+    "Evidence: ran each. codeality-go exits 2 on the first kind and refuses limits below 1. Unknown keys already exit 2 so that a typo never keeps a default silently.",
+    "Decision: a value of limits, roles or duplicates that is neither null nor a mapping is a ConfigError. An empty `limits:` stays valid. Compile every glob in loadConfig, sql-globs included, and turn its FormatException into a ConfigError naming the key and the glob. Limits must be at least 1.",
+    "Needs ### Action required: a configuration that was ignored before now exits 2.",
+    "Smallest next step: check the three mapping keys in rejectUnknownKeys, then compile the globs in loadConfig."
+  ],
+  "done_when": [
+    "Each input exits 2 with a message that names the key, and an empty `limits:` still gives the defaults, with tests"
+  ]
+}

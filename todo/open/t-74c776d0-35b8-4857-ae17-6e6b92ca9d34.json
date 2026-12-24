@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-74c776d0-35b8-4857-ae17-6e6b92ca9d34",
+  "title": "Make --fail-fast of codeality-dart report what really ran",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/engine/check_project.dart:43-48, packages/codeality-dart/lib/src/gate/format_stage.dart:27, packages/codeality-dart/lib/src/cli/gate_command.dart:40",
+    "Input: (a) `check --fail-fast` with violations in lib/a.dart and lib/b.dart; (b) `gate --fail-fast` in a project with no lib, bin or test folder.",
+    "Result: (a) \"1 findings in 2 files\" although only the first was read; scanned_files in the JSON report is the same number. (b) \"stdin:1:1: format: not formatted\", exit 1, because dart format gets no path and reads standard input.",
+    "Evidence: ran both. `gate` without --fail-fast gives the right configuration error and exit 2.",
+    "Decision (a): count the files parsed; the number without --fail-fast must not change.",
+    "Decision (b): check that a source root exists once, before the first stage, so both forms exit 2. Do not let the format stage pass without a path: a stage that did not run is never green. A project with `source-roots: []` and tests must still run.",
+    "Smallest next step: call requireSourceRoot in the gate command and count inside the loop."
+  ],
+  "done_when": [
+    "check --fail-fast reports 1 file for the fixture in text and JSON, with a test",
+    "gate --fail-fast exits 2 with the missing-root message, with a test"
+  ]
+}

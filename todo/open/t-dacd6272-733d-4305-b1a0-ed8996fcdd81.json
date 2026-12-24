@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-dacd6272-733d-4305-b1a0-ed8996fcdd81",
+  "title": "Do not accept syntax errors as baseline debt in codeality-dart",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/baseline/record_sections.dart:20, packages/codeality-dart/lib/src/cli/baseline_check_command.dart:33, packages/codeality-dart/lib/src/gate/structure_stage.dart:18",
+    "Input: lib/a.dart with `class A { void x( }`, then `baseline create --sections structure` and `baseline check`.",
+    "Result: \"recorded structure 1\", then \"0 new, 1 known\", exit 0, although the file does not parse.",
+    "Evidence: ran it. Inline suppressions already refuse BDT000. In a full gate the format, analyze and test stages still fail, so only `baseline check` is falsely green. The same defect was fixed in codeality-py.",
+    "Decision: when structure is among the sections, create and update write nothing, name the files and exit 1, as codeality-py does. `baseline check` and the structure stage always count BDT000 as new, so entries already recorded stop matching. Both halves are needed.",
+    "Needs ### Action required: a project with a recorded syntax error turns red.",
+    "Smallest next step: refuse BDT000 in recordSections, then exclude it from classification."
+  ],
+  "done_when": [
+    "Baseline create and update refuse a file that does not parse and leave the baseline file untouched, with tests",
+    "A baseline that already holds the BDT000 fingerprint reports the error as new in baseline check and in the gate"
+  ]
+}

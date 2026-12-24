@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-f2283220-1438-4881-8f03-395d68ebac01",
+  "title": "Reject an invalid glob in codeality-go.yaml",
+  "state": "in_progress",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-go/internal/config/config.go (Validate), packages/codeality-go/internal/glob/match.go:8-10",
+    "Input: `exclude: ['lib/[']`.",
+    "Result: the pattern matches nothing and the run continues without a word, so files the user meant to exclude are checked and a typo in the pattern is hard to find.",
+    "Evidence: ran check with it: same findings and exit code as without the setting. The comment on glob.Match says a malformed pattern matches nothing; an unknown key or a wrong type already exits 2. By reading: generated, roles.data, sql-globs, test-files, public-packages, coverage-exclude and the paths of overrides use the same kind of pattern.",
+    "Decision: validate every glob key when the configuration is loaded and return an InvalidError naming the key and the pattern. Match itself can stay as it is.",
+    "Smallest next step: call path.Match on each segment of each pattern in Validate and refuse ErrBadPattern."
+  ],
+  "done_when": [
+    "A malformed pattern under each glob key exits 2 and is named in the message, with a test"
+  ]
+}

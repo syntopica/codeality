@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-01693f5e-14dd-4bbb-bebe-5aa6d8e08551",
+  "title": "Count a top-level getter and setter of one name as one Dart unit",
+  "state": "in_progress",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-languages"
+  ],
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/units/top_level_units.dart:39",
+    "Input: lib/mode.dart with `int get mode => 1;` and `set mode(int value) {}`.",
+    "Result: \"BDT001 one-primary-unit: 2 top-level declarations (mode, mode); keep one per file\", exit 1.",
+    "Evidence: ran it. Dart treats the pair as one property and the design names \"top-level getter/setter\" as one kind of declaration.",
+    "Decision: join one getter and one setter of the same name. Do not merge by name alone, so two getters of one name stay visible. A private backing variable remains a unit of its own; whether it should join is a product decision and not part of this task.",
+    "Smallest next step: drop the setter when a getter with its name is in the file."
+  ],
+  "done_when": [
+    "The pair is one unit and BDT002 asks for its name, while two getters of one name are still two, with tests"
+  ]
+}
