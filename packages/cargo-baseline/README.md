@@ -51,6 +51,10 @@ written only when a lint table has to be pasted by hand.
 `check` scans the workspace members Cargo reports, so `workspace.exclude` and
 member patterns mean what they mean to Cargo.
 
+Started in a member, `check` follows the `baseline.toml` of the workspace root,
+unless the member has one of its own. A run at the root applies the root file to
+every member and names the files of members it does not read.
+
 ## `affected`: the inner-loop test run
 
 `affected` tests the packages your changes reach. It reads every change since

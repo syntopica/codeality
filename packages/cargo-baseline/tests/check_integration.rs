@@ -205,3 +205,72 @@ fn check_rejects_a_disabled_name_that_no_rule_or_tip_has() {
         assert!(stderr.contains(expected), "{stderr}");
     }
 }
+
+/// A workspace with the members `m` and `n`, each with two units in a file.
+/// The root allows it, and asks its members to inherit the lints.
+fn workspace_that_allows_two_units(extra: &[(&str, &str)]) -> tempfile::TempDir {
+    let two = "pub fn store() {}\npub fn other() {}\n";
+    let root = "[workspace]\nmembers = [\"m\", \"n\"]\n[workspace.lints.clippy]\n";
+    let mut files = vec![
+        ("Cargo.toml", root),
+        ("baseline.toml", "disabled_rules = [\"one-primary-unit\"]\n"),
+        ("m/Cargo.toml", "[package]\nname = \"m\"\n"),
+        ("m/src/lib.rs", "mod store;\n"),
+        ("m/src/store.rs", two),
+        ("n/Cargo.toml", "[package]\nname = \"n\"\n"),
+        ("n/src/lib.rs", ""),
+    ];
+    files.extend(extra);
+    crate_of(&files)
+}
+
+/// The names of the rules in `error[..]` lines that name `file`.
+fn errors_in(out: &std::process::Output, file: &str) -> Vec<String> {
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter(|line| line.contains(file))
+        .filter_map(|line| Some(line.split_once("error[")?.1.split(']').next()?.to_owned()))
+        .collect()
+}
+
+#[test]
+fn check_in_a_member_follows_the_configuration_of_the_workspace() {
+    let dir = workspace_that_allows_two_units(&[]);
+    let root = check_in(dir.path()).output().expect("binary runs");
+    assert_eq!(errors_in(&root, "m/"), ["lints-inheritance"], "{root:?}");
+    let stamp = |path: &str| dir.path().join(path).join(".baseline-versions.json");
+    let member = check_in(&dir.path().join("m"))
+        .env("CI", "")
+        .output()
+        .expect("binary runs");
+    assert_eq!(
+        errors_in(&member, "./"),
+        ["lints-inheritance"],
+        "{member:?}"
+    );
+    assert!(stamp("").is_file());
+    assert!(!stamp("m").exists());
+}
+
+#[test]
+fn check_in_a_member_with_its_own_configuration_keeps_it() {
+    let own = ("m/baseline.toml", "max_file_lines = 1\n");
+    let dir = workspace_that_allows_two_units(&[own]);
+    let member = check_in(&dir.path().join("m"))
+        .env("CI", "")
+        .output()
+        .expect("binary runs");
+    let mut errors = errors_in(&member, "./");
+    errors.sort();
+    assert_eq!(errors, ["max-file-lines", "one-primary-unit"], "{member:?}");
+    assert!(dir.path().join("m/.baseline-versions.json").is_file());
+
+    let root = check_in(dir.path()).output().expect("binary runs");
+    assert_eq!(errors_in(&root, "m/"), ["lints-inheritance"], "{root:?}");
+    let stderr = String::from_utf8_lossy(&root.stderr);
+    assert!(
+        stderr.contains("m/baseline.toml is not read here"),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("n/baseline.toml"), "{stderr}");
+}
