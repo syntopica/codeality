@@ -1,12 +1,13 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
 import '../package_version.dart';
 import 'baseline_file.dart';
+import 'replace_file.dart';
 
-/// Write [baseline] with sorted keys so the file diffs cleanly.
+/// Write [baseline] with sorted keys so the file diffs cleanly. The previous one
+/// stays whole when the write fails.
 void writeBaseline(String projectRoot, BaselineFile baseline) {
   final sections = {
     for (final name in baseline.sections.keys.toList()..sort())
@@ -21,7 +22,8 @@ void writeBaseline(String projectRoot, BaselineFile baseline) {
     'tool_version': packageVersion,
     'sections': sections,
   };
-  File(p.join(projectRoot, BaselineFile.fileName)).writeAsStringSync(
+  replaceFile(
+    p.join(projectRoot, BaselineFile.fileName),
     '${const JsonEncoder.withIndent('  ').convert(document)}\n',
   );
 }
