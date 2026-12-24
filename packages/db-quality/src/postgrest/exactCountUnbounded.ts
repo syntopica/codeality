@@ -11,7 +11,9 @@ export const exactCountUnbounded: PostgrestRule = {
     if (!options.includes('count:exact') || options.includes('head:true'))
       return undefined
     if (
-      chain.calls.some((call) => call.name === 'limit' || call.name === 'range')
+      [...chain.calls, ...chain.laterCalls].some(
+        (call) => call.name === 'limit' || call.name === 'range',
+      )
     )
       return undefined
     return makePostgrestFinding(

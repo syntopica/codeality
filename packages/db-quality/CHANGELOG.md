@@ -61,6 +61,14 @@
 - fix: `--project` accepts a relative directory.
 - fix: `baseline update` and `baseline check --check-stale` keep the `BDB406`
   entries when the query database is not available.
+- fix: `BDB802` and `BDB805` read the `limit`, the `range` or the unique key
+  that a later statement adds to the query, `BDB801` accepts a `head: true`
+  count, and a chain with `.schema()` is looked up in that schema and not in
+  `public`.
+- fix: `BDB804` ignores `Array.from`, `Buffer.from` and a query that runs once
+  in the header of the loop.
+- fix: a `typescript` without a compiler API (7) stops with the package to
+  install instead of a `TypeError`. The peer range is `>=5.0.0 <7`.
 
 ## 0.9.1
 

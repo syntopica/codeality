@@ -1,3 +1,4 @@
+import { chainTable } from '@/postgrest/chainTable.js'
 import { FILTER_METHODS } from '@/postgrest/FILTER_METHODS.js'
 import { makePostgrestFinding } from '@/postgrest/makePostgrestFinding.js'
 import type { PostgrestRule } from '@/postgrest/PostgrestRule.js'
@@ -8,7 +9,7 @@ export const filterWithoutIndex: PostgrestRule = {
   severity: 'error',
   run: (chain, context) => {
     if (chain.root !== 'from') return undefined
-    const knowledge = context.knowledge.get(`public.${chain.target}`)
+    const knowledge = context.knowledge.get(chainTable(chain))
     if (!knowledge) return undefined
     const filter = chain.calls.find(
       (call) =>

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { exactCountUnbounded } from '@/postgrest/exactCountUnbounded.js'
 import { filterWithoutIndex } from '@/postgrest/filterWithoutIndex.js'
-import type { PostgrestChain } from '@/postgrest/PostgrestChain.js'
 import { queryInLoop } from '@/postgrest/queryInLoop.js'
 import { starSelect } from '@/postgrest/starSelect.js'
 import { unboundedList } from '@/postgrest/unboundedList.js'
+import { chainFixture as chain } from '@tests/postgrest/chainFixture.js'
 
 const context = {
   knowledge: new Map([
@@ -15,20 +15,6 @@ const context = {
     ],
   ]),
 }
-const chain = (
-  calls: PostgrestChain['calls'],
-  extra: Partial<PostgrestChain> = {},
-): PostgrestChain => ({
-  path: 'src/a.ts',
-  line: 3,
-  root: 'from',
-  target: 'orders',
-  calls,
-  inLoop: false,
-  text: 'supabase.from("orders")',
-  ...extra,
-})
-
 describe('PostgREST rules', () => {
   it('BDB801 flags a star anywhere in the select list, not on rpc', () => {
     expect(

@@ -15,7 +15,15 @@ export const loadTypeScript = (
 ): TypeScriptModule => {
   for (const base of bases) {
     try {
-      return createRequire(base)('typescript') as TypeScriptModule
+      const compiler = createRequire(base)(
+        'typescript',
+      ) as Partial<TypeScriptModule>
+      if (!compiler.createSourceFile)
+        throw new ToolMissingError(
+          'a typescript with a compiler API',
+          `typescript ${compiler.version ?? '7'} has none; install "typescript": "npm:@typescript/typescript6@^6.0.2" and keep the native compiler as "@typescript/native"`,
+        )
+      return compiler as TypeScriptModule
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'MODULE_NOT_FOUND')
         throw error

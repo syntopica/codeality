@@ -1,4 +1,5 @@
 import { chainSelectCall } from '@/postgrest/chainSelectCall.js'
+import { chainTable } from '@/postgrest/chainTable.js'
 import { isBounded } from '@/postgrest/isBounded.js'
 import { makePostgrestFinding } from '@/postgrest/makePostgrestFinding.js'
 import type { PostgrestRule } from '@/postgrest/PostgrestRule.js'
@@ -8,10 +9,7 @@ export const unboundedList: PostgrestRule = {
   name: 'unbounded-list',
   severity: 'error',
   run: (chain, context) => {
-    if (
-      !chainSelectCall(chain) ||
-      !context.knowledge.has(`public.${chain.target}`)
-    )
+    if (!chainSelectCall(chain) || !context.knowledge.has(chainTable(chain)))
       return undefined
     if (isBounded(chain, context)) return undefined
     return makePostgrestFinding(

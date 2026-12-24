@@ -8,11 +8,9 @@ export const starSelect: PostgrestRule = {
   severity: 'error',
   run: (chain) => {
     const select = chainSelectCall(chain)
-    if (!select) return undefined
+    if (!select || select.args[1]?.includes('head:true')) return undefined
     const list = select.args[0]
-    if (list !== undefined && list !== '?' && !list.includes('*'))
-      return undefined
-    if (list === '?') return undefined
+    if (list !== undefined && !list.includes('*')) return undefined
     return makePostgrestFinding(
       starSelect,
       chain,

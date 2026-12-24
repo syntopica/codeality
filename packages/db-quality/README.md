@@ -381,7 +381,7 @@ call chains rooted at `.from('<table>')` or `.rpc('<fn>')`:
 
 | Code     | Rule                  | What it proves                                                                                                                 |
 | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `BDB801` | select-star           | `.select('*')`, `.select()`, or a column list that contains `*`                                                                |
+| `BDB801` | select-star           | `.select('*')`, `.select()`, or a column list that contains `*`, without `head: true`                                          |
 | `BDB802` | unbounded-list        | a read with no `limit`, `range`, `single`, `maybeSingle`, `csv`, `head: true`, and no equality on a primary or unique key      |
 | `BDB803` | filter-without-index  | a filter on a literal column that no index, primary key or unique constraint in the migrations covers as its leading column    |
 | `BDB804` | query-in-loop         | a `.from(` or `.rpc(` chain awaited inside `for`, `for of`, `while`, or a `map`/`forEach`/`reduce`/`filter`/`flatMap` callback |
@@ -399,7 +399,17 @@ what it can prove. `.select('*')` inside `.rpc()` is not `BDB801`: a function
 returns what it returns. A chain rooted at `<expr>.storage.from(...)` (e.g.
 `supabase.storage.from('bucket')`) is a Supabase Storage call, not PostgREST,
 and is skipped by every rule; a bucket reached through an aliased variable is
-not recognized.
+not recognized. The platform's own `from` (`Array.from`, `Buffer.from`, a typed
+array) is not a query either. A chain with `.schema('<name>')` is looked up in
+that schema.
+
+A query built over several statements is read whole: a `limit`, a `range` or an
+equality on a unique key that the same function adds later to the variable
+(`q = q.limit(10)`) bounds it, inside a condition too.
+
+The rules need a `typescript` with a compiler API, version 5 or 6. A project on
+TypeScript 7 installs `"typescript": "npm:@typescript/typescript6@^6.0.2"` next
+to the native compiler.
 
 What these rules cannot see: a table or column name built from a variable
 instead of a string literal, a filter reached through `.match()` rather than a
