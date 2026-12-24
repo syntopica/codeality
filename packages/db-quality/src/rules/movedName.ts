@@ -7,7 +7,7 @@ export const movedName = (
 ): string | undefined => {
   const [schema = '', name = ''] = qualified.split('.')
   const [, verb, to] =
-    /^(rename to|set schema) ("[^"]+"|[\w$]+)$/.exec(action) ?? []
+    /^(rename to|set schema) ((?:"[^"]*")+|[^\s"(),.;]+)$/.exec(action) ?? []
   if (to === undefined) return undefined
   return verb === 'rename to'
     ? `${schema}.${unquotedIdentifier(to)}`

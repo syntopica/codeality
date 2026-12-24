@@ -1,1 +1,1 @@
-export const POLICY_RENAME = /^rename to ("[^"]+"|[\w$]+)/
+export const POLICY_RENAME = /^rename to ((?:"[^"]*")+|[^\s"(),.;]+)/

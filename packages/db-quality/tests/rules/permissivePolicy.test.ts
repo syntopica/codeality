@@ -45,6 +45,14 @@ describe('permissivePolicy', () => {
     expect(lines(open, 'drop policy p on posts')).toEqual([])
     expect(lines(open, 'drop table posts')).toEqual([])
   })
+  it.each(['política', '"say ""hi"" on it"', 'p$1'])(
+    'reads the policy name %s',
+    (name) => {
+      expect(lines(`create policy ${name} on public.año using (true)`)).toEqual(
+        [1],
+      )
+    },
+  )
   it('does not take a predicate that only contains true for an open one', () => {
     expect(lines('create policy p on t using ((true) and (id = 1))')).toEqual(
       [],

@@ -39,14 +39,23 @@ describe('definerWithoutSearchPath', () => {
     expect(lines(open, 'drop function f(int)')).toEqual([1])
   })
   it('reports the statement that opens a function', () => {
-    const pinned = `${open} set search_path = ''`
-    expect(
-      lines(pinned, 'alter function f(int, text) reset search_path'),
-    ).toEqual([2])
     expect(
       lines(
         'create function f() returns int language sql as $$ select 1 $$',
         'alter function f() security definer',
+      ),
+    ).toEqual([2])
+  })
+  it.each([
+    'reset search_path',
+    'reset all',
+    'set search_path to default',
+    'set "search_path" = default',
+  ])('reports the alter that unpins a function: %s', (opened) => {
+    expect(
+      lines(
+        `${open} set search_path = ''`,
+        `alter function f(int, text) ${opened}`,
       ),
     ).toEqual([2])
   })

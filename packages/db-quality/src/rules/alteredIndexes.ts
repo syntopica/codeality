@@ -15,7 +15,7 @@ export const alteredIndexes = (
   const key = added === undefined ? undefined : tableKeyFrom(added)
   if (key) return [...indexes, indexFromKey(table, key)]
   const [, target, from, to] =
-    /^(?:drop|rename) (constraint |column )?(?:if exists )?(?!to )("[^"]+"|[\w$]+)(?: to ("[^"]+"|[\w$]+))?/.exec(
+    /^(?:drop|rename) (constraint |column )?(?:if exists )?(?!to )((?:"[^"]*")+|[^\s"(),.;]+)(?: to ((?:"[^"]*")+|[^\s"(),.;]+))?/.exec(
       action,
     ) ?? []
   if (from === undefined) return indexes

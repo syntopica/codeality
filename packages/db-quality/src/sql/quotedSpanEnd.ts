@@ -9,7 +9,9 @@ export const quotedSpanEnd = (
   sql: string,
   index: number,
 ): number | undefined => {
-  const dollar = /^\$(?:[a-z_]\w*)?\$/i.exec(sql.slice(index, index + 64))
+  const dollar = /^\$(?:[^\s$\d'"(),;][^\s$'"(),;]*)?\$/.exec(
+    sql.slice(index, index + 64),
+  )
   if (dollar) {
     const end = sql.indexOf(dollar[0], index + dollar[0].length)
     return end === -1 ? sql.length : end + dollar[0].length

@@ -16,7 +16,7 @@ export const tableKeyFrom = (definition: string): TableKey | undefined => {
       columns: splitTopLevel(list).map(unquotedIdentifier),
     }
   const [, column, name, inline] =
-    /^(?!constraint )("[^"]+"|[a-z_][\w$]*) (?:.* )??(?:constraint ("[^"]+"|\S+) )?(primary key|unique)\b/.exec(
+    /^(?!constraint )((?:"[^"]*")+|[^\s"(),.;]+) (?:.* )??(?:constraint ("[^"]+"|\S+) )?(primary key|unique)\b/.exec(
       topLevelText(definition),
     ) ?? []
   return column === undefined

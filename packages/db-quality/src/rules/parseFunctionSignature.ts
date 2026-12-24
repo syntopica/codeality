@@ -9,7 +9,9 @@ export const parseFunctionSignature = (
   text: string,
 ): ParsedFunction | undefined => {
   const [head = '', name = '', group] =
-    /^((?:"[^"]+"|[\w$]+)(?:\.(?:"[^"]+"|[\w$]+))?) ?(\()?/.exec(text) ?? []
+    /^((?:(?:"[^"]*")+|[^\s"(),.;]+)(?:\.(?:(?:"[^"]*")+|[^\s"(),.;]+))?) ?(\()?/.exec(
+      text,
+    ) ?? []
   if (name === '') return undefined
   const end =
     group === undefined ? head.length : balancedGroupEnd(text, head.length - 1)
