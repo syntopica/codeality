@@ -1,3 +1,4 @@
+use super::is_binary_root::is_binary_root;
 use super::to_snake_case::to_snake_case;
 use crate::config::BaselineConfig;
 use crate::engine::diagnostic::Diagnostic;
@@ -20,6 +21,11 @@ impl Rule for FileMatchesItem {
 
         // Skip special files
         if matches!(stem, "mod" | "lib" | "main" | "build") {
+            return Vec::new();
+        }
+
+        // The file name of a binary is the name of the command it builds
+        if is_binary_root(&ctx.path, &ctx.ast) {
             return Vec::new();
         }
 
@@ -126,5 +132,19 @@ mod tests {
         let src = "some_macro! { x }";
         let d = check("src/anything.rs", src);
         assert!(d.is_empty());
+    }
+
+    #[test]
+    fn binary_named_by_its_file_passes() {
+        assert!(check("src/bin/migrate.rs", "fn main() {}").is_empty());
+        assert!(check("src/bin/utils.rs", "struct Args; fn main() {}").is_empty());
+        assert!(check("src/bin/migrate/main.rs", "fn main() {}").is_empty());
+    }
+
+    #[test]
+    fn module_beside_a_binary_is_still_checked() {
+        let d = check("src/bin/migrate/step.rs", "pub struct Plan;");
+        assert_eq!(d.len(), 1);
+        assert!(d[0].message.contains("plan.rs"));
     }
 }
