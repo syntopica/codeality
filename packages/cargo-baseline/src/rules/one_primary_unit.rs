@@ -9,6 +9,7 @@ use crate::engine::named_item::named_item;
 use crate::engine::namespace::Namespace;
 use crate::engine::rule::Rule;
 use crate::engine::severity::Severity;
+use crate::rules::is_binary_root::is_binary_root;
 
 pub struct OnePrimaryUnit;
 
@@ -20,6 +21,10 @@ impl Rule for OnePrimaryUnit {
     fn check(&self, ctx: &FileContext, _cfg: &BaselineConfig) -> Vec<Diagnostic> {
         let stem = ctx.path.file_name().and_then(|s| s.to_str()).unwrap_or("");
         if matches!(stem, "mod.rs" | "lib.rs" | "main.rs" | "build.rs") {
+            return Vec::new();
+        }
+        // A binary's crate root is a main.rs under another name.
+        if is_binary_root(&ctx.path, &ctx.ast) {
             return Vec::new();
         }
         let mut units: Vec<(String, usize)> = Vec::new();
@@ -145,5 +150,15 @@ mod tests {
     fn named_macro_is_a_unit() {
         let src = "pub struct Counter; macro_rules! count { () => {} }";
         assert_eq!(extra_units(src), ["count"]);
+    }
+
+    #[test]
+    fn crate_root_of_a_binary_is_exempt_like_main_rs() {
+        let check = |path: &str, src: &str| {
+            let ctx = FileContext::parse(std::path::Path::new(path), src.into()).unwrap();
+            OnePrimaryUnit.check(&ctx, &BaselineConfig::default()).len()
+        };
+        assert_eq!(check("src/bin/x.rs", "struct Args; fn main() {}"), 0);
+        assert_eq!(check("src/bin/x/step.rs", "struct Args; fn step() {}"), 1);
     }
 }
