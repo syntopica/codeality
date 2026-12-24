@@ -13,7 +13,8 @@
     "Input: a `codeality.yml` where another job above has a nested `go:` key (`matrix: go: [...]` or `outputs: go:`), or where the job line is `go: # pinned by us`.",
     "Result: the nested key is removed from the other job, the old go job stays and a second `go:` job is appended; in the second case nothing is removed and a duplicate is appended. GitHub rejects duplicate keys, so the whole workflow stops loading.",
     "Evidence: ran both fixtures: exit 0 and two `go:` job keys.",
-    "Smallest next step: match only direct children of `jobs:` by the indentation of its first child, and accept quotes and a trailing comment."
+    "Smallest next step: match only direct children of `jobs:` by the indentation of its first child, and accept quotes and a trailing comment.",
+    "Same defect in Swift: packages/codeality-swift/Sources/CodealitySwiftCore/Init/RemoveJob.swift:5-7 takes the first indented line equal to the job key, so a nested `swift:` key of an earlier job is removed instead of the job, and `swift: # comment` is not found. Checked by reading. Fix both."
   ],
   "done_when": [
     "Both fixtures end with one go job and the other jobs byte-identical"

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f147c6c1-02ea-4e97-8173-4fff97ef3c33",
+  "title": "Honour exclude and generated files in the codeality-swift format and swiftlint stages",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Gate/FormatStage.swift:20-26, packages/codeality-swift/Sources/CodealitySwiftCore/Gate/SwiftlintStage.swift:9-15",
+    "Input: generated *.pb.swift or SwiftGen files, or a folder under exclude, inside a source root.",
+    "Result: both stages receive the whole roots, so the gate fails on files that check and duplicates leave out.",
+    "Evidence: by reading: only the duplicates configuration and the role assignment use exclude and generated, and neither stage filters its findings. The same defect is open for codeality-go.",
+    "Smallest next step: drop the findings whose file is excluded or generated."
+  ],
+  "done_when": [
+    "A generated file with format problems does not fail the gate, with a test"
+  ]
+}

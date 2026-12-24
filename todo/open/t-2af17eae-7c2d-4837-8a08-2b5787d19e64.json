@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-2af17eae-7c2d-4837-8a08-2b5787d19e64",
+  "title": "Look for every accepted config name before cargo baseline init writes its own",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/init/plan_asset.rs:8, packages/cargo-baseline/src/commands/init/plan_init.rs",
+    "Input: a project whose cargo-deny policy is in .deny.toml, .cargo/deny.toml, .config/deny.toml or the deny.toml of a parent folder.",
+    "Result: init looks only for deny.toml in the project, creates it, and cargo-deny reads the new file first, so the bans of the project stop applying without a message.",
+    "Evidence: reproduced: a ban in .deny.toml fails `cargo deny check bans` before init and passes after it. By reading, a clippy.toml, rustfmt.toml or rust-toolchain.toml written in a nested crate also hides the one of the parent folder.",
+    "Smallest next step: before planning a file, look for every name the tool accepts in the project and its parents up to the repository root, and report it as unchanged."
+  ],
+  "done_when": [
+    "init on a project with .deny.toml creates no deny.toml, with a test"
+  ]
+}

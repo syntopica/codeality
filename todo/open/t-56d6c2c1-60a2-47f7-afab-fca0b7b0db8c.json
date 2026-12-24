@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-56d6c2c1-60a2-47f7-afab-fca0b7b0db8c",
+  "title": "Accept an empty codeality-go.yaml as the defaults",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/config/load.go:38",
+    "Input: a codeality-go.yaml that is empty or holds only comments.",
+    "Result: every command stops with \"load configuration: codeality-go.yaml: EOF\" and exit code 2. A missing file gives the defaults.",
+    "Evidence: reproduced with the installed codeality-go on an empty file.",
+    "Smallest next step: treat io.EOF from the decoder as the defaults."
+  ],
+  "done_when": [
+    "An empty file behaves like a missing one, with a test"
+  ]
+}

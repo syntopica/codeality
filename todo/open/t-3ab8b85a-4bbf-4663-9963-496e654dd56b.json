@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-3ab8b85a-4bbf-4663-9963-496e654dd56b",
+  "title": "Recognise the generated marker in Go files with CRLF line ends",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/source/role_of.go:15",
+    "Input: a generated file with the standard \"Code generated ... DO NOT EDIT.\" line and CRLF line ends.",
+    "Result: the marker is not found, so the file is checked as authored code and fails.",
+    "Evidence: reproduced with the installed codeality-go. In the pattern, $ does not match before a carriage return.",
+    "Smallest next step: accept an optional carriage return before the end of the line, or use ast.IsGenerated."
+  ],
+  "done_when": [
+    "The file counts as generated, with a test"
+  ]
+}

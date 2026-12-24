@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-360b30c1-7284-4b1e-85ba-e4cbbd2bdf6a",
+  "title": "Lint .jsx, .cjs and .cts files in the Drizzle and Kysely query rules",
+  "state": "pending",
+  "category": "db-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/db-quality/assets/drizzle-eslint.config.mjs:14, packages/db-quality/assets/kysely-eslint.config.mjs:17",
+    "Input: `await db.delete(users)` in src/a.jsx, src/a.cjs or src/a.cts.",
+    "Result: no finding, exit 0. The same code in a.js is reported.",
+    "Evidence: reproduced for Drizzle. The README names no limit on extensions.",
+    "Smallest next step: add the three extensions to both lists."
+  ],
+  "done_when": [
+    "The delete is reported in the three files, with a test"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-57c5f423-e5f5-4b0e-8a62-014bd211115f",
+  "title": "Keep the workspace lint table when cargo baseline init finds the root among its members",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/cargo-baseline/src/commands/init/plan_manifests.rs:59-75, packages/cargo-baseline/src/commands/init/workspace_members.rs:12-49",
+    "Input: a workspace whose root is also a package and that lists itself: `members = [\".\", \"crates/a\"]`.",
+    "Result: init plans Cargo.toml and ./Cargo.toml. The second write starts from the original text and replaces the first, so [workspace.lints] is lost and `[lints] workspace = true` stays. init exits 0 and cargo cannot read the project any more.",
+    "Evidence: reproduced with the installed cargo-baseline: `cargo metadata` then fails with \"`workspace.lints` was not defined\".",
+    "Smallest next step: leave out members that resolve to the workspace root."
+  ],
+  "done_when": [
+    "init on such a workspace writes the root manifest once and cargo metadata succeeds, with a test"
+  ]
+}

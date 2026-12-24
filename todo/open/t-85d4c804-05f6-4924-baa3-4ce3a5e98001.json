@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-85d4c804-05f6-4924-baa3-4ce3a5e98001",
+  "title": "Build a valid GitHub job id from any path in codeality-dart init",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-dart/lib/src/init/project_job_id.dart:8",
+    "Input: a project in \"apps/my app\" or \"example.app\", and `codeality-dart init --ci`.",
+    "Result: only / and _ are replaced, so the job id keeps the space or the dot. GitHub rejects the workflow file and none of its jobs run.",
+    "Evidence: by reading. The Go version replaces every character that is not allowed.",
+    "Smallest next step: replace every character outside letters, digits and - with -."
+  ],
+  "done_when": [
+    "Both paths give an id GitHub accepts, with a test"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-a3c0c45b-3092-4cf1-8551-a4132a5ccae3",
+  "title": "Skip Go files whose name starts with an underscore or a dot",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/source/load.go:44-47",
+    "Input: internal/a/_old.go, or the lock link internal/a/.#lease.go that Emacs leaves while a file is edited.",
+    "Result: the first gives a BGO001 finding for a file Go never builds. The second stops the whole check with \"no such file or directory\" and exit code 2.",
+    "Evidence: reproduced with the installed codeality-go. dirVerdict applies this rule to folders and addFile does not apply it to files.",
+    "Smallest next step: skip base names that start with _ or . in addFile."
+  ],
+  "done_when": [
+    "Neither file is read, with a test"
+  ]
+}

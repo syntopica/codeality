@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-f9587a8b-7dc7-4eb2-8b52-b24f121706bc",
+  "title": "Check packages in a folder called vendor below the module root in codeality-go",
+  "state": "pending",
+  "category": "baselines",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-go/internal/source/load.go:72",
+    "Input: internal/vendor/stuff.go, an ordinary package (for example the vendors of a purchasing app).",
+    "Result: codeality-go says \"no findings\" for it, whatever it holds, while `go list ./...` builds it.",
+    "Evidence: reproduced with the installed codeality-go: two exported types in that file give no finding. The go command treats a vendor folder that itself holds code as an ordinary package.",
+    "Smallest next step: skip vendor at the module root, and a nested one only when it holds no .go file of its own."
+  ],
+  "done_when": [
+    "The package is checked and the root vendor folder is not, with a test"
+  ]
+}
