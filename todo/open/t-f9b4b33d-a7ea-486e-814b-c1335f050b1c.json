@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-f9b4b33d-a7ea-486e-814b-c1335f050b1c",
   "title": "Find a workflow job whatever its indentation or trailing comment",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/estate/hasJob.mjs:2-4",
     "Input: codeality.yml indented with four spaces, or a job line such as `  dart: # the gate`.",

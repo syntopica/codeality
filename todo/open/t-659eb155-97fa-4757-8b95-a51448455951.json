@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-659eb155-97fa-4757-8b95-a51448455951",
   "title": "Run the Rust checks of the tauri-app template in its CI",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/tauri-app/package.json (check:ci), templates/tauri-app/.github/workflows/ci.yml, templates/tauri-app/lefthook.yml",
     "Input: a project made from the template with an unwrap() or broken Rust in src-tauri.",

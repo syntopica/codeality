@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-b12c8eb9-f821-459b-81be-dc58767aa7d3",
   "title": "Read the codeality-swift ref when it comes before the repository key",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/swift/swiftToolPin.mjs:6-12",
     "Input: a checkout step whose with: lists `ref: codeality-swift-v0.1.0` before `repository: syntopica/codeality`.",

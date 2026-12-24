@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0dbf1432-7827-4fe2-adb2-55036aecd191",
   "title": "Match tsconfig references as paths, not as substrings",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/conformance/checkTsconfigProjects.mjs:35",
     "Input: references to tsconfig.app.json, and a type-check script that runs `tsc -p tsconfig.node.json --noEmit && tsc -p apps/x/tsconfig.app.json`.",

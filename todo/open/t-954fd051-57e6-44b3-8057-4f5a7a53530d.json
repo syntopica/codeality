@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-954fd051-57e6-44b3-8057-4f5a7a53530d",
   "title": "Fix the Vite port of the tauri-app template",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/tauri-app/vite.config.ts:6-13, templates/tauri-app/src-tauri/tauri.conf.json:8",
     "Input: tauri dev while another Vite project already uses port 5173.",

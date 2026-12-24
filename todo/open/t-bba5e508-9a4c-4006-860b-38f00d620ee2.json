@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-bba5e508-9a4c-4006-860b-38f00d620ee2",
   "title": "Resolve the @ alias in the vitest config of the ts-package, nestjs-app and astro-site templates",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/ts-package/vitest.config.ts:3, templates/nestjs-app/vitest.config.ts:3, templates/astro-site/vitest.config.ts:3, and line 5 of the tsconfig.json beside each",
     "Input: a source file with a test that imports through the declared alias, for example import { add } from '@/lib/add' in astro-site.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-885312a5-bc21-4087-ac3c-23b1bd1df5a5",
   "title": "Read a cargo install of cargo-baseline that spans several lines",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/discovery/findRustConsumers.mjs:12-18",
     "Input: a CI step with `cargo install --locked --git ... cargo-baseline \\` and `--tag cargo-baseline-v0.3.0` on the next line.",

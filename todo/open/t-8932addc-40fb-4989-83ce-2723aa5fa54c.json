@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-8932addc-40fb-4989-83ce-2723aa5fa54c",
   "title": "Ignore the Cargo build folder in the format check of the tauri-app template",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/tauri-app/.prettierignore, templates/tauri-app/.gitignore, templates/tauri-app/package.json:16-17",
     "Input: a project made from tauri-app after its first cargo build.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-00d87749-4c48-4c8d-9cbd-15a94bdc6c17",
   "title": "Report a missing eslint-plugin-regexp in create-baseline",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/scaffold/eslintSubpathPeers.mjs:9-18, packages/eslint-config/src/base.ts:14",
     "Input: a project that composes the base subpath and has @syntopica/eslint-config installed without eslint-plugin-regexp.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-548a84d2-8b35-4120-abd9-3bfb61641d72",
   "title": "Follow the other task-runner forms when looking for gates in CI",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/conformance/expandScripts.mjs:5,38, packages/codeality/src/conformance/ciEntrypoints.mjs:7, packages/codeality/src/conformance/memberScripts.mjs:5",
     "Input: a monorepo whose root has no lint or test script and whose CI runs `pnpm turbo run lint type-check test knip`. Also a root script with `turbo lint test`, `turbo run --filter=web lint test`, `nx run-many -t lint test`, `npm run lint --workspaces` or `yarn workspaces foreach -A run lint`.",

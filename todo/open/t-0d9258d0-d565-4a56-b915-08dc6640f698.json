@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0d9258d0-d565-4a56-b915-08dc6640f698",
   "title": "Ignore .env in the nestjs-app, ts-package and python-package templates",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/nestjs-app/.gitignore, templates/ts-package/.gitignore, templates/python-package/.gitignore",
     "Input: a service made from nestjs-app, a .env with a database URL, and `git add .`.",

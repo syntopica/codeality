@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7b22e3db-4f5a-4cfd-8ca0-ebe0678ef2a0",
   "title": "Move the skip link of three templates out of its own target",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/vite-react-app/src/App.tsx:2-3, templates/tauri-app/src/App.tsx:2-3, templates/astro-site/src/pages/index.astro:18-19",
     "Input: a keyboard user opens \"Skip to content\" and presses Tab again.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2fef885d-7cfc-477f-ac0b-57442ee64bdc",
   "title": "Use the default branch of the repository in the generated CI workflow",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/scaffold/ciWorkflow.mjs:135,137, packages/codeality/src/install/planAdoption.mjs:159",
     "Input: `codeality install --write` in a repository whose default branch is master (or develop).",

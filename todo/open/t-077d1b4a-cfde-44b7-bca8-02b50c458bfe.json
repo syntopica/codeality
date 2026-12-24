@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-077d1b4a-cfde-44b7-bca8-02b50c458bfe",
   "title": "Check the actions used inside local composite actions in workflow:pins",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/conformance/listActionRefs.mjs:27, packages/codeality/src/conformance/readWorkflows.mjs:10-28",
     "Input: a workflow with `uses: ./.github/actions/setup` whose action.yml has `uses: foo/bar@main`.",

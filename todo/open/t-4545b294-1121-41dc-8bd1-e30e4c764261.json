@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-4545b294-1121-41dc-8bd1-e30e4c764261",
   "title": "Set the page language in the nuxt-app template",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/nuxt-app/nuxt.config.ts:6-39, templates/nuxt-app/app/app.vue:3-9",
     "Input: any page of a project created from the nuxt-app template.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-e36939d7-cd16-49f0-9dce-01ed6da01fed",
   "title": "Allow the Nuxt convention files in the nuxt-app lint configuration",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/nuxt-app/eslint.config.ts:57-93",
     "Input: app/layouts/default.vue, app/error.vue, app/utils/formatPrice.ts, or app/middleware/auth.ts with the documented `if (!session.value) return navigateTo(\"/login\")`.",

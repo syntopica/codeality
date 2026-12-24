@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-da38fb9c-954b-463d-a1ec-e6e630c8fa49",
   "title": "Run Yarn classic projects with v1 commands, or refuse them, in codeality install",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/install/managerCommand.mjs:17-22, packages/codeality/src/install/runCommand.mjs:30, packages/codeality/src/install/findPackageManager.mjs",
     "Input: a project with a Yarn v1 lockfile (`# yarn lockfile v1`), possibly a workspace root.",

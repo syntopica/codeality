@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-6b7d8e7b-4edb-47f2-b166-6f3222a09c07",
   "title": "Check the runtime configuration when the Nuxt server starts",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/nuxt-app/app/plugins/validateEnv.ts:3-9, templates/nuxt-app/nuxt.config.ts:35, templates/nuxt-app/.env.example:1-2",
     "Input: a deployment of the nuxt-app template without NUXT_PUBLIC_API_BASE_URL.",

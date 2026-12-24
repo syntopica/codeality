@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-39fa7777-4657-461c-b3fe-b22417204832",
   "title": "Make the templates' lint script cover the files their pre-commit hook lints",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "created": "2026-12-24",
   "created_by": "agent:builder",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Seen on 2026-12-24 in a project from templates/nextjs-app: pnpm lint checks only app and src, while pre-commit lints every staged file, so errors in scripts/ stay hidden from check:ci and appear at commit.",
     "Smallest next step: lint . in the templates and confirm that each still passes."

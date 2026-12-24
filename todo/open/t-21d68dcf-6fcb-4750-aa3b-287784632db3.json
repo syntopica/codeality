@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-21d68dcf-6fcb-4750-aa3b-287784632db3",
   "title": "Restore the lock of the workspace root when a uv or Dart member install fails",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/native/relockCommand.mjs:13,21, packages/codeality/src/native/planToolUpgrade.mjs:26,33, packages/codeality/src/install/applyPlan.mjs:37",
     "Input: an upgrade in pkgs/a, a member of a uv workspace, whose lock is uv.lock at the root of the repository.",

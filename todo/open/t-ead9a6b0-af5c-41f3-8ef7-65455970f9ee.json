@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ead9a6b0-af5c-41f3-8ef7-65455970f9ee",
   "title": "Make install adoption write commands for the package manager the project uses, or refuse",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/install/planAdoption.mjs:90-111, packages/codeality/src/scaffold/ciWorkflow.mjs, packages/codeality/src/scaffold/lefthookConfig.mjs:38-53, packages/codeality/src/install/planTestAudit.mjs:37, packages/codeality/src/conformance/checkGateCoverage.mjs:73",
     "Input: `codeality install --write` in a repository with a package-lock.json, yarn.lock or bun.lock and no baseline yet.",

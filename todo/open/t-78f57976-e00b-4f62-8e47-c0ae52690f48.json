@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-78f57976-e00b-4f62-8e47-c0ae52690f48",
   "title": "Check the codeality-go pin of every job, not only the first",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/go/goToolPin.mjs:6, packages/codeality/src/go/checkGoPin.mjs, packages/codeality/src/checks/toolFreshnessCheck.mjs",
     "Input: two Go modules with one job each in codeality.yml: go-a installs v0.2.0 and go-b installs v0.0.1.",

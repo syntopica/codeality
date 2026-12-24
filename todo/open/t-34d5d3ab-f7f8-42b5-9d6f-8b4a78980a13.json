@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-34d5d3ab-f7f8-42b5-9d6f-8b4a78980a13",
   "title": "Let codeality explain accept every id that doctor prints",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/cli/explainCheck.mjs:15-20",
     "Input: `codeality explain py-lock`. The same happens with py-ci-workflow, dart-lints, go-gate-job-missing, swift-gate-job-missing, go-pin-outdated, a migration id and exceptions:unused.",

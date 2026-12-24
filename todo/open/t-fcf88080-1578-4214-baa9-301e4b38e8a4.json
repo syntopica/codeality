@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-fcf88080-1578-4214-baa9-301e4b38e8a4",
   "title": "Do not report a waiver as unused when the run could not match it",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/doctor/unusedWaivers.mjs:8-12, packages/codeality/src/doctor/doctorRepository.mjs:33-41,90-94",
     "Input: a root waiver for npm:config scoped to packages/b, and `codeality doctor packages/a`; or a waiver for the on-demand check workflow:zizmor and an ordinary `codeality doctor`.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-e6abb87d-231a-4c12-aa3b-0f6463da11f9",
   "title": "Accept quoted and commented version constraints in the Dart pin checks",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/dart/dartToolPins.mjs:14,22, packages/codeality/src/dart/lintsSection.mjs:11-12",
     "Input: codeality_lints: \"^0.1.0\", codeality_lints: ^0.1.0 # pinned, or codeality_lints: \">=0.1.0 <0.2.0\" in pubspec.yaml; also `dart pub global activate codeality_dart \"0.2.0\"` in CI.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2cccbd24-9e86-4c76-a4f6-ed71c13b25dc",
   "title": "Keep the shared import boundaries when a Next.js project uses the template architecture file",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/nextjs-app/eslint.architecture.ts:28-70, packages/codeality/templates/nextjs-app/eslint.architecture.ts.template (written by `codeality install`)",
     "Input: a project made from the template, or adopted by install, with src/components/a.ts importing ../services/s and src/formatters/f.ts importing ../components/a.",

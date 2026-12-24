@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-3002bd66-0f62-48b6-a8b1-e77ed17f005c",
   "title": "Generate the Next.js and Astro types before type-check, lint and type coverage",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/nextjs-app/package.json:18,29,32, templates/astro-site/package.json:28,31, templates/astro-site/.github/workflows/ci.yml:45-64",
     "Input: a clean checkout. In nextjs-app a page uses the global PageProps, LayoutProps or RouteContext types that Next generates. In astro-site the code reads a content collection.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0523ef30-3716-4360-996c-ad1876958c99",
   "title": "Do not call an override redundant when it caps the major version",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/checks/npm/overridesCheck.mjs:44-57",
     "Input: the override `h3: ^1.15.11` and a package that asks for h3 `>=1.0.0`.",

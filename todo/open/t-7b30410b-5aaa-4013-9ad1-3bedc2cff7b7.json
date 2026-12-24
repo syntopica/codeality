@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7b30410b-5aaa-4013-9ad1-3bedc2cff7b7",
   "title": "Reject an unknown --only value in codeality install",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/cli/runInstall.mjs:47-58, compared with runDoctor.mjs:42-54",
     "Input: `codeality install --only npm:libaries`, with a typing error in the check name.",

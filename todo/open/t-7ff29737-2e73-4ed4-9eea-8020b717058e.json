@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7ff29737-2e73-4ed4-9eea-8020b717058e",
   "title": "Write pnpm-workspace allowBuilds entries with the indentation the file already uses",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/install/allowBuild.mjs:9,23",
     "Input: a `pnpm-workspace.yaml` indented by four spaces: `allowBuilds:` then `    esbuild: true`, and an install that allows one more build script.",

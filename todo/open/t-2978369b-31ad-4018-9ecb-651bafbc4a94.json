@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2978369b-31ad-4018-9ecb-651bafbc4a94",
   "title": "Expand every Cargo member glob in the lint inheritance check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/rust/workspaceMembers.mjs:12-15,27",
     "Input: `members = [\"crates/foo-*\"]` or `members = [\"crates/**\"]`, with members that lack `[lints] workspace = true`.",

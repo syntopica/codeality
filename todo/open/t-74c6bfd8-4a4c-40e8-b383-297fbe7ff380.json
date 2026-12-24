@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-74c6bfd8-4a4c-40e8-b383-297fbe7ff380",
   "title": "Say that a doctor path is a file instead of outside a git repository",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/cli/resolveRepositories.mjs:47-49",
     "Input: `codeality doctor go.mod`, or any other path to a file inside a repository.",

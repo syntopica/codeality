@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-ab93fb14-f842-4ff2-beb8-1e13bd6519d1",
   "title": "Make three template tests fail when the behaviour they name is removed",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/vue-app/src/services/fetchGreeting.test.ts:32-35, templates/astro-site/src/seo/site.test.ts:8-12, templates/nextjs-app/src/seo/siteMetadata.test.ts:3,10,21",
     "Input: delete the response.ok check in fetchGreeting, or replace the site URL variable with its default.",

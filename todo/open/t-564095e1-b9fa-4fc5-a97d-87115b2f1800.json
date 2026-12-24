@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-564095e1-b9fa-4fc5-a97d-87115b2f1800",
   "title": "Do not read a file name after bun run as a missing script",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/checks/repository/instructionCommandsCheck.mjs:10",
     "Input: CLAUDE.md with `bun run index.ts`.",

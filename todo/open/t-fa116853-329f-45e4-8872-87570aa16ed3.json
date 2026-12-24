@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-fa116853-329f-45e4-8872-87570aa16ed3",
   "title": "Add the lint and coverage flags to the right command of a chained script",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/conformance/checkLintFlag.mjs:89, packages/codeality/src/conformance/checkCoverageThresholds.mjs:79, packages/codeality/src/install/operationsFromLegacyFix.mjs:29, packages/codeality/src/conformance/applyFixes.mjs:28",
     "Input: `\"lint\": \"eslint . && prettier --check .\"` and `\"test\": \"vitest run && playwright test\"`.",

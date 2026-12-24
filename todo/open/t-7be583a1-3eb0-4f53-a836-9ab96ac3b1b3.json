@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-7be583a1-3eb0-4f53-a836-9ab96ac3b1b3",
   "title": "Use flutter create --empty in the instructions of the flutter-app template",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/README.md:69",
     "Input: a copy of flutter-app and the documented `flutter create --platforms ios,android .`.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-155813b4-74c8-4c5c-8539-213cfac64737",
   "title": "Do not build a production bundle with the example API address",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/vite-react-app/package.json:7, templates/vue-app/package.json:7, templates/tauri-app/package.json:7, packages/quality-config/bin/baseline-env-init.mjs",
     "Input: a deploy host that runs `pnpm install && pnpm build` without VITE_API_BASE_URL.",

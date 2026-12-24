@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-b5a6f7b0-5226-4886-8a91-95f9b15ad12e",
   "title": "Do not report the example package of a Dart package as not adopted",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/discovery/detectProjects.mjs:92-97",
     "Input: a Dart or Flutter package that has adopted the baseline and has the usual example/ directory with its own pubspec.yaml.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-046c78f3-e11b-47ed-884f-ba2e265285c1",
   "title": "Read mypy, pytest and coverage settings from setup.cfg and tox.ini",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/checks/python/mypyFindings.mjs:12, packages/codeality/src/checks/python/pyprojectFindings.mjs:17-25",
     "Input: setup.cfg with `[mypy] strict = True`, `[tool:pytest]` and `[coverage:report] fail_under = 90`.",

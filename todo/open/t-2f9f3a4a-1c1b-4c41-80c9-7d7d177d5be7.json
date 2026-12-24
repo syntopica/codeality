@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-2f9f3a4a-1c1b-4c41-80c9-7d7d177d5be7",
   "title": "Report browser errors in nextjs-app when basePath or assetPrefix is set",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/nextjs-app/src/failureReports/browserFailureOf.ts:20, templates/nextjs-app/src/failureReports/createBrowserFailureSender.ts:16",
     "Input: a project with `basePath: \"/shop\"` or an assetPrefix on a CDN.",

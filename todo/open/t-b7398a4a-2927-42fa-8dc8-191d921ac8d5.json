@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-b7398a4a-2927-42fa-8dc8-191d921ac8d5",
   "title": "Resolve catalog: specifiers before judging versions",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/checks/npm/librariesCheck.mjs:70, packages/codeality/src/conformance/checkVersionRanges.mjs:22-24, packages/codeality/src/npm/rangeAdmits.mjs:13",
     "Input: a pnpm repository that declares `\"@syntopica/eslint-config\": \"catalog:\"` with `^0.1.0` in the catalog of pnpm-workspace.yaml.",

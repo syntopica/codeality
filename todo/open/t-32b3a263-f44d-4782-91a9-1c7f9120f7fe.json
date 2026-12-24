@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-32b3a263-f44d-4782-91a9-1c7f9120f7fe",
   "title": "Stop two install --write runs in one clone from undoing each other",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/install/applyPlan.mjs:28,69,96, packages/codeality/src/install/restoreJournal.mjs:13-30",
     "Input: two sessions run `codeality install --write` in the same clone and the second starts while the first runs its package manager.",

@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-bd337d81-f6f6-4f52-8732-9789eb1ece23",
   "title": "Keep src/env.d.ts usable beside src/env.ts in the Astro template",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/astro-site/src/env.ts:6, templates/astro-site/src/seo/site.ts",
     "Input: a project made from astro-site adds src/env.d.ts with its App.Locals or ImportMetaEnv types, the file Astro documents for that.",

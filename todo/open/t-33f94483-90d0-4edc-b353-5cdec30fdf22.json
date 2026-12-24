@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-33f94483-90d0-4edc-b353-5cdec30fdf22",
   "title": "Make a fresh template pass codeality-test check once its pre-push hook runs the gate",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "created": "2026-12-24",
   "created_by": "agent:builder",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Seen on 2026-12-24 adopting templates/nextjs-app: with the pre-push hook running check:ci, test:audit fails with uncached-hook-lint, because the lint and format:check scripts of all eight templates have no --cache.",
     "Smallest next step: give those scripts the cache flags adopters already use (eslint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/, prettier --cache --cache-location node_modules/.cache/prettier/.prettier-cache), then run sync-install-templates."

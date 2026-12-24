@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-5e263309-3e4c-4cf1-a7cb-b60277ad2eb9",
   "title": "Fail baseline-estate when its directory does not exist",
-  "state": "pending",
+  "state": "in_progress",
   "category": "create-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/legacy/baselineEstateMain.mjs:28,41-50",
     "Input: `baseline-estate /no/such/dir`, for example a typing error in a release script.",

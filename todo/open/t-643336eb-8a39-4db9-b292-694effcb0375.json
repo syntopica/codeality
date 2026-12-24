@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-643336eb-8a39-4db9-b292-694effcb0375",
   "title": "Accept eslint.config.mts and .cts in create-baseline --hard",
-  "state": "pending",
+  "state": "in_progress",
   "category": "create-baseline",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/legacy/hasEslintConfig.mjs:5-10",
     "Input: a repository whose only ESLint configuration is eslint.config.mts.",

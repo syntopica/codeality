@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-12a4db89-dd12-4ec0-9582-349ec0f95b9d",
   "title": "Make codeality ship say when minimumReleaseAge makes pnpm dlx run a release without ship",
-  "state": "pending",
+  "state": "in_progress",
   "category": "general",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-22",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "2026-12-22, proeventy: pnpm run ship printed codeality's usage and exited 2. ship exists from 0.4.0 (published 2026-12-21T21:32:53Z) and minimumReleaseAge: 1440 makes pnpm dlx resolve an older release. An @syntopica/codeality exclude in pnpm-workspace.yaml did not change it.",
     "Repositories with 4320 (10xjoy, poitools, pridefamilymedicine, verticagtm, vexa-mail) hit the same for three days after each release.",

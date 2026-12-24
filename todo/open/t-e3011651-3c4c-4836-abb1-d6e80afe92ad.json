@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-e3011651-3c4c-4836-abb1-d6e80afe92ad",
   "title": "Read the triggers of the Python gate workflow with the YAML parser",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/python/checkGateWorkflow.mjs:1,15, packages/codeality/src/conformance/checkCiWorkflow.mjs:4,37",
     "Input: `on: [push, pull_request]` in the workflow that runs codeality-py gate; or `on: workflow_dispatch` with a docker step that has `push: true`.",

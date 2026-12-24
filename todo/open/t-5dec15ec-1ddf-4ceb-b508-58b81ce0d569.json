@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-5dec15ec-1ddf-4ceb-b508-58b81ce0d569",
   "title": "Commit the app icons and the Tauri CLI that the tauri-app template needs to build",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/tauri-app/src-tauri/src/lib.rs:6, templates/tauri-app/src-tauri/tauri.conf.json, templates/tauri-app/package.json",
     "Input: a copy of the template, built on macOS or Linux.",

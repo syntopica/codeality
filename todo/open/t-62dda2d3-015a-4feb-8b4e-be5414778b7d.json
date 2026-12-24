@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-62dda2d3-015a-4feb-8b4e-be5414778b7d",
   "title": "Use NEXT_PUBLIC_SITE_URL in the robots and sitemap files of nextjs-app",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: templates/nextjs-app/app/robots.ts:9, templates/nextjs-app/app/sitemap.ts:6",
     "Input: NEXT_PUBLIC_SITE_URL=https://shop.example.org.",

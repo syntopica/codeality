@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-977bac95-faf6-4965-8e57-b476ee594196",
   "title": "Follow a chain of reusable workflows to codeality.yml",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:cloud-integrate"
+  ],
   "notes": [
     "Where: packages/codeality/src/checks/ci/gateCalledCheck.mjs:24-33",
     "Input: main.yml on push calls quality.yml, and quality.yml (workflow_call) calls codeality.yml.",
