@@ -15,5 +15,6 @@ export const readMigrationSet = (
       path: `${migrationsDir.replaceAll('\\', '/')}/${name}`,
       statements: splitSqlStatements(
         readFileSync(join(root, migrationsDir, name), 'utf8'),
+        'nested',
       ),
     }))

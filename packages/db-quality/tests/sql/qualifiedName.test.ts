@@ -6,7 +6,8 @@ describe('qualifiedName', () => {
   const users = 'public.users'
   it.each([
     [users, users],
-    ['"public"."Users"', users],
+    ['"public"."Users"', 'public.Users'],
+    ['"public"."users"', users],
     ['Users', users],
     ['auth.users', 'auth.users'],
   ])('%s -> %s', (raw, expected) => {

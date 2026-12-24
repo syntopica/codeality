@@ -19,6 +19,7 @@ export const parsePolicyWrite = (text: string): PolicyChange | undefined => {
   return {
     ...base,
     kind: verb === 'create' ? 'create' : 'alter',
+    restrictive: /^as restrictive\b/.test(tail),
     ...policyClauses(tail),
   }
 }

@@ -4,6 +4,7 @@ export type PolicyChange = {
   table: string
   name: string
   newName?: string
+  restrictive?: boolean
   using?: string
   check?: string
 }

@@ -1,9 +1,14 @@
+import { blockCommentEnd } from '@/sql/blockCommentEnd.js'
+import type { CommentStyle } from '@/sql/CommentStyle.js'
 import { quotedSpanEnd } from '@/sql/quotedSpanEnd.js'
 
 // Comments become nothing but their newlines, so the line numbers of what
 // follows are unchanged. Strings, quoted identifiers and dollar-quoted bodies
 // are copied through untouched: a `--` inside them is data.
-export const stripSqlComments = (sql: string): string => {
+export const stripSqlComments = (
+  sql: string,
+  style: CommentStyle = 'flat',
+): string => {
   let out = ''
   let index = 0
   while (index < sql.length) {
@@ -15,8 +20,7 @@ export const stripSqlComments = (sql: string): string => {
       const end = sql.indexOf('\n', index)
       index = end === -1 ? sql.length : end
     } else if (sql.startsWith('/*', index)) {
-      const end = sql.indexOf('*/', index + 2)
-      const stop = end === -1 ? sql.length : end + 2
+      const stop = blockCommentEnd(sql, index, style)
       out += sql.slice(index, stop).replaceAll(/[^\n]/g, '')
       index = stop
     } else {

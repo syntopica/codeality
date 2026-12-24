@@ -1,8 +1,8 @@
+import { accessStatements } from '@/rules/accessStatements.js'
 import { functionsAfter } from '@/rules/functionsAfter.js'
 import type { FunctionState } from '@/rules/FunctionState.js'
 import { isOpenDefiner } from '@/rules/isOpenDefiner.js'
 import { makeSqlFinding } from '@/rules/makeSqlFinding.js'
-import { normalizedStatements } from '@/rules/normalizedStatements.js'
 import type { SqlRule } from '@/rules/SqlRule.js'
 
 export const definerWithoutSearchPath: SqlRule = {
@@ -10,7 +10,7 @@ export const definerWithoutSearchPath: SqlRule = {
   name: 'definer-without-search-path',
   severity: 'error',
   run: (set) =>
-    normalizedStatements(set)
+    accessStatements(set)
       .reduce<FunctionState[]>(functionsAfter, [])
       .filter(isOpenDefiner)
       .map((state) =>

@@ -19,4 +19,11 @@ describe('stripSqlComments', () => {
     expect(stripSqlComments('do $$ open')).toBe('do $$ open')
     expect(stripSqlComments('select 1 -- open')).toBe('select 1 ')
   })
+  it('nests block comments only when asked to, as PostgreSQL does', () => {
+    const sql = "a /* 1 /* 2 */ it's\n */ b"
+    expect(stripSqlComments(sql, 'nested')).toBe('a \n b')
+    expect(stripSqlComments('a /* 1 /* 2 */ b')).toBe('a  b')
+    expect(stripSqlComments('a /* 1 /*/ b')).toBe('a  b')
+    expect(stripSqlComments('a /* 1 /* 2 */ b\n', 'nested')).toBe('a \n')
+  })
 })

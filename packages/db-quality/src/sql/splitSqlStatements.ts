@@ -1,9 +1,14 @@
+import type { CommentStyle } from '@/sql/CommentStyle.js'
 import { quotedSpanEnd } from '@/sql/quotedSpanEnd.js'
 import type { SqlStatement } from '@/sql/SqlStatement.js'
 import { stripSqlComments } from '@/sql/stripSqlComments.js'
 
-export const splitSqlStatements = (sql: string): SqlStatement[] => {
-  const text = stripSqlComments(sql)
+/** The statements of a SQL file with their lines, comments removed; PostgreSQL text needs the `nested` comment style. */
+export const splitSqlStatements = (
+  sql: string,
+  style: CommentStyle = 'flat',
+): SqlStatement[] => {
+  const text = stripSqlComments(sql, style)
   const statements: SqlStatement[] = []
   let start = 0
   const flush = (end: number): void => {

@@ -15,7 +15,7 @@ describe('tableWithoutRls', () => {
   it('reports only public tables never enabled in any migration', () => {
     const onlyA = migrationSetFrom({ 'm/a.sql': read('rls_set_a.sql') })
     expect(tableWithoutRls.run(onlyA).map((f) => f.subject)).toEqual([
-      'public.naked',
+      'public.Naked',
     ])
     const both = migrationSetFrom({
       'm/a.sql': read('rls_set_a.sql'),

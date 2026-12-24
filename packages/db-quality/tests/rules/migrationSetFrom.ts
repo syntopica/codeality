@@ -6,5 +6,5 @@ export const migrationSetFrom = (
 ): MigrationFile[] =>
   Object.entries(files).map(([path, sql]) => ({
     path,
-    statements: splitSqlStatements(sql),
+    statements: splitSqlStatements(sql, 'nested'),
   }))

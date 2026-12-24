@@ -1,19 +1,10 @@
-import { SQL_TYPE_ALIASES } from '@/rules/SQL_TYPE_ALIASES.js'
+import { argumentType } from '@/rules/argumentType.js'
 import { splitTopLevel } from '@/sql/splitTopLevel.js'
-import { topLevelText } from '@/sql/topLevelText.js'
 
-/** The arguments that identify a function: defaults, modes, type modifiers and `out` ones removed. */
+/** The types that identify a function; names, defaults, modes and `out` arguments do not count. */
 export const functionArguments = (list: string): string[] =>
   splitTopLevel(list)
-    .filter((argument) => !argument.startsWith('out '))
-    .map((argument) => {
-      const plain = topLevelText(argument)
-        .replace(/ default\b.*$|:?=.*$/, '')
-        .replace(/^(?:in|inout|variadic) /, '')
-        .replaceAll('"', '')
-        .replace(/\b(?:public|pg_catalog)\./, '')
-      return SQL_TYPE_ALIASES.reduce(
-        (text, [pattern, name]) => text.replace(pattern, name),
-        plain,
-      ).trim()
-    })
+    .filter(
+      (argument) => !/^(?:(?:(?:"[^"]*")+|[^\s"(),.;]+) )?out /.test(argument),
+    )
+    .map(argumentType)

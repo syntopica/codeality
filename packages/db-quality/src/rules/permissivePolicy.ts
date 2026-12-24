@@ -1,5 +1,4 @@
 import { makeSqlFinding } from '@/rules/makeSqlFinding.js'
-import { parsePolicyChange } from '@/rules/parsePolicyChange.js'
 import { policyStatements } from '@/rules/policyStatements.js'
 import type { SqlRule } from '@/rules/SqlRule.js'
 
@@ -8,11 +7,11 @@ export const permissivePolicy: SqlRule = {
   name: 'permissive-policy',
   severity: 'error',
   run: (set) =>
-    policyStatements(set, 'permissive').map((ref) =>
+    policyStatements(set, 'permissive').map(({ ref, table }) =>
       makeSqlFinding(
         permissivePolicy,
         ref,
-        parsePolicyChange(ref.statement)?.table ?? '',
+        table,
         'policy is permissive: using (true) or with check (true) lets every row through for the granted role',
       ),
     ),
