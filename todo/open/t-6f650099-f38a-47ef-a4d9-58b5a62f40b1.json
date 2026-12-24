@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-6f650099-f38a-47ef-a4d9-58b5a62f40b1",
+  "title": "Clear the localStorage of one route before the next one is captured",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/captureScreens.ts:39-64, packages/ui-quality/src/capture/openRouteFresh.ts:19-22, packages/ui-quality/src/capture/storageInitScript.ts:1-5",
+    "Input: `/app?view=sales` with localStorage {view: \"sales\"}, followed by `/settings` with none.",
+    "Result: one browser context serves all the routes, and nothing removes the entries. `/settings` is measured with view=sales, so the findings depend on the order of the routes, and a --routes run can differ from the full run. The comment in storageInitScript.ts says that each route must see only its own entries.",
+    "Evidence: reproduced in Chromium with the same script text: the second route printed view=sales.",
+    "Smallest next step: remove the entries of the previous route before the next navigation, keeping those of the login state, or open a context for each route."
+  ],
+  "done_when": [
+    "A route without localStorage sees no key written for another route"
+  ]
+}

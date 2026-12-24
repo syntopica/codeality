@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-af1a9e76-b403-4fb1-9f79-621b879de10f",
+  "title": "Read a comma before three digits as grouping in the sort check",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/behaviour/numberOf.ts:13-19",
+    "Input: a column that sorts correctly and shows $950, $1,200 and $3,000.",
+    "Result: a single comma is always taken as the decimal mark, so the values become 950, 1.2 and 3. Both clicks look unordered and the gate reports sort-broken on a correct table. A single dot before three digits is already read as grouping.",
+    "Evidence: reproduced with the real functions: keys [950, 1.2, 3], order \"none\" in both directions. The unit tests cover $1,234.56 and 1.234, not $1,234.",
+    "Smallest next step: treat 1 to 3 digits followed by groups of \",ddd\" as grouping, as the dot case does. For a column where \"1,234\" could be a decimal, decide from the other cells or from the lang of the page."
+  ],
+  "done_when": [
+    "A column of $950, $1,200, $3,000 is read as ascending, and \"1,05 %\" stays 1.05"
+  ]
+}

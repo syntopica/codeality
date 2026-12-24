@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-5e263309-3e4c-4cf1-a7cb-b60277ad2eb9",
+  "title": "Fail baseline-estate when its directory does not exist",
+  "state": "pending",
+  "category": "create-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality/src/legacy/baselineEstateMain.mjs:28,41-50",
+    "Input: `baseline-estate /no/such/dir`, for example a typing error in a release script.",
+    "Result: it prints \"no @syntopica consumers under /no/such/dir.\" and exits 0, so the check that should stop a release passes without reading anything.",
+    "Evidence: reproduced: exit 0. The comment at line 105 says the command exits non-zero to gate a release.",
+    "Smallest next step: exit 2 when the root is not a directory."
+  ],
+  "done_when": [
+    "A missing directory exits 2, with a test"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-13566769-32a9-4c87-ad05-08b0ba0cca3d",
+  "title": "Fail the Swift and Dart checks when none of the configured roots exists",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/CollectSourceFiles.swift:14-17, packages/codeality-dart/lib/src/traversal/collect_source_files.dart:20-23",
+    "Input: roots: [Sources] after the folder was renamed.",
+    "Result: the check prints a warning, \"0 findings in 0 files\", and exits 0. A hook or a CI job that runs only `check` stays green with nothing read.",
+    "Evidence: reproduced with the Swift debug binary. Dart by reading. The warning for one missing root is intended; the case where all are missing is not covered.",
+    "Smallest next step: keep the warning for one root, and exit 2 when no source root exists."
+  ],
+  "done_when": [
+    "Both tools exit 2 when every source root is missing"
+  ]
+}

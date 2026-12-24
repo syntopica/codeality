@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-8de48fc9-62b5-4102-889c-2b9e341581cf",
+  "title": "Write the localStorage of a route whose path has accents or spaces",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-24",
+  "notes": [
+    "Where: packages/ui-quality/src/capture/storageInitScript.ts:10",
+    "Input: {\"path\": \"/búsqueda\", \"localStorage\": {\"view\": \"sales\"}}.",
+    "Result: the script compares location.href, which the browser percent-encodes, with the address as it was written in the configuration. They differ, nothing is stored, and the default view is measured under the name of that route, with no message.",
+    "Evidence: reproduced in Chromium: /b%C3%BAsqueda printed view=null. No code encodes the path before.",
+    "Smallest next step: compare with new URL(url).href."
+  ],
+  "done_when": [
+    "A test with an accented path and one with a space finds the entry"
+  ]
+}
