@@ -1,10 +1,11 @@
 # @syntopica/codeality
 
-## Unreleased
+## 0.6.0
 
 - `doctor` reports a Vitest config that does not name the slow tests
   (`slow-tests`), and `install` adds the reporter of `@syntopica/test-quality`
-  0.10.0 to it. A project on an older range is not asked.
+  0.10.0 to it. In a monorepo whose root starts no tests, each member's config
+  is asked. A project on an older range is not.
 - A Next.js app with a Tauri window is detected as Next.js, so `doctor` no
   longer asks it for the `vite-react` ESLint preset.
 - `doctor` no longer counts a CI command that cannot stop the build: a line
@@ -25,7 +26,10 @@
   mounted.
 - `migration` reports every undone migration up to the installed version. The
   stamp `baseline-changes` writes when it prints the notes no longer hides them,
-  and a package that only a workspace member declares is covered.
+  and a package that only a workspace member declares is covered. What the
+  pre-push hook runs counts as done, like what CI runs.
+- `doctor` follows `pnpm run "/^gate:/"`, which runs every script whose name
+  matches, so a gate reached that way is no longer reported as never invoked.
 - Workspace members are found the way pnpm lists them: `**`, partial names such
   as `app-*`, and `!` patterns are honoured, and a folder without a
   `package.json` is not a member.

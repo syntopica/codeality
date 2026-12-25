@@ -89,5 +89,30 @@
       ]
     },
     "manual": "Run `codeality-test check` once after upgrading and put `await` before each `fc.assert` it names."
+  },
+  {
+    "id": "test-quality-0.10.0-run-check",
+    "package": "@syntopica/test-quality",
+    "version": "0.10.0",
+    "summary": "CI runs `codeality-test check` (0.10.0 can fail a project that passed 0.9.0: run it once after upgrading and fix what it names)",
+    "applies": {
+      "dependencyAtLeast": {
+        "name": "@syntopica/test-quality",
+        "version": "0.10.0"
+      }
+    },
+    "verify": {
+      "any": [
+        {
+          "scriptInvokes": {
+            "pattern": "\\bcodeality-test(?:\\s+--project\\s+\\S+)?\\s+check\\b"
+          }
+        },
+        {
+          "manualReceipt": "test-quality-0.10.0-run-check"
+        }
+      ]
+    },
+    "manual": "Run `codeality-test check` and `codeality-test affected` once after upgrading. Put `await` before each `fc.assert` they name, add `--cache` to the hook commands, remove obsolete snapshots with `vitest run -u`, and correct any unknown key in `codeality-test.json`."
   }
 ]

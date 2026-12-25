@@ -101,7 +101,8 @@ export default defineConfig({
 
 Spread `configDefaults.reporters` rather than writing `'default'`: Vitest picks
 a shorter report for an agent and adds the annotations of GitHub Actions, and a
-fixed list loses both.
+fixed list loses both. Before Vitest 5 `configDefaults.reporters` is empty:
+write `'default'` there, and `'github-actions'` for CI.
 
 A `--reporter` flag replaces the configured list, so a command that passes one
 has to name this reporter too.
