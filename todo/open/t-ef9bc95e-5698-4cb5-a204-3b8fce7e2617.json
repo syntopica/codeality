@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-ef9bc95e-5698-4cb5-a204-3b8fce7e2617",
+  "title": "Make the clippy step report unused crate dependencies again on current Rust",
+  "state": "pending",
+  "category": "templates",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-25",
+  "created_by": "agent:claude",
+  "notes": [
+    "2026-12-25: the CI job Rust fails on every push to main since 6d972bfd (2026-12-24), in the_clippy_step_accepts_a_target_that_leaves_a_dependency_unused (packages/cargo-baseline/tests/init_integration.rs:439). It also fails on macOS with Rust 1.101.0; CI has 1.100.1.",
+    "Cause seen in a minimal project (a binary that never uses the dependency h): cargo clippy --all-targets -- -D warnings --force-warn unused_crate_dependencies prints no warning and ends green, and so does cargo rustc --bin app with the same flag. The step that assets/baseline-ci.yml writes therefore stays green but no longer reports anything.",
+    "Smallest next step: read the cargo and rustc release notes for 1.100 on how unused dependencies are reported now, then change the step in assets/baseline-ci.yml and the assertion together."
+  ],
+  "done_when": [
+    "The Rust job is green on main and the generated step names an unused dependency on the current stable Rust"
+  ]
+}
