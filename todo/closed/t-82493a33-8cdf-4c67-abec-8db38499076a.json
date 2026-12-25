@@ -12,7 +12,7 @@
     "agent:codex"
   ],
   "notes": [
-    "Evidence: compratuentrada suite took 357 s with no --shard in its CI script. Smallest next step: observation when wall time exceeds a threshold and no vitest script passes --shard."
+    "Evidence: consumer-ai suite took 357 s with no --shard in its CI script. Smallest next step: observation when wall time exceeds a threshold and no vitest script passes --shard."
   ],
   "closed": "2026-12-09",
   "result": "test-quality measure: CI sharding hint for long suites",

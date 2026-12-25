@@ -7,11 +7,11 @@
   "type": "untriaged",
   "priority": "untriaged",
   "notes": [
-    "    clips, memory-bench, syntopica, atrium, worker, djplayerdeluxe,",
-    "    DeluxeServerTools (urllib3 2.8.0), qlctool 6 to 4, agent-deluxe 9 to 8",
-    "    (`__main__.py` as entrypoint). agent-deluxe 36a77b5 ports the browser code",
+    "    clips, consumer-aw, syntopica, atrium, worker, consumer-aq,",
+    "    DeluxeServerTools (urllib3 2.8.0), qlctool 6 to 4, consumer-ab 9 to 8",
+    "    (`__main__.py` as entrypoint). consumer-ab 36a77b5 ports the browser code",
     "    to browser-use 0.5.9 (`BrowserProfile`/`BrowserSession`; the old kwargs",
-    "    were silently dropped). DJCenterDeluxe 4e1fe3f moved 52 inline queries to",
+    "    were silently dropped). consumer-ap 4e1fe3f moved 52 inline queries to",
     "    `sql/queries/` (BPY006 56 to 4) and c19e24d typed",
     "    `holded_invoices_handler` (ignore list 35 to 0); baseline 114 to 55."
   ],

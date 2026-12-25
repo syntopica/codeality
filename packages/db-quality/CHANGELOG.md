@@ -495,7 +495,8 @@ Performance:
   other commands run, and the PostgREST rules exit 3 asking for it.
 - `init` upgrades the workflow file of an earlier release, recognised by its
   SHA-256, instead of reporting it as a conflict.
-- Validated against verticagtm and pxpn; see `docs/validation-2026-09.md`.
+- Validated against consumer-bk and consumer-be; see
+  `docs/validation-2026-09.md`.
 
 ## 0.1.0
 

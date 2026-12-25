@@ -47,8 +47,8 @@ optional `swiftlint`, structure and jscpd.
    reported, other rules still run on the recovered tree, no crash.
 3. Roots in config that point at an Xcode group containing `.xcassets` and
    `Info.plist`: only `.swift` files are read.
-4. `@main struct App: App` plus `#Preview` in the same file (stagebeat's
-   `StagebeatWatchApp.swift` shape) passes when configured as `entrypoint`.
+4. `@main struct App: App` plus `#Preview` in the same file (consumer-bg's
+   `DemoWatchApp.swift` shape) passes when configured as `entrypoint`.
 5. `swift format` missing from the toolchain (old Swift 5.x on a runner): format
    stage exit 3 naming the Swift version found.
 

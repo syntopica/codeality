@@ -21,7 +21,7 @@ describe('parseDurationBreakdown', () => {
       },
     })
   })
-  // vitest 4, 10xjoy 2026-10-04, as printed: summed seconds, not shares.
+  // vitest 4, consumer-aa 2026-10-04, as printed: summed seconds, not shares.
   it('turns the seconds vitest 4 prints into shares', () => {
     expect(
       parseDurationBreakdown(

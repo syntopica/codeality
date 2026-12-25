@@ -13,7 +13,7 @@
     "agent:claude"
   ],
   "notes": [
-    "Observed 2026-12-15 on poitools (turbo monorepo, vitest only in apps/*): at the root, 0.8.0 check --json prints nothing on stdout and exits 3 with 'Error: Command failed: node .../assets/vitest-inventory.mjs'.",
+    "Observed 2026-12-15 on consumer-ba (turbo monorepo, vitest only in apps/*): at the root, 0.8.0 check --json prints nothing on stdout and exits 3 with 'Error: Command failed: node .../assets/vitest-inventory.mjs'.",
     "Cause: collectInventory runs the asset with stdio stderr 'ignore'; the asset's require.resolve('vitest/node') from the root fails with MODULE_NOT_FOUND, and that message is discarded. Per app (--project apps/web, apps/api) check works.",
     "Smallest next step: keep the child's stderr (pipe it) and, on MODULE_NOT_FOUND for vitest, report 'vitest is not resolvable from <root>; pass --project <dir>' as a finding or a clear error; add a test with a fixture root that has no vitest."
   ],
@@ -23,6 +23,6 @@
   "closed": "2026-12-15",
   "result": "Make codeality-test check say why the vitest inventory failed instead of exiting 3 with no JSON",
   "evidence": [
-    "Fixed in 829d1f33, published as @syntopica/test-quality 0.8.1 (tag test-quality@0.8.1, release:check ok). Root cause was wider than recorded: under pnpm's bin shim NODE_PATH exposed the package's own vitest, so the poitools root audited 53 files as one phantom node project; without the shim it exited 3 with empty stdout. Now vitest resolves through node_modules only and check reports inventory-unavailable naming --project (or vitest's stderr as evidence). Published 0.8.1 on poitools: root rc 1 with JSON finding inventory-unavailable; apps/web and apps/api rc 0, no findings."
+    "Fixed in 829d1f33, published as @syntopica/test-quality 0.8.1 (tag test-quality@0.8.1, release:check ok). Root cause was wider than recorded: under pnpm's bin shim NODE_PATH exposed the package's own vitest, so the consumer-ba root audited 53 files as one phantom node project; without the shim it exited 3 with empty stdout. Now vitest resolves through node_modules only and check reports inventory-unavailable naming --project (or vitest's stderr as evidence). Published 0.8.1 on consumer-ba: root rc 1 with JSON finding inventory-unavailable; apps/web and apps/api rc 0, no findings."
   ]
 }

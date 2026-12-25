@@ -13,14 +13,14 @@
     "t-9abb9293-6085-46ec-80b2-7751513769a2"
   ],
   "notes": [
-    "2dfad06e (2026-12-11) added the ignore list for affected selection, but npm still serves 0.6.2 and its CHANGELOG has no entry for it, so consumers never received the fix. Reproduced 2026-12-13 in verticagtm: with codeality-test.json {\"ignore\": [\"todo/**\"]}, a deleted todo/open/*.json still printed 'affected: whole suite, because todo/open/t-00037057-....json was deleted' (codeality-test affected --plan), and each commit closing a tadu task ran the whole suite (95 s pre-commit)."
+    "2dfad06e (2026-12-11) added the ignore list for affected selection, but npm still serves 0.6.2 and its CHANGELOG has no entry for it, so consumers never received the fix. Reproduced 2026-12-13 in consumer-bk: with codeality-test.json {\"ignore\": [\"todo/**\"]}, a deleted todo/open/*.json still printed 'affected: whole suite, because todo/open/t-00037057-....json was deleted' (codeality-test affected --plan), and each commit closing a tadu task ran the whole suite (95 s pre-commit)."
   ],
   "done_when": [
-    "A published version newer than 0.6.2 honors ignore; in verticagtm, codeality-test affected --plan with a deleted todo/open JSON prints a related run, not the whole suite"
+    "A published version newer than 0.6.2 honors ignore; in consumer-bk, codeality-test affected --plan with a deleted todo/open JSON prints a related run, not the whole suite"
   ],
   "closed": "2026-12-13",
   "result": "Release @syntopica/test-quality with the affected ignore list",
   "evidence": [
-    "Released test-quality@0.7.0 (commit 8e141943, annotated tag pushed, publish.yml run 49172148737 success, npm view shows 0.7.0). In verticagtm on 0.7.0 (dd895746) codeality-test affected --plan with a deleted todo/open JSON prints 'no module changed since HEAD; no test run'; with a source edit beside it, a related run for that file only."
+    "Released test-quality@0.7.0 (commit 8e141943, annotated tag pushed, publish.yml run 49172148737 success, npm view shows 0.7.0). In consumer-bk on 0.7.0 (dd895746) codeality-test affected --plan with a deleted todo/open JSON prints 'no module changed since HEAD; no test run'; with a source edit beside it, a related run for that file only."
   ]
 }

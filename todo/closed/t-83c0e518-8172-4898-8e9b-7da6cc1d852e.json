@@ -13,7 +13,7 @@
     "agent:claude"
   ],
   "notes": [
-    "2026-12-15 (install dry run on pridefamilymedicine): doctor demands lefthook.yml, renovate.json and the lefthook and commitlint packages of every adopted npm project, so install plans visit/lefthook.yml, visit/renovate.json, visit/commitlint.config.mjs and a prepare script for a project nested under a repository root that already owns the hooks. Decide in this plan what a nested project owes (repository-level files belong to the root) and make install follow."
+    "2026-12-15 (install dry run on consumer-bc): doctor demands lefthook.yml, renovate.json and the lefthook and commitlint packages of every adopted npm project, so install plans visit/lefthook.yml, visit/renovate.json, visit/commitlint.config.mjs and a prepare script for a project nested under a repository root that already owns the hooks. Decide in this plan what a nested project owes (repository-level files belong to the root) and make install follow."
   ],
   "links": [
     "https://github.com/syntopica/codeality/blob/main/docs/superpowers/specs/2026-12-15-codeality-cli-design.md"

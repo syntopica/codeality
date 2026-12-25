@@ -13,7 +13,7 @@
     "    layout-shift total was read before the observer's callback ran; the getter",
     "    now takes queued records first (e76b2be; three parallel suites 240/240,",
     "    `pnpm check:ci` exit 0). quality-config: the knip preset no longer leaves",
-    "    configuration hints in CLI consumers such as jobradar (c98cfcb,",
+    "    configuration hints in CLI consumers such as consumer-as (c98cfcb,",
     "    unreleased)."
   ],
   "closed": "2026-11-17",

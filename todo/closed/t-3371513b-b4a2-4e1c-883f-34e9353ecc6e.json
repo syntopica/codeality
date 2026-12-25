@@ -8,7 +8,7 @@
   "priority": "untriaged",
   "notes": [
     "    `src/` (or `app/`, `server/` for nuxt, linted with `eslint .`), which its",
-    "    `lint` script already covers. The gap was compratuentrada's own layout."
+    "    `lint` script already covers. The gap was consumer-ai's own layout."
   ],
   "closed": "2026-11-17",
   "result": "Test files and `check:ci` lint: every template keeps its tests under",

@@ -80,7 +80,7 @@ describe('codeality-test', () => {
     ])
   }, 60_000)
 
-  // poitools, 2026-12-15: a turbo root with vitest only in apps/*. Under the
+  // consumer-ba, 2026-12-15: a turbo root with vitest only in apps/*. Under the
   // pnpm shim, check audited the shim's own vitest with a default config.
   it('check names --project at a root that has no vitest of its own', () => {
     const root = mkdtempSync(join(tmpdir(), 'codeality-test-no-vitest-'))

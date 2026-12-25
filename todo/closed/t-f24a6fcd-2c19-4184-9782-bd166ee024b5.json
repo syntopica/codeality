@@ -13,13 +13,13 @@
     "agent:codex"
   ],
   "notes": [
-    "ReadyLit run 45309110094 passed the Go gate but setup-go skipped the cache because the generated workflow referenced only the absent go.sum."
+    "consumer-bf run 45309110094 passed the Go gate but setup-go skipped the cache because the generated workflow referenced only the absent go.sum."
   ],
   "done_when": [
     "Generated workflows key the cache from the module-specific go.mod and include go.sum when it exists. Root and nested modules have regression coverage."
   ],
   "links": [
-    "https://github.com/syntopica/readylit/actions/runs/45309110094"
+    "https://github.com/syntopica/consumer-bf/actions/runs/45309110094"
   ],
   "closed": "2026-11-24",
   "result": "Fix setup-go dependency caching for Go modules without go.sum",

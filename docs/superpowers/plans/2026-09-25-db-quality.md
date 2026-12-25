@@ -2135,7 +2135,7 @@ git commit -m "feat(db-quality): injectable command runner for external tools"
 Run from the monorepo root, and commit the result:
 
 ```bash
-(cd ~/p/verticagtm && npx -y squawk-cli --reporter json --exclude prefer-robust-stmts,require-lock-timeout,require-statement-timeout,require-concurrent-index-creation supabase/migrations/20260508000000_initial_schema.sql) > packages/db-quality/tests/fixtures/reports/squawk.json
+(cd ~/p/consumer-bk && npx -y squawk-cli --reporter json --exclude prefer-robust-stmts,require-lock-timeout,require-statement-timeout,require-concurrent-index-creation supabase/migrations/20260508000000_initial_schema.sql) > packages/db-quality/tests/fixtures/reports/squawk.json
 ```
 
 The file holds two `prefer-bigint-over-int` warnings (line 14 and one later
@@ -4121,7 +4121,7 @@ git commit -m "feat(db-quality): baseline of recorded debt with create, update a
 - [ ] **Step 1: Save the advisors fixture**
 
 ```bash
-(cd ~/p/verticagtm && supabase db advisors --linked --type all --output-format json) > packages/db-quality/tests/fixtures/reports/advisors.json
+(cd ~/p/consumer-bk && supabase db advisors --linked --type all --output-format json) > packages/db-quality/tests/fixtures/reports/advisors.json
 ```
 
 Then reduce it: keep the `results` array's first three entries (the
@@ -6411,8 +6411,8 @@ runner's PATH prefix picks those up first; for the rest, the monorepo's
 
 - [ ] **Step 2: Supabase static, six repositories**
 
-For each of `verticagtm`, `pxpn`, `opus-origin`, `10xjoy`, `casegpt`,
-`Mains.World`:
+For each of `consumer-bk`, `consumer-be`, `consumer-ay`, `consumer-aa`,
+`consumer-ah`, `consumer-av`:
 
 ```bash
 r=~/p/<repo>; dbq --project "$r" init; dbq --project "$r" init --apply; dbq --project "$r" check --json > /tmp/dbq-<repo>.json; echo "exit $?"
@@ -6420,11 +6420,11 @@ python3 -c 'import json,collections,sys; d=json.load(open(sys.argv[1])); c=colle
 ```
 
 Expected, from the 2026-09-25 measurements: `BDB100/prefer-bigint-over-int` in
-the fifties for `verticagtm`, `10xjoy` and `pxpn`; `BDB001` 17 in `verticagtm`,
-12 in `casegpt`, 11 in `10xjoy`; `BDB002` 8 in `Mains.World`; no
-`BDB100/require-lock-timeout` anywhere. Then, for each repository,
-`git -C "$r" status --short` must show only `codeality-db.json`, `package.json`
-and `.github/workflows/db-quality.yml`; revert them with
+the fifties for `consumer-bk`, `consumer-aa` and `consumer-be`; `BDB001` 17 in
+`consumer-bk`, 12 in `consumer-ah`, 11 in `consumer-aa`; `BDB002` 8 in
+`consumer-av`; no `BDB100/require-lock-timeout` anywhere. Then, for each
+repository, `git -C "$r" status --short` must show only `codeality-db.json`,
+`package.json` and `.github/workflows/db-quality.yml`; revert them with
 `git -C "$r" checkout -- . && git -C "$r" clean -f codeality-db.json .github/workflows/db-quality.yml`
 unless the owner asks to keep them.
 
@@ -6444,14 +6444,14 @@ Divergences to look for and what to do:
 - [ ] **Step 3: Prisma, Drizzle, SQLite**
 
 ```bash
-for r in contratica dameticket-nextjs; do dbq --project ~/p/$r init --apply && dbq --project ~/p/$r check; done
-for r in tieneslavibra contratos vexa-insight; do dbq --project ~/p/$r init --apply && dbq --project ~/p/$r check; done
-for r in jobradar vexa-insight inbox-companion; do dbq --project ~/p/$r check; done
+for r in consumer-aj consumer-am; do dbq --project ~/p/$r init --apply && dbq --project ~/p/$r check; done
+for r in consumer-bj consumer-ak vexa-insight; do dbq --project ~/p/$r init --apply && dbq --project ~/p/$r check; done
+for r in consumer-as vexa-insight consumer-ar; do dbq --project ~/p/$r check; done
 ```
 
-Expected: `contratica` 1 `BDB200/require-field-index` (`updatedBy`),
-`dameticket-nextjs` 0; the Drizzle repositories 0 `BDB300` findings and exit 0
-(an exit 3 there means ESLint could not load the shipped config: check that
+Expected: `consumer-aj` 1 `BDB200/require-field-index` (`updatedBy`),
+`consumer-am` 0; the Drizzle repositories 0 `BDB300` findings and exit 0 (an
+exit 3 there means ESLint could not load the shipped config: check that
 `eslint-plugin-drizzle` and `typescript-eslint` resolve from the monorepo's
 `node_modules`); the SQLite files report 0 findings. `vexa-insight` runs Drizzle
 and SQLite in one `check`. Revert the init files as in Step 2.
@@ -6459,9 +6459,9 @@ and SQLite in one `check`. Revert the init files as in Step 2.
 - [ ] **Step 4: Audit and gate on the linked project**
 
 ```bash
-dbq --project ~/p/verticagtm audit --linked --json > /tmp/dbq-verticagtm-audit.json; echo "exit $?"
-python3 -c 'import json,collections; d=json.load(open("/tmp/dbq-verticagtm-audit.json")); c=collections.Counter((f["severity"],f["code"]) for f in d["findings"]); [print(f"{v:5} {k[0]:5} {k[1]}") for k,v in c.most_common()]'
-dbq --project ~/p/verticagtm gate; echo "exit $?"
+dbq --project ~/p/consumer-bk audit --linked --json > /tmp/dbq-consumer-bk-audit.json; echo "exit $?"
+python3 -c 'import json,collections; d=json.load(open("/tmp/dbq-consumer-bk-audit.json")); c=collections.Counter((f["severity"],f["code"]) for f in d["findings"]); [print(f"{v:5} {k[0]:5} {k[1]}") for k,v in c.most_common()]'
+dbq --project ~/p/consumer-bk gate; echo "exit $?"
 ```
 
 Expected: exit 1 with one `error` `BDB500/security_definer_view`, 36
@@ -6471,10 +6471,11 @@ Expected: exit 1 with one `error` `BDB500/security_definer_view`, 36
 `BDB500/anon_security_definer_function_executable`, plus `BDB601` for
 `public.usage_events_org_created_idx` only if its scan count is still 0 (on
 2026-09-25 it was 25711, so expect no `BDB601`), and no `BDB602` (bloat peaks at
-3.8). The gate prints `findings` for both stages and exits 1. Then, on `10xjoy`:
+3.8). The gate prints `findings` for both stages and exits 1. Then, on
+`consumer-aa`:
 
 ```bash
-dbq --project ~/p/10xjoy audit --linked; echo "exit $?"
+dbq --project ~/p/consumer-aa audit --linked; echo "exit $?"
 ```
 
 Expected: exit 3 and a message containing `403`. That is the account boundary
@@ -6500,16 +6501,16 @@ host (`*.supabase.co` or `*.pooler.supabase.com`). Record the decision in the
 validation document and add a test for the host check. With that change, expect
 `3/3 checks PASSED` semantics: exit 0 and no `BDB700` findings.
 
-- [ ] **Step 6: Baseline on verticagtm**
+- [ ] **Step 6: Baseline on consumer-bk**
 
 ```bash
-dbq --project ~/p/verticagtm baseline create && dbq --project ~/p/verticagtm gate; echo "exit $?"
+dbq --project ~/p/consumer-bk baseline create && dbq --project ~/p/consumer-bk gate; echo "exit $?"
 ```
 
 Expected: the check stage becomes `baseline-check` and passes; the gate exit is
 1 from the audit findings only. Remove
-`~/p/verticagtm/.codeality-db-baseline.json` afterwards unless the owner asks to
-keep it.
+`~/p/consumer-bk/.codeality-db-baseline.json` afterwards unless the owner asks
+to keep it.
 
 - [ ] **Step 7: Write the validation document and commit**
 
@@ -6529,7 +6530,7 @@ git commit -m "test(db-quality): validation against the estate's repositories"
 Report to the owner: the counts per repository, the divergences and how they
 were resolved, and the two adoption steps that touch other repositories and are
 theirs to approve: committing `codeality-db.json`, `db:gate` and the workflow in
-`verticagtm` with a `baseline create`, and publishing `@syntopica/db-quality`
+`consumer-bk` with a `baseline create`, and publishing `@syntopica/db-quality`
 0.1.0 via `gh workflow run publish.yml -f package=db-quality` (after registering
 the trusted publisher on npmjs.com for the new package name, which only the
 owner can do).

@@ -1,7 +1,7 @@
 {
   "tadu": 2,
   "id": "t-2198a61e-230c-40c5-99b0-9ee45d26c8fd",
-  "title": "Dependency audit gate accepts test:audit: \\baudit\\b matches codeality-test check, so 10xjoy passes with no pnpm audit",
+  "title": "Dependency audit gate accepts test:audit: \\baudit\\b matches codeality-test check, so consumer-aa passes with no pnpm audit",
   "state": "done",
   "category": "conformance",
   "type": "bug",
@@ -9,11 +9,11 @@
   "kind": "task",
   "created": "2026-12-15",
   "notes": [
-    "Evidence: packages/create-baseline/bin/conformance/checkGateCoverage.mjs:38; 10xjoy check:ci runs test:audit only. Fix is Task 5 of the doctor plan."
+    "Evidence: packages/create-baseline/bin/conformance/checkGateCoverage.mjs:38; consumer-aa check:ci runs test:audit only. Fix is Task 5 of the doctor plan."
   ],
   "closed": "2026-12-15",
-  "result": "Dependency audit gate accepts test:audit: \\baudit\\b matches codeality-test check, so 10xjoy passes with no pnpm audit",
+  "result": "Dependency audit gate accepts test:audit: \\baudit\\b matches codeality-test check, so consumer-aa passes with no pnpm audit",
   "evidence": [
-    "Fixed in e892179f (fix(codeality): match the dependency audit gate by command): the audit gate now needs <pnpm|npm|yarn|bun> audit, baseline-audit or osv-scanner; test:audit is its own gate. Regression tests in packages/codeality/tests/checkGateCoverage.test.mjs; doctor on 10xjoy now reports gate:audit open; repos that were falsely satisfied: 10xjoy, clips, cristiandeluxe-dev, pridefamilymedicine."
+    "Fixed in e892179f (fix(codeality): match the dependency audit gate by command): the audit gate now needs <pnpm|npm|yarn|bun> audit, baseline-audit or osv-scanner; test:audit is its own gate. Regression tests in packages/codeality/tests/checkGateCoverage.test.mjs; doctor on consumer-aa now reports gate:audit open; repos that were falsely satisfied: consumer-aa, clips, consumer-al, consumer-bc."
   ]
 }

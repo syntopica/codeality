@@ -12,10 +12,10 @@ describe('mentionsDom', () => {
   ])('sees a DOM global or testing-library in %s', (source) => {
     expect(mentionsDom(source)).toBe(true)
   })
-  // False positives, verbatim from 10xjoy files that pass under node
+  // False positives, verbatim from consumer-aa files that pass under node
   // (app/auth/callback/route.test.ts, src/lib/joy-website-links.test.ts).
   it.each([
-    "expect(response.headers.get('location')).toBe('https://10xjoy.com/drafts')",
+    "expect(response.headers.get('location')).toBe('https://example.com/drafts')",
     "it('returns at most three links in document order', () => {",
     'const { location } = draft',
     'new Blob(["a"])',

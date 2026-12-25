@@ -13,7 +13,7 @@
     "agent:claude"
   ],
   "notes": [
-    "2026-12-11 (verticagtm Activity review): with auth.storageState set to an absolute path that exists, check exits 2 with 'auth.storageState /abs/session.json does not exist; mint the session first'.",
+    "2026-12-11 (consumer-bk Activity review): with auth.storageState set to an absolute path that exists, check exits 2 with 'auth.storageState /abs/session.json does not exist; mint the session first'.",
     "Cause: dist/cli.js statePathOf joins root + storageState (join3(root, auth.storageState)), so an absolute value becomes root/abs/...; the message prints the configured value, not the resolved one, so the file looks present.",
     "Workaround: give a path relative to --project."
   ],

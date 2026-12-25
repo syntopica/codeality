@@ -7,10 +7,10 @@
   "type": "untriaged",
   "priority": "untriaged",
   "notes": [
-    "    empty rows for guarded queries (filed 2026-11-08 from compratuentrada).**",
+    "    empty rows for guarded queries (filed 2026-11-08 from consumer-ai).**",
     "    0.6.0 and 0.7.0 run a migration's metadata guard queries against nothing,",
     "    so a migration that checks `information_schema` before altering fails",
-    "    `BDB320/migration-does-not-compile`. Evidence: compratuentrada",
+    "    `BDB320/migration-does-not-compile`. Evidence: consumer-ai",
     "    `docs/patches/mysql-legacy-instants.md` and its `TODO.md` item \"Widen",
     "    MySQL legacy instant columns before 2038\". Next step: support declared",
     "    query responses during migration compilation."

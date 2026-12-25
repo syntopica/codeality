@@ -61,14 +61,14 @@ import Testing
   }
 
   @Test func theMainTypeOfAnEntrypointIsExempt() throws {
-    let yaml = "roots: [Sources]\nroles:\n  entrypoint: [Sources/StagebeatWatchApp.swift]\n"
+    let yaml = "roots: [Sources]\nroles:\n  entrypoint: [Sources/DemoWatchApp.swift]\n"
     let text = """
       import SwiftUI
       @main
-      struct StagebeatWatchApp: App { var body: some Scene { WindowGroup { Text("x") } } }
+      struct DemoWatchApp: App { var body: some Scene { WindowGroup { Text("x") } } }
       #Preview { Text("x") }
       """
-    #expect(try codes("Sources/StagebeatWatchApp.swift", text, yaml: yaml).isEmpty)
+    #expect(try codes("Sources/DemoWatchApp.swift", text, yaml: yaml).isEmpty)
   }
 
   @Test func theFileIsNamedAfterItsUnit() throws {

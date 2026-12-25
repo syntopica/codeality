@@ -13,9 +13,9 @@
     "agent:cloud-integrate"
   ],
   "notes": [
-    "2026-12-22, proeventy: pnpm run ship printed codeality's usage and exited 2. ship exists from 0.4.0 (published 2026-12-21T21:32:53Z) and minimumReleaseAge: 1440 makes pnpm dlx resolve an older release. An @syntopica/codeality exclude in pnpm-workspace.yaml did not change it.",
-    "Repositories with 4320 (10xjoy, poitools, pridefamilymedicine, verticagtm, vexa-mail) hit the same for three days after each release.",
-    "2026-12-23, 10xjoy: the same failure again, pnpm dlx resolved 0.3.9 and exited 2. A pipe to tail hid the exit code, so the push was reported as done when it was not. Until this closes, git push origin main through the normal pre-push hook works."
+    "2026-12-22, consumer-bd: pnpm run ship printed codeality's usage and exited 2. ship exists from 0.4.0 (published 2026-12-21T21:32:53Z) and minimumReleaseAge: 1440 makes pnpm dlx resolve an older release. An @syntopica/codeality exclude in pnpm-workspace.yaml did not change it.",
+    "Repositories with 4320 (consumer-aa, consumer-ba, consumer-bc, consumer-bk, consumer-bl) hit the same for three days after each release.",
+    "2026-12-23, consumer-aa: the same failure again, pnpm dlx resolved 0.3.9 and exited 2. A pipe to tail hid the exit code, so the push was reported as done when it was not. Until this closes, git push origin main through the normal pre-push hook works."
   ],
   "done_when": [
     "The published ship script either works inside the release-age window or the documented script fails with a message that names minimumReleaseAge."

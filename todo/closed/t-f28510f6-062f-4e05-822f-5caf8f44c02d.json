@@ -9,7 +9,7 @@
   "notes": [
     "    image hangs a capture.** `gotoSettled` and `login` (`waitForURL` default)",
     "    wait for the `load` event before the bounded `networkidle` settle.",
-    "    TienesLaVibra `/admin/leads` (2026-10-15) keeps per-lead",
+    "    consumer-bj `/admin/leads` (2026-10-15) keeps per-lead",
     "    `/api/admin/avatar?phone=...` image requests open past commit locally, and",
     "    a propose run against production never reached a screenshot. Smallest",
     "    step: reproduce with a fixture page whose image never finishes, then",

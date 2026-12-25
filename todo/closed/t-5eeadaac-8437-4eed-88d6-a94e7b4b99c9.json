@@ -7,7 +7,7 @@
   "type": "untriaged",
   "priority": "untriaged",
   "notes": [
-    "TienesLaVibra `/admin/councils` (2026-10-14): the \"Ayuntamiento / Evento\"",
+    "consumer-bj `/admin/councils` (2026-10-14): the \"Ayuntamiento / Evento\"",
     "header is a `<Link>` to `?sort=nombre`; clicking it twice in Playwright gives",
     "A..Z then Z..A, and the probe's own comparator accepts both orders, yet the",
     "probe reports \"out of order both times\" on the first screen (1920 light) only,",
@@ -30,6 +30,6 @@
   "closed": "2026-11-23",
   "result": "`sort-broken` fires on a server-sorted board that sorts correctly",
   "evidence": [
-    "f90c0d16: sort, filter and pager reads wait for the fetch/xhr/document requests their own interaction started, and a sort still loading at the deadline is skipped. tests/capture/sortFence.integration.test.ts: an answer delayed 6 s reads asc then desc; a request that never answers yields no verdict; both failed on the old code. Not reproduced on the original TienesLaVibra board: its link-only header is not a sort target, so this covers the waiter race, the one mechanism that reports a correct server sort as broken."
+    "f90c0d16: sort, filter and pager reads wait for the fetch/xhr/document requests their own interaction started, and a sort still loading at the deadline is skipped. tests/capture/sortFence.integration.test.ts: an answer delayed 6 s reads asc then desc; a request that never answers yields no verdict; both failed on the old code. Not reproduced on the original consumer-bj board: its link-only header is not a sort target, so this covers the waiter race, the one mechanism that reports a correct server sort as broken."
   ]
 }

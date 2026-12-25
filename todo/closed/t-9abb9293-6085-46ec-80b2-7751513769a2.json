@@ -13,9 +13,9 @@
     "agent:codex"
   ],
   "notes": [
-    "Observed in CompraTuEntrada while committing Stripe Connect reporting with its Tadu closure. codeality-test affected treated the deleted todo/open JSON path as an untraceable source module and ran all 9,855 tests in 768 seconds. The hook already excludes todo/ when deciding whether to invoke the command, but the command itself scans the full Git delta. The package supports widen and map, with no ignore list.",
+    "Observed in consumer-ai while committing Stripe Connect reporting with its Tadu closure. codeality-test affected treated the deleted todo/open JSON path as an untraceable source module and ran all 9,855 tests in 768 seconds. The hook already excludes todo/ when deciding whether to invoke the command, but the command itself scans the full Git delta. The package supports widen and map, with no ignore list.",
     "A later commit with its backlog changes already separated selected 27 related suites and passed 72 tests. The observed comparison confirms the change in selection, rather than a benchmark of execution speed.",
-    "Repeated on 2026-12-10 in CompraTuEntrada during checkout and door-pricing work. Even with only application paths staged, an unstaged todo/open deletion widened the selection to the whole suite. Pre-commit output: affected: whole suite, because todo/open/t-d80515eb-b539-415c-8705-a7e9274c2287.json was deleted, so its importers are no longer traceable. Package configuration still accepts map and widen only. The occurrence affects each mixed task closure."
+    "Repeated on 2026-12-10 in consumer-ai during checkout and door-pricing work. Even with only application paths staged, an unstaged todo/open deletion widened the selection to the whole suite. Pre-commit output: affected: whole suite, because todo/open/t-d80515eb-b539-415c-8705-a7e9274c2287.json was deleted, so its importers are no longer traceable. Package configuration still accepts map and widen only. The occurrence affects each mixed task closure."
   ],
   "done_when": [
     "A mixed code change and a deleted configured backlog JSON task run affected tests for the code only, while a deleted importable source still widens to the full suite. Add a regression around affected-plan selection."

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-9be8b02b-da6c-4627-a6ae-7cda465e3d1d",
   "title": "Decide whether the design documents may keep naming the projects that use the tools",
-  "state": "pending",
+  "state": "done",
   "category": "docs",
   "type": "chore",
   "priority": "normal",
@@ -15,5 +15,10 @@
   ],
   "done_when": [
     "The choice is recorded and applied"
+  ],
+  "closed": "2026-12-25",
+  "result": "Decide whether the design documents may keep naming the projects that use the tools",
+  "evidence": [
+    "2026-12-25, owner decision: rewrite. Design documents, the db-quality changelog and validation record, code comments, test fixtures and 58 task files now use consumer-xx aliases; a search for every private project name returns only the former npm scope and organization, which the code still reads. The git history and the published npm versions keep the old text."
   ]
 }

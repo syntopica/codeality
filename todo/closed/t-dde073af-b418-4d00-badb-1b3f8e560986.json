@@ -10,5 +10,5 @@
     "backlogs."
   ],
   "closed": "2026-10-22",
-  "resolution": "Routed to the existing owning DJCenterDeluxe and djplayerdeluxe quality-baseline TODO entries. Live owning-backlog inspection confirms the same accepted four fixture-SQL cases and the 39 structural findings / 28 mypy ignore sections remain tracked there. Codeality has no implementation obligation for that duplicate bookmark; no hardware-dependent issue was fixed, remeasured or dropped."
+  "resolution": "Routed to the existing owning consumer-ap and consumer-aq quality-baseline TODO entries. Live owning-backlog inspection confirms the same accepted four fixture-SQL cases and the 39 structural findings / 28 mypy ignore sections remain tracked there. Codeality has no implementation obligation for that duplicate bookmark; no hardware-dependent issue was fixed, remeasured or dropped."
 }

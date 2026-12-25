@@ -473,8 +473,8 @@ test('json lines: one object per line, schemaVersion 1, sorted', () => {
 
 - [ ] **Step 1: Failing tests**: worktree (`.git` file) resolves the common
       hooks dir; `core.hooksPath=.githooks` honoured; non-executable hook gives
-      `warn`; lefthook.yml with pre-commit only (the cristiandeluxe-dev case)
-      gives `commit-msg` and `pre-push` errors.
+      `warn`; lefthook.yml with pre-commit only (the consumer-al case) gives
+      `commit-msg` and `pre-push` errors.
 - [ ] **Step 2-4: FAIL, implement, PASS.**
 - [ ] **Step 5: Commit** `feat(codeality): check what each git hook runs`
 

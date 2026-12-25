@@ -17,7 +17,7 @@ FLUTTER_LINTS = "6.0.0"
 CACHE = Path.home() / ".pub-cache/hosted/pub.dev"
 OUT = Path(__file__).resolve().parent.parent / "lib"
 
-# Stagebeat's four rules come first; the rest are the codeality additions.
+# consumer-bg's four rules come first; the rest are the codeality additions.
 STRICT = [
     "prefer_final_locals",
     "prefer_const_constructors",

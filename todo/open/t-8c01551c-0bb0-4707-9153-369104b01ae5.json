@@ -9,7 +9,7 @@
   "kind": "task",
   "created": "2026-12-24",
   "notes": [
-    "codeality-swift 0.2.0 has no published binary, so a Swift project cannot adopt the baseline without building it. Trials on 2026-12-23: callrec 22 structural findings in 507 files, clawd-pet/desktop 66 in 86 files. Both waive swift:adoption until 2027-06-30."
+    "codeality-swift 0.2.0 has no published binary, so a Swift project cannot adopt the baseline without building it. Trials on 2026-12-23: consumer-af 22 structural findings in 507 files, clawd-pet/desktop 66 in 86 files. Both waive swift:adoption until 2027-06-30."
   ],
   "done_when": [
     "A Swift repository installs a pinned codeality-swift without building it, and the two waivers are removed"

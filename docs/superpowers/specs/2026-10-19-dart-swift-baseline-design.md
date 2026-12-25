@@ -1,7 +1,7 @@
 # Dart and Swift Baselines — Design
 
 Date: 2026-10-19 Status: Approved (revised after builder check, Codex review and
-read-only measurements on stagebeat)
+read-only measurements on consumer-bg)
 
 ## Goal
 
@@ -15,15 +15,15 @@ The owner asked for parity with the existing language packages, not a new kind
 of feature: "simplemente quiero soportarlo como soportamos python y otros". Both
 languages ship in this round.
 
-The first consumer and test bed is `~/p/stagebeat` (measured 2026-10-19):
+The first consumer and test bed is `~/p/consumer-bg` (measured 2026-10-19):
 
 - Dart: 1,301 tracked files — 903 in `apps/mobile/lib`, 357 in
   `apps/mobile/test`, 36 in `packages/click_core`. 43,217 lines in `lib`.
   Largest hand-written files: `app/metronome_controller.dart` 1,745 lines,
   `audio/metronome_transport.dart` 841, `ui/song_editor_dialog_state.dart` 584.
-  `data/stagebeat_database.g.dart` (4,229) is drift-generated.
+  `data/app_database.g.dart` (4,229) is drift-generated.
 - Swift: 15 files — Runner plugins under `apps/mobile/ios/Runner/` and macOS,
-  plus a 6-file SwiftUI watchOS app in `apps/mobile/ios/StagebeatWatch/`. No
+  plus a 6-file SwiftUI watchOS app in `apps/mobile/ios/DemoWatch/`. No
   `Package.swift`; the files live inside Xcode projects.
 - Kotlin: 3 files. Out of scope.
 - Two Dart projects, each with its own `pubspec.yaml`: `apps/mobile` (Flutter,
@@ -38,7 +38,7 @@ The first consumer and test bed is `~/p/stagebeat` (measured 2026-10-19):
 - Local tools: Dart 3.13.5, Swift 6.4 (ships `swift format`), `osv-scanner`
   present. `swiftlint` not installed.
 
-Measured on stagebeat itself, read-only, 2026-10-19, to size the adoption:
+Measured on consumer-bg itself, read-only, 2026-10-19, to size the adoption:
 
 | Check                                                  | Result                                                                                                                         |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -49,23 +49,23 @@ Measured on stagebeat itself, read-only, 2026-10-19, to size the adoption:
 | jscpd 5.4.1, `dart`, minTokens 70, `*.g.dart` ignored  | `lib`: 16 clones, 0.83 %. `lib` + `test`: 71 clones, 1.59 %, over the 1 % threshold                                            |
 | jscpd 5.4.1, `swift`                                   | 0 clones                                                                                                                       |
 | Rough grep of `apps/mobile/lib` (not the real rules)   | 902 files; ~325 with more than one top-level declaration (inflated by widget/State pairs); 27 over 150 lines; 0 grab-bag names |
-| Hand-written `part`                                    | Only `data/stagebeat_database.dart` -> its drift `*.g.dart` (must stay legal)                                                  |
+| Hand-written `part`                                    | Only `data/app_database.dart` -> its drift `*.g.dart` (must stay legal)                                                        |
 
-So for stagebeat: analyze, format (Dart) and audit pass on day one; Swift needs
-one mechanical format commit; duplicates (with tests) and structure need the
-debt baseline. jscpd's JSON report carries `fragment`, `firstFile` and
+So for consumer-bg: analyze, format (Dart) and audit pass on day one; Swift
+needs one mechanical format commit; duplicates (with tests) and structure need
+the debt baseline. jscpd's JSON report carries `fragment`, `firstFile` and
 `secondFile` with start/end, which is what clone fingerprinting needs.
 
 ## Non-goals
 
-- Kotlin, Objective-C, C. Stagebeat's 3 Kotlin and handful of C/ObjC files stay
-  unchecked.
+- Kotlin, Objective-C, C. consumer-bg's 3 Kotlin and handful of C/ObjC files
+  stay unchecked.
 - IDE integration (analyzer plugin, SourceKit-LSP plugin). v1 is a CLI and a CI
   gate, like `codeality-py`.
-- Swift tests in the gate. Stagebeat's Swift lives in Xcode targets that need
+- Swift tests in the gate. consumer-bg's Swift lives in Xcode targets that need
   `xcodebuild` and a simulator; running them is not a lint concern.
-- Rewriting stagebeat to pass. Adoption uses the debt baseline; paying the debt
-  down is stagebeat's own backlog.
+- Rewriting consumer-bg to pass. Adoption uses the debt baseline; paying the
+  debt down is consumer-bg's own backlog.
 - Adding duplicate detection to `codeality-py` or `cargo-baseline`.
 
 ## Anti-goals
@@ -74,7 +74,7 @@ debt baseline. jscpd's JSON report carries `fragment`, `firstFile` and
   infrastructure failure (exit 3), never a skip — same contract as
   `codeality-py gate`.
 - `init` silently replacing a consumer's existing `analysis_options.yaml`
-  (stagebeat's carries strict-casts/inference/raw-types and its excludes).
+  (consumer-bg's carries strict-casts/inference/raw-types and its excludes).
 - A tool dependency that breaks the consumer's `pub get` (see "Why two Dart
   packages").
 - Atomic rules that flag every idiomatic Flutter widget. A `StatefulWidget` and
@@ -96,7 +96,7 @@ and gets its own job in `.github/workflows/ci.yml`.
 **Why two Dart packages.** Dart resolves
 `include: package:x/analysis_options.yaml` only when `x` is a dependency of the
 project, so the shared lint set must be a dev_dependency, like `flutter_lints`.
-The CLI cannot be one: it depends on `package:analyzer`, and stagebeat already
+The CLI cannot be one: it depends on `package:analyzer`, and consumer-bg already
 depends on `drift_dev`, which pins its own `analyzer` range. A second `analyzer`
 constraint in the same `pubspec.lock` is a version-solving failure waiting for
 the next upgrade of either side. So the lint set is a dependency-free
@@ -131,7 +131,7 @@ built on `swift-syntax`, joined to nothing else. Not on a registry in v1, like
 `cargo-baseline`: consumers build it from a git tag
 (`codeality-swift-v<version>`). The CI asset clones that tag and runs
 `swift build -c release`, caching `.build` keyed on the tag. It must build and
-run on Linux (stagebeat CI is Ubuntu) and macOS; `swift-syntax` supports both.
+run on Linux (consumer-bg CI is Ubuntu) and macOS; `swift-syntax` supports both.
 
 A cold release build of `swift-syntax` 604.0.0 (SwiftParser and
 SwiftParserDiagnostics) took 178 s on this Mac (Codex review), so the generated
@@ -141,7 +141,7 @@ was not executed here; the codeality `swift` CI job on Ubuntu is where it is
 proven.
 
 It must work on **plain directories of `.swift` files**, not only SwiftPM
-packages, because stagebeat has no `Package.swift`. Roots come from config.
+packages, because consumer-bg has no `Package.swift`. Roots come from config.
 
 ### Naming
 
@@ -181,7 +181,7 @@ The baseline file (`.codeality-dart-baseline.json`,
 reported, not kept forever — but, unlike `codeality-py`, it records findings
 from **three** sources, each under its own section (designer's call, after the
 builder check showed adoption cannot otherwise go green without rewriting
-stagebeat):
+consumer-bg):
 
 - `structure`: `BDT`/`BSW` findings.
 - `analyzer` (Dart) / `swiftlint` (Swift): parsed from
@@ -209,18 +209,19 @@ by the Codex review). Regression tests add a second copy of an already-baselined
 line and of an already-baselined clone in the same files and expect red.
 
 Formatting and coverage are not baselined: formatting is fixed mechanically once
-at adoption (`dart format .` / `swift format --in-place`, one commit; stagebeat
-needs it for Swift only), and coverage uses a per-project floor (below).
+at adoption (`dart format .` / `swift format --in-place`, one commit;
+consumer-bg needs it for Swift only), and coverage uses a per-project floor
+(below).
 
 A Dart project root is a directory with a `pubspec.yaml`. A repository with
-several (stagebeat has two) runs the tool once per project; `codeality-dart`
+several (consumer-bg has two) runs the tool once per project; `codeality-dart`
 does not walk into nested pubspec projects.
 
 ### CI wiring for repositories with several projects
 
 GitHub only discovers workflows in `.github/workflows/` at the repository root,
-and stagebeat has two pubspec projects plus Swift. So `init --ci` always targets
-the **git root**, never the project directory:
+and consumer-bg has two pubspec projects plus Swift. So `init --ci` always
+targets the **git root**, never the project directory:
 
 - It writes or merges one reusable workflow, `.github/workflows/codeality.yml`,
   triggered by `workflow_call` (and `workflow_dispatch`), with one job per
@@ -231,7 +232,7 @@ the **git root**, never the project directory:
   same id but different content is a reported conflict.
 - The repository's own CI calls it from a job of its choice
   (`jobs.<id>.uses: ./.github/workflows/codeality.yml`). A caller job can be the
-  target of `needs:`, which matters for stagebeat (below). When no CI workflow
+  target of `needs:`, which matters for consumer-bg (below). When no CI workflow
   exists, `init` also writes a minimal caller on push and pull_request.
 - Both `codeality-dart init --ci` and `codeality-swift init --ci` merge into the
   same file.
@@ -244,13 +245,13 @@ the **git root**, never the project directory:
 - `analysis_options.yaml` missing: write one with that include plus the default
   excludes.
 - Present: add or replace only the `include:` line and add missing excludes,
-  preserving the rest (stagebeat's `strict-*` flags and extra rules). Replacing
-  an existing include (`package:flutter_lints/flutter.yaml`) is reported as a
-  `merge`. `codeality_lints` inlines the upstream rule lists it supersedes (see
-  "Lint set"), so nothing is lost; a test asserts a Flutter-only rule is active
-  after migrating a Flutter fixture, and that local overrides survive. Local
-  `linter.rules` lists merge with the included ones (verified by the Codex
-  review).
+  preserving the rest (consumer-bg's `strict-*` flags and extra rules).
+  Replacing an existing include (`package:flutter_lints/flutter.yaml`) is
+  reported as a `merge`. `codeality_lints` inlines the upstream rule lists it
+  supersedes (see "Lint set"), so nothing is lost; a test asserts a Flutter-only
+  rule is active after migrating a Flutter fixture, and that local overrides
+  survive. Local `linter.rules` lists merge with the included ones (verified by
+  the Codex review).
 - Adds `codeality_lints` to `dev_dependencies` and removes `flutter_lints` /
   `lints` when it supersedes them; reports that `pub get` must be rerun.
 - Writes `codeality-dart.yaml`; with `--ci`, merges its job into the root
@@ -266,17 +267,17 @@ the **git root**, never the project directory:
 `package:lints/recommended.yaml` semantics) and `flutter.yaml` (adds the Flutter
 rules). Because `codeality_lints` has no dependencies, it cannot `include:`
 other packages; it **inlines** the recommended (and Flutter) rule lists, pinned
-to the versions stagebeat uses today, and adds on top:
+to the versions consumer-bg uses today, and adds on top:
 
 - `analyzer.language`: `strict-casts`, `strict-inference`, `strict-raw-types`.
 - `analyzer.errors`: lint infos promoted so `dart analyze --fatal-infos` fails.
 - A strict rule set chosen by the builder from the Dart linter's catalogue,
-  starting from stagebeat's four extra rules (`prefer_final_locals`,
+  starting from consumer-bg's four extra rules (`prefer_final_locals`,
   `prefer_const_constructors`, `always_declare_return_types`, `avoid_print`) and
   adding the type-safety and API-hygiene rules that do not fight Flutter idioms.
   Each added rule must pass on `templates/dart-package` and
-  `templates/flutter-app`, and its count on stagebeat is recorded in the rollout
-  notes.
+  `templates/flutter-app`, and its count on consumer-bg is recorded in the
+  rollout notes.
 
 Formatting is `dart format --output=none --set-exit-if-changed`, default style.
 
@@ -305,8 +306,8 @@ one finding never shows up twice.
 
 `BDT007` exists because `part` would otherwise let one library spread over many
 files and defeat `BDT001` and `BDT004` while each file looks small. The
-code-generation pattern stays legal: stagebeat's `data/stagebeat_database.dart`
-with `part 'stagebeat_database.g.dart';` passes.
+code-generation pattern stays legal: consumer-bg's `data/app_database.dart` with
+`part 'app_database.g.dart';` passes.
 
 Structural rules read the syntax tree only (`parseString`), never a resolved
 AST: the global-activated tool cannot resolve the consumer's Flutter packages,
@@ -462,21 +463,21 @@ Following `packages/create-baseline/bin/python/`:
 `release:check` learns the pub.dev version of `codeality_lints` and
 `codeality_dart` and the git tag of `codeality-swift`.
 
-## Stagebeat adoption (the acceptance test)
+## consumer-bg adoption (the acceptance test)
 
 1. `codeality-dart init --apply --ci` in `apps/mobile` and in
    `packages/click_core`; `codeality-swift init --apply --ci` with roots
-   `apps/mobile/ios/Runner`, `apps/mobile/ios/StagebeatWatch`,
+   `apps/mobile/ios/Runner`, `apps/mobile/ios/DemoWatch`,
    `apps/mobile/macos/Runner`.
 2. One mechanical formatting commit for the Swift files
    (`swift format --in-place`), kept separate so it is easy to skip in blame.
    Dart is already formatted.
 3. `baseline create` for both tools (structure, analyzer/swiftlint and
    duplicates sections); commit the baselines.
-4. Coverage floor set to stagebeat's measured line coverage, rounded down to the
-   whole percent (designer's call: a ratchet, not "80% or red"; the 80% default
-   applies to new projects and templates).
-5. Stagebeat's `ci.yml` keeps a job named `test`, so `build-android`,
+4. Coverage floor set to consumer-bg's measured line coverage, rounded down to
+   the whole percent (designer's call: a ratchet, not "80% or red"; the 80%
+   default applies to new projects and templates).
+5. consumer-bg's `ci.yml` keeps a job named `test`, so `build-android`,
    `build-apple` and `build-windows` (all `needs: test`, verified with
    actionlint by the Codex review) keep working, but its steps are replaced by
    `uses: ./.github/workflows/codeality.yml` (designer's call: the gate already
@@ -486,25 +487,25 @@ Following `packages/create-baseline/bin/python/`:
    `lib/domain` import grep moves unchanged into its own `domain-imports` job in
    `ci.yml` (the generated workflow stays untouched, so re-running `init` stays
    idempotent), and the build jobs need both. `actionlint` passes on the result.
-6. All three gates pass in stagebeat's CI on Ubuntu, and the run log shows each
-   of the three jobs ran every required stage; a manual dispatch of one build
-   job still resolves its `needs`.
+6. All three gates pass in consumer-bg's CI on Ubuntu, and the run log shows
+   each of the three jobs ran every required stage; a manual dispatch of one
+   build job still resolves its `needs`.
 7. A deliberately added second top-level class in a `lib/` file, a new
    duplicated block, a new analyzer finding, and an unformatted Swift file each
    turn the gate red.
-8. Record findings counts per rule and source (before baseline) in stagebeat's
+8. Record findings counts per rule and source (before baseline) in consumer-bg's
    `TODO.md` as its debt backlog.
 
 **Pinning before pub.dev exists** (designer's call): until the owner's first
-manual publish of `codeality_lints` and `codeality_dart`, stagebeat pins both by
-git ref — a `git:` dev_dependency with `path:` and `ref: <tag>`, and
+manual publish of `codeality_lints` and `codeality_dart`, consumer-bg pins both
+by git ref — a `git:` dev_dependency with `path:` and `ref: <tag>`, and
 `dart pub global activate --source git <repo> --git-path packages/codeality-dart --git-ref <tag>`
 in its workflow. `init`, `dart-versions.json` and estate conformance support
-only the pub.dev form; stagebeat's git pins are hand-edited and switched to
+only the pub.dev form; consumer-bg's git pins are hand-edited and switched to
 pub.dev versions right after the first publish. Adoption is not blocked on the
 owner.
 
-Commits to stagebeat follow that repository's own rules; pushing there is a
+Commits to consumer-bg follow that repository's own rules; pushing there is a
 separate authorization from pushing codeality.
 
 ## Left to the builder

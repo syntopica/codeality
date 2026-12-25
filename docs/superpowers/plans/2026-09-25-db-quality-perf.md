@@ -3513,7 +3513,7 @@ bench README, and prints `adoption phase 1 of 4`.
 This task is the owner's condition: real use surfaces divergences. Every
 divergence is fixed in the package (its own commit) before the release.
 
-- [ ] **Step 1: verticagtm phase 0 and 1** — in `~/p/verticagtm`, run the
+- [ ] **Step 1: consumer-bk phase 0 and 1** — in `~/p/consumer-bk`, run the
       package from the checkout:
       `DBQ=~/p/codeality/packages/db-quality/bin/codeality-db.mjs`.
       `node $DBQ check` before `init --apply`: the count must equal the 0.1.0
@@ -3526,18 +3526,19 @@ divergence is fixed in the package (its own commit) before the release.
       Then `node $DBQ baseline update` and `node $DBQ gate` (baseline-check
       passed).
 
-- [ ] **Step 2: verticagtm phase 2** — `SUPABASE_DB_PASSWORD` from the project's
-      `.env.local` in the environment (`set -a; source .env.local; set +a` in a
-      subshell, never printed): `node $DBQ perf snapshot`; check the file holds
-      the host and no password (`grep -c postgres:// .codeality-db-perf.json` is
-      0). Wait for real traffic (an hour of the deployed app, or the `pg_cron`
-      jobs alone: `ping_generation_worker` runs every few seconds, so twenty
-      minutes gives them `minCalls`), then `node $DBQ perf diff`: the
-      improvement report and findings render; with no deploy between the two
-      readings, `BDB901` must be empty and `BDB902` may list the slow `pg_cron`
-      functions. Record the output.
+- [ ] **Step 2: consumer-bk phase 2** — `SUPABASE_DB_PASSWORD` from the
+      project's `.env.local` in the environment
+      (`set -a; source .env.local; set +a` in a subshell, never printed):
+      `node $DBQ perf snapshot`; check the file holds the host and no password
+      (`grep -c postgres:// .codeality-db-perf.json` is 0). Wait for real
+      traffic (an hour of the deployed app, or the `pg_cron` jobs alone:
+      `ping_generation_worker` runs every few seconds, so twenty minutes gives
+      them `minCalls`), then `node $DBQ perf diff`: the improvement report and
+      findings render; with no deploy between the two readings, `BDB901` must be
+      empty and `BDB902` may list the slow `pg_cron` functions. Record the
+      output.
 
-- [ ] **Step 3: verticagtm phase 3** — write two bench files from the
+- [ ] **Step 3: consumer-bk phase 3** — write two bench files from the
       application's real reads: `db-quality/bench/waitlist_latest.sql` from
       `src/app-actions/load-waitlist-signups.ts`
       (`select id, email, company, source, created_at from public.waitlist_signups order by created_at desc limit 50`)
@@ -3551,17 +3552,17 @@ divergence is fixed in the package (its own commit) before the release.
       filtered by `organization_id` would be a finding once the table passes
       `seqScanRows`, which is what the rule is for.
 
-- [ ] **Step 4: verticagtm phase 4** — set `perf.inGate: true`, run
+- [ ] **Step 4: consumer-bk phase 4** — set `perf.inGate: true`, run
       `node $DBQ gate` with the password in the environment: `perf` stage runs
       both and reports; without the password: `skipped-not-applicable  perf`
       with the detail line. `pnpm db:gate` in CI stays green (no password
-      there). Commit the adoption in verticagtm once the package is released
+      there). Commit the adoption in consumer-bk once the package is released
       (Step 8), not before.
 
-- [ ] **Step 5: pxpn** — in `~/p/pxpn`, `node $DBQ init` (plan only: expect
-      `postgrest.roots` detected), then with a temporary config written by
-      `init --apply`: `node $DBQ check`, sample ten `BDB80x` findings by hand,
-      record the counts, then revert the generated files
+- [ ] **Step 5: consumer-be** — in `~/p/consumer-be`, `node $DBQ init` (plan
+      only: expect `postgrest.roots` detected), then with a temporary config
+      written by `init --apply`: `node $DBQ check`, sample ten `BDB80x` findings
+      by hand, record the counts, then revert the generated files
       (`git checkout -- package.json`, remove `codeality-db.json`, the workflow,
       the bench README directory) leaving the repository's pre-existing changes
       untouched (its `TODO.md` is modified by someone else; never
@@ -3571,12 +3572,12 @@ divergence is fixed in the package (its own commit) before the release.
       test that reproduces it, pushed to `main`.
 
 - [ ] **Step 7: Record** — `packages/db-quality/docs/validation-2026-09.md`
-      gains a "0.2.0" section: one table per family (`BDB80x` on verticagtm and
-      pxpn with counts by code and the sampled verdicts; `perf diff` on
-      verticagtm with the window length, the improvement report and the
+      gains a "0.2.0" section: one table per family (`BDB80x` on consumer-bk and
+      consumer-be with counts by code and the sampled verdicts; `perf diff` on
+      consumer-bk with the window length, the improvement report and the
       findings; `perf bench` with the two files, their medians and plans), the
       divergences and their fixes, and the `PGOPTIONS` measurement. Commit
-      `test(db-quality): validation of 0.2.0 against verticagtm and pxpn`.
+      `test(db-quality): validation of 0.2.0 against consumer-bk and consumer-be`.
 
 - [ ] **Step 8: Release** —
       `gh workflow run publish.yml -R syntopica/codeality -f package=db-quality`,
@@ -3585,7 +3586,7 @@ divergence is fixed in the package (its own commit) before the release.
       registry a few minutes). This run is the end-to-end proof of the trusted
       publisher registered on 2026-09-25.
 
-- [ ] **Step 9: Adopt** — in `~/p/verticagtm`:
+- [ ] **Step 9: Adopt** — in `~/p/consumer-bk`:
       `pnpm add -D @syntopica/db-quality@0.2.0`, `pnpm db:gate` (baseline-check
       passed, audit findings as before, perf skipped without the password),
       commit

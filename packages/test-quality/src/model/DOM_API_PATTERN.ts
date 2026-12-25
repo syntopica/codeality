@@ -4,7 +4,7 @@
  * the rest, so a missed word costs a failed candidate, never a broken suite.
  * `document` and `location` count only as globals read through a property
  * (`document.body`): bare, they are an HTTP header or a noun in a test name,
- * which kept 11 of 70 node-safe 10xjoy files off the list (2026-10-04).
+ * which kept 11 of 70 node-safe consumer-aa files off the list (2026-10-04).
  * `Blob` is left out because node has it.
  */
 export const DOM_API_PATTERN =

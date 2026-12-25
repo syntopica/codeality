@@ -36,7 +36,7 @@ describe('nodeProjectDomSetup', () => {
       }),
     ])
   })
-  // poitools, 2026-12-15: a config without `projects` names its project ''.
+  // consumer-ba, 2026-12-15: a config without `projects` names its project ''.
   it('names an unnamed root project', () => {
     expect(
       nodeProjectDomSetup([file('a.test.ts', '', 'node', [setup])], read)[0]

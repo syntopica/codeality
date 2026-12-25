@@ -1,7 +1,7 @@
 {
   "tadu": 2,
   "id": "t-8ae34c5e-5070-4bd1-a991-55530004d5a6",
-  "title": "Finish the test-quality 0.7.0 rollout in poitools, pridefamilymedicine and compratuentrada",
+  "title": "Finish the test-quality 0.7.0 rollout in consumer-ba, consumer-bc and consumer-ai",
   "state": "done",
   "category": "test-quality",
   "type": "chore",
@@ -11,16 +11,16 @@
   "check_on": "2026-12-15",
   "notes": [
     "Rollout of 2026-12-14 reached every other consumer under ~/p; these three stayed on 0.6.2 for reasons outside the bump.",
-    "poitools: minimumReleaseAgeStrict; pnpm install fails on the unmodified lockfile (HEAD 50d291b) with '3 lockfile entries failed verification' (i18next@27.2.12, jsdom@31.2.0, lucide-react@1.90.0). They mature about 2026-12-14T08:19Z; retry then, never relax the policy.",
-    "pridefamilymedicine: ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION on 7 existing lockfile entries published 2026-12-10/11 (minimumReleaseAge 4320); retry from 2026-12-15.",
-    "compratuentrada: test-quality ^0.7.0 + db-quality ^0.9.0, deleted patches/@syntopica__test-quality@0.6.2.patch (backport of ignore), excludes extended; left unstaged in the worktree. Pre-commit whole-suite run fails test/db/stripeConnect/connectDeauthorization.test.ts:80 (expected false to be true), unrelated to the bump; likely from 4134a4fd 'isolate Stripe event modes'. Commit once that test is fixed."
+    "consumer-ba: minimumReleaseAgeStrict; pnpm install fails on the unmodified lockfile (HEAD 50d291b) with '3 lockfile entries failed verification' (i18next@27.2.12, jsdom@31.2.0, lucide-react@1.90.0). They mature about 2026-12-14T08:19Z; retry then, never relax the policy.",
+    "consumer-bc: ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION on 7 existing lockfile entries published 2026-12-10/11 (minimumReleaseAge 4320); retry from 2026-12-15.",
+    "consumer-ai: test-quality ^0.7.0 + db-quality ^0.9.0, deleted patches/@syntopica__test-quality@0.6.2.patch (backport of ignore), excludes extended; left unstaged in the worktree. Pre-commit whole-suite run fails test/db/stripeConnect/connectDeauthorization.test.ts:80 (expected false to be true), unrelated to the bump; likely from 4134a4fd 'isolate Stripe event modes'. Commit once that test is fixed."
   ],
   "done_when": [
-    "All three repos declare @syntopica/test-quality 0.7.0 (compratuentrada also db-quality 0.9.0) on origin/main, with the todo/** ignore list where a todo/ backlog exists"
+    "All three repos declare @syntopica/test-quality 0.7.0 (consumer-ai also db-quality 0.9.0) on origin/main, with the todo/** ignore list where a todo/ backlog exists"
   ],
   "closed": "2026-12-15",
-  "result": "Finish the test-quality 0.7.0 rollout in poitools, pridefamilymedicine and compratuentrada",
+  "result": "Finish the test-quality 0.7.0 rollout in consumer-ba, consumer-bc and consumer-ai",
   "evidence": [
-    "Superseded by the 0.8.0 rollout; verified read-only on 2026-12-15 after git fetch: origin/main declares @syntopica/test-quality ^0.8.0 in poitools and pridefamilymedicine, and 0.8.0 with db-quality ^0.9.0 in compratuentrada. Each has the todo/** ignore (lefthook.yml in all three; .prettierignore in poitools and compratuentrada; codeality-test.json in compratuentrada). All three checkouts are level with origin/main."
+    "Superseded by the 0.8.0 rollout; verified read-only on 2026-12-15 after git fetch: origin/main declares @syntopica/test-quality ^0.8.0 in consumer-ba and consumer-bc, and 0.8.0 with db-quality ^0.9.0 in consumer-ai. Each has the todo/** ignore (lefthook.yml in all three; .prettierignore in consumer-ba and consumer-ai; codeality-test.json in consumer-ai). All three checkouts are level with origin/main."
   ]
 }

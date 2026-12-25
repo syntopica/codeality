@@ -13,7 +13,7 @@
     "agent:claude"
   ],
   "notes": [
-    "2026-12-15, 0.8.1 on poitools: codeality-test --project ~/p/poitools/. check says 'vitest is not installed in /Users/cristiandeluxe/p/poitools/. or above it'. collectInventory interpolates the root as given; resolve(root) would print /Users/cristiandeluxe/p/poitools. Smallest next step: resolve the root in the message, assert it in tests/cli.integration.test.ts, ship with the next test-quality release."
+    "2026-12-15, 0.8.1 on consumer-ba: codeality-test --project ~/p/consumer-ba/. check says 'vitest is not installed in /Users/cristiandeluxe/p/consumer-ba/. or above it'. collectInventory interpolates the root as given; resolve(root) would print /Users/cristiandeluxe/p/consumer-ba. Smallest next step: resolve the root in the message, assert it in tests/cli.integration.test.ts, ship with the next test-quality release."
   ],
   "closed": "2026-12-15",
   "result": "Print the resolved root in the inventory-unavailable message",

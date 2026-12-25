@@ -1,8 +1,8 @@
 # Database Quality Gate, strict mode and performance measurement — Design
 
 Date: 2026-09-25 Status: Approved in outline (owner, 2026-09-25: "confío en
-ti"); validation against `verticagtm` and `pxpn` is part of the plan, as it was
-for the first release.
+ti"); validation against `consumer-bk` and `consumer-be` is part of the plan, as
+it was for the first release.
 
 ## Goal
 
@@ -16,13 +16,13 @@ Two things the first release of `@syntopica/db-quality` does not do:
    PostgREST queries and the live Postgres that runs them, and keep a record so
    that the next run says "faster", "slower" or "same" with numbers.
 
-Evidence from the real projects (measured 2026-09-25 on `verticagtm`, the first
+Evidence from the real projects (measured 2026-09-25 on `consumer-bk`, the first
 adopter):
 
 - The application builds every query through `@supabase/supabase-js`: 297
   `.from(` chains, 56 `.rpc(`, 34 `select('*')`, 26 `.limit(`, no raw SQL.
-  `pxpn` has 100 files with `.from(` and 26 `select('*')`. Nothing checks how
-  those chains are built.
+  `consumer-be` has 100 files with `.from(` and 26 `select('*')`. Nothing checks
+  how those chains are built.
 - A direct connection to the linked database works the way the Supabase CLI
   itself connects: `supabase/.temp/pooler-url` plus the `SUPABASE_DB_PASSWORD`
   the project already keeps in `.env.local`. Postgres 17.6 with
@@ -361,14 +361,14 @@ not apply to a project.
 
 ## Validation on the real projects (part of the plan)
 
-- `verticagtm`: `check` before and after the `BDB8xx` rules, with every new
+- `consumer-bk`: `check` before and after the `BDB8xx` rules, with every new
   finding sampled by hand; `perf snapshot`, wait for real traffic, `perf diff`
   with its improvement report; two bench queries written from
   `load-org-snapshot.ts` and `load-waitlist-signups.ts`; `gate` in CI still
   green on the static stage. Then update the repository's baseline and commit
   the adoption.
-- `pxpn`: `check` only, for the `BDB8xx` rules on a second code style (100
-  files, 26 `select('*')`).
+- `consumer-be`: `check` only, for the `BDB8xx` rules on a second code style
+  (100 files, 26 `select('*')`).
 - Every divergence is a fix in the package before the release, recorded in
   `docs/validation-2026-09.md`.
 

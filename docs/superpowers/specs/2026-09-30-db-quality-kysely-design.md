@@ -13,11 +13,11 @@ level as Drizzle for code, and above it for migrations, which in Kysely are
 TypeScript rather than SQL files and are therefore invisible to squawk today.
 
 Evidence: no repository in `~/p` depends on `kysely` yet (checked 2026-09-30).
-The first consumer is `~/p/compratuentrada` (`Vibra-Lab/compratuentrada`), which
-chose Kysely 0.29 to target MySQL/MariaDB, PostgreSQL and SQLite from one
-schema, and runs statically imported migrations
-(`src/db/migrations/migrationList.ts`, a `Record<string, Migration>`). Its phase
-0 plan defers `codeality-db gate` adoption until this ships.
+The first consumer is `~/p/consumer-ai`, which chose Kysely 0.29 to target
+MySQL/MariaDB, PostgreSQL and SQLite from one schema, and runs statically
+imported migrations (`src/db/migrations/migrationList.ts`, a
+`Record<string, Migration>`). Its phase 0 plan defers `codeality-db gate`
+adoption until this ships.
 
 The third-party `eslint-plugin-kysely` 1.0.7 is not wrapped: one maintainer, no
 release since 2025-04, about 1,000 downloads a month. The Drizzle adapter wraps
@@ -127,10 +127,10 @@ directory inside the project, and walks both with the project's TypeScript:
 tables and columns missing on either side, and every shared column checked with
 `SelectType<Declared> <- SelectType<Live>` assignability in a generated check
 file (`BDB330/<rule>`). `kysely.databaseTypeIgnores` names tables kept out of
-the type on purpose. Validated against compratuentrada on a local PostgreSQL 18
-with its 17 migrations applied (one true finding: a `varchar` declared as a
-literal union), and with deliberate drift: an added table and column, a renamed
-column and a dropped `NOT NULL` were each reported.
+the type on purpose. Validated against consumer-ai on a local PostgreSQL 18 with
+its 17 migrations applied (one true finding: a `varchar` declared as a literal
+union), and with deliberate drift: an added table and column, a renamed column
+and a dropped `NOT NULL` were each reported.
 
 ## Integration
 
@@ -152,6 +152,6 @@ column and a dropped `NOT NULL` were each reported.
   that fails on SQLite; golden findings per dialect.
 - The hash file round trip: create, reformat source (no finding), change a
   column type (finding), `--accept-edit` (clears).
-- Acceptance on the first consumer: `codeality-db check` on
-  `~/p/compratuentrada` after its phase 0 Task 6 exits 0, and exits 1 after a
-  deliberately introduced `db.deleteFrom('membership').execute()`.
+- Acceptance on the first consumer: `codeality-db check` on `~/p/consumer-ai`
+  after its phase 0 Task 6 exits 0, and exits 1 after a deliberately introduced
+  `db.deleteFrom('membership').execute()`.

@@ -1,10 +1,10 @@
 # Unhappy-path audit: enumeration and message rubric
 
 Status: design only, no code yet (2026-11-02, revised 2026-11-11 after review).
-Owner ask of 2026-11-02, from the `verticagtm` TODO "Unhappy-path e2e". This
+Owner ask of 2026-11-02, from the `consumer-bk` TODO "Unhappy-path e2e". This
 document is the item's smallest step: decide what gets enumerated and how a
-failure message is judged, using verticagtm's real failures, before any of it is
-generalized.
+failure message is judged, using consumer-bk's real failures, before any of it
+is generalized.
 
 ## Problem
 
@@ -12,7 +12,7 @@ An app built by agents tends to be tested on the happy path. When the input is
 wrong, missing, or a dependency fails, users see one of a few bad outcomes:
 nothing at all, a spinner that never stops, a sentence the framework redacted, a
 raw database or vendor string, a generic "Something went wrong", or a "Saved"
-toast for a write that never landed. verticagtm has shipped every one of these,
+toast for a write that never landed. consumer-bk has shipped every one of these,
 and each was found by hand.
 
 `@syntopica/ui-quality` already judges one case. `action-silent` submits the
@@ -22,9 +22,9 @@ fails when nothing visible changes
 in three ways: it covers every form, it uses more input and failure classes, and
 it judges the message that appears, not only whether something appeared.
 
-## Evidence: verticagtm's real failures
+## Evidence: consumer-bk's real failures
 
-The catalog below has 28 entries, read from `verticagtm/TODO_LOG.md` on
+The catalog below has 28 entries, read from `consumer-bk/TODO_LOG.md` on
 2026-11-02, grouped by what the user saw. The last column names the rubric
 verdict (defined below) that would have caught each entry. A dash means this
 audit cannot catch it: a DOM check cannot judge the message, or the failure
@@ -67,16 +67,16 @@ The audit can catch 13 of the 28 entries (1-3, 5-8, 12-16, 19). The other 15 are
 out of scope (see "Not judged"). Entries 4, 17 and 20-28 are messages that are
 present and specific but give the wrong reason. Judging those requires knowing
 the true cause, and the audit only knows the cause it set up. They stay with the
-agentic, exploratory half of verticagtm's suite. Entry 10 is a failed read, and
+agentic, exploratory half of consumer-bk's suite. Entry 10 is a failed read, and
 the audit fails writes only. Entry 18 looked like a success until the next
 reload, and the audit judges one observation per submit. Entry 9 is a filter
 control that showed an id as its label: no submit and no write is involved, so
-nothing here drives it. Entry 11 was closed in verticagtm as not a production
+nothing here drives it. Entry 11 was closed in consumer-bk as not a production
 defect (a Stripe test-mode key on localhost that cannot see live prices), and
 "No such price" carries no machine marker the rubric could match without also
 matching ordinary product copy.
 
-One way verticagtm is built shapes the design. 57 `'use server'` files live in
+One way consumer-bk is built shapes the design. 57 `'use server'` files live in
 `src/app-actions/`, and only 2 forms post through `<form action>`. Every other
 form is controlled state, with an `onSubmit` handler or a `use*Page().save` hook
 that calls an action. Enumeration therefore cannot depend on form libraries or
@@ -96,17 +96,17 @@ For each route in `codeality-ui.json`, after the route's `click` steps:
    region, plus every `button` whose accessible name starts with a write verb.
    The verb list is configurable, defaulting to save, create, add, send, invite,
    generate, export, delete, update, confirm and continue. Buttons outside a
-   `form` cover controlled-state UIs like verticagtm's.
+   `form` cover controlled-state UIs like consumer-bk's.
 2. Reload the route before each case, so one case cannot leave state behind for
    the next.
 3. For each control, record the fields of its scope and their constraints from
    the DOM: `type`, `required`, `pattern`, `min` and `max`, `minlength`,
    `maxlength`, and `aria-required`. Fields are identified by accessible name,
-   because verticagtm's inputs often have neither `name` nor `id` (the invite
+   because consumer-bk's inputs often have neither `name` nor `id` (the invite
    dialog's email field is labelled "Email" and has neither).
 
 A control's scope is what owns its fields. It is the control's `form` when it
-has one. verticagtm's `AddAccountDialog` has no `form` element, so otherwise it
+has one. consumer-bk's `AddAccountDialog` has no `form` element, so otherwise it
 is the nearest ancestor that is a dialog (`dialog`, `role="dialog"` or
 `role="alertdialog"`), and failing that the nearest ancestor `fieldset`,
 `section`, `role="group"` or `role="region"` that holds at least one field. A
@@ -116,7 +116,7 @@ that every field in the main region is its own.
 
 ### Valid inputs: the baseline every server case starts from
 
-A form rendered empty does not reach the server. verticagtm's invite dialog
+A form rendered empty does not reach the server. consumer-bk's invite dialog
 opens with an empty email, and `sendTeammateInvite` toasts "Enter a valid email"
 and returns before `inviteUser` is called. A server case that submits that form
 as rendered judges the client's validation, never the permission failure of #1.
@@ -165,7 +165,7 @@ at the first viewport. It judges behaviour, not layout.
 ### Static: which actions no route reached (coverage only)
 
 The server-action adapter for Next.js reads two facts, checked against the
-installed `next@16.4.4` in verticagtm:
+installed `next@16.4.4` in consumer-bk:
 
 - every server-action request carries the `next-action` header (`ACTION_HEADER`
   in `next/dist/client/components/app-router-headers.js`);
@@ -193,7 +193,7 @@ The server never runs, so its validation, its error handling and the way Next.js
 serializes and redacts a thrown error never run either. These cases prove only
 that the client's error branch surfaces a transport failure: a proxy or CDN
 error page, a rate limiter, an offline network, a timeout. That is a real class
-of failure on its own, but it is not the one verticagtm shipped. None of the
+of failure on its own, but it is not the one consumer-bk shipped. None of the
 catalog entries is reproduced by a transport case, because each was a server
 outcome (a thrown error, a refusal, a raw database string) that the client then
 mishandled.
@@ -225,7 +225,7 @@ field whose name or valid value looks like an id (#7). Changing one field at a
 time keeps one field's client check from hiding how the server treats another.
 
 `fail-action` follows the installed client, not a guess. In `next@16.4.4`
-(installed in verticagtm on 2026-11-11), `server-action-reducer.js` treats any
+(installed in consumer-bk on 2026-11-11), `server-action-reducer.js` treats any
 response whose `content-type` is not `text/x-component` as invalid, and picks
 the error message with
 `res.status >= 400 && contentType === 'text/plain' ? await res.text() : 'An unexpected response was received from the server.'`.
@@ -240,9 +240,9 @@ exercises.
 action id is unknown, `action-handler.js` (`handleUnrecognizedAction`) answers
 with `x-nextjs-action-not-found: 1` and a `text/plain` body before any action
 runs, and the client reducer throws
-`Server Action "<id>" was not found on the server.`, the string verticagtm users
-saw after a deploy. It runs only where the Next.js adapter recognized the write
-as an action.
+`Server Action "<id>" was not found on the server.`, the string consumer-bk
+users saw after a deploy. It runs only where the Next.js adapter recognized the
+write as an action.
 
 `as-is` needs the failure's precondition to be true on the server, and the
 form's valid inputs from the route's `inputs`: a member without invite rights
@@ -255,7 +255,7 @@ is the same in every run.
 
 `missing` and `wrong` both set `noValidate` on purpose. When the browser refuses
 a form for its own validation, the user is told, and `action-silent` passes that
-case. But the app's own validation and the server's are what verticagtm got
+case. But the app's own validation and the server's are what consumer-bk got
 wrong (#12, #13), and native validation hides them. A control outside any `form`
 has no `noValidate` to set; the app's own handler is all there is.
 
@@ -264,7 +264,7 @@ run against any environment, as `action-silent` already does. `stale-action`
 reaches the server but no action runs. `as-is`, `missing` and `wrong` execute
 real actions, so they run only when the config sets
 `"unhappyPath": { "allowWrites": true }`. The README must say that this belongs
-on a throwaway organization or database, as verticagtm's suite already assumes.
+on a throwaway organization or database, as consumer-bk's suite already assumes.
 Without that flag, these three cases are skipped and the report lists them as
 skipped.
 
@@ -285,7 +285,7 @@ already does, and collects:
   progressive verb ("Saving...", "Creating...").
 
 The deadline is `CHANGE_TIMEOUT_MS` (8 s) unless the route gives the control its
-own. verticagtm's `useExportRun` allows 120 s (`PLAN_EXPORT_TIMEOUT_MS`) before
+own. consumer-bk's `useExportRun` allows 120 s (`PLAN_EXPORT_TIMEOUT_MS`) before
 it reports a failure, so an 8 s deadline would call a healthy export a hang and
 could not tell the fixed export from #16:
 
@@ -332,7 +332,7 @@ on the catalog's real strings. The first matching verdict wins, in this order:
 `false-success` and `accepted-wrong` apply to disjoint cases, so their places in
 the order never compete: "Password updated" after `wrong` filled eight spaces is
 `accepted-wrong` (#13), and "Saved" after `fail-500` is `false-success`. No
-catalog entry is `false-success`: verticagtm's optimistic "saved" toast is
+catalog entry is `false-success`: consumer-bk's optimistic "saved" toast is
 followed by a save-failed toast when the write fails (the firm-profile entry of
 its TODO_LOG), so the message carries a failure word. The verdict exists for a
 client that toasts success whatever the response.
@@ -373,7 +373,7 @@ quiet.
 - **Wrong reasons**: catalog 4, 17, and 20-28. The message is specific but names
   the wrong cause. The audit knows only the cause it set up, and knowing that a
   500 should not read "Out of credits" would require product copy rules. That
-  belongs to verticagtm's agentic half, which turns each finding into a
+  belongs to consumer-bk's agentic half, which turns each finding into a
   Playwright spec.
 - **After a reload, or later**: failures that surface minutes later in a
   background job, or only after a reload, like #18's vanished row. The audit
@@ -383,7 +383,7 @@ quiet.
   candidate follow-up.
 - **Not a submit, or not a defect**: #9 was a filter control that displayed an
   id, with no write behind it; #11 was a test-mode Stripe key, closed in
-  verticagtm as not a production defect.
+  consumer-bk as not a production defect.
 
 ## Shape in the package
 
@@ -421,7 +421,7 @@ not reported twice.
    warning that they need a throwaway environment and a production build.
 5. The Next.js adapter: `next-action` ids against
    `server-reference-manifest.json` for coverage, and the `stale-action` case.
-6. A first run on a verticagtm throwaway org, against `next build` plus
+6. A first run on a consumer-bk throwaway org, against `next build` plus
    `next start`, with one config per fixture account. Its acceptance criterion:
    each of the 13 catchable catalog failures, reintroduced one at a time on a
    scratch branch there, is reported by the server case its row names in the
@@ -429,7 +429,7 @@ not reported twice.
    run are reported but do not count toward the 13, because they do not
    reproduce a catalog failure.
 
-The throwaway environment for step 6 exists in verticagtm (checked 2026-11-23):
+The throwaway environment for step 6 exists in consumer-bk (checked 2026-11-23):
 the isolated local lane under `scripts/isolated-db/`, started with
 `start.sh <work-dir>` and seeded with `seed-demo-copy.sh <work-dir>`, which
 writes the local owner's sign-in to `<work-dir>/owner.env`. It carries
@@ -437,5 +437,5 @@ production's schema and no production data, sends no mail and blanks the Stripe,
 Resend and model keys. Roles there are owner, admin and member;
 `src/test/isolated-db/` seeds any of them. Its `dev.sh` runs `next dev` only, so
 step 6 starts by adding a sibling script that runs `next build` and `next start`
-under the same environment. Nothing launched with verticagtm's plain
+under the same environment. Nothing launched with consumer-bk's plain
 `.env.local` is safe: it points at production.

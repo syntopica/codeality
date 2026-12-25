@@ -11,10 +11,10 @@ void main() {
 
   test('a part pointing at a generated file passes (the drift shape)', () {
     const text =
-        "import 'package:drift/drift.dart';\npart 'stagebeat_database.g.dart';\nclass StagebeatDatabase {}\n";
+        "import 'package:drift/drift.dart';\npart 'app_database.g.dart';\nclass AppDatabase {}\n";
     expect(
       NoHandWrittenPart().check(
-        project.file('lib/data/stagebeat_database.dart', text),
+        project.file('lib/data/app_database.dart', text),
         project.loaded,
       ),
       isEmpty,

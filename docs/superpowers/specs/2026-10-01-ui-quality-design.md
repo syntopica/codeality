@@ -1,7 +1,7 @@
 # ui-quality: a design gate for rendered web UIs
 
 Status: approved by the owner on 2026-10-01 ("sí, tu goal es construir todo y
-arreglar esa página"). First real target: the TienesLaVibra admin inbox.
+arreglar esa página"). First real target: the consumer-bj admin inbox.
 
 ## Problem
 

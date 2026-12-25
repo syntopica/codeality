@@ -245,8 +245,8 @@ Each item has its test in the owning task (Tasks 3, 4, 13, 10, 8).
       `BDT003` (case-insensitive, full segment; `lib/utilsx.dart` passes); a
       file with `export` plus a class -> `BDT005`; directives-only file passes;
       `part 'db.g.dart';` passes; `part 'db_extra.dart';` -> `BDT007`; `part of`
-      in a non-generated file -> `BDT007`; the stagebeat shape
-      (`stagebeat_database.dart` + `part 'stagebeat_database.g.dart';`) passes.
+      in a non-generated file -> `BDT007`; the consumer-bg shape
+      (`app_database.dart` + `part 'app_database.g.dart';`) passes.
 - [ ] **Step 2-4.** **Step 5: Commit**
       `feat(codeality-dart): grab-bag, barrel and part rules`.
 
@@ -421,9 +421,9 @@ Each item has its test in the owning task (Tasks 3, 4, 13, 10, 8).
   use `codeality_lints` via `path: ../codeality-dart-lints`
 
 - `analysis_options.yaml`: inline the full rule list of `package:lints`
-  `recommended.yaml` at the version stagebeat resolves (`lints` 6.x), plus
+  `recommended.yaml` at the version consumer-bg resolves (`lints` 6.x), plus
   `analyzer.language` `strict-casts`/`strict-inference`/`strict-raw-types`, plus
-  stagebeat's four rules, plus the strict additions chosen by the builder.
+  consumer-bg's four rules, plus the strict additions chosen by the builder.
   `flutter.yaml`: same content plus the `flutter_lints` 6.x `flutter.yaml`
   rules, inlined. Header comment records the upstream versions.
 

@@ -7,7 +7,7 @@
   "type": "untriaged",
   "priority": "untriaged",
   "notes": [
-    "    only the last glob** (2026-10-15, verticagtm).",
+    "    only the last glob** (2026-10-15, consumer-bk).",
     "    `--routes /today --routes /plans/<id> ...` drove only the last route,",
     "    while `.codeality-ui/screens/` still held older captures of the others, so",
     "    a review sent stale screenshots as current. Next step: accept a repeated",

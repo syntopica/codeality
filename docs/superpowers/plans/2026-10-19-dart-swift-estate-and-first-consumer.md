@@ -1,4 +1,4 @@
-# Dart/Swift Estate Integration and Stagebeat Adoption Plan
+# Dart/Swift Estate Integration and consumer-bg Adoption Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > superpowers:subagent-driven-development (recommended) or
@@ -6,11 +6,11 @@
 > checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make `baseline-estate` and `release:check` aware of Dart and Swift
-consumers, then adopt both tools in `~/p/stagebeat` as the acceptance test.
+consumers, then adopt both tools in `~/p/consumer-bg` as the acceptance test.
 
 **Architecture:** Follow `packages/create-baseline/bin/python/` and
 `estate/findPythonConsumers.mjs` one-to-one. Adoption runs the released tools'
-`init`, a Swift format commit, baselines, and rewires stagebeat CI through the
+`init`, a Swift format commit, baselines, and rewires consumer-bg CI through the
 root `codeality.yml`.
 
 **Tech Stack:** Node ESM (`.mjs`) as in `create-baseline`; the two CLIs.
@@ -26,10 +26,10 @@ root `codeality.yml`.
 - Version pins in `packages/create-baseline/bin/dart-versions.json`
   (`{"codeality_dart": "...", "codeality_lints": "..."}`) and
   `swift-versions.json` (`{"codeality-swift": "..."}`).
-- `init` and conformance accept only pub.dev pins; stagebeat's git-ref pins are
-  temporary and hand-edited.
-- Stagebeat commits follow stagebeat's own rules and `AGENTS.md`; pushing
-  stagebeat needs its own authorization, separate from codeality.
+- `init` and conformance accept only pub.dev pins; consumer-bg's git-ref pins
+  are temporary and hand-edited.
+- consumer-bg commits follow consumer-bg's own rules and `AGENTS.md`; pushing
+  consumer-bg needs its own authorization, separate from codeality.
 - Every new `.mjs` file holds one exported function.
 
 ## Review Focus
@@ -41,9 +41,9 @@ root `codeality.yml`.
    one job: conformance flags `dart-gate-job-missing` naming the project.
 3. Git-ref pin in a consumer: conformance reports `dart-pin-not-released` (not a
    crash parsing a non-semver).
-4. Stagebeat's manual `workflow_dispatch` build jobs: `needs: test` still
+4. consumer-bg's manual `workflow_dispatch` build jobs: `needs: test` still
    resolves after rewiring (actionlint clean).
-5. Re-running `init --ci` in stagebeat after adoption: zero changes.
+5. Re-running `init --ci` in consumer-bg after adoption: zero changes.
 
 Tests for 1-3 in Task 1; 4-5 in Task 3.
 
@@ -97,9 +97,9 @@ Tests for 1-3 in Task 1; 4-5 in Task 3.
       missing, which is correct until the owner's first publish.
 - [ ] **Step 4: Commit** `build: release:check covers Dart and Swift packages`.
 
-### Task 3: Stagebeat adoption
+### Task 3: consumer-bg adoption
 
-Work in `~/p/stagebeat` on `main`. Pins are git refs until pub.dev exists.
+Work in `~/p/consumer-bg` on `main`. Pins are git refs until pub.dev exists.
 
 - [ ] **Step 1: Record pre-adoption counts.** Run
       `codeality-dart check     --format json` in `apps/mobile` and
@@ -108,8 +108,8 @@ Work in `~/p/stagebeat` on `main`. Pins are git refs until pub.dev exists.
       for Step 8.
 - [ ] **Step 2: init.** `codeality-dart init --apply --ci` in both Dart
       projects; `codeality-swift init --apply --ci` with
-      `roots:     [apps/mobile/ios/Runner, apps/mobile/ios/StagebeatWatch,     apps/mobile/macos/Runner]`,
-      `entrypoint:     [apps/mobile/ios/StagebeatWatch/StagebeatWatchApp.swift,     apps/mobile/ios/Runner/AppDelegate.swift,     apps/mobile/macos/Runner/AppDelegate.swift]`.
+      `roots:     [apps/mobile/ios/Runner, apps/mobile/ios/DemoWatch,     apps/mobile/macos/Runner]`,
+      `entrypoint:     [apps/mobile/ios/DemoWatch/DemoWatchApp.swift,     apps/mobile/ios/Runner/AppDelegate.swift,     apps/mobile/macos/Runner/AppDelegate.swift]`.
       Hand-edit pins to git refs
       (`codeality_lints: {git: {url: https://github.com/syntopica/codeality,     path: packages/codeality-dart-lints, ref: codeality_lints-v0.1.0}}`
       and
@@ -137,13 +137,13 @@ Work in `~/p/stagebeat` on `main`. Pins are git refs until pub.dev exists.
       `print()` in `lib/`, and break formatting in one Swift file; each must
       make its gate exit 1. Revert.
 - [ ] **Step 7: Push and watch** (after confirming push authorization for
-      stagebeat): `gh run watch` - `dart-apps-mobile`,
+      consumer-bg): `gh run watch` - `dart-apps-mobile`,
       `dart-packages-click-core` and `swift` green, each log showing every
       required stage; `gh workflow run ci.yml` dispatch of one build job
       resolves its `needs`.
-- [ ] **Step 8: Debt backlog.** Add to stagebeat `TODO.md` one item per rule
+- [ ] **Step 8: Debt backlog.** Add to consumer-bg `TODO.md` one item per rule
       with its count from Step 1, via `tadu`; run `tadu doctor .`. Commit
       `docs(todo): codeality debt backlog`.
 - [ ] **Step 9: After the owner's first pub.dev publish**, switch pins to
-      pub.dev versions and confirm `pnpm estate` in codeality lists stagebeat in
-      both tables with no conformance findings.
+      pub.dev versions and confirm `pnpm estate` in codeality lists consumer-bg
+      in both tables with no conformance findings.

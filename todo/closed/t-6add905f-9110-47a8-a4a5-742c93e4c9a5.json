@@ -13,7 +13,7 @@
     "agent:claude"
   ],
   "notes": [
-    "Observed 2026-12-15 on poitools apps/web (single unnamed vitest project): evidence reads ': /Users/.../apps/web/vitest.setup.ts imports jsdom' with an empty project name.",
+    "Observed 2026-12-15 on consumer-ba apps/web (single unnamed vitest project): evidence reads ': /Users/.../apps/web/vitest.setup.ts imports jsdom' with an empty project name.",
     "Cause: packages/test-quality/src/rules/nodeProjectDomSetup.ts formats `${project}: ...` and the inventory gives '' for a config without projects; the coverage-config observation already prints '(root)'.",
     "Smallest next step: use project || '(root)' as the coverage-config observation does, with a test for the unnamed case."
   ],

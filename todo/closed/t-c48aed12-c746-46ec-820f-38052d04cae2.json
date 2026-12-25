@@ -17,6 +17,6 @@
   "closed": "2026-12-09",
   "result": "test-quality check: probe resolved coverage reporters and provider per project",
   "evidence": [
-    "Resolved per-project Vitest coverage provider and reporters via check; packed CLI returned five project configurations in CompratuEntrada. Hook selector and CLI override tests pass."
+    "Resolved per-project Vitest coverage provider and reporters via check; packed CLI returned five project configurations in consumer-ai. Hook selector and CLI override tests pass."
   ]
 }

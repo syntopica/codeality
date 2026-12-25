@@ -8,11 +8,11 @@
   "priority": "untriaged",
   "notes": [
     "    `baseline-type-coverage` spawn `pnpm exec` (`pnpmCommand()`), so in a bun",
-    "    project (teleporte-web, 2026-10-19) the first run made pnpm 12 install",
+    "    project (consumer-bi, 2026-10-19) the first run made pnpm 12 install",
     "    itself: an untracked `pnpm-lock.yaml`, `pnpm-workspace.yaml` and a second",
     "    `node_modules/.pnpm` tree whose duplicate vite broke `tsc -b` on",
     "    `vite.config.ts`. A CI runner without pnpm would fail the gate outright.",
-    "- Workaround in teleporte-web:",
+    "- Workaround in consumer-bi:",
     "  `jscpd . --config node_modules/@syntopica/quality-config/jscpd.json` and",
     "  `type-coverage --strict --at-least 99` called directly.",
     "- Next step: resolve the binary from the consumer's `node_modules/.bin` (or",

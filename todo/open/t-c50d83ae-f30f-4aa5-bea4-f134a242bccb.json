@@ -13,7 +13,7 @@
     "agent:cloud-integrate"
   ],
   "notes": [
-    "2026-12-24, PalmerDavisDesign at ca85d50: its audit:check script (baseline-audit --level moderate) exits 2 with 'pnpm audit did not return JSON.' (packages/quality-config/bin/readAuditReport.mjs:15), because the repository uses bun. bun audit itself works there and reports 3 moderate advisories. Next: detect bun.lock and read bun audit --json, or fail with a message that names the unsupported package manager."
+    "2026-12-24, consumer-az at ca85d50: its audit:check script (baseline-audit --level moderate) exits 2 with 'pnpm audit did not return JSON.' (packages/quality-config/bin/readAuditReport.mjs:15), because the repository uses bun. bun audit itself works there and reports 3 moderate advisories. Next: detect bun.lock and read bun audit --json, or fail with a message that names the unsupported package manager."
   ],
   "done_when": [
     "baseline-audit exits 0 or 1 from real findings in a repository whose lockfile is bun.lock."

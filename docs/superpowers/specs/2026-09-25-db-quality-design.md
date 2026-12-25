@@ -15,30 +15,31 @@ audited them: no repository ran a database lint of any kind in CI.
 Evidence from the real projects (measured 2026-09-25):
 
 - Stack: Postgres via Supabase in 10 repositories (455 migration files;
-  `verticagtm` 167, `pxpn` 106), MySQL via Prisma in 2 and Drizzle in 2 (plus
-  Laravel and Drupal repositories outside this design), SQLite in 3.
-- `supabase db advisors --linked` on `verticagtm`: 1 ERROR (a `SECURITY DEFINER`
-  view), 36 tables with multiple permissive policies, 30 `SECURITY DEFINER`
-  functions executable by `authenticated` and 4 by `anon`, 15 functions with
-  mutable `search_path`, 6 policies re-evaluating `current_setting` per row, OTP
-  expiry too long, leaked-password protection off. Three other linked projects
-  answered 401/403: the logged-in CLI account has no privileges on them, so each
-  project must be audited from its owning account.
+  `consumer-bk` 167, `consumer-be` 106), MySQL via Prisma in 2 and Drizzle in 2
+  (plus Laravel and Drupal repositories outside this design), SQLite in 3.
+- `supabase db advisors --linked` on `consumer-bk`: 1 ERROR (a
+  `SECURITY DEFINER` view), 36 tables with multiple permissive policies, 30
+  `SECURITY DEFINER` functions executable by `authenticated` and 4 by `anon`, 15
+  functions with mutable `search_path`, 6 policies re-evaluating
+  `current_setting` per row, OTP expiry too long, leaked-password protection
+  off. Three other linked projects answered 401/403: the logged-in CLI account
+  has no privileges on them, so each project must be audited from its owning
+  account.
 - Squawk 2.66 over six Supabase repositories fires mostly on four rules that do
   not apply to Supabase migrations, which run inside one transaction with the
   CLI's own timeouts (`prefer-robust-stmts`, `require-lock-timeout`,
   `require-statement-timeout`, `require-concurrent-index-creation`). With those
-  excluded the residue is real: `prefer-bigint-over-int` 51 in `verticagtm`, 53
-  in `10xjoy`, 41 in `pxpn`; `ban-drop-column` 10 in `casegpt`, 8 in
-  `opus-origin`; `ban-drop-table` 4 in `opus-origin`;
+  excluded the residue is real: `prefer-bigint-over-int` 51 in `consumer-bk`, 53
+  in `consumer-aa`, 41 in `consumer-be`; `ban-drop-column` 10 in `consumer-ah`,
+  8 in `consumer-ay`; `ban-drop-table` 4 in `consumer-ay`;
   `constraint-missing-not-valid` 15 to 27 per repository.
-- Static grep over `supabase/migrations`: `Mains.World` enables RLS on 8 tables
-  and defines 0 policies; `verticagtm` has 17, `casegpt` 12 and `10xjoy` 11
-  policies with `using (true)` or `with check (true)`.
-- prisma-lint `require-field-index` (all relations): `contratica` 1 relation
-  field without an index, `dameticket-nextjs` 0. `require-default-empty-arrays`
+- Static grep over `supabase/migrations`: `consumer-av` enables RLS on 8 tables
+  and defines 0 policies; `consumer-bk` has 17, `consumer-ah` 12 and
+  `consumer-aa` 11 policies with `using (true)` or `with check (true)`.
+- prisma-lint `require-field-index` (all relations): `consumer-aj` 1 relation
+  field without an index, `consumer-am` 0. `require-default-empty-arrays`
   misfires on relation lists under MySQL and stays off.
-- eslint-plugin-drizzle over `tieneslavibra`, `contratos`, `vexa-insight`: the
+- eslint-plugin-drizzle over `consumer-bj`, `consumer-ak`, `vexa-insight`: the
   two rules fire on a probe file and report 0 findings on the repositories.
 - SQLite `integrity_check` and `foreign_key_check` pass on the three local
   databases; no table lacks a primary key.
@@ -167,7 +168,7 @@ or `--db-url`. It runs:
 - `supabase inspect db index-stats` and `bloat`: a finding for an index with
   zero scans (`BDB601`) and for bloat over `audit.bloatThreshold` (`BDB602`).
   `outliers` is printed as a report, never a finding: the top entry on
-  `verticagtm` was `pg_sleep`, and a finding there would be noise.
+  `consumer-bk` was `pg_sleep`, and a finding there would be noise.
 - Soda, when `audit.soda` names a directory holding `checks.yml`:
   `uvx --with setuptools --from soda-core-<type> soda scan` with a data source
   built from the URL; each failed check is a `BDB7xx` finding. The
@@ -195,7 +196,7 @@ truncated to 16 hex characters, where `context` is the offending statement
 normalised (whitespace collapsed, case folded) rather than a line number, so
 inserting a migration above does not renew every finding. `baseline check` fails
 on new findings and lists resolved ones, so dead debt is not carried forever.
-`baseline create` on `verticagtm` records the current 455-migration debt; from
+`baseline create` on `consumer-bk` records the current 455-migration debt; from
 then on only new migrations can fail the gate.
 
 ## `init`
@@ -217,7 +218,7 @@ message.
 
 - Fixtures: one migration SQL fixture per package rule, positive and negative,
   including the cross-migration cases of `BDB002` and `BDB003`.
-- Parsers: squawk and advisors JSON saved from the `verticagtm` runs, with
+- Parsers: squawk and advisors JSON saved from the `consumer-bk` runs, with
   object names replaced, so the mapping is tested without a network.
 - External adapters take an injectable runner; one integration test per tool
   runs the real executable and is skipped when it is not installed.
@@ -231,16 +232,16 @@ The owner's condition. Each adapter is run against the repositories that
 exercise it before the package is called done, and every divergence found
 becomes a fixture or a rule change:
 
-| Adapter         | Repositories                                                            |
-| --------------- | ----------------------------------------------------------------------- |
-| Supabase static | `verticagtm`, `pxpn`, `opus-origin`, `10xjoy`, `casegpt`, `Mains.World` |
-| Prisma          | `contratica`, `dameticket-nextjs`                                       |
-| Drizzle         | `tieneslavibra`, `contratos`, `vexa-insight`                            |
-| SQLite          | `jobradar`, `vexa-insight`, `inbox-companion`                           |
-| Audit           | `verticagtm` (the one linked project this account owns)                 |
-| Soda            | a local Postgres, then `verticagtm` through `--db-url`                  |
+| Adapter         | Repositories                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| Supabase static | `consumer-bk`, `consumer-be`, `consumer-ay`, `consumer-aa`, `consumer-ah`, `consumer-av` |
+| Prisma          | `consumer-aj`, `consumer-am`                                                             |
+| Drizzle         | `consumer-bj`, `consumer-ak`, `vexa-insight`                                             |
+| SQLite          | `consumer-as`, `vexa-insight`, `consumer-ar`                                             |
+| Audit           | `consumer-bk` (the one linked project this account owns)                                 |
+| Soda            | a local Postgres, then `consumer-bk` through `--db-url`                                  |
 
-First adoption is `verticagtm`: `init`, `baseline create`, `gate` green in CI,
+First adoption is `consumer-bk`: `init`, `baseline create`, `gate` green in CI,
 then the rest of the Supabase repositories.
 
 ## Out of scope

@@ -5,7 +5,7 @@ import type { Report } from '@/model/Report.js'
 import { InventoryError } from '@/tools/InventoryError.js'
 import { commandIoFor } from '@tests/commands/commandIoFor.js'
 
-// poitools, 2026-12-15: at a monorepo root without vitest, check exited 3
+// consumer-ba, 2026-12-15: at a monorepo root without vitest, check exited 3
 // with an empty stdout, so a --json consumer had nothing to parse.
 it('reports an inventory failure as a finding with its evidence', async () => {
   const io = commandIoFor({}, [], [])
