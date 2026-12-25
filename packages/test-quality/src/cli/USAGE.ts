@@ -3,6 +3,7 @@ export const USAGE = `usage: codeality-test [--project <dir>] <command> [options
   affected [--base <ref> | --staged] [--plan] [-- <vitest args>]
                                                         inner-loop run: only the tests the files changed since <ref> (default HEAD) reach,
                                                         the whole suite when a change can reach every test; never a substitute for the full gate;
+                                                        ends by naming the slow test files, without failing;
                                                         --staged reads only the index against HEAD, for a pre-commit hook
   check    [--json]                                     static findings: files run twice, DOM environments for DOM-free tests, uncached lint in git hooks
   measure  [--json] [--node-candidates] [--coverage-overhead] [--top <n>] [--lint-targets <paths>] [--format-targets <paths>] [--doctor-subset <files>] [-- <vitest args>]

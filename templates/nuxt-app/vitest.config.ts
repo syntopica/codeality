@@ -20,6 +20,7 @@ export default defineVitestConfig({
     },
     globals: true,
     include: ['{app,server,test}/**/*.{test,spec}.ts'],
+    reporters: ['default', '@syntopica/test-quality/slow-tests'],
     setupFiles: ['./test/setup.ts'],
     coverage: {
       provider: 'v8',

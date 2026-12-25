@@ -5,6 +5,7 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['src/**/*.{test,spec}.ts'],
+    reporters: ['default', '@syntopica/test-quality/slow-tests'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

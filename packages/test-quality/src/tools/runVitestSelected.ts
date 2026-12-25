@@ -8,11 +8,13 @@ import type { SelectedRun } from '@/model/SelectedRun.js'
 import { readJsonReport } from '@/tools/readJsonReport.js'
 import { repositoryDiscoveryEnv } from '@/tools/repositoryDiscoveryEnv.js'
 import { resolveVitestBin } from '@/tools/resolveVitestBin.js'
+import { slowTestReporterModule } from '@/tools/slowTestReporterModule.js'
 import { waitForExit } from '@/tools/waitForExit.js'
 
 /**
  * Runs the project's own vitest with its output on the terminal and a JSON
  * report on the side, so the caller learns how many test files actually ran.
+ * The run ends by naming its slow tests.
  */
 export const runVitestSelected = async (
   root: string,
@@ -26,6 +28,7 @@ export const runVitestSelected = async (
       resolveVitestBin(root),
       ...args,
       '--reporter=default',
+      `--reporter=${slowTestReporterModule()}`,
       '--reporter=json',
       `--outputFile.json=${reportPath}`,
     ],

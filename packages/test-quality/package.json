@@ -21,6 +21,10 @@
   "engines": {
     "node": ">=22"
   },
+  "exports": {
+    "./slow-tests": "./dist/slow-tests.js",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "codeality-test": "bin/codeality-test.mjs"
   },

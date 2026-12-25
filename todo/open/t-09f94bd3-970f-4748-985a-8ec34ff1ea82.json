@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-09f94bd3-970f-4748-985a-8ec34ff1ea82",
+  "title": "Name the slow test files at the end of a run",
+  "state": "pending",
+  "category": "test-quality",
+  "type": "feature",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-25",
+  "assignees": [
+    "agent:slow-tests"
+  ],
+  "notes": [
+    "A fixed wait in a test costs time on every run and hides in the total: two files of one suite spent 76 s in a one-second response floor."
+  ],
+  "done_when": [
+    "affected and any Vitest configuration naming the reporter end by listing the slow files, without failing the run."
+  ]
+}

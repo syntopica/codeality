@@ -13,6 +13,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    reporters: ['default', '@syntopica/test-quality/slow-tests'],
     setupFiles: ['./src/test/setup.ts'],
     coverage: {
       provider: 'v8',
