@@ -12,9 +12,12 @@ import { ACTION_PINS } from './actionPins.mjs'
 // two cannot drift.
 const GITLEAKS_VERSION = '8.30.1'
 
-// The tadu release the backlog job installs, pinned for the same reason as
-// gitleaks. pipx is preinstalled on ubuntu-latest, so no action is needed.
-const TADU_VERSION = '0.2.0'
+// The tadu commit the backlog job installs, pinned for the same reason as
+// gitleaks. A commit, because tadu 0.2.0, the last release, does not see a
+// backlog in `.tadu/`. pipx is preinstalled on ubuntu-latest, so no action is
+// needed.
+const TADU_SPEC =
+  'git+https://github.com/syntopica/tadu@8e0374a4f22e1e35e22b9138b5736b0d51faf6b8'
 
 // Conditions every gate job on the change not being backlog-only.
 const CODE_ONLY = `    needs: changes
@@ -48,7 +51,7 @@ const changesJob = () => `  changes:
         env:
           BASE: \${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          backlog=(todo TODO.md TODO_LOG.md TODO_HISTORY_INDEX.jsonl)
+          backlog=(.tadu todo TODO.md TODO_LOG.md TODO_HISTORY_INDEX.jsonl)
           outside=(.)
           for path in "\${backlog[@]}"; do outside+=(":(exclude)$path"); done
           code=true
@@ -72,7 +75,7 @@ const changesJob = () => `  changes:
         with:
           persist-credentials: false
 
-      - run: pipx run --spec tadu==${TADU_VERSION} tadu doctor .
+      - run: pipx run --spec ${TADU_SPEC} tadu doctor .
 
 `
 

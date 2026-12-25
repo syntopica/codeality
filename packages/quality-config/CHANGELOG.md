@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `createLefthookConfig({ tadu: true })` also excludes and checks `.tadu/**`,
+  where tadu keeps its task files now. `todo/**` stays for a repository that has
+  not run `tadu migrate --write`.
+
 ### Action required
 
 - An `expires` in `.baseline-advisories.json` or `.baseline-licenses.json` must

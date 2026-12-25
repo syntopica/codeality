@@ -118,7 +118,7 @@ root:
 
 ```json
 {
-  "ignore": ["todo/**"],
+  "ignore": [".tadu/**"],
   "widen": ["../../packages/db/migrations/**"],
   "map": [
     {

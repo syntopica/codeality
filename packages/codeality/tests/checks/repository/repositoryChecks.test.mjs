@@ -49,20 +49,31 @@ describe('renovate', () => {
 })
 
 describe('backlog:formatters', () => {
-  const repo = (ignore) => ({
-    'todo/tadu.json': '{}',
+  const repo = (folder, ignore) => ({
+    [`${folder}/tadu.json`]: '{}',
     'package.json': '{ "devDependencies": { "prettier": "3" } }',
     ...(ignore === null ? {} : { '.prettierignore': ignore }),
   })
-  it.each(['todo/\n', '/todo\n', 'todo/**\n', 'dist\ntodo/open/*.json\n'])(
-    'accepts %j',
-    async (ignore) => {
-      expect(await run(backlogFormattersCheck, repo(ignore))).toEqual([])
-    },
-  )
-  it.each([null, 'todos/\n', '# todo/\n'])('reports %j', async (ignore) => {
+  it.each([
+    ['.tadu', '.tadu/\n'],
+    ['.tadu', '/.tadu\n'],
+    ['.tadu', '.tadu/**\n'],
+    ['.tadu', 'dist\n.tadu/open/*.json\n'],
+    ['todo', 'todo/\n'],
+    ['todo', 'dist\ntodo/open/*.json\n'],
+  ])('accepts a backlog in %s with %j', async (folder, ignore) => {
+    expect(await run(backlogFormattersCheck, repo(folder, ignore))).toEqual([])
+  })
+  it.each([
+    ['.tadu', null],
+    ['.tadu', 'todo/\n'],
+    ['.tadu', 'xtadu/\n'],
+    ['.tadu', '# .tadu/\n'],
+    ['todo', 'todos/\n'],
+    ['todo', '.tadu/\n'],
+  ])('reports a backlog in %s with %j', async (folder, ignore) => {
     expect(
-      briefFindings(await run(backlogFormattersCheck, repo(ignore))),
+      briefFindings(await run(backlogFormattersCheck, repo(folder, ignore))),
     ).toEqual(['prettier warn'])
   })
   it('ignores a repository without a backlog or without Prettier', async () => {
@@ -71,7 +82,7 @@ describe('backlog:formatters', () => {
     )
     expect(
       await run(backlogFormattersCheck, {
-        'todo/tadu.json': '{}',
+        '.tadu/tadu.json': '{}',
         'package.json': '{}',
       }),
     ).toEqual([])

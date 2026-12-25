@@ -41,7 +41,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          backlog=(todo TODO.md TODO_LOG.md TODO_HISTORY_INDEX.jsonl)
+          backlog=(.tadu todo TODO.md TODO_LOG.md TODO_HISTORY_INDEX.jsonl)
           outside=(.)
           for path in "${backlog[@]}"; do outside+=(":(exclude)$path"); done
           code=true
@@ -66,7 +66,7 @@ jobs:
           persist-credentials: false
 
       # pipx is preinstalled on ubuntu-latest runners; the version is pinned.
-      - run: pipx run --spec tadu==0.2.0 tadu doctor .
+      - run: pipx run --spec git+https://github.com/syntopica/tadu@8e0374a4f22e1e35e22b9138b5736b0d51faf6b8 tadu doctor .
 
   verify:
     name: Verify

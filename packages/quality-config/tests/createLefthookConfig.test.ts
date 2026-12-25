@@ -17,10 +17,16 @@ describe('createLefthookConfig', () => {
   it('excludes the backlog from file checks and validates it with tadu', () => {
     const preCommit = commands(createLefthookConfig({ tadu: true }))
     for (const name of ['lint:fast', 'lint', 'format']) {
-      expect(preCommit[name].exclude).toContain('todo/**')
+      expect(preCommit[name].exclude).toContain('.tadu/**')
     }
     expect(preCommit.backlog).toEqual({
-      glob: ['todo/**', 'TODO.md', 'TODO_LOG.md', 'TODO_HISTORY_INDEX.jsonl'],
+      glob: [
+        '.tadu/**',
+        'todo/**',
+        'TODO.md',
+        'TODO_LOG.md',
+        'TODO_HISTORY_INDEX.jsonl',
+      ],
       skip: [{ run: '! command -v tadu' }],
       run: 'tadu doctor .',
     })

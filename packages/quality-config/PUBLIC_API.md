@@ -17,10 +17,10 @@ are **private** and may change without a major bump.
 ### `createLefthookConfig(options)`
 
 `options.tadu` (default `false`) is for a repository that keeps a tadu backlog.
-The lint and format commands then exclude `todo/**`, `TODO.md`, `TODO_LOG.md`
-and `TODO_HISTORY_INDEX.jsonl`, and a `backlog` command runs `tadu doctor .` on
-those paths, skipped when `tadu` is not installed. Without it the output is
-unchanged.
+The lint and format commands then exclude `.tadu/**`, and `todo/**`, `TODO.md`,
+`TODO_LOG.md` and `TODO_HISTORY_INDEX.jsonl` where older versions of tadu kept
+it, and a `backlog` command runs `tadu doctor .` on those paths, skipped when
+`tadu` is not installed. Without it the output is unchanged.
 
 ### `createDepCruiserConfig(options)`
 

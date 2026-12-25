@@ -11,6 +11,7 @@ export function lefthookConfig({ tadu = false } = {}) {
   const exclude = tadu
     ? `
       exclude:
+        - .tadu/**
         - todo/**
         - TODO.md
         - TODO_LOG.md
@@ -20,6 +21,7 @@ export function lefthookConfig({ tadu = false } = {}) {
     ? `
     backlog:
       glob:
+        - .tadu/**
         - todo/**
         - TODO.md
         - TODO_LOG.md

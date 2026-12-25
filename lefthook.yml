@@ -12,6 +12,7 @@ pre-commit:
     lint:
       glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs}'
       exclude:
+        - .tadu/**
         - todo/**
         - TODO.md
         - TODO_LOG.md
@@ -22,6 +23,7 @@ pre-commit:
     format:
       glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs,json,md,css,yml,yaml}'
       exclude:
+        - .tadu/**
         - todo/**
         - TODO.md
         - TODO_LOG.md
@@ -31,6 +33,7 @@ pre-commit:
       run: pnpm exec prettier --check {staged_files}
     backlog:
       glob:
+        - .tadu/**
         - todo/**
         - TODO.md
         - TODO_LOG.md

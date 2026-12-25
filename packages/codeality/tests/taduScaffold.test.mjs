@@ -34,9 +34,9 @@ describe('hasTaduBacklog', () => {
     expect(await hasTaduBacklog(root)).toBe(false)
   })
 
-  it('detects a format 2 backlog', async () => {
-    await mkdir(join(root, 'todo'))
-    await writeFile(join(root, 'todo', 'tadu.json'), '{}')
+  it.each(['.tadu', 'todo'])('detects a backlog in %s', async (folder) => {
+    await mkdir(join(root, folder))
+    await writeFile(join(root, folder, 'tadu.json'), '{}')
     expect(await hasTaduBacklog(root)).toBe(true)
   })
 
@@ -52,7 +52,7 @@ describe('ciWorkflow with tadu', () => {
   it('adds the classify and backlog jobs', () => {
     expect(yml).toContain('  changes:\n')
     expect(yml).toContain('  backlog:\n')
-    expect(yml).toContain('tadu==0.2.0 tadu doctor .')
+    expect(yml).toMatch(/syntopica\/tadu@[0-9a-f]{40} tadu doctor \.\n/)
   })
 
   it('conditions every gate job on a code change', () => {
@@ -129,22 +129,22 @@ describe('classify script', () => {
     git('init', '-q')
     git('config', 'user.email', 't@example.com')
     git('config', 'user.name', 't')
-    await mkdir(join(root, 'todo', 'open'), { recursive: true })
-    await writeFile(join(root, 'todo', 'open', 'a.json'), '{}')
+    await mkdir(join(root, '.tadu', 'open'), { recursive: true })
+    await writeFile(join(root, '.tadu', 'open', 'a.json'), '{}')
     await writeFile(join(root, 'a.ts'), '')
     git('add', '-A')
     git('commit', '-qm', 'init')
   })
 
   it('skips the gates for a backlog-only change', async () => {
-    expect(await classify(['todo/open/a.json'])).toEqual([
+    expect(await classify(['.tadu/open/a.json'])).toEqual([
       'code=false',
       'backlog=true',
     ])
   })
 
   it('runs everything for a mixed change', async () => {
-    expect(await classify(['todo/open/a.json', 'a.ts'])).toEqual([
+    expect(await classify(['.tadu/open/a.json', 'a.ts'])).toEqual([
       'code=true',
       'backlog=true',
     ])
@@ -155,7 +155,7 @@ describe('classify script', () => {
   })
 
   it('runs everything without a usable base', async () => {
-    expect(await classify(['todo/open/a.json'], '0'.repeat(40))).toEqual([
+    expect(await classify(['.tadu/open/a.json'], '0'.repeat(40))).toEqual([
       'code=true',
       'backlog=true',
     ])
@@ -170,7 +170,7 @@ describe('lefthookConfig with tadu', () => {
 
   it('excludes the backlog from file checks and validates it', () => {
     const yml = lefthookConfig({ tadu: true })
-    expect(yml.match(/exclude:\n {8}- todo\/\*\*/g)).toHaveLength(3)
+    expect(yml.match(/exclude:\n {8}- \.tadu\/\*\*/g)).toHaveLength(3)
     expect(yml).toContain('backlog:')
     expect(yml).toContain("- run: '! command -v tadu'")
     expect(yml).toContain('run: tadu doctor .')

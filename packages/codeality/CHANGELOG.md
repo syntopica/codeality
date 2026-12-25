@@ -1,5 +1,13 @@
 # @syntopica/codeality
 
+## Unreleased
+
+- `doctor` and `install` find a tadu backlog in `.tadu/` as well as `todo/`.
+  `backlog:formatters` asks for the folder in use in `.prettierignore`, and the
+  generated hooks and CI workflow treat both as backlog.
+- The generated `backlog` CI job installs tadu from a pinned commit: release
+  0.2.0 does not see a backlog in `.tadu/`.
+
 ## 0.6.0
 
 - `doctor` reports a Vitest config that does not name the slow tests
