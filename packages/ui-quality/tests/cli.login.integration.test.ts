@@ -1,15 +1,23 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { runCli } from '@/cli/runCli.js'
 
-const site = fileURLToPath(new URL('fixtures/site', import.meta.url))
+import type { ServedSite } from './ServedSite.js'
+import { serveFixtureSite } from './serveFixtureSite.js'
 
 describe('codeality-ui login', () => {
+  let site: ServedSite
+  beforeAll(async () => {
+    site = await serveFixtureSite()
+  })
+  afterAll(() => {
+    site.server.closeAllConnections()
+    site.server.close()
+  })
   afterEach(() => {
     delete process.env['UIQ_TEST_USER']
     delete process.env['UIQ_TEST_PASSWORD']
@@ -21,7 +29,7 @@ describe('codeality-ui login', () => {
     writeFileSync(
       join(root, 'codeality-ui.json'),
       JSON.stringify({
-        baseUrl: `file://${site}`,
+        baseUrl: site.baseUrl,
         routes: ['/gate.html'],
         viewports: [{ width: 1440, height: 900 }],
         colorSchemes: ['light'],
@@ -49,7 +57,7 @@ describe('codeality-ui login', () => {
     writeFileSync(
       join(root, 'codeality-ui.json'),
       JSON.stringify({
-        baseUrl: `file://${site}`,
+        baseUrl: site.baseUrl,
         routes: [{ path: '/inplace.html', waitFor: '#signed-in' }],
         viewports: [{ width: 1440, height: 900 }],
         colorSchemes: ['light'],
@@ -78,7 +86,7 @@ describe('codeality-ui login', () => {
     writeFileSync(
       join(root, 'codeality-ui.json'),
       JSON.stringify({
-        baseUrl: `file://${site}`,
+        baseUrl: site.baseUrl,
         routes: ['/account.html'],
         viewports: [{ width: 1440, height: 900 }],
         colorSchemes: ['light'],
