@@ -19,9 +19,20 @@ describe('screenshotName', () => {
   })
   it('never gives two routes one file, even where case is ignored', () => {
     const routes = [
-      ...['/', '/root', '/カート', '/ログイン'],
-      ...['/a/b', '/a?b', '/a_b', '/a/b/', '/a//b', '/A/b', '/a.b'],
-      ...['/a.html', '/a/html', '/a_html'],
+      '/',
+      '/root',
+      '/カート',
+      '/ログイン',
+      '/a/b',
+      '/a?b',
+      '/a_b',
+      '/a/b/',
+      '/a//b',
+      '/A/b',
+      '/a.b',
+      '/a.html',
+      '/a/html',
+      '/a_html',
       `/list?ids=${'1,'.repeat(200)}`,
       `/list?ids=${'1,'.repeat(200)}2`,
     ]
