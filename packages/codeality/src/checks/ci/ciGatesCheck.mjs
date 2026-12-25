@@ -1,12 +1,9 @@
+import { prePushSteps } from '../../ci/prePushSteps.mjs'
 import { projectSteps } from '../../ci/projectSteps.mjs'
 import { recursivePnpmSteps } from '../../ci/recursivePnpmSteps.mjs'
 import { secretScanSteps } from '../../ci/secretScanSteps.mjs'
-import { ciEntrypoints } from '../../conformance/ciEntrypoints.mjs'
-import { expandScripts } from '../../conformance/expandScripts.mjs'
 import { GATES } from '../../conformance/gates.mjs'
 import { matchWaiver } from '../../doctor/matchWaiver.mjs'
-import { readHookCommand } from '../../hooks/readHookCommand.mjs'
-import { readLefthookCommands } from '../../hooks/readLefthookCommands.mjs'
 
 /**
  * Every baseline gate is reached by a CI step that runs automatically and
@@ -34,31 +31,16 @@ export const ciGatesCheck = {
   async inspect(ctx) {
     if (ctx.npmError) throw ctx.npmError
     if (ctx.ciError) throw ctx.ciError
-    const { scripts, runners, deps } = ctx.npm
+    const { scripts, deps } = ctx.npm
     const steps = projectSteps(ctx)
     const recursiveSteps = recursivePnpmSteps(ctx)
     const manualAccepted =
-      !ctx.ci.workflows.some((workflow) => workflow.automatic) &&
+      !ctx.ci?.workflows.some((workflow) => workflow.automatic) &&
       matchWaiver(
         { id: 'ci:trigger', project: ctx.project.path, subject: null },
         ctx.waivers ?? [],
       ) !== null
-    if (manualAccepted) {
-      const hooks = await readLefthookCommands(ctx.repo.root)
-      for (const run of hooks?.['pre-push'] ?? []) {
-        const command = await readHookCommand(ctx.repo.root, run)
-        const entries = ciEntrypoints(
-          [{ name: 'pre-push', text: command }],
-          scripts,
-        )
-        const { names, text } = expandScripts(scripts, entries, runners)
-        steps.push({
-          command: { automatic: true, enforcing: true },
-          names,
-          text: `${command}\n${text}`,
-        })
-      }
-    }
+    if (manualAccepted) steps.push(...(await prePushSteps(ctx)))
     const rank = { ok: 0, 'not enforcing': 1, 'manual only': 2 }
     const findings = []
     for (const gate of GATES) {

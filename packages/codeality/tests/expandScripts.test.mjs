@@ -32,6 +32,23 @@ describe('expandScripts', () => {
     expect([...names].sort()).toEqual(['a', 'b', 'c', 'd'])
   })
 
+  it('follows the scripts a pnpm name pattern selects', () => {
+    const scripts = {
+      all: 'pnpm run --no-bail --aggregate-output "/^gate:/" && ./done.sh',
+      'gate:unit': 'pnpm test',
+      'gate:static': 'eslint .',
+      test: 'vitest run',
+      'other:gate:x': 'x',
+    }
+    const { names } = expandScripts(scripts, ['all'])
+    expect([...names].sort()).toEqual([
+      'all',
+      'gate:static',
+      'gate:unit',
+      'test',
+    ])
+  })
+
   // A turbo task lives in the workspace manifests, not the root, so requiring
   // a root script by that name would report every monorepo as ungated.
   it('records a turbo task the root does not define', () => {

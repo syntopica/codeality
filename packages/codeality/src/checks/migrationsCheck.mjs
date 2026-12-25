@@ -1,6 +1,7 @@
 import { access } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { prePushSteps } from '../ci/prePushSteps.mjs'
 import { projectSteps } from '../ci/projectSteps.mjs'
 import { applicableRecords } from '../migrations/applicableRecords.mjs'
 import { recordIsOpen } from '../migrations/recordIsOpen.mjs'
@@ -12,7 +13,8 @@ import { readResolvedVersion } from '../npm/readResolvedVersion.mjs'
  * Every migration record up to the installed version, evaluated on each run
  * against each manifest that declares the package, root or workspace member: a
  * record that applies and is not verified stays an error until its verify
- * predicate holds or a waiver for `migration:<id>` is the manual receipt. The
+ * predicate holds or a waiver for `migration:<id>` is the manual receipt. What
+ * the pre-push hook runs counts too: the step was done, wherever it runs. The
  * stamp in `.baseline-versions.json` is not read: it says which notes were
  * shown, never that the work was done. A record whose predicate cannot be
  * evaluated is `unknown`. Without node_modules the locked version stands in for
@@ -30,6 +32,7 @@ export const migrationsCheck = {
     if (ctx.npmError) throw ctx.npmError
     const root = ctx.project.abs
     const steps = ctx.ci ? projectSteps(ctx) : []
+    if (ctx.npm) steps.push(...(await prePushSteps(ctx)))
     const lock = await readPnpmLock(root)
     const shared = {
       async fileExists(path) {

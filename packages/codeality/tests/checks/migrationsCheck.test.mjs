@@ -73,6 +73,19 @@ describe('migration', () => {
     expect(findings[0].expected).toMatch(/--project/)
   })
 
+  it('counts what the pre-push hook runs, without any CI', async () => {
+    const ctx = await monorepo({
+      audit: 'codeality-test --project apps/web check',
+    })
+    const manual = { ...ctx, ci: traceWorkflows([]) }
+    expect(await subjects(manual)).toHaveLength(2)
+    await writeFile(
+      join(ctx.repo.root, 'lefthook.yml'),
+      'pre-push:\n  commands:\n    gate:\n      run: pnpm check:ci\n',
+    )
+    expect(await subjects(manual)).toEqual([])
+  })
+
   it('running check per project clears it', async () => {
     const ctx = await monorepo({
       audit: 'codeality-test --project apps/web check',

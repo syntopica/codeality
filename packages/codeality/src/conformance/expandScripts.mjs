@@ -5,6 +5,10 @@ const RUN_REFERENCE = /\b(?:pnpm|npm|yarn|bun)\s+(?:run\s+)?([a-z][\w:-]*)/g
 const TURBO_REFERENCE =
   /\b(?:turbo|nx)\s+run\s+((?:[a-z][\w:-]*\s+)*[a-z][\w:-]*)/g
 
+// `pnpm run --no-bail "/^gate:/"`: every script whose name matches.
+const PATTERN_REFERENCE =
+  /\bpnpm\s+(?:run\s+)?(?:-[\w-]+(?:=\S+)?\s+)*(["']?)\/([^\s"']+)\/\1(?=\s|$)/g
+
 // A local file a script hands the work to instead of chaining the steps
 // inline: `node scripts/check-quality.mjs`, `bash scripts/ci.sh`, `./run.sh`.
 const RUNNER_FILE =
@@ -14,11 +18,12 @@ const RUNNER_FILE =
  * Everything reachable from `entries`: the set of script names, and the
  * concatenated text of their commands.
  *
- * Three kinds of reference are followed, because all three are in use across
+ * Four kinds of reference are followed, because all four are in use across
  * the estate:
  *
  * - another script, which is how half the repositories compose their gates
  *   (`check:ci` calls `check:all` calls `lint`);
+ * - a `pnpm run "/<pattern>/"`, which runs every script whose name matches;
  * - a `turbo run <task>` target, recorded as reached even when the root
  *   defines no script by that name - in a monorepo the task lives in each
  *   workspace's manifest, and requiring it at the root would report every
@@ -46,6 +51,9 @@ export function expandScripts(scripts, entries, runners = {}) {
       if (Object.hasOwn(scripts, target) && !names.has(target)) {
         queue.push(target)
       }
+    }
+    for (const [, , pattern] of command.matchAll(PATTERN_REFERENCE)) {
+      queue.push(...Object.keys(scripts).filter((n) => n.match(pattern)))
     }
     for (const match of command.matchAll(TURBO_REFERENCE)) {
       for (const target of match[1].trim().split(/\s+/)) {
