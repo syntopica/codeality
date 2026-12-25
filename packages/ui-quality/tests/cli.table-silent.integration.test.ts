@@ -5,7 +5,8 @@ import { runCli } from '@/cli/runCli.js'
 import { captureCli } from './captureCli.js'
 import { cliProject } from './cliProject.js'
 
-describe('codeality-ui table feedback', () => {
+// The waits are real, so the cases run at once instead of adding up.
+describe.concurrent('codeality-ui table feedback', () => {
   it('searches for nothing, pages the table and fails a save, and reports what the user is not told', async () => {
     const silent = captureCli(cliProject(['/table.html#silent']))
     expect(await runCli(['check', '--json'], silent.io)).toBe(1)

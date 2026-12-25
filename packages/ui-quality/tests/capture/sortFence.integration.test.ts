@@ -53,7 +53,8 @@ const ordersAfterTwoClicks = async (
   }
 }
 
-describe('sorting a board the server sorts', () => {
+// The waits are real, so the cases run at once instead of adding up.
+describe.concurrent('sorting a board the server sorts', () => {
   it('reads the order once the answer lands, not the placeholders shown meanwhile', async () => {
     expect(await ordersAfterTwoClicks(true)).toEqual(['asc', 'desc'])
   }, 60_000)

@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { runCli } from '@/cli/runCli.js'
 
@@ -14,12 +14,13 @@ import { loginSite } from './loginSite.js'
 
 const VIEWPORT_HEIGHT = 900
 
-describe('codeality-ui with credentials the site refuses', () => {
-  beforeEach(() => {
+// The waits are real, so the cases run at once instead of adding up.
+describe.concurrent('codeality-ui with credentials the site refuses', () => {
+  beforeAll(() => {
     process.env['UIQ_TEST_USER'] = 'reader@example.com'
     process.env['UIQ_TEST_PASSWORD'] = 'not-a-secret'
   })
-  afterEach(() => {
+  afterAll(() => {
     delete process.env['UIQ_TEST_USER']
     delete process.env['UIQ_TEST_PASSWORD']
   })

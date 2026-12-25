@@ -8,9 +8,13 @@ import { cliProject } from './cliProject.js'
 describe('codeality-ui table controls', () => {
   it('sorts and searches the main table, and reports the controls that do not work', async () => {
     const working = captureCli(cliProject(['/table.html']))
-    expect(await runCli(['check'], working.io)).toBe(0)
     const broken = captureCli(cliProject(['/table.html#broken']))
-    expect(await runCli(['check', '--json'], broken.io)).toBe(1)
+    expect(
+      await Promise.all([
+        runCli(['check'], working.io),
+        runCli(['check', '--json'], broken.io),
+      ]),
+    ).toEqual([0, 1])
     const { findings } = JSON.parse(broken.out.join('')) as {
       findings: { rule: string; subject: string }[]
     }

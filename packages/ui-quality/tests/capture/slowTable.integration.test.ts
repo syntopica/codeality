@@ -57,7 +57,8 @@ const rulesOf = async (
     return failures.map((failure) => failure.rule)
   })
 
-describe('a table that answers later than the wait', () => {
+// The waits are real, so the cases run at once instead of adding up.
+describe.concurrent('a table that answers later than the wait', () => {
   it.each([
     ['filter', ''],
     // The rows are taken away while the answer is on its way.
