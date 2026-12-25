@@ -171,7 +171,7 @@
 - `check` reports `node-project-dom-setup`: a project running under `node` whose
   setup files import `@testing-library/*`, `jsdom` or `happy-dom`, which every
   file of the project then loads. The inventory now carries each project's
-  resolved `setupFiles`. In verticagtm, dropping
+  resolved `setupFiles`. In one project, dropping
   `@testing-library/jest-dom/vitest` from the node project's setup took setup
   from 59-62% of that project's work to 26-28%.
 - `measure` reports `setup-dominates`: setup files are 30% or more of the work
