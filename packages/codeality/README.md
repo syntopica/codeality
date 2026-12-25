@@ -142,15 +142,17 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
 `codeality-swift.yaml`); directories git ignores are skipped.
 `codeality explain <id>` prints any check's description.
 
-- **npm**: today's `create-baseline --check` tests, plus `npm:libraries`
-  (declared range, lock, installed and registry versions), `npm:lockfile`
-  (present, tracked, one manager, no specifier drift), `npm:overrides`
-  (overrides the installed packages no longer need), `ci:trigger` and `ci:gates`
-  (each gate reached by an automatic, enforcing CI step, traced through package
-  scripts), `eslint:presets` and `eslint:overrides` (read statically from
-  `eslint.config.*`), `npm:config` (the Prettier, knip, dependency-cruiser,
-  oxlint and commitlint configs build on the baseline's; jscpd is not looser;
-  advisory waivers have not expired), `tsconfig:strictness` and `migration`.
+- **npm**: today's `create-baseline --check` tests (among them `slow-tests`: the
+  Vitest config names the slowest test files at the end of every run, which
+  `install` adds), plus `npm:libraries` (declared range, lock, installed and
+  registry versions), `npm:lockfile` (present, tracked, one manager, no
+  specifier drift), `npm:overrides` (overrides the installed packages no longer
+  need), `ci:trigger` and `ci:gates` (each gate reached by an automatic,
+  enforcing CI step, traced through package scripts), `eslint:presets` and
+  `eslint:overrides` (read statically from `eslint.config.*`), `npm:config` (the
+  Prettier, knip, dependency-cruiser, oxlint and commitlint configs build on the
+  baseline's; jscpd is not looser; advisory waivers have not expired),
+  `tsconfig:strictness` and `migration`.
 - **python, dart, go, swift**: the `baseline-estate` checks, plus
   `tool:freshness` for the baseline tool each pins.
 - **rust**: adoption (`baseline.toml`) and `tool:freshness` of the

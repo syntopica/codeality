@@ -22,7 +22,7 @@ describe('slow-test reporter', () => {
         { cwd: root },
       )
       expect(stdout).toMatch(
-        /1 slow test file takes 100% [\s\S]+ s {2}src\/waits\.test\.mjs {2}\(slowest: 2\.\d s, waits for real\)/,
+        /1 slow test file takes 100% [\s\S]+ s {2}src\/waits\.test\.mjs {2}\([^)]*tests: 1, slowest 2\.\d s, waits for real\)/,
       )
     },
     30_000,

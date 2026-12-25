@@ -135,6 +135,18 @@ describe('applyFixes', () => {
     expect(after).toContain('lines: 0')
   })
 
+  it('makes every insertion of a fix', async () => {
+    const path = join(root, 'vitest.config.ts')
+    await manifest({})
+    await writeFile(path, 'a\nb\n')
+    const edits = [
+      { pattern: 'a\\n', content: '1\n' },
+      { pattern: 'b\\n', content: '2\n' },
+    ]
+    await applyFixes(root, [{ fix: { kind: 'insert-after', path, edits } }])
+    expect(await readFile(path, 'utf8')).toBe('a\n1\nb\n2\n')
+  })
+
   it('ignores findings that carry no fix', async () => {
     await manifest({ scripts: { lint: 'eslint .' } })
     expect(await applyFixes(root, [{ id: 'x' }])).toEqual([])

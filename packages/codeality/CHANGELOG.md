@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `doctor` reports a Vitest config that does not name the slow tests
+  (`slow-tests`), and `install` adds the reporter of `@syntopica/test-quality`
+  0.10.0 to it. A project on an older range is not asked.
 - A Next.js app with a Tauri window is detected as Next.js, so `doctor` no
   longer asks it for the `vite-react` ESLint preset.
 - `doctor` no longer counts a CI command that cannot stop the build: a line

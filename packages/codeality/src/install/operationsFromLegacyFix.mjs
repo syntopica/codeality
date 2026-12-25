@@ -65,5 +65,11 @@ export async function operationsFromLegacyFix(finding, ctx) {
       content: COVERAGE_THRESHOLDS_BLOCK,
     })
   }
+  if (fix.kind === 'insert-after') {
+    const path = relative(ctx.repo.root, fix.path).replaceAll('\\', '/')
+    return fix.edits.flatMap((edit) =>
+      file(path, { type: 'insert-after', ...edit }),
+    )
+  }
   return null
 }

@@ -107,6 +107,28 @@ describe('operationsFromLegacyFix', () => {
     expect(edit.content).toContain('autoUpdate: true')
   })
 
+  it('turns each insertion of a fix into an edit of the same file', async () => {
+    const insertions = [
+      { pattern: 'a', content: '1' },
+      { pattern: 'b', content: '2' },
+    ]
+    expect(
+      await edits(
+        {
+          kind: 'insert-after',
+          path: '/repo/apps/web/vitest.config.ts',
+          edits: insertions,
+        },
+        ctxFor('apps/web'),
+      ),
+    ).toEqual(
+      insertions.map((edit) => [
+        'apps/web/vitest.config.ts',
+        { type: 'insert-after', ...edit },
+      ]),
+    )
+  })
+
   it('has no operation for a fix it does not know', async () => {
     expect(await edits({ kind: 'future' }, ctxFor('.'))).toBeUndefined()
   })

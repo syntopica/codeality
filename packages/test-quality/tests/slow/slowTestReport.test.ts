@@ -4,6 +4,7 @@ import { slowTestReport } from '@/slow/slowTestReport.js'
 
 const file = (name: string, seconds: number, ...tests: number[]) => ({
   file: name,
+  loading: 0,
   seconds,
   tests: tests.map((time, index) => ({
     name: `case ${String(index + 1)}`,
@@ -25,8 +26,12 @@ describe('slowTestReport', () => {
     ])
     const lines = report.trimEnd().split('\n')
     expect(lines[0]).toContain('2 slow test files take 95% of the test time')
-    expect(lines[1]).toBe('  13.0 s  single.test.ts  (slowest: 11.0 s, case 2)')
-    expect(lines[2]).toBe('   6.0 s  many.test.ts  (slowest: 1.5 s, case 2)')
+    expect(lines[1]).toBe(
+      '  13.0 s  single.test.ts  (tests: 2, slowest 11.0 s, case 2)',
+    )
+    expect(lines[2]).toBe(
+      '   6.0 s  many.test.ts  (hooks 3.5 s, tests: 2, slowest 1.5 s, case 2)',
+    )
   })
 
   it('lists a quick file that holds one slow test', () => {
@@ -37,8 +42,19 @@ describe('slowTestReport', () => {
 
   it('keeps a file whose time is all in hooks', () => {
     expect(slowTestReport([file('hooks.test.ts', 9)])).toContain(
-      '   9.0 s  hooks.test.ts\n',
+      '   9.0 s  hooks.test.ts  (hooks 9.0 s)\n',
     )
+  })
+
+  it('names a file that is slow to load, ahead of one with slower tests', () => {
+    const lines = slowTestReport([
+      file('tests.test.ts', 6, 6),
+      { ...file('imports.test.ts', 0.5, 0.5), loading: 8 },
+    ]).split('\n')
+    expect(lines[1]).toBe(
+      '   8.5 s  imports.test.ts  (loading 8.0 s, tests: 1, slowest 0.5 s, case 1)',
+    )
+    expect(lines[2]).toContain('tests.test.ts')
   })
 
   it('stops at ten files and counts the rest', () => {

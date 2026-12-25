@@ -30,11 +30,11 @@
 ### Added
 
 - Slow-test notice: a run ends by naming the test files that take 5 s or more,
-  or hold one test of 2 s or more, with their share of the test time and their
-  slowest test. It never fails the run. `affected` always prints it; any other
-  Vitest run does with
-  `reporters: ['default', '@syntopica/test-quality/slow-tests']` in its
-  configuration.
+  or hold one test of 2 s or more, with their share of the test time and where
+  each one's goes: loading, hooks and its slowest test. It never fails the run.
+  `affected` always prints it; any other Vitest run does with
+  `'@syntopica/test-quality/slow-tests'` after `...configDefaults.reporters` in
+  its configuration, which `codeality install` writes.
 - `affected --staged` selects tests from the index against HEAD only, so a
   pre-commit run ignores unstaged and untracked changes. It reads the index the
   hook was given, also under `git commit --only`; combining it with `--base` is

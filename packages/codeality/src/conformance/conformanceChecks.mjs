@@ -4,6 +4,7 @@ import { checkCoverageThresholds } from './checkCoverageThresholds.mjs'
 import { checkGateCoverage } from './checkGateCoverage.mjs'
 import { checkHooksInstalled } from './checkHooksInstalled.mjs'
 import { checkLintFlag } from './checkLintFlag.mjs'
+import { checkSlowTestReporter } from './checkSlowTestReporter.mjs'
 import { checkTsconfigPresets } from './checkTsconfigPresets.mjs'
 import { checkTsconfigProjects } from './checkTsconfigProjects.mjs'
 import { checkVersionRanges } from './checkVersionRanges.mjs'
@@ -21,6 +22,7 @@ export const CONFORMANCE_CHECKS = [
   checkCiWorkflow,
   checkActionPins,
   checkCoverageThresholds,
+  checkSlowTestReporter,
   checkHooksInstalled,
   checkVersionRanges,
 ]

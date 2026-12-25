@@ -1,5 +1,5 @@
 import { access, readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { relative, resolve, sep } from 'node:path'
 
 import { parse } from 'jsonc-parser'
 
@@ -41,11 +41,20 @@ export async function loadContext(root, versions) {
   // told it had nothing installed.
   const deps = {}
   const members = []
+  const memberTests = []
   for (const workspace of await workspaceRoots(root)) {
     try {
       const member = await readManifest(workspace)
       Object.assign(deps, collectDeps(member))
       members.push(member.scripts ?? {})
+      const testConfig = await findTestConfig(workspace)
+      if (testConfig) {
+        const dir = relative(root, workspace).split(sep).join('/')
+        memberTests.push({
+          deps: { ...collectDeps(manifest), ...collectDeps(member) },
+          testConfig: { ...testConfig, name: `${dir}/${testConfig.name}` },
+        })
+      }
     } catch {
       /* a directory without a manifest is not a workspace */
     }
@@ -61,6 +70,7 @@ export async function loadContext(root, versions) {
     manifest,
     scripts,
     members,
+    memberTests,
     deps,
     versions,
     runners: await readRunners(root, scripts),

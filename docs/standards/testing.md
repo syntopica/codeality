@@ -145,13 +145,14 @@ Work in this order. Each step is measured before the next starts.
    `--durations=10` on every run), then sum per file. Vitest:
    `vitest run --reporter=verbose` prints each test's time and flags those over
    `slowTestThreshold`; the `@syntopica/test-quality/slow-tests` reporter names
-   the slow files at the end of every run. Look first for a real wait, which
-   uses no CPU and so never shows in a profile: a sleep, a retry delay, a lock
-   timeout, or a minimum response time in the production code the test calls.
-   One suite spent 76 s in two files on a one-second floor under its sign-in
-   response; setting that constant to 0 in the tests left 3 s. Read the result
-   with the machine's load beside it: the same suite measured 240 s and 331 s
-   within an hour on a shared box.
+   the ten slowest files at the end of every run, each with its loading, its
+   hooks and its slowest test. Look first for a real wait, which uses no CPU and
+   so never shows in a profile: a sleep, a retry delay, a lock timeout, or a
+   minimum response time in the production code the test calls. One suite spent
+   76 s in two files on a one-second floor under its sign-in response; setting
+   that constant to 0 in the tests left 3 s. Read the result with the machine's
+   load beside it: the same suite measured 240 s and 331 s within an hour on a
+   shared box.
 2. **Profile one slow test, not the suite.** `python -m cProfile -s tottime` or
    `node --cpu-prof` on a single test that takes seconds. The usual finding is a
    cache created per call instead of per immutable input: a helper that parsed

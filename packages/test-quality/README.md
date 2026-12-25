@@ -79,17 +79,29 @@ coverage flag after `--` to keep it. It ends by saying the full gate has not
 run, and when no test reaches the changes it says they are untested instead of
 reporting a pass. `--plan` prints the vitest command without running it.
 
-When a selected file is slow, the run ends by naming it, with its share of the
-test time and its slowest test. A file counts as slow from 5 s, or from 2 s in
-one test. The notice never fails the run, because a time depends on the
-machine's load. To print it after every Vitest run, add the reporter to the
-configuration:
+When a selected file is slow, the run ends by naming it, the ten slowest first,
+with where its time goes: loading its modules and environment, its hooks, and
+its slowest test. A file counts as slow from 5 s, or from 2 s in one test. The
+notice never fails the run, because a time depends on the machine's load. To
+print it after every Vitest run, add the reporter to the configuration, which
+`codeality install` does for you:
 
 ```ts
-test: {
-  reporters: ['default', '@syntopica/test-quality/slow-tests']
-}
+import { configDefaults, defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    reporters: [
+      ...configDefaults.reporters,
+      '@syntopica/test-quality/slow-tests',
+    ],
+  },
+})
 ```
+
+Spread `configDefaults.reporters` rather than writing `'default'`: Vitest picks
+a shorter report for an agent and adds the annotations of GitHub Actions, and a
+fixed list loses both.
 
 A `--reporter` flag replaces the configured list, so a command that passes one
 has to name this reporter too.

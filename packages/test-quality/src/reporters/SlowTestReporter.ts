@@ -12,14 +12,23 @@ import { slowTestReport } from '@/slow/slowTestReport.js'
 export default class SlowTestReporter implements Reporter {
   onTestRunEnd(modules: readonly TestModule[]): void {
     const report = slowTestReport(
-      modules.map((module) => ({
-        file: relative(cwd(), module.moduleId),
-        seconds: module.diagnostic().duration / 1000,
-        tests: [...module.children.allTests()].map((test) => ({
-          name: test.fullName,
-          seconds: (test.diagnostic()?.duration ?? 0) / 1000,
-        })),
-      })),
+      modules.map((module) => {
+        const time = module.diagnostic()
+        return {
+          file: relative(cwd(), module.moduleId),
+          loading:
+            (time.environmentSetupDuration +
+              time.prepareDuration +
+              time.setupDuration +
+              time.collectDuration) /
+            1000,
+          seconds: time.duration / 1000,
+          tests: [...module.children.allTests()].map((test) => ({
+            name: test.fullName,
+            seconds: (test.diagnostic()?.duration ?? 0) / 1000,
+          })),
+        }
+      }),
     )
     if (report !== '') process.stdout.write(`\n${report}`)
   }

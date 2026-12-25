@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { applyEdit } from '../install/applyEdit.mjs'
 import { writeCiWorkflow } from '../scaffold/writeCiWorkflow.mjs'
 import { COVERAGE_THRESHOLDS_BLOCK } from './coverageThresholdsBlock.mjs'
 
@@ -80,6 +81,18 @@ export async function applyFixes(root, findings) {
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       await writeFile(fix.path, patched, 'utf8')
       applied.push(`added coverage thresholds to ${fix.path}`)
+      continue
+    }
+
+    if (fix.kind === 'insert-after') {
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      let text = await readFile(fix.path, 'utf8')
+      for (const edit of fix.edits) {
+        text = applyEdit(text, { type: 'insert-after', ...edit }).text ?? text
+      }
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      await writeFile(fix.path, text, 'utf8')
+      applied.push(`edited ${fix.path}`)
     }
   }
 

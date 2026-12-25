@@ -1,4 +1,5 @@
 import { defineVitestConfig } from '@nuxt/test-utils/config'
+import { configDefaults } from 'vitest/config'
 
 // Default to a lightweight `node` environment so pure unit tests (server route
 // handlers, schemas) run fast. Tests that exercise Vue SFCs or Nuxt auto-imports
@@ -20,7 +21,10 @@ export default defineVitestConfig({
     },
     globals: true,
     include: ['{app,server,test}/**/*.{test,spec}.ts'],
-    reporters: ['default', '@syntopica/test-quality/slow-tests'],
+    reporters: [
+      ...configDefaults.reporters,
+      '@syntopica/test-quality/slow-tests',
+    ],
     setupFiles: ['./test/setup.ts'],
     coverage: {
       provider: 'v8',
