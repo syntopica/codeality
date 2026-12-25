@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-09f94bd3-970f-4748-985a-8ec34ff1ea82",
   "title": "Name the slow test files at the end of a run",
-  "state": "pending",
+  "state": "done",
   "category": "test-quality",
   "type": "feature",
   "priority": "high",
@@ -16,5 +16,10 @@
   ],
   "done_when": [
     "affected and any Vitest configuration naming the reporter end by listing the slow files, without failing the run."
+  ],
+  "closed": "2026-12-25",
+  "result": "Name the slow test files at the end of a run",
+  "evidence": [
+    "test-quality 0.10.0 and codeality 0.6.0 published to npm from e3fc3cd6 (publish.yml runs 51846976809 and 51847524944, tags pushed). Tried packed in throwaway checkouts of 16 projects before publishing."
   ]
 }
