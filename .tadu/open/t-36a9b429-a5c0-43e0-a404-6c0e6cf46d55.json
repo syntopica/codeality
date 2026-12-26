@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Units/ExtendedTypeName.swift:5-10, packages/codeality-swift/Sources/CodealitySwiftCore/Units/DeclarationUnits.swift:14, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/OnePrimaryUnit.swift:13, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/ExpectedFileStem.swift:7-8",
@@ -16,7 +19,8 @@
     "Decision (a): an extension belongs to the primary unit when the first or the last component of its name is the primary. Keep the last one: `extension MyModule.Foo` in Foo.swift passes today and must go on passing. The name `Kind+Topic.swift` for an extension-only file is in the design and stays.",
     "Decision (b) and (c): take names from `token.identifier?.name` of swift-syntax, which drops the backticks and is nil for an operator. For an operator BSW002 has no expected name; it still counts for BSW001.",
     "No Action required: it only removes findings.",
-    "Smallest next step: carry the outer name on Unit and compare it in OnePrimaryUnit."
+    "Smallest next step: carry the outer name on Unit and compare it in OnePrimaryUnit.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Units/ExtendedTypeName.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "(a), (b) and (c) give no finding, with tests",

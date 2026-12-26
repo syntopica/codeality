@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "accessibility"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a keyboard user opens \"Skip to content\" and presses Tab again.",
     "Result: the link is the first child of <main id=\"content\">, so the next Tab stops at the same link: nothing is skipped. Projects made from the templates copy the pattern.",
     "Evidence: by reading: after following a fragment link the browser continues from the target element. Not tried in a browser. The nextjs-app template targets a section after the link and is correct.",
-    "Smallest next step: put the link before <main>."
+    "Smallest next step: put the link before <main>.",
+    "Recheck the reported input against `templates/vite-react-app/src/App.tsx` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The skip link is outside its target in every template"

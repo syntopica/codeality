@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a reader follows the steps in a repository without lint, type-check or format:check scripts, or copies a template out.",
     "Result: (1) `create-baseline --write` adds check:ci, which calls those three scripts, but does not add them, and the line of --soft installs no eslint, prettier or typescript: check:ci stops at a missing script. (2) `pnpm exec create-baseline --check` is not found, because no step installs that package. (3) the new-repo step runs `pnpm install` in a copy whose dependencies still say workspace:*, so the install fails; only templates/README.md explains the replacement.",
     "Evidence: (1) was read from the scripts after a --write in a fixture. (2) and (3) by reading the steps and the template manifests.",
-    "Smallest next step: point the existing-repo path at `codeality install --write`, use `pnpm dlx` for the check, and link templates/README.md from the new-repo step."
+    "Smallest next step: point the existing-repo path at `codeality install --write`, use `pnpm dlx` for the check, and link templates/README.md from the new-repo step.",
+    "Recheck the reported input against `docs/adoption/existing-repo.md` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Each documented sequence works in a fixture that has only what the text asks for"

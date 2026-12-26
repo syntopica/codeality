@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a column of MM/DD/YYYY dates that the application sorts correctly.",
     "Result: the dates are read as day first, so the check reports sort-broken, \"out of order both times\", on a correct table.",
     "Evidence: reproduced in Chromium. The README does not say that dates with slashes must be day first. A <time datetime> element in the cell avoids it.",
-    "Smallest next step: decide the order for the whole column (a second part above 12 means month first) and skip a column where both readings are possible and disagree."
+    "Smallest next step: decide the order for the whole column (a second part above 12 means month first) and skip a column where both readings are possible and disagree.",
+    "Recheck the reported input against `packages/ui-quality/src/behaviour/sortKeyOf.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A month-first column sorted correctly gives no finding and one sorted wrongly does, with tests"

@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -18,7 +21,8 @@
     "Result: missing-testpaths, exit 1, with data/ as evidence, although pytest does not walk it. With norecursedirs = data/raw, affected also selects a changed data/raw/test_no.py, which a bare pytest does not collect.",
     "Evidence: the four settings reproduced against pytest --co. norecursedirs = data and = raw work.",
     "Smallest next step: match a pattern with a slash against the whole path, as pytest's fnmatch_ex does, and prune with ignored_by_options in walked_directories.",
-    "Risk: a relative pattern with a slash gets a leading */ in pytest, so data/raw also matches below other folders. A norecursedirs of the project replaces the defaults in pytest too, so .git stays in the evidence."
+    "Risk: a relative pattern with a slash gets a leading */ in pytest, so data/raw also matches below other folders. A norecursedirs of the project replaces the defaults in pytest too, so .git stays in the evidence.",
+    "Compare the reported case at `packages/codeality-py/src/codeality_py/pytest_config/pytest_descends.py` with `git show b8890cfd -- packages/codeality-py/src/codeality_py/pytest_config/pytest_descends.py` before changing it again."
   ],
   "done_when": [
     "The four settings give no finding, and affected does not select the file, with tests",

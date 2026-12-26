@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a package.json or baseline.exceptions.json saved with a byte order mark, which npm and pnpm accept in package.json.",
     "Result: doctor says that the baseline is not adopted in a repository that has adopted it.",
     "Evidence: reproduced with doctor on a fixture repository.",
-    "Smallest next step: remove a leading U+FEFF in the shared JSON readers."
+    "Smallest next step: remove a leading U+FEFF in the shared JSON readers.",
+    "Recheck the reported input against `packages/codeality/src/scaffold/readManifest.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A repository with such a package.json gives the same result as without the mark, with a test"

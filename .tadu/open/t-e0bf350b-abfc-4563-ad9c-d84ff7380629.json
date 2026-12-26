@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a CI job whose steps are `uses: ./.github/actions/check`, where action.yml runs `pnpm check:ci`.",
     "Result: the eleven gates are reported as never invoked.",
     "Evidence: reproduced with doctor on a fixture repository.",
-    "Smallest next step: when uses starts with ./, read the run steps of its action.yml as steps of the job."
+    "Smallest next step: when uses starts with ./, read the run steps of its action.yml as steps of the job.",
+    "Compare the reported case at `packages/codeality/src/ci/traceWorkflows.mjs` with `git show 35987220 -- packages/codeality/src/ci/traceWorkflows.mjs` before changing it again."
   ],
   "done_when": [
     "Gates that run inside a local action count, with a test"

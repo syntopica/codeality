@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a pnpm repository that declares `\"@syntopica/eslint-config\": \"catalog:\"` with `^0.1.0` in the catalog of pnpm-workspace.yaml.",
     "Result: no finding at all. The same range written in package.json gives the error \"is behind ^0.10.2\" and a freshness finding.",
     "Evidence: reproduced with two fixtures that differ only in this. No code in the package reads a catalog.",
-    "Smallest next step: resolve catalog: and catalog:<name> in readImporters and loadContext, and point the finding and its fix at pnpm-workspace.yaml."
+    "Smallest next step: resolve catalog: and catalog:<name> in readImporters and loadContext, and point the finding and its fix at pnpm-workspace.yaml.",
+    "Recheck the reported input against `packages/codeality/src/checks/npm/librariesCheck.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Both fixtures give the same version findings, and the fix edits the catalog"

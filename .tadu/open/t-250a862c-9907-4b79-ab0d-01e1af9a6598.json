@@ -6,8 +6,16 @@
   "category": "general",
   "type": "bug",
   "priority": "low",
+  "kind": "task",
+  "labels": [
+    "ui-quality"
+  ],
   "created": "2026-12-24",
   "notes": [
-    "InteliFactu, 2026-12-23: a nav whose section headings are buttons with aria-expanded and a leading chevron is reported as entries sharing one icon. The snapshot does not record aria-expanded. Smallest step: capture whether an element carries aria-expanded in ElementBox, skip such buttons in packages/ui-quality/src/rules/duplicateNavIcon.ts, and add a case to tests/rules/duplicateNavIcon.test.ts."
+    "InteliFactu, 2026-12-23: a nav whose section headings are buttons with aria-expanded and a leading chevron is reported as entries sharing one icon. The snapshot does not record aria-expanded. Smallest step: capture whether an element carries aria-expanded in ElementBox, skip such buttons in packages/ui-quality/src/rules/duplicateNavIcon.ts, and add a case to tests/rules/duplicateNavIcon.test.ts.",
+    "Recheck the reported input against `packages/ui-quality/src/rules/duplicateNavIcon.ts` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "Reproduce the reported input and add a regression check that fails before the fix, passes afterwards and preserves the adjacent valid case."
   ]
 }

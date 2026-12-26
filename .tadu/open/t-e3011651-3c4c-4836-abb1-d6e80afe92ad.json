@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: `on: [push, pull_request]` in the workflow that runs codeality-py gate; or `on: workflow_dispatch` with a docker step that has `push: true`.",
     "Result: the first gives the error py-ci-workflow \"manual or scheduled\". The second gives no finding, although the gate never runs by itself.",
     "Evidence: reproduced with fixture repositories. The second file has the same expression and is used by create-baseline --check.",
-    "Smallest next step: use ci/automaticTriggers.mjs, which already reads both forms correctly."
+    "Smallest next step: use ci/automaticTriggers.mjs, which already reads both forms correctly.",
+    "Recheck the reported input against `packages/codeality/src/python/checkGateWorkflow.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Both inputs give the right answer in both checks, with tests"

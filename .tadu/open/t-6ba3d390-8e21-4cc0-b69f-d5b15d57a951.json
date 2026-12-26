@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: return \"DELETE FROM users WHERE id = 1\"  ## codeality-py: ignore[BPY006]",
     "Result: BPY006 is reported, exit 1, and no warning mentions the marker. Before the unreleased rewrite the line was suppressed.",
     "Evidence: reproduced with two and three hashes and with two after a noqa; with one hash it works.",
-    "Smallest next step: allow repeated hashes in the lookahead of find_markers and in the three patterns of parse_marker."
+    "Smallest next step: allow repeated hashes in the lookahead of find_markers and in the three patterns of parse_marker.",
+    "Recheck the reported input against `packages/codeality-py/src/codeality_py/suppression/find_markers.py` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The input exits 0, with a test",

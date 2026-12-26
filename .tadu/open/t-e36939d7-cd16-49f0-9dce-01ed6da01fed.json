@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "nuxt"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: app/layouts/default.vue, app/error.vue, app/utils/formatPrice.ts, or app/middleware/auth.ts with the documented `if (!session.value) return navigateTo(\"/login\")`.",
     "Result: default and error are reported by vue/multi-word-component-names, app/utils by code-policy/file-kind-placement as a generic folder, and the middleware by promise-function-async. Nuxt fixes the first three names, so a new layout, error page or auto-imported helper cannot pass the lint.",
     "Evidence: reproduced with ESLint and the full template configuration on an ordinary feature. The configuration exempts only app/pages from the name rule and only server/utils from the folder rule.",
-    "Smallest next step: add app/layouts/**, app/error.vue and app/app.vue to the name exemption, app/utils/** to the folder exemption, and turn promise-function-async off for app/middleware/**."
+    "Smallest next step: add app/layouts/**, app/error.vue and app/app.vue to the name exemption, app/utils/** to the folder exemption, and turn promise-function-async off for app/middleware/**.",
+    "Recheck the reported input against `templates/nuxt-app/eslint.config.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A layout, the error page, a helper in app/utils and an auth middleware pass the template lint"

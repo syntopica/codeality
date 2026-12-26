@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -19,7 +22,8 @@
     "Evidence: the three forms reproduced. import_module(\".y\", \"p.q\") from inside p/q is found, but only because the leading dot becomes an empty path part under the importer's folder. The README promises a literal import_module; importorskip is not in its list, so that half is an extension.",
     "Smallest next step: return an ImportReference: turn the leading dots into its level, resolved against a literal package argument (positional or package=), else against the importer's folder; read importorskip like import_module.",
     "Risk: a literal package is a dotted name under the search roots, not a path beside the importer. A third-party name in importorskip must go on resolving to nothing.",
-    "Release note: needs ### Action required, because a green project can turn red. A commit hook that runs affected starts to run these tests."
+    "Release note: needs ### Action required, because a green project can turn red. A commit hook that runs affected starts to run these tests.",
+    "Recheck the reported input against `packages/codeality-py/src/codeality_py/imports/dynamic_import_name.py` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The three inputs select the test, with tests",

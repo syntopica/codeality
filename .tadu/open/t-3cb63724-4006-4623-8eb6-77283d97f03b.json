@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a slow request whose query holds a token or a signed-URL signature.",
     "Result: the value is printed in the message, so it reaches the CI log and report.json.",
     "Evidence: by reading: the finding text carries pathname plus search without any filter.",
-    "Smallest next step: print the parameter names and replace the values. This changes the fingerprints of slow-request, so say it in the CHANGELOG."
+    "Smallest next step: print the parameter names and replace the values. This changes the fingerprints of slow-request, so say it in the CHANGELOG.",
+    "Compare the reported case at `packages/ui-quality/src/capture/requestTimingOf.ts` with `git show c9923f26 -- packages/ui-quality/src/capture/requestTimingOf.ts` before changing it again."
   ],
   "done_when": [
     "The finding shows the parameter names and no values"

@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a job with `strategy.matrix.task: [lint, test, type-check]` and `run: pnpm run ${{ matrix.task }}`.",
     "Result: the gates are reported as never invoked although CI runs each one.",
     "Evidence: reproduced with doctor on a fixture repository (eleven false errors).",
-    "Smallest next step: replace ${{ matrix.<name> }} by each literal value of the matrix, include entries too, before the scripts are read."
+    "Smallest next step: replace ${{ matrix.<name> }} by each literal value of the matrix, include entries too, before the scripts are read.",
+    "Recheck the reported input against `packages/codeality/src/ci/traceWorkflows.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Gates named in a literal matrix count, with a test"

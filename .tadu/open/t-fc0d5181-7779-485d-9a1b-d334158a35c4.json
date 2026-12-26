@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a repository with one package, \"packageManager\": \"pnpm@10.0.0\" and no pnpm-workspace.yaml.",
     "Result: install writes a pnpm-workspace.yaml that holds only allowBuilds. That pnpm then fails on every command with \"packages field missing or empty\".",
     "Evidence: reproduced with pnpm 10.0.0: pnpm --version and pnpm exec true fail with the file and work without it. pnpm 9 was not run.",
-    "Smallest next step: do not create the file when the declared pnpm is older than the release that reads allowBuilds, and print a manual line."
+    "Smallest next step: do not create the file when the declared pnpm is older than the release that reads allowBuilds, and print a manual line.",
+    "Recheck the reported input against `pnpm-workspace.yaml` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "install in a pnpm 10.0.0 repository leaves pnpm working, with a test of the plan"

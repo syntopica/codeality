@@ -7,13 +7,17 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/CollectSourceFiles.swift",
     "Input: `source-roots` that name folders that do not exist, for example after a rename.",
     "Result: the check reads no source and passes, and a baseline update empties the recorded debt.",
     "Evidence: codeality-dart had the same defect and is fixed; Swift was left out because it needs a Swift toolchain.",
-    "Smallest next step: throw a configuration error before check, baseline and gate, as codeality-dart does."
+    "Smallest next step: throw a configuration error before check, baseline and gate, as codeality-dart does.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/CollectSourceFiles.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A test with a renamed source root exits 2 and leaves the baseline file untouched"

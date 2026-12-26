@@ -7,13 +7,17 @@
   "type": "docs",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "rust"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: docs/standards/quality-gates.md:811 (the gate:rust example)",
     "Input: the example `cargo clippy ... -- -D warnings` on a crate with the baseline lint table and an integration test that uses fewer dependencies than the library.",
     "Result: clippy fails on unused_crate_dependencies in a correct crate. The generated workflow and the adoption guide now add `--force-warn unused_crate_dependencies`.",
     "Evidence: the_clippy_step_accepts_a_target_that_leaves_a_dependency_unused in cargo-baseline.",
-    "Smallest next step: add the flag to the example."
+    "Smallest next step: add the flag to the example.",
+    "Tracked reference at 563d1c20: `docs/standards/quality-gates.md`."
   ],
   "done_when": [
     "The example is the command of the generated workflow"

@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -18,7 +21,8 @@
     "Result: dependencies are installed with the project's own manager (managerCommand.mjs), but the written scripts call `pnpm changes && pnpm lint:fast && ...`, the hooks call `pnpm exec`, and the workflow uses pnpm/action-setup, `cache: pnpm` and `pnpm install --frozen-lockfile`. With no pnpm-lock.yaml the CI job fails at the install step.",
     "Evidence: by reading; no adoption was run on an npm fixture. The README does not say adoption is pnpm-only. Related to the open task about baseline-audit in a bun repository.",
     "Smallest next step: either render scripts, hook and workflow from the detected manager, or stop the adoption with a clear message when the manager is not pnpm.",
-    "2026-12-24: the type-check script of the templates also runs node node_modules/@typescript/native/bin/tsc. That path does not exist under Yarn PnP or in an npm or Yarn workspace member whose dependencies are hoisted to the root, so the same fix has to cover it (by reading)."
+    "2026-12-24: the type-check script of the templates also runs node node_modules/@typescript/native/bin/tsc. That path does not exist under Yarn PnP or in an npm or Yarn workspace member whose dependencies are hoisted to the root, so the same fix has to cover it (by reading).",
+    "Recheck the reported input against `packages/codeality/src/install/planAdoption.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Adoption of an npm fixture produces commands that exist there, or is refused with the reason"

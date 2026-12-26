@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/WalkRoot.swift:7-17, packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/DefaultExcludes.swift:3-5, packages/codeality-swift/Sources/CodealitySwiftCore/Init/RenderSwiftJob.swift:4 and :21, packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:12",
@@ -17,7 +20,8 @@
     "Decision (b): exit 3 naming the directory, as 0.2.0 does for a single file.",
     "Decision (c): read a linked .swift file, do not enter a linked directory below a root, and warn with its name, as decided for codeality-dart. A root that is itself a link is still walked.",
     "Needs ### Action required for (b) and (c): sources behind a linked directory are no longer checked; name the real directory under roots.",
-    "Smallest next step: make walkRoot throw and take the warn closure. Land it with the task on normalising roots, which edits the same lines."
+    "Smallest next step: make walkRoot throw and take the warn closure. Land it with the task on normalising roots, which edits the same lines.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/WalkRoot.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Tests cover a hidden directory in check and in duplicates, an unreadable directory (exit 3) and a link to a parent (each file once, one warning)",

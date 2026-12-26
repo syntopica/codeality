@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -20,7 +23,8 @@
     "Smallest next step: collect the names that time, asyncio and sleep are imported as, and read the conftest.py files on the way to the collected tests.",
     "Do it after or together with the task about sleeps that a timeout ends: both edit literal_sleeps.py.",
     "Risk: the total counts a fixture once, while an autouse fixture sleeps once per test; the message must not promise more.",
-    "Release note: needs ### Action required, because a green project can turn red."
+    "Release note: needs ### Action required, because a green project can turn red.",
+    "Recheck the reported input against `packages/codeality-py/tests/conftest.py` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The three forms are findings, with tests",

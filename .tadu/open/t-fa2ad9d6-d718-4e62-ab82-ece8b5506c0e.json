@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a page whose main region holds a web component (Lit, Stencil) that renders its content in an open shadow root.",
     "Result: blank-route fails with \"the main region renders nothing\" on a page full of content. No other rule measures that content either.",
     "Evidence: reproduced in headless Chromium: for <main><my-app></my-app></main> the probe returns only main and my-app, both without text.",
-    "Smallest next step: walk open shadow roots, or at least treat an element with a shadowRoot that has content as ink, and state the limit in the README."
+    "Smallest next step: walk open shadow roots, or at least treat an element with a shadowRoot that has content as ink, and state the limit in the README.",
+    "Recheck the reported input against `packages/ui-quality/assets/probe.js` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A page rendered by a web component does not fail blank-route, with a test"

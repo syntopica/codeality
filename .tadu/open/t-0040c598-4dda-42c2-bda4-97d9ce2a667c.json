@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Gate/FormatStage.swift:27-41, packages/codeality-swift/Sources/CodealitySwiftCore/Gate/RunTool.swift:38-40, packages/codeality-swift/Sources/CodealitySwiftCore/Gate/SwiftlintStage.swift:16",
@@ -15,7 +18,8 @@
     "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04). GateResult.swift says only a missing optional tool is skipped. In (c) the gate still exits 3 through the other stages.",
     "Decision: exit 1 without a parsed finding is failed to run, exit 3, with the stderr of the tool. A start error is not a missing tool: `missing` is true only when nothing is found on the PATH. The format probe must then not say \"swift format is unavailable in unknown\" for a start error.",
     "Needs ### Action required for (b): a gate that passed over a broken swiftlint exits 3.",
-    "Smallest next step: return missing: false from the catch in runTool and add the guard in formatStage."
+    "Smallest next step: return missing: false from the catch in runTool and add the guard in formatStage.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Gate/FormatStage.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Tests: an invalid .swift-format exits 3 and prints the message of swift format",

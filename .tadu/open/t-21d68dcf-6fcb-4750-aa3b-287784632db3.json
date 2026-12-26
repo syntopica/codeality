@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "dart"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: an upgrade in pkgs/a, a member of a uv workspace, whose lock is uv.lock at the root of the repository.",
     "Result: the plan says that it touches pkgs/a/uv.lock. Uncommitted changes in the lock of the root cause no refusal, and after a failure the root lock stays rewritten while the rest is rolled back.",
     "Evidence: reproduced with applyPlan and a fake runner: the status is failed and the root uv.lock keeps the new content. The real uv and dart were not run.",
-    "Smallest next step: look for the lock from the member up to the root of the repository, as lockfilesOf does, and put that path in touches."
+    "Smallest next step: look for the lock from the member up to the root of the repository, as lockfilesOf does, and put that path in touches.",
+    "Recheck the reported input against `packages/codeality/src/native/relockCommand.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A failed upgrade of a workspace member leaves the root uv.lock as it was, with a test"

@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-db-quality",
   "started": "2026-12-24",
@@ -18,7 +21,8 @@
     "Input: `reporters: ['default','junit'], outputFile: 'junit.xml'`, then `codeality-test affected` or `measure`.",
     "Result: the added json reporter writes over junit.xml, because the string wins over `--outputFile.json`. affected then says the changes are untested, and measure drops slowest-files and slowest-tests without a message.",
     "Evidence: ran both on Vitest 5.1.2; junit.xml held JSON afterwards.",
-    "Smallest next step: write the report with a private reporter module, as assets/vitest-retries.mjs does, and say so when it is missing."
+    "Smallest next step: write the report with a private reporter module, as assets/vitest-retries.mjs does, and say so when it is missing.",
+    "Recheck the reported input against `packages/test-quality/src/tools/runVitestSelected.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "After affected and measure the project's report file is unchanged and both read their own JSON report"

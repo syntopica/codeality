@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
@@ -19,7 +22,8 @@
     "Result: It prints '0 new, 1 known, 1 resolved'. The finding on /b was not measured, not fixed. In a project with many routes the line announces most of the debt as resolved.",
     "Evidence: Ran baseline create on two routes ('recorded 2 findings') and then check --routes /a: exit 0, '0 new, 1 known, 1 resolved'.",
     "Smallest next step: In a run with --routes leave the resolved count out, or call it 'not seen in the selected routes'. The baseline records fingerprints only, so it cannot tell the routes apart.",
-    "Second check: Reproduced: baseline on /a and /b, both still broken, then check --routes /a prints '0 new, 1 known, 1 resolved', exit 0. The exit code is not affected and baseline check --check-stale takes no --routes, so it is only a wrong count: low."
+    "Second check: Reproduced: baseline on /a and /b, both still broken, then check --routes /a prints '0 new, 1 known, 1 resolved', exit 0. The exit code is not affected and baseline check --check-stale takes no --routes, so it is only a wrong count: low.",
+    "Recheck the reported input against `packages/ui-quality/src/commands/checkCommand.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "check --routes on part of the routes no longer says that anything was resolved, with a test"

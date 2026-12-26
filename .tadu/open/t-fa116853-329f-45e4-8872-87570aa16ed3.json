@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: `\"lint\": \"eslint . && prettier --check .\"` and `\"test\": \"vitest run && playwright test\"`.",
     "Result: the fix writes `prettier --check . --max-warnings 0` and `playwright test --coverage`. The lint check then passes while ESLint still tolerates warnings.",
     "Evidence: reproduced by calling the checks with these scripts. The fix only appends to the end of the script.",
-    "Smallest next step: insert the flag after the command it belongs to, or leave a chained script to a person."
+    "Smallest next step: insert the flag after the command it belongs to, or leave a chained script to a person.",
+    "Recheck the reported input against `packages/codeality/src/conformance/checkLintFlag.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Both scripts are fixed in the right place or reported as manual, with tests"

@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "ui-quality"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
@@ -19,7 +22,8 @@
     "Result: repeated-row-action (error): \"5 rows carry the button \"×\"; use an icon with a tooltip\". The button is already an icon with a tooltip, so nothing the message asks for can clear it.",
     "Evidence: Ran the probe and the rule on both tables: one finding each.",
     "Smallest next step: Require a letter in the button text (`/\\p{L}/u`) before it counts as a label in words.",
-    "Second check: Reproduced for ×, ⋯, ▶ and + buttons that carry aria-label and title: one error each, asking for an icon with a tooltip. The isLabelledButton comment says 'names its action in words', which a symbol does not, so this is against the stated intent. Edit is still reported."
+    "Second check: Reproduced for ×, ⋯, ▶ and + buttons that carry aria-label and title: one error each, asking for an icon with a tooltip. The isLabelledButton comment says 'names its action in words', which a symbol does not, so this is against the stated intent. Edit is still reported.",
+    "Recheck the reported input against `packages/ui-quality/src/rules/isLabelledButton.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Rows with ×, ⋯, ▶ or + buttons give no finding, and four rows with \"Edit\" are still reported."

@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "typescript"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a project made from astro-site adds src/env.d.ts with its App.Locals or ImportMetaEnv types, the file Astro documents for that.",
     "Result: TypeScript leaves env.d.ts out of the program because env.ts is in the same folder, so the types never apply, and ESLint fails with \"src/env.d.ts was not found by the project service\".",
     "Evidence: reproduced: the parsed tsconfig lists env.ts and env.test.ts only, and lists env.d.ts once env.ts has another name. The ESLint error was reproduced with the template configuration.",
-    "Smallest next step: rename the template module (for example src/siteEnv.ts) with its test and its importers."
+    "Smallest next step: rename the template module (for example src/siteEnv.ts) with its test and its importers.",
+    "Recheck the reported input against `templates/astro-site/src/env.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "An src/env.d.ts added to the template takes part in the type check and passes the lint"

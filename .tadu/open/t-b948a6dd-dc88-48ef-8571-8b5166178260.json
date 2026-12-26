@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -18,7 +21,8 @@
     "Result: the pytest stage starts with \"the project has no test file; add one, as in tests/test_example.py\", though pytest ran a test and that test failed.",
     "Evidence: reproduced with gate --json.",
     "Smallest next step: add the hint only when pytest's output says that no tests ran, or that a path does not exist.",
-    "Risk: do not test for exit code 5 alone. With --cov-fail-under=80, which init sets, pytest exits 1 when it collects nothing, and the hint would be lost in the usual case."
+    "Risk: do not test for exit code 5 alone. With --cov-fail-under=80, which init sets, pytest exits 1 when it collects nothing, and the hint would be lost in the usual case.",
+    "Compare the reported case at `packages/codeality-py/src/codeality_py/gate/gate_stages.py` with `git show b8890cfd -- packages/codeality-py/src/codeality_py/gate/gate_stages.py` before changing it again."
   ],
   "done_when": [
     "The failing doctest shows no hint, with a test",

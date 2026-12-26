@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Roles/AssignModuleRole.swift:11, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/OnePrimaryUnit.swift:9-11",
@@ -15,7 +18,8 @@
     "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04). Listing the file in roles.entrypoint silences (a) but not (b), because only a @main type is exempt there.",
     "Decision: a file called main.swift has the entrypoint role without configuration, after excluded, generated and test. In main.swift top-level variables are script statements and do not count for BSW001; types and functions still do, so two types stay a finding. In a configured entrypoint with another name nothing changes.",
     "No Action required: it only removes findings.",
-    "Smallest next step: add the name to the entrypoint test of assignModuleRole, then leave variables out in OnePrimaryUnit."
+    "Smallest next step: add the name to the entrypoint test of assignModuleRole, then leave variables out in OnePrimaryUnit.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Roles/AssignModuleRole.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "(a) and (b) give no finding without configuration, with tests",

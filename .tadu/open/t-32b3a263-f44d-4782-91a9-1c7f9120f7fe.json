@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: two sessions run `codeality install --write` in the same clone and the second starts while the first runs its package manager.",
     "Result: the second takes the journal of the first for the rest of a killed run and restores it: the files and the package.json entries of the first disappear, and both report \"applied\".",
     "Evidence: reproduced with applyPlan on a fixture: run A reported status applied with a.yml written, and afterwards a.yml and its devDependency did not exist.",
-    "Smallest next step: hold a lock during applyPlan, as ship does with acquireLock, and restore a journal only when no other run holds it. Related: the task about restoring a leftover journal over newer edits."
+    "Smallest next step: hold a lock during applyPlan, as ship does with acquireLock, and restore a journal only when no other run holds it. Related: the task about restoring a leftover journal over newer edits.",
+    "Compare the reported case at `packages/codeality/src/install/applyPlan.mjs` with `git show f0c98bb9 -- packages/codeality/src/install/applyPlan.mjs` before changing it again."
   ],
   "done_when": [
     "The second run waits or refuses, with a test"

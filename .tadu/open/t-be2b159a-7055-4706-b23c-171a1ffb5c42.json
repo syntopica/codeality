@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: an empty dialog whose only button is an icon with `<span class=\"sr-only\">Close</span>`, or one labelled in a language that is not in the list, such as Schließen.",
     "Result: the close button counts as an action, so the empty dialog is not reported.",
     "Evidence: reproduced with the rule on the measurements the probe gives. The probe takes the label only from aria-label and skips the hidden one pixel text, so the name arrives empty.",
-    "Smallest next step: record the accessible name (aria-labelledby and text content too) and treat an icon button without a known name in the top corner of the dialog as its close button."
+    "Smallest next step: record the accessible name (aria-labelledby and text content too) and treat an icon button without a known name in the top corner of the dialog as its close button.",
+    "Recheck the reported input against `packages/ui-quality/src/rules/CLOSE_CONTROL_NAME.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "An empty dialog with an sr-only close button and one with a German label are reported, with tests"

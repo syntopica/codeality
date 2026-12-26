@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a repository with no npm, Python, Rust, Go, Dart or Swift project, or one whose projects are all in skipped directories.",
     "Result: \"0 findings\" and exit 0, the same as a repository that passes. The unsupported state only appears in the workspace table.",
     "Evidence: reproduced with a fixture repository.",
-    "Smallest next step: print a line that no supported project was found, and include it in the JSON output."
+    "Smallest next step: print a line that no supported project was found, and include it in the JSON output.",
+    "Recheck the reported input against `packages/codeality/src/cli/runDoctor.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The output of an unsupported repository differs from a clean one"

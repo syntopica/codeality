@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-db-quality",
   "notes": [
@@ -14,7 +17,8 @@
     "Input: `extends: [cfg/base.yml]` with the hook in cfg/base.yml, or the hook in `.lefthook.yml`.",
     "Result: no finding, no observation and no word that a hook was not read.",
     "Evidence: the same hook in lefthook.yml is reported.",
-    "Smallest next step: find and merge the files in hookReaches as packages/codeality/src/hooks/readLefthookConfig.mjs does, and hand the merged config to lefthookRuns."
+    "Smallest next step: find and merge the files in hookReaches as packages/codeality/src/hooks/readLefthookConfig.mjs does, and hand the merged config to lefthookRuns.",
+    "Recheck the reported input against `packages/test-quality/src/commands/hookReaches.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Tests cover extends, a cycle, a missing file and the other config names; invalid YAML names its file and exits 2"

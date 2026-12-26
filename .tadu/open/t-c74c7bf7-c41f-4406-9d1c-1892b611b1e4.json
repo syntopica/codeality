@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "rust"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: cognitive-complexity-threshold = 999 in .clippy.toml.",
     "Result: no finding. The same content in clippy.toml is an error (\"at most 10\").",
     "Evidence: reproduced with a fixture repository. One file accepts both names as present, the other reads only one.",
-    "Smallest next step: read the name that was found."
+    "Smallest next step: read the name that was found.",
+    "Recheck the reported input against `packages/codeality/src/checks/rust/clippyFindings.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Both names give the same finding"

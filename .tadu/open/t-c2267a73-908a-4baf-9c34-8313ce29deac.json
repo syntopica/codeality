@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/IsSuppressed.swift:6, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/NoInlineSql.swift:10-15, packages/codeality-swift/Sources/CodealitySwiftCore/Model/Finding.swift",
@@ -15,7 +18,8 @@
     "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04), the comment after the opening quotes as well: it gives BSW000. codeality-py and codeality-dart have the same task.",
     "Decision: as in codeality-dart. Only BSW005 gets an end line, the line where the literal ends, and an ignore on the first or the last line covers it. Not the lines between. The reported position and the fingerprint stay.",
     "Land it with or before the task that reads suppressions from comments only.",
-    "Smallest next step: add an optional end line to the finding and accept it in isSuppressed."
+    "Smallest next step: add an optional end line to the finding and accept it in isSuppressed.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/IsSuppressed.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "An ignore on the closing line suppresses BSW005, with a test",

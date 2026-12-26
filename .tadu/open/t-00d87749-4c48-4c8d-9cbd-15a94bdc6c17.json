@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a project that composes the base subpath and has @syntopica/eslint-config installed without eslint-plugin-regexp.",
     "Result: the peer report is empty. ESLint then fails to load, which is the failure the table exists to explain.",
     "Evidence: reproduced by calling checkPeers on a fixture. base.ts requires the plugin and it is a non-optional peer. The template test adds the non-optional peers by itself, so it does not notice the gap.",
-    "Smallest next step: add it to base, or have checkPeers always include the non-optional peers."
+    "Smallest next step: add it to base, or have checkPeers always include the non-optional peers.",
+    "Recheck the reported input against `packages/codeality/src/scaffold/eslintSubpathPeers.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "checkPeers lists the plugin, with a test"

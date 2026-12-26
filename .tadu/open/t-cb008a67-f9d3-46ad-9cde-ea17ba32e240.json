@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
@@ -19,7 +22,8 @@
     "Result: Nothing on the page got worse, but check exits 1 with '1 new (1 worse than recorded)'. The disclosure selector is part of the screen name recorded with each measurement. The new name is not in the baseline, so its value is compared with 0. Every accepted a11y finding and horizontal overflow of the route fails at once. A new collapsible section on the page has the same effect by the same path (read, not run).",
     "Evidence: Ran baseline create, then check (exit 0, 1 known). Changed only the id from radix-:r1: to radix-:r3: and ran check: exit 1, '1 new (1 worse than recorded)', still with 1 element.",
     "Smallest next step: Compare a disclosure screen the baseline does not name with the value recorded for the same viewport and scheme without the disclosure. A viewport or scheme the baseline does not name keeps being compared with 0.",
-    "Second check: Reproduced: changing only aria-controls from radix-:r1: to radix-:r3: turns '0 new, 1 known' (exit 0) into '1 new (1 worse than recorded)' (exit 1), still 1 element. README and CHANGELOG document that an unnamed screen is compared with 0, but for an added viewport or colour scheme; an id that changes by itself is not covered by that decision. The new-collapsible variant was not run."
+    "Second check: Reproduced: changing only aria-controls from radix-:r1: to radix-:r3: turns '0 new, 1 known' (exit 0) into '1 new (1 worse than recorded)' (exit 1), still 1 element. README and CHANGELOG document that an unnamed screen is compared with 0, but for an added viewport or colour scheme; an id that changes by itself is not covered by that decision. The new-collapsible variant was not run.",
+    "Recheck the reported input against `packages/ui-quality/src/model/screenLabel.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Changing only the aria-controls id leaves the finding known, and a disclosure that adds affected elements is still worse, with tests"

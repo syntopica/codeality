@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a string literal of 100 KB such as minified JavaScript, or a repeated keyword.",
     "Result: the check of one file takes tens of seconds; the time grows faster than the square of the length. The rewrite of 2026-12-24 made it worse and is not released yet.",
     "Evidence: 34 s for a 100 KB minified script in codeality-py. Go and Rust use engines without backtracking, but may still scan once per match.",
-    "Smallest next step: make every pattern linear (anchored starts, bounded gaps, one pass per keyword) without changing the verdict of any string in sql_strings.json."
+    "Smallest next step: make every pattern linear (anchored starts, bounded gaps, one pass per keyword) without changing the verdict of any string in sql_strings.json.",
+    "Compare the reported case at `packages/codeality-py/src/codeality_py/rules/looks_like_sql.py` with `git show 5b882e9c -- packages/codeality-py/src/codeality_py/rules/looks_like_sql.py` before changing it again."
   ],
   "done_when": [
     "In each of the four tools a test checks a 200 KB hostile string in well under a second, and sql_strings.json still passes"

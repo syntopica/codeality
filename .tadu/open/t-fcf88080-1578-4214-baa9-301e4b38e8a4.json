@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a root waiver for npm:config scoped to packages/b, and `codeality doctor packages/a`; or a waiver for the on-demand check workflow:zizmor and an ordinary `codeality doctor`.",
     "Result: both print \"matches no finding ... Remove it\". Following the advice removes a waiver that is still needed.",
     "Evidence: reproduced with a fixture repository. By reading, the warning also makes `--strict` exit 1.",
-    "Smallest next step: only judge waivers whose check ran in this run and whose scope lies inside the inspected path."
+    "Smallest next step: only judge waivers whose check ran in this run and whose scope lies inside the inspected path.",
+    "Recheck the reported input against `packages/codeality/src/doctor/unusedWaivers.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Both cases print no warning, and a waiver that is really unused is still reported"

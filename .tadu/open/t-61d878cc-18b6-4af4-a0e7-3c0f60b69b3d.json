@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "routing"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
@@ -19,7 +22,8 @@
     "Result: It selects / , /users and /admin itself, and leaves out /users/list and every other nested route. Those pages are never opened, nothing says so, and the run can exit 0. In the same way /admin/** does not select /admin.",
     "Evidence: Ran node:path matchesGlob on Node 22.24, the only matcher routesMatching uses: ('/users/list','/!(admin)**') false, ('/users/a/b','/!(admin)**') false, ('/admin','/!(admin)**') true, ('/admin','/admin/**') false, ('/admin/a','/admin/**') true. The full CLI was not run with this glob.",
     "Smallest next step: Find a pattern that works at any depth and document it, or accept a leading ! as 'not matching' (for example --routes '!/admin/**') and let /x/** include /x. Print to stderr how many of the configured routes were selected.",
-    "Second check: Reproduced with the full CLI on Node 22.24. Routes /, /admin, /admin/users, /users, /users/list (the last with a 3000px overflow) and --routes '/!(admin)**': only /, /admin and /users were captured, '0 findings', exit 0. So the nested broken page is skipped and /admin is included, against README line 370 ('everything else'). The capture lines on stderr do list the opened routes, but nothing says that others were left out. The '/admin/**' half was not rerun."
+    "Second check: Reproduced with the full CLI on Node 22.24. Routes /, /admin, /admin/users, /users, /users/list (the last with a 3000px overflow) and --routes '/!(admin)**': only /, /admin and /users were captured, '0 findings', exit 0. So the nested broken page is skipped and /admin is included, against README line 370 ('everything else'). The capture lines on stderr do list the opened routes, but nothing says that others were left out. The '/admin/**' half was not rerun.",
+    "Recheck the reported input against `packages/ui-quality/README.md` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A test with /, /admin, /admin/users, /users and /users/list shows that the documented glob selects exactly the pages outside admin"

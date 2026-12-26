@@ -7,13 +7,17 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "go"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality/src/checks/go/goConfigCheck.mjs:7",
     "Input: a module with a complete `.golangci.yml` and a weak `.golangci.json`.",
     "Result: doctor reads the `.yml` first and passes, but golangci-lint 2.15 uses json, toml and yaml before yml.",
     "Evidence: precedence checked by running golangci-lint 2.15.0; the doctor side by reading.",
-    "Smallest next step: look the names up in the order of golangci-lint."
+    "Smallest next step: look the names up in the order of golangci-lint.",
+    "Recheck the reported input against `packages/codeality/src/checks/go/goConfigCheck.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A test with both files judges the one golangci-lint uses"

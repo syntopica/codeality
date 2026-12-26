@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwift/CodealitySwift.swift:30-42",
@@ -14,7 +17,8 @@
     "Result: the raw NSCocoaErrorDomain text and exit 1, which means findings, so a script takes a failed write for debt.",
     "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04), both commands, as a user without rights to the folder.",
     "Decision: any error that is not a ConfigError and not one of ArgumentParser's own goes to exit 3 with a message that names the file. `finish` throws ArgumentParser.ExitCode(1) for findings and an unknown error also maps to 1, so tell them apart by type, not by code. Usage errors stay 2.",
-    "Smallest next step: catch ArgumentParser.ExitCode, ValidationError and CleanExit paths first and map CocoaError to infrastructure."
+    "Smallest next step: catch ArgumentParser.ExitCode, ValidationError and CleanExit paths first and map CocoaError to infrastructure.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwift/CodealitySwift.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A write that fails exits 3 and names the file, while findings exit 1, a usage error 2 and --help 0, with tests"

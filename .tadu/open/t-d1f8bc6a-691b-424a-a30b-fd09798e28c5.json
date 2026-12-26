@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -19,7 +22,8 @@
     "Evidence: reproduced with test-audit and pytest. The finding cannot be suppressed.",
     "Smallest next step: count asyncio.sleep only where it is awaited directly and not inside an asyncio.timeout or timeout_at block.",
     "Risk: counting only direct awaits is not enough, the asyncio.timeout form awaits directly. A gather of real sleeps is missed then, which is the safer error. Say so in the README table.",
-    "On the way: ast.parse can raise RecursionError on a very long expression here and in imports/parse_imports.py; add it to the except beside SyntaxError. Python cannot import such a file either, so it needs no task of its own."
+    "On the way: ast.parse can raise RecursionError on a very long expression here and in imports/parse_imports.py; add it to the except beside SyntaxError. Python cannot import such a file either, so it needs no task of its own.",
+    "Recheck the reported input against `packages/codeality-py/src/codeality_py/test_audit/literal_sleeps.py` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The three tests give no finding, with tests",

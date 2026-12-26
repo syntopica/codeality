@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: codeality.yml indented with four spaces, or a job line such as `  dart: # the gate`.",
     "Result: doctor reports dart-gate-job-missing, \"codeality.yml has no job dart\", for a workflow that has it. The Go and Swift checks use the same function.",
     "Evidence: reproduced: hasJob gives false for both texts and true for the two-space form without a comment.",
-    "Smallest next step: read the keys of jobs with the workflow YAML parser the package already uses."
+    "Smallest next step: read the keys of jobs with the workflow YAML parser the package already uses.",
+    "Recheck the reported input against `packages/codeality/src/estate/hasJob.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Both texts give true, with a test"

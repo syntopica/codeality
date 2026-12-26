@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:12",
@@ -15,7 +18,8 @@
     "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04) and jscpd 5.4.3. Without the exclude line (b) fails with 49.40%. codeality-dart has the defect of (a) as well (run with a GENERATED CODE header); codeality-go names each file to jscpd.",
     "Decision: collect the files as check does, drop the excluded and generated ones, and name the rest to jscpd in `path` with no ignore globs. This also covers the task on a parent directory called build, vendor or dist; keep its check for zero files analysed.",
     "Needs ### Action required for (b): files a pattern hid from jscpd by accident are compared again.",
-    "Smallest next step: port how codeality-go names the files."
+    "Smallest next step: port how codeality-go names the files.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Tests: (a) passes and (b) fails the stage",

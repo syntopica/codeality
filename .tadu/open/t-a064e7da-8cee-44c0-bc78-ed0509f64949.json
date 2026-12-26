@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
@@ -19,7 +22,8 @@
     "Result: The first viewport signs in and writes state.json, but Playwright's storageState() leaves out sessionStorage, and IndexedDB unless asked. The next viewport or colour scheme opens a new context without the session. The existing file sets `signedIn` to true, so the form is taken for a page of the app. Every route of every later screen is then the sign-in form, and the real phone and dark screens are skipped with no message.",
     "Evidence: Ran the 'session' case of repro-capture-flow/a.test.ts with sessionStorage. The server log shows one sign-in for two viewports. The 1280px screen reported broken-image on the orders page. The 390px screen reported only findings about `main#m > form > label > input` and the Sign in button. With a well-built form these would be zero findings. The IndexedDB case was read, not run. The README says a form shown in place is filled only while the run has no session; that rule is there to avoid filling forms of the app, and does not cover this loss.",
     "Smallest next step: Save the state with `indexedDB: true`. Remember per run where the in-place sign-in form was found (its fields and the text of its submit button). When the first route of a new context shows that same form, sign in again, or fail the screen with a message that the session was not kept.",
-    "Second check: Reproduced for sessionStorage and also for IndexedDB, which the reporter had only read. In both, 1280px reported broken-image on the orders page. At 390px there were no findings, no second sign-in POST and no request for the orders image, so the well-built sign-in form was measured and passed silently. The same app with localStorage reported the defect on both viewports. openRoute.ts:35-36 is the cause. The README rule that a form in place is filled only while there is no session exists to protect forms of the app and does not document this loss."
+    "Second check: Reproduced for sessionStorage and also for IndexedDB, which the reporter had only read. In both, 1280px reported broken-image on the orders page. At 390px there were no findings, no second sign-in POST and no request for the orders image, so the well-built sign-in form was measured and passed silently. The same app with localStorage reported the defect on both viewports. openRoute.ts:35-36 is the cause. The README rule that a form in place is filled only while there is no session exists to protect forms of the app and does not document this loss.",
+    "Recheck the reported input against `packages/ui-quality/src/capture/openRoute.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A test with a sessionStorage app and two viewports measures the orders page in both, or reports capture-failed on the second. The existing test that a signed-in \"new user\" form is never filled still passes."

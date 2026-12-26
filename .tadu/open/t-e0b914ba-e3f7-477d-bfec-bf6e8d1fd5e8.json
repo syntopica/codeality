@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: `create-baseline --chek` in CI, or the documented `pnpm dlx @syntopica/create-baseline exec baseline-estate ~/p`.",
     "Result: unknown arguments are dropped and the run becomes --soft: it prints an install line and exits 0. The misspelled check passes for ever, and the documented estate command never prints an estate report.",
     "Evidence: reproduced by calling the bin with `exec baseline-estate <dir>`: exit 0 and only the install line.",
-    "Smallest next step: print the unknown argument and exit 2. In new-repo.md use `pnpm --package=@syntopica/create-baseline dlx baseline-estate ~/p`, or `codeality doctor --workspace`."
+    "Smallest next step: print the unknown argument and exit 2. In new-repo.md use `pnpm --package=@syntopica/create-baseline dlx baseline-estate ~/p`, or `codeality doctor --workspace`.",
+    "Recheck the reported input against `packages/codeality/src/legacy/parseLegacyFlags.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "An unknown argument exits 2, with a test, and the documented command prints the report"

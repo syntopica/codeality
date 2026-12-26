@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -18,7 +21,8 @@
     "Result: lint and test are reported as never invoked. `turbo run lint test` and `pnpm -r lint` are followed.",
     "Evidence: reproduced with a fixture for the first case and by calling expandScripts for the others. Line 38 drops targets that are not root scripts, although the comment says turbo targets count.",
     "Smallest next step: keep turbo targets that a member defines, and add the listed forms.",
-    "Also: scripts that run others with run-s, run-p, npm-run-all or concurrently (`run-s lint:fast type-check lint test`) are not followed, so doctor reports five false gate errors (reproduced on a fixture repository)."
+    "Also: scripts that run others with run-s, run-p, npm-run-all or concurrently (`run-s lint:fast type-check lint test`) are not followed, so doctor reports five false gate errors (reproduced on a fixture repository).",
+    "Recheck the reported input against `packages/codeality/src/conformance/expandScripts.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Each form reaches the scripts of the members, with tests"

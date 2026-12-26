@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: setup.cfg with `[mypy] strict = True`, `[tool:pytest]` and `[coverage:report] fail_under = 90`.",
     "Result: three errors: no mypy configuration, no pytest settings, no coverage floor. The advised `codeality-py init --apply` then writes sections that take precedence over the existing ones.",
     "Evidence: reproduced with a fixture repository. With mypy.ini, pytest.ini and .coveragerc there is no finding.",
-    "Smallest next step: accept the setup.cfg sections, and [pytest] and [coverage:report] in tox.ini."
+    "Smallest next step: accept the setup.cfg sections, and [pytest] and [coverage:report] in tox.ini.",
+    "Recheck the reported input against `packages/codeality/src/checks/python/mypyFindings.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The fixture has no finding, with tests"

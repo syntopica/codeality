@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -19,7 +22,8 @@
     "Evidence: reproduced; with omit = [\"tests/*\"] under [tool.coverage.run] the same run reports 0% and fails. The earlier change removed import-package = \"tests\", but the tests still count in the total.",
     "Smallest next step: when a source root contains a test root, let init write the test roots as omit in the [tool.coverage.run] table it adds.",
     "Risk: a project with its own [tool.coverage.run] or .coveragerc must not lose it, so it needs the changelog line instead.",
-    "Release note: needs ### Action required, because a green project can turn red. Existing projects with source-roots = [\".\"] add the omit themselves; correct the bullet about import-package = \"tests\" in the same edit."
+    "Release note: needs ### Action required, because a green project can turn red. Existing projects with source-roots = [\".\"] add the omit themselves; correct the bullet about import-package = \"tests\" in the same edit.",
+    "Compare the reported case at `packages/codeality-py/src/codeality_py/init/coverage_packages.py` with `git show e92a725c -- packages/codeality-py/src/codeality_py/init/coverage_packages.py` before changing it again."
   ],
   "done_when": [
     "The gate of the input fails on coverage, with a test",

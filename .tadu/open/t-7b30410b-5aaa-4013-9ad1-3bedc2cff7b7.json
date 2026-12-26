@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: `codeality install --only npm:libaries`, with a typing error in the check name.",
     "Result: it prints \"nothing to do\" and exits 0, so the repository looks adopted. doctor with the same value says that it names no check or ecosystem and exits 2. The README says --only works as in doctor.",
     "Evidence: reproduced on a fixture, where --only npm:adoption plans files.",
-    "Smallest next step: move the check of runDoctor to one function and call it from both."
+    "Smallest next step: move the check of runDoctor to one function and call it from both.",
+    "Compare the reported case at `packages/codeality/src/cli/runInstall.mjs` with `git show f0c98bb9 -- packages/codeality/src/cli/runInstall.mjs` before changing it again."
   ],
   "done_when": [
     "install exits 2 for an unknown value, with a test"

@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "nuxt"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a deployment of the nuxt-app template without NUXT_PUBLIC_API_BASE_URL.",
     "Result: the server starts, prints Listening and answers /api/greeting, and each page request fails with a 500. The comments promise a check at startup that stops the app.",
     "Evidence: validateEnv.ts is an app plugin, and Nuxt runs app plugins for each rendered request (applyPlugins in nuxt/dist/app/entry.js:30), not when the server process starts. Found by reading, not run.",
-    "Smallest next step: validate in a server plugin (server/plugins) and keep the app plugin for the browser, or correct the comments."
+    "Smallest next step: validate in a server plugin (server/plugins) and keep the app plugin for the browser, or correct the comments.",
+    "Recheck the reported input against `templates/nuxt-app/app/plugins/validateEnv.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The built server exits with the name of the missing variable when it is started without it"

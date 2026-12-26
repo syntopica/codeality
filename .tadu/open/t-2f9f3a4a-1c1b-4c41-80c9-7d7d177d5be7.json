@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "nextjs"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a project with `basePath: \"/shop\"` or an assetPrefix on a CDN.",
     "Result: the stack frames do not start with <origin>/_next/static/, so every error is dropped without a message. With basePath the POST to /api/browser-error would also miss the route.",
     "Evidence: by reading; not run. The templates README mentions neither setting.",
-    "Smallest next step: derive both paths from the Next configuration, or document the limit beside the code."
+    "Smallest next step: derive both paths from the Next configuration, or document the limit beside the code.",
+    "Recheck the reported input against `templates/nextjs-app/src/failureReports/browserFailureOf.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "An error is reported with basePath set, or the limit is documented"

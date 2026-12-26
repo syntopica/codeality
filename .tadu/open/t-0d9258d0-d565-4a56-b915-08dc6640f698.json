@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a service made from nestjs-app, a .env with a database URL, and `git add .`.",
     "Result: the file with the secret is committed. gitleaks does not recognise every value.",
     "Evidence: by reading: the web templates list .env, .env.* and !.env.example, these three do not. `*.local` does not cover it.",
-    "Smallest next step: add the same three lines."
+    "Smallest next step: add the same three lines.",
+    "Reproduce the reported input and add a regression check that fails before the fix, passes afterwards and preserves the adjacent valid case."
   ],
   "done_when": [
     "git check-ignore .env succeeds in the three templates"

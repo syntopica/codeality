@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "ui-quality"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a 12px dot with a ping animation that scales it from 1 to 2.",
     "Result: the size comes from getBoundingClientRect with the current scale applied, so it is between 12 and 24px depending on the moment. The finding can come and go between runs, and the size is part of the message.",
     "Evidence: by reading: freeAnimationsOf neither pauses nor rewinds the animation. Not run.",
-    "Smallest next step: use offsetWidth and offsetHeight, with the rect as fallback for svg."
+    "Smallest next step: use offsetWidth and offsetHeight, with the rect as fallback for svg.",
+    "Recheck the reported input against `packages/ui-quality/assets/probe.js` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The recorded size is the same at any moment of the animation"

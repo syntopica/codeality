@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a clean checkout. In nextjs-app a page uses the global PageProps, LayoutProps or RouteContext types that Next generates. In astro-site the code reads a content collection.",
     "Result: in nextjs-app the type check does not know PageProps and the lint reports \"Unsafe assignment of an error typed value\", until somebody runs dev or build. In astro-site the separate quality job runs type coverage without .astro/types.d.ts, so the values of astro:content count as any.",
     "Evidence: the lint errors were reproduced with both template configurations and no generated types. The scripts call tsc and baseline-type-coverage alone; nuxt-app runs nuxt prepare on install and is not affected. The type coverage of astro-site was checked by reading.",
-    "Smallest next step: run `next typegen` before type-check and lint in nextjs-app, and `astro sync` before type-coverage in astro-site."
+    "Smallest next step: run `next typegen` before type-check and lint in nextjs-app, and `astro sync` before type-coverage in astro-site.",
+    "Recheck the reported input against `templates/nextjs-app/package.json` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "check:ci and check:quality pass on a clean checkout of a project that uses PageProps or a content collection"

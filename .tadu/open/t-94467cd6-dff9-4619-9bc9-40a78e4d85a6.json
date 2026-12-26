@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a CI step or a script with `pnpm -s run check:ci`, `pnpm --silent check:ci` or `npm run --if-present lint`.",
     "Result: the script is not found and ten gates are reported as never invoked.",
     "Evidence: reproduced with doctor on a fixture repository for `pnpm -s run check:ci`.",
-    "Smallest next step: skip flags between the package manager, run and the script name, with their value for --filter, -C and --dir."
+    "Smallest next step: skip flags between the package manager, run and the script name, with their value for --filter, -C and --dir.",
+    "Recheck the reported input against `packages/codeality/src/conformance/ciEntrypoints.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The listed forms reach the script, with tests"

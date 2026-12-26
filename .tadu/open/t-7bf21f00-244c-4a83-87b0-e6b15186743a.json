@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
@@ -19,7 +22,8 @@
     "Result: An accepted finding comes back as new on every run, so the baseline can never carry it and check always exits 1. The identity is the whole text, or the path with its full query.",
     "Evidence: Ran baseline create and then check on an unchanged page, once for each case: both exit 1 with '1 new, 0 known, 1 resolved'.",
     "Smallest next step: Build the console-error identity from the text with dates and times replaced by a placeholder, and the slow-request identity from the method, the path and the query keys without their values. Keep the full text in the message and the subject.",
-    "Second check: Only the console-error half still holds. A log line with an ISO timestamp: baseline create then check on the unchanged page gives '1 new, 0 known, 1 resolved', exit 1. The slow-request half does NOT reproduce in the current working tree: /api/slow?to=<Date.now()> gave '0 new, 1 known', exit 0, because the uncommitted edit in src/capture/requestTimingOf.ts now masks query values (backlog task in progress: Mask secret query values in slow-request findings). Limit the new task to console-error."
+    "Second check: Only the console-error half still holds. A log line with an ISO timestamp: baseline create then check on the unchanged page gives '1 new, 0 known, 1 resolved', exit 1. The slow-request half does NOT reproduce in the current working tree: /api/slow?to=<Date.now()> gave '0 new, 1 known', exit 0, because the uncommitted edit in src/capture/requestTimingOf.ts now masks query values (backlog task in progress: Mask secret query values in slow-request findings). Limit the new task to console-error.",
+    "Recheck the reported input against `packages/ui-quality/src/rules/consoleError.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Two runs that differ only in the timestamp or the query value give the same fingerprint, and two different messages or paths still give two, with tests"

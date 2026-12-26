@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/InsertJob.swift:4-10, packages/codeality-swift/Sources/CodealitySwiftCore/Init/JobsBlockEnd.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Init/WorkflowJob.swift:5, packages/codeality-swift/Sources/CodealitySwiftCore/Init/PlanCiWorkflow.swift:10-20, packages/codeality-swift/Sources/CodealitySwiftCore/Init/PlanManagedFile.swift:6",
@@ -15,7 +18,8 @@
     "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04), and parsed each result with a YAML parser. An existing .swiftlint.yml with such a byte is replaced in the same way.",
     "Decision: port codeality-go plan_workflow.go: after the edit, parse the result and require that only this job differs; otherwise plan a conflict without content, which --force does not write either. Indent the job like its neighbours, and keep the line ends of the file. \"Not present\" only when the path does not exist; a file that exists and cannot be decoded is a conflict or exit 3, never a create.",
     "The task on --force and RemoveJob.swift covers the replacement of an existing job. Do both together: the check after the edit guards both.",
-    "Smallest next step: add the check after the edit, then the indentation and the line ends."
+    "Smallest next step: add the check after the edit, then the indentation and the line ends.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Init/InsertJob.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Tests: with (a) and (b) the other lines are byte-identical and the result parses with one swift job; (c) and (d) are a conflict and the file is unchanged",

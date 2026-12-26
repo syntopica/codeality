@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: a repository whose only ESLint configuration is eslint.config.mts.",
     "Result: --hard fails with \"expected eslint.config.js|mjs|cjs|ts in project root\", although ESLint loads the file and packages/codeality/src/eslint/readEslintConfig.mjs:17 reads .mts.",
     "Evidence: reproduced with a fixture.",
-    "Smallest next step: share one list of names between the two files, with the six names ESLint accepts."
+    "Smallest next step: share one list of names between the two files, with the six names ESLint accepts.",
+    "Recheck the reported input against `packages/codeality/src/legacy/hasEslintConfig.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Each of the six names passes --hard"

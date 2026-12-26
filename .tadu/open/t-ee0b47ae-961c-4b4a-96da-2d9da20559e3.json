@@ -7,13 +7,17 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: docs/standards/code-quality.md:68-71,210,316, docs/standards/typescript-frontend-architecture.md:64,70,74,122-123",
     "Input: files written as the documents show: src/utils/format-date.ts, or an import from @/features/billing/utils/format-date.",
     "Result: the \"Right\" example is a lint error: file-kind-placement forbids utils folders (\"Generic grouping folders like utils or helpers are forbidden\"), and packages/eslint-config/src/code-quality.ts:91 turns it on. The \"Wrong\" deep import gives no error from no-cross-module-deep-imports, which reads relative paths.",
     "Evidence: both reproduced by linting the examples with the plugin.",
-    "Smallest next step: use folders such as formatters/ in the examples and trees, and a relative path in the deep-import example."
+    "Smallest next step: use folders such as formatters/ in the examples and trees, and a relative path in the deep-import example.",
+    "Recheck the reported input against `docs/standards/code-quality.md` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Every \"Right\" example lints clean and every \"Wrong\" one gives the error of its rule"

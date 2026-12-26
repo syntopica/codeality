@@ -7,11 +7,15 @@
   "type": "chore",
   "priority": "normal",
   "kind": "waiting",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-23",
   "due": "2027-03-31",
   "check_on": "2027-03-15",
   "notes": [
-    "Waits on a prisma-lint release that accepts zod 4; 0.13.1 asks for ^3.21.4."
+    "Waits on a prisma-lint release that accepts zod 4; 0.13.1 asks for ^3.21.4.",
+    "The waiver through March 2027 is already recorded. Recheck the prisma-lint peer range before deciding whether the exception can be removed."
   ],
   "done_when": [
     "pnpm audit:check passes on 2027-04-01."

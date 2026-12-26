@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-db-quality",
   "started": "2026-12-24",
@@ -18,7 +21,8 @@
     "Input: the only test of a changed module is `test.skip`, or `affected -- -t zzz` matches no name.",
     "Result: `affected: 1 test file(s) passed; the full gate has not run`.",
     "Evidence: ran both on Vitest 5.1.2; Vitest printed `Test Files 1 skipped (1)`.",
-    "Smallest next step: count a file only when one of its assertionResults passed or failed."
+    "Smallest next step: count a file only when one of its assertionResults passed or failed.",
+    "Recheck the reported input against `packages/test-quality/src/tools/runVitestSelected.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A run whose only test is skipped ends with the untested line"

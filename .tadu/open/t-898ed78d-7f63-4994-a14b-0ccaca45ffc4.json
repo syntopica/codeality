@@ -7,13 +7,17 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/RemoveJob.swift",
     "Input: a workflow whose jobs use another indentation, or have comments between them, and `init --ci --force`.",
     "Result: lines of a neighbouring job can be removed with the replaced one.",
     "Evidence: codeality-go had the same code and is fixed (internal/scaffold, TestPlanWorkflowReplacesOnlyItsJob).",
-    "Smallest next step: port the Go fix and its fixtures."
+    "Smallest next step: port the Go fix and its fixtures.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Init/RemoveJob.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "The Go fixtures end with one swift job and the other jobs byte-identical"

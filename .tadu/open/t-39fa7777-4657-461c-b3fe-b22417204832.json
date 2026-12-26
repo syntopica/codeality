@@ -6,6 +6,10 @@
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "templates"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:builder",
   "started": "2026-12-24",
@@ -15,5 +19,8 @@
   "notes": [
     "Seen on 2026-12-24 in a project from templates/nextjs-app: pnpm lint checks only app and src, while pre-commit lints every staged file, so errors in scripts/ stay hidden from check:ci and appear at commit.",
     "Smallest next step: lint . in the templates and confirm that each still passes."
+  ],
+  "done_when": [
+    "Reproduce the reported input and add a regression check that fails before the fix, passes afterwards and preserves the adjacent valid case."
   ]
 }

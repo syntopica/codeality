@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/ParseSuppressions.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/IsSuppressed.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Baseline/RecordSections.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Baseline/FingerprintContext.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Roles/GeneratedMarkerPattern.swift:5-7",
@@ -15,7 +18,8 @@
     "Evidence: by reading, not run: the code follows the same steps as codeality-dart, where each case was reproduced.",
     "Decision: the same as in the Dart tasks. Markers count only in comments. File-level rules (BSW001 to BSW004, all reported at 1:1) need ignore-file with a reason. BSW000 is refused by create and update and is always new. A literal over several lines is identified by its whole collapsed text, one on a single line as today, with no change of the fingerprint version. `DO NOT EDIT` and `Generated code` count only at the end of a sentence.",
     "Needs ### Action required for (b), (c), (d) and (e).",
-    "Smallest next step: reproduce the five cases with the binary, then port the Dart fixes with their tests."
+    "Smallest next step: reproduce the five cases with the binary, then port the Dart fixes with their tests.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/ParseSuppressions.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Each of the five cases has a test that fails before the fix"

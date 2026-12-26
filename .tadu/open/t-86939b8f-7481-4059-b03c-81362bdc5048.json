@@ -4,12 +4,16 @@
   "title": "Tag the published codeality-py 0.4.4 so pnpm release:check passes",
   "state": "pending",
   "category": "release",
-  "type": "untriaged",
+  "type": "waiting",
   "priority": "normal",
   "kind": "waiting",
+  "labels": [
+    "python"
+  ],
   "created": "2026-12-24",
   "notes": [
-    "pnpm release:check exits 1 only because the annotated tag codeality-py-v0.4.4 is missing; the version is on PyPI. Smallest step: the owner tags the commit that published 0.4.4 and pushes the tag."
+    "pnpm release:check exits 1 only because the annotated tag codeality-py-v0.4.4 is missing; the version is on PyPI. Smallest step: the owner tags the commit that published 0.4.4 and pushes the tag.",
+    "Record the dated reply or source document, identify what it confirms and keep unanswered points open."
   ],
   "done_when": [
     "pnpm release:check passes"

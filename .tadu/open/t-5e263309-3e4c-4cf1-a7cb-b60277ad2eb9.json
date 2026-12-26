@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "started": "2026-12-24",
   "assignees": [
@@ -17,7 +20,8 @@
     "Input: `baseline-estate /no/such/dir`, for example a typing error in a release script.",
     "Result: it prints \"no @syntopica consumers under /no/such/dir.\" and exits 0, so the check that should stop a release passes without reading anything.",
     "Evidence: reproduced: exit 0. The comment at line 105 says the command exits non-zero to gate a release.",
-    "Smallest next step: exit 2 when the root is not a directory."
+    "Smallest next step: exit 2 when the root is not a directory.",
+    "Recheck the reported input against `packages/codeality/src/legacy/baselineEstateMain.mjs` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A missing directory exits 2, with a test"

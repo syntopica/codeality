@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-db-quality",
   "discovered_from": "t-a97726ce-0e1e-4e5b-9298-6a18a7f762f7",
@@ -15,7 +18,8 @@
     "Input: a bench query planned as a Hash Join whose inner side returns no row, such as select b.id from big b join small s on s.id = b.k where s.id > 100.",
     "Result: PostgreSQL reads one outer row, finds the hash table empty and stops; BDB913 reports the right estimate of 200000 rows as off by 100001x.",
     "Evidence: perf bench on PostgreSQL 16.16, exit 1; EXPLAIN ANALYZE shows the outer Seq Scan with 200000 planned rows and 1 actual row.",
-    "Smallest next step: treat the outer side as cut short when the Hash below the join returned no row, except for the join types that keep outer rows."
+    "Smallest next step: treat the outer side as cut short when the Hash below the join returned no row, except for the join types that keep outer rows.",
+    "Recheck the reported input against `packages/db-quality/src/bench/stopsChildEarly.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "An empty inner side gives no BDB913, and a left or anti join still judges its outer side, with tests"

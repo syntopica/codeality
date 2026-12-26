@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "normal",
   "kind": "task",
+  "labels": [
+    "swift"
+  ],
   "created": "2026-12-24",
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Config/RejectUnknownKeys.swift:9, packages/codeality-swift/Sources/CodealitySwiftCore/Config/ConfigReader.swift:9, packages/codeality-swift/Sources/CodealitySwiftCore/Config/LoadConfig.swift:17-26",
@@ -15,7 +18,8 @@
     "Evidence: ran with a debug build of the current sources (Swift 6.4.1 on Ubuntu 24.04) for all three. codeality-dart has a task for each half.",
     "Decision: exit 2 naming the key when a non-null value of limits, roles or duplicates is not a mapping, when a line limit or min-tokens is below 1, and when threshold is not between 0 and 100. An empty `limits:` stays valid, and so does threshold 0.",
     "Needs ### Action required: such a configuration passes today and will exit 2.",
-    "Smallest next step: port the two checks of codeality-dart with their tests."
+    "Smallest next step: port the two checks of codeality-dart with their tests.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Config/RejectUnknownKeys.swift` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "Tests exit 2 for each input of (a), (b) and (c), and accept an empty `limits:` and threshold 0"

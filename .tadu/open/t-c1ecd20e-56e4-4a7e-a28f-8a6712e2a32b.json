@@ -7,6 +7,9 @@
   "type": "bug",
   "priority": "high",
   "kind": "task",
+  "labels": [
+    "selectors"
+  ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
@@ -19,7 +22,8 @@
     "Result: check prints 0 findings and exits 0: the project's own off-palette text is hidden. groupRawFindings and mergeFindings keep only the subject of the first element, on the first screen, and the entry is matched against that one. The reverse should also happen, read in the code but not run: when the project's element comes first, the vendor element stays in the count and the entry has no effect. The same applies to every rule whose identity covers several elements (class signature, colour, near-sizes).",
     "Evidence: Ran the real CLI through runCli against a local server. Without the entry: exit 1, 'text #b00020 is not in the palette ... (and 1 more like it) at main > div.vendor-widget > p'. With the README entry: exit 0, '0 findings'.",
     "Smallest next step: Filter raw findings by the disable entries before groupRawFindings, with the route known. Keep the filter after the merge for run-wide and sitemap findings. a11y needs the same per node, since a violation carries a list of nodes.",
-    "Second check: Reproduced through runCli with the README entry shape. Vendor element first, then own element of the same colour: '0 findings', exit 0. Own element alone: exit 1. The reverse order, which the finding had only read, was also run: own first gives exit 1 with 'and 1 more like it', so the vendor element is still counted. isDisabled.ts:12 matches one subject after grouping. The README says selector narrows the entry and nothing documents first-element matching."
+    "Second check: Reproduced through runCli with the README entry shape. Vendor element first, then own element of the same colour: '0 findings', exit 0. Own element alone: exit 1. The reverse order, which the finding had only read, was also run: own first gives exit 1 with 'and 1 more like it', so the vendor element is still counted. isDisabled.ts:12 matches one subject after grouping. The README says selector narrows the entry and nothing documents first-element matching.",
+    "Recheck the reported input against `packages/ui-quality/src/config/isDisabled.ts` at 563d1c20. Use the original failure as the regression case."
   ],
   "done_when": [
     "A page with one disabled and one own element of the same colour still reports the own element, in either order, with a test"

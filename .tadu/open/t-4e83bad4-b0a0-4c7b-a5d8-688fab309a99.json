@@ -7,6 +7,9 @@
   "type": "test",
   "priority": "low",
   "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
   "started": "2026-12-09",
   "assignees": [
     "agent:codex"
@@ -25,6 +28,10 @@
     "Original arm verified from a detached 46fe720 checkout, Bun 1.3.11 and the locked test toolchain: tsc --noEmit passed; vitest run --maxWorkers=2 passed 1042 with 5 skipped. Frozen installation required reconciling five optional platform binaries from 4.4.4 to the manifest 4.4.6 in an isolated copy. The original checkout stays clean.",
     "Both private study arms are durable. The reconstructed strict tree matches all three published metrics (1,342 files, 26,311 nonblank lines, longest file 175); both arms pass tsc and 1,042 upstream tests with five skips. Historical checker 0.8.0 reproduces 15 placement and three parameter findings. Historical strict object unavailable, so byte identity is unverified. Sixteen original eligible task statements and tests are recovered; eight are selected for the pilot. Six human reviewers and two blinded scorers remain outstanding.",
     "The owner approved 16 independent Codex runs using the existing ChatGPT subscription. Sixteen private baseline workspaces were verified against the two Git trees. The generator is Codex rather than the historical Claude Sonnet; document this protocol deviation in the results. Private study records contain each patch and its independent validation.",
-    "Completed eight usable pairs using 16 primary subscription-backed runs with no generation retries. Each patch passed tsc and 1042 frozen upstream tests (five existing skips), both arms passed all 33 frozen task checks across eight tasks, and every strict patch passed its ratchet. Additional generated tests were counted separately. Sixteen private preparer packets and the sealed four-task draw are stored in the study; no participants have reviewed them."
+    "Completed eight usable pairs using 16 primary subscription-backed runs with no generation retries. Each patch passed tsc and 1042 frozen upstream tests (five existing skips), both arms passed all 33 frozen task checks across eight tasks, and every strict patch passed its ratchet. Additional generated tests were counted separately. Sixteen private preparer packets and the sealed four-task draw are stored in the study; no participants have reviewed them.",
+    "Record paired outcomes from all six reviewers and summarize agreement, disagreements and unresolved cases."
+  ],
+  "done_when": [
+    "Record paired outcomes from all six reviewers and summarize agreement, disagreements and unresolved cases."
   ]
 }
