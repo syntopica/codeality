@@ -41,7 +41,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          backlog=(.tadu todo TODO.md TODO_LOG.md TODO_HISTORY_INDEX.jsonl)
+          backlog=(.tadu todo TODO.md TODO_LOG.md)
           outside=(.)
           for path in "${backlog[@]}"; do outside+=(":(exclude)$path"); done
           code=true

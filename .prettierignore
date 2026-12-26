@@ -29,4 +29,4 @@ reports/mutation/
 AGENTS.md
 
 # tadu owns the task files and their canonical form (`tadu fmt`, doctor J004)
-todo/
+.tadu/

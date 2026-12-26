@@ -13,10 +13,9 @@ pre-commit:
       glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs}'
       exclude:
         - .tadu/**
-        - todo/**
+        - .tadu/**
         - TODO.md
         - TODO_LOG.md
-        - TODO_HISTORY_INDEX.jsonl
       env:
         pnpm_config_verify_deps_before_run: 'false'
       run: node scripts/lint-staged.mjs {staged_files}
@@ -24,20 +23,18 @@ pre-commit:
       glob: '*.{js,jsx,ts,tsx,vue,astro,mjs,cjs,json,md,css,yml,yaml}'
       exclude:
         - .tadu/**
-        - todo/**
+        - .tadu/**
         - TODO.md
         - TODO_LOG.md
-        - TODO_HISTORY_INDEX.jsonl
       env:
         pnpm_config_verify_deps_before_run: 'false'
       run: pnpm exec prettier --check {staged_files}
     backlog:
       glob:
         - .tadu/**
-        - todo/**
+        - .tadu/**
         - TODO.md
         - TODO_LOG.md
-        - TODO_HISTORY_INDEX.jsonl
       skip:
         - run: '! command -v tadu'
       run: tadu doctor .
