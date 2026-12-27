@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ef9bc95e-5698-4cb5-a204-3b8fce7e2617",
   "title": "Make the clippy step report unused crate dependencies again on current Rust",
-  "state": "in_progress",
+  "state": "done",
   "category": "templates",
   "type": "bug",
   "priority": "high",
@@ -24,5 +24,10 @@
   ],
   "done_when": [
     "The Rust job is green on main and the generated step names an unused dependency on the current stable Rust"
+  ],
+  "closed": "2026-12-27",
+  "result": "Make the clippy step report unused crate dependencies again on current Rust",
+  "evidence": [
+    "Fixed in 2fa92133. The Rust job is green in CI run 52150493355 on 63a08b9a, and the step test requires Cargo's warning for the unused dependency h by name, with exit 0. cargo test and clippy also pass locally on Rust 1.101.0."
   ]
 }
