@@ -25,7 +25,7 @@ pub fn cfg_test_line_ranges(ast: &syn::File) -> Vec<(usize, usize)> {
             let start = m
                 .attrs
                 .first()
-                .map_or_else(|| m.mod_token.span, |a| a.pound_token.span)
+                .map_or(m.mod_token.span, |a| a.pound_token.span)
                 .start()
                 .line;
             Some((start, brace.span.close().end().line))

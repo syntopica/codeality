@@ -119,12 +119,18 @@ Bring clippy in gradually rather than blocking CI on day one:
    The lints set to `deny` fail even without the flag.
 3. Once the workspace is clean, put the flags back so it stays clean.
 
-`--force-warn unused_crate_dependencies` keeps that lint a warning. It looks at
-one target at a time, so a dependency only the library uses is "unused" in every
-file under `tests/`. Read the warning: a dependency reported for all targets can
-go. Do not delete the lint and do not allow it. A workflow written by an older
-`init` lacks the flag, and `init` never changes an existing file: add it there
-by hand.
+Since Rust 1.100, Cargo reports a dependency that no target uses, as the warning
+`cargo::unused_dependencies`, and rustc no longer prints its own
+`unused_crate_dependencies`. Remove what Cargo names. It does not check
+`[dev-dependencies]`. To make it fail the build, set
+`unused_dependencies = "deny"` under `[lints.cargo]`.
+
+`--force-warn unused_crate_dependencies` is for a project pinned to an older
+Rust. There the lint looks at one target at a time, so a dependency only the
+library uses is "unused" in every file under `tests/`, and only one reported for
+all targets can go. Do not delete the lint and do not allow it. A workflow
+written by an older `init` lacks the flag, and `init` never changes an existing
+file: add it there by hand.
 
 ## 6. Tauri commands must be async
 

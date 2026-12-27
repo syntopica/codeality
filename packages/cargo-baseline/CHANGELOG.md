@@ -32,7 +32,8 @@ needs the person upgrading to do something says so under `### Action required`.
   file under `tests/`, or the binary beside a library, does not use. `init`
   never changes an existing workflow: add
   `--force-warn unused_crate_dependencies` after `-D warnings` in yours. The
-  finding is still printed.
+  finding is still printed. Since Rust 1.100 Cargo prints it instead, as
+  `cargo::unused_dependencies`, and only for a dependency that no target uses.
 - `sync-tauri-command`, `tauri-command-placement` and `max-trait-methods` read
   the items of inline modules (`mod commands { .. }`) too, except those of a
   `#[cfg(test)]` module. A command in an inline `mod commands` still belongs in

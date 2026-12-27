@@ -240,7 +240,8 @@ fn writes_nothing_outside(member: impl Fn(&std::path::Path) -> String) {
     let manifest = outside.path().join("Cargo.toml");
     fs::create_dir(outside.path().join("src")).expect("create dir");
     fs::write(outside.path().join("src/lib.rs"), "").expect("write fixture");
-    let workspace = root.path().to_string_lossy();
+    // Cargo compares the resolved path, and the temp dir of macOS is a link.
+    let workspace = root.path().canonicalize().expect("resolve");
     fs::write(
         &manifest,
         format!("[package]\nname = \"o\"\nworkspace = {workspace:?}\n"),
@@ -413,7 +414,7 @@ fn run_clippy_step(root: &std::path::Path) -> std::process::Output {
 }
 
 #[test]
-fn the_clippy_step_accepts_a_target_that_leaves_a_dependency_unused() {
+fn the_clippy_step_names_a_dependency_no_target_uses_and_stays_green() {
     let package = "version = \"0.1.0\"\nedition = \"2024\"\n";
     let app =
         format!("[package]\nname = \"app\"\n{package}[dependencies]\nh = {{ path = \"h\" }}\n");
@@ -436,7 +437,14 @@ fn the_clippy_step_accepts_a_target_that_leaves_a_dependency_unused() {
     let out = run_clippy_step(dir.path());
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success(), "{stderr}");
-    assert!(stderr.contains("extern crate `h` is unused"), "{stderr}");
+
+    // Cargo 1.100 reports it, once for the package and not for each target.
+    let without_h = "pub fn two() -> u8 {\n    u8::from(std::env::args().count() > 0) + 1\n}\n";
+    fs::write(dir.path().join("src/lib.rs"), without_h).expect("write fixture");
+    let out = run_clippy_step(dir.path());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{stderr}");
+    assert!(stderr.contains("unused dependency `h`"), "{stderr}");
 
     let unused = "pub fn two() -> u8 {\n    let left = 1;\n    h::one() + 1\n}\n";
     fs::write(dir.path().join("src/lib.rs"), unused).expect("write fixture");
