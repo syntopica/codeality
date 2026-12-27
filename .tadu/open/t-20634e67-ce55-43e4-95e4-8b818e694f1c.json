@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-20634e67-ce55-43e4-95e4-8b818e694f1c",
   "title": "Accept readable hyphenated names as a first column",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/OPAQUE_ID.ts:2",
     "Input: A table of eight services whose first column holds names such as ada-notification-service and grace-notification-service, as in a list of services, repositories, branches or packages.",

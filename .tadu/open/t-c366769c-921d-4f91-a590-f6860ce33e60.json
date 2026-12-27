@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c366769c-921d-4f91-a590-f6860ce33e60",
   "title": "Reload the page between captures of hash routes",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/gotoSettled.ts:17",
     "Input: Routes [{\"path\": \"/#/orders\", \"click\": [\"text=Edit\"]}, \"/#/clients\"] in a hash-routed app, or any route with a hash that has disclosure buttons.",

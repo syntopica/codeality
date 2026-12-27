@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-76ce45dd-f101-4275-a347-7b52fe7de63f",
   "title": "Accept a wrapped form label whose value is an input that fills its column",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/labelWrapFindingOf.ts:21",
     "Input: A horizontal form, as with Bootstrap's col-sm-2 and col-sm-10: a 110px label column (\"Billing contact email\", \"Company legal name\", \"Preferred invoice language\") beside full-width inputs, in a 600px form.",

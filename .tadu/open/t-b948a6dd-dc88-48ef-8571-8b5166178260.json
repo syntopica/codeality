@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b948a6dd-dc88-48ef-8571-8b5166178260",
   "title": "Do not say that a codeality-py doctest project has no test file",
-  "state": "in_progress",
+  "state": "pending",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
@@ -12,9 +12,6 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-languages"
-  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/gate/gate_stages.py (failure_hint), packages/codeality-py/src/codeality_py/gate/run_stage.py:67",
     "Input: addopts = --doctest-modules, no test_*.py, and a doctest that fails; codeality-py gate.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-7bf21f00-244c-4a83-87b0-e6b15186743a",
   "title": "Keep timestamps and changing query values out of the fingerprints of console-error and slow-request",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/consoleError.ts:12 and packages/ui-quality/src/rules/slowRequest.ts:21",
     "Input: A library that puts the time in its log line, such as '[2026-12-24T12:55:30.408Z] @firebase/firestore: Could not reach the backend', or a slow report request such as /api/slow?to=1798116959414.",

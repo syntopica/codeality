@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-45922d28-14ea-4c1f-8183-43514d89fa40",
   "title": "Put a time limit on waiting for web fonts before the screenshot",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/screenshotPage.ts:23",
     "Input: A page whose @font-face file is requested from a host that accepts the connection and never answers, such as a font CDN behind a CI firewall or a stuck font route of a dev server.",

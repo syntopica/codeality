@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c48a6e0d-0c8e-44ab-975f-43fee66a3311",
   "title": "Record the layout size of an animated dot in pulsing-decoration",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
@@ -12,9 +12,6 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/assets/probe.js:931, packages/ui-quality/src/rules/pulsingDecoration.ts:13-14",
     "Input: a 12px dot with a ping animation that scales it from 1 to 2.",

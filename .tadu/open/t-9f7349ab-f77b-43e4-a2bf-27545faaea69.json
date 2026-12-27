@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-9f7349ab-f77b-43e4-a2bf-27545faaea69",
   "title": "Do not report a header row that is taller only because a column name wraps",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-rules",
   "type": "bug",
   "priority": "high",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/rowHeightFault.ts:25",
     "Input: A plain table at 390px wide with the headers Invoice number, Client, Due date, Amount due and Payment method, over five one-line rows.",

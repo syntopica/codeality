@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-af1f1b57-be22-4f3c-ab3d-7f9d6a3b8252",
   "title": "Stop reading version numbers and names such as \"Market 12\" as dates",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-rules",
   "type": "bug",
   "priority": "high",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/DATE_TEXT.ts:2 and packages/ui-quality/src/rules/MONTH_DATE_TEXT.ts:2",
     "Input: A table of packages with a Version column holding 1.0.2, 1.1.2, 1.2.2 and 1.3.2, or a list with the items \"Market 12\" and \"Decision 4\".",

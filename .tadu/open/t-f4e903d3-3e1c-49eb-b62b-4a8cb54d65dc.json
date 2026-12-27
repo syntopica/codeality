@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f4e903d3-3e1c-49eb-b62b-4a8cb54d65dc",
   "title": "Make the quick start and the adoption guides run as written",
-  "state": "in_progress",
+  "state": "pending",
   "category": "docs",
   "type": "bug",
   "priority": "normal",
@@ -12,9 +12,6 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-integrate"
-  ],
   "notes": [
     "Where: README.md:263-277, docs/adoption/existing-repo.md:131-134 and section 8, docs/migration.md:45",
     "Input: a reader follows the steps in a repository without lint, type-check or format:check scripts, or copies a template out.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0267f3e9-c976-4462-85ca-1a106250a929",
   "title": "Never treat an axe audit that timed out as known in the baseline",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/baseline/classifyRun.ts:18, packages/ui-quality/src/commands/baselineCommand.ts:46 and packages/ui-quality/src/capture/axeTimeoutViolation.ts:4",
     "Input: baseline create or update on a loaded machine, or on a page with an embed that hangs axe, so a screen reports a11y/axe-timeout.",

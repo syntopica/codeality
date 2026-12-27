@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-5081cc8c-6691-4364-af7c-7f7f3cc0a56d",
   "title": "Make the knip step of check:quality pass on main again",
-  "state": "pending",
+  "state": "done",
   "category": "quality",
   "type": "bug",
   "priority": "high",
@@ -21,5 +21,10 @@
   ],
   "done_when": [
     "`pnpm knip` exits 0 and the Quality gates job is green on main"
+  ],
+  "closed": "2026-12-27",
+  "result": "Make the knip step of check:quality pass on main again",
+  "evidence": [
+    "pnpm knip exits 0 on a4780fcd and the Quality gates job of CI run 52147639862 is green."
   ]
 }

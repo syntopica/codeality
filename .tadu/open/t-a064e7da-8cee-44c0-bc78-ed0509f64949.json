@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-a064e7da-8cee-44c0-bc78-ed0509f64949",
   "title": "Stop measuring the sign-in form when the session is not in the saved storage state",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/openRoute.ts:34",
     "Input: An app that keeps its token in sessionStorage (the MSAL default) or in IndexedDB (Firebase Auth), and shows its sign-in form in place with no redirect. Two viewports.",

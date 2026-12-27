@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-baab703f-0858-4d5a-89e8-3f172780f5e4",
   "title": "Show the screen and the values that got worse when an accepted finding is worse than recorded",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/report/mergeFindings.ts:16 and packages/ui-quality/src/baseline/renderClassified.ts:10",
     "Input: A baseline with an accepted 134px overflow at 390px, the first viewport. A later change makes the page 3000px wide at 1440px.",

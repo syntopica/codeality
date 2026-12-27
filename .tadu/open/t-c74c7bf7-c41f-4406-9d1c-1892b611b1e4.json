@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c74c7bf7-c41f-4406-9d1c-1892b611b1e4",
   "title": "Compare the thresholds of .clippy.toml as well as clippy.toml",
-  "state": "in_progress",
+  "state": "pending",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
@@ -12,9 +12,6 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-integrate"
-  ],
   "notes": [
     "Where: packages/codeality/src/checks/rust/clippyFindings.mjs:11, packages/codeality/src/checks/rust/rustConfigCheck.mjs:7",
     "Input: cognitive-complexity-threshold = 999 in .clippy.toml.",

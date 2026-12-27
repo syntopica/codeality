@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-6ba3d390-8e21-4cc0-b69f-d5b15d57a951",
   "title": "Accept a codeality-py ignore marker that starts with two hashes",
-  "state": "in_progress",
+  "state": "pending",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
@@ -12,9 +12,6 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-languages"
-  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/suppression/find_markers.py:9, packages/codeality-py/src/codeality_py/suppression/parse_marker.py",
     "Input: return \"DELETE FROM users WHERE id = 1\"  ## codeality-py: ignore[BPY006]",

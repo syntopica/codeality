@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d01f5e3a-9ca1-4d69-832a-2f59532fc09b",
   "title": "Find a disclosure button again when its generated id changes on reload",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/assets/probe/disclosureSelectors.js:24 (used by src/capture/openDisclosure.ts:15)",
     "Input: A correct disclosure button whose aria-controls id is generated at random on each load, as component libraries based on nanoid do, and server templates that use uniqid or SecureRandom.",

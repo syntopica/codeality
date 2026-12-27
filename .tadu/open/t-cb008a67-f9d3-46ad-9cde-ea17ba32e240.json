@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-cb008a67-f9d3-46ad-9cde-ea17ba32e240",
   "title": "Keep accepted accessibility findings known when a disclosure button gets another generated id",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/model/screenLabel.ts:5, used as the context in packages/ui-quality/src/baseline/baselineMeasurementsOf.ts:10",
     "Input: A page with an accepted contrast failure and a collapsible button whose aria-controls is a generated id, as Radix, Headless UI and React useId write them. Adding any component before it turns radix-:r1: into radix-:r3:.",

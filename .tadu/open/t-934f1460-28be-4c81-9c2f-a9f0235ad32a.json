@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-934f1460-28be-4c81-9c2f-a9f0235ad32a",
   "title": "Keep the tests out of the coverage the gate measures for a project of plain modules",
-  "state": "in_progress",
+  "state": "pending",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -12,9 +12,6 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-languages"
-  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/init/coverage_packages.py, packages/codeality-py/src/codeality_py/init/owned_tables.py, packages/codeality-py/src/codeality_py/assets/pyproject-sections.toml, packages/codeality-py/src/codeality_py/gate/gate_stages.py (measured)",
     "Input: calc.py with one 22-line function that no test calls, tests/__init__.py, and tests/test_calc.py with 200 statements; init --apply, then gate.",

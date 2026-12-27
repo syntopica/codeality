@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f9626c05-d81a-4255-91c7-1f3495c4ac3c",
   "title": "Leave out a search or filter box written as a plain text input",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/placeholderAsLabel.ts:19",
     "Input: A list toolbar with `<input type=\"text\" placeholder=\"Search customers…\">` and no role=\"search\" around it, as many component libraries write a table filter.",

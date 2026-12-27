@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-61d878cc-18b6-4af4-a0e7-3c0f60b69b3d",
   "title": "Make the documented --routes glob for everything except admin match nested pages",
-  "state": "in_progress",
+  "state": "pending",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
@@ -13,9 +13,6 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
-  "assignees": [
-    "agent:cloud-ui-quality"
-  ],
   "notes": [
     "Where: packages/ui-quality/README.md:368 and packages/ui-quality/src/config/routesMatching.ts:22",
     "Input: --routes '/!(admin)**', which the README and the comment in routesMatching give for 'everything else', with routes such as /, /admin, /users and /users/list.",

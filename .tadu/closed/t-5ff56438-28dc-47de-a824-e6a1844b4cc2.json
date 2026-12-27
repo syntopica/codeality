@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-5ff56438-28dc-47de-a824-e6a1844b4cc2",
   "title": "Do not call one star in two states two icon families",
-  "state": "in_progress",
+  "state": "done",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
@@ -25,5 +25,10 @@
   ],
   "done_when": [
     "A rating with filled and empty stars passes"
+  ],
+  "closed": "2026-12-27",
+  "result": "Do not call one star in two states two icon families",
+  "evidence": [
+    "Fixed in 079a4c0a: mixesIconPaints counts a drawing that appears both ways as one icon. mixedIconFamily.test.ts 'accepts a rating whose stars are one drawing, filled or outlined' passes on 2026-12-27."
   ]
 }
