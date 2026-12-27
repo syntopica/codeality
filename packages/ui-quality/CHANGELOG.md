@@ -38,6 +38,22 @@
   "View" or "Open" link. Stretch the link over the row.
 - New opt-in rules `badge-every-row` (a badge on every row of a list) and
   `helper-text-every-field` (help on every field of a form).
+- New rules `emoji-icon`, `ornament-character`, `mixed-column-format`,
+  `mixed-toggles`, `field-edge-drift` and `row-hover-missing`: emojis and
+  ornaments used as icons, dates or amounts written several ways in one column,
+  settings switched on by different controls, a field a few pixels off the
+  others, and rows that open when clicked but do not react to the pointer. New
+  findings may appear.
+- New opt-in rules `vague-button`, `stock-phrase`, `sparkle-icon`,
+  `rainbow-icons` and `page-width-drift`.
+- `accent-overuse` also works on a screen of greys, where the primary button is
+  the black one. New findings may appear.
+- `purple-gradient` also reports buttons and cards, not only big surfaces. New
+  findings may appear.
+- `row-misaligned` leaves fields up to 12px apart to `field-edge-drift`, which
+  names the field that is off.
+- Fix: `check --json` lost everything after the first 64 KB when its output went
+  to a pipe.
 - `side-stripe-accent` also reports a stripe drawn as an empty child element
   along the edge, not only as a border. New findings may appear.
 - Fix: with two dialogs stacked, `modal-dismiss` reported the top one as still

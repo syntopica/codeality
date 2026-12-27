@@ -7,6 +7,7 @@ import { isNativeDropdown } from './probe/isNativeDropdown.js'
 import { markDropdownsWithoutSearch } from './probe/markDropdownsWithoutSearch.js'
 import { pseudoTapBox } from './probe/pseudoTapBox.js'
 import { stickyTapCover } from './probe/stickyTapCover.js'
+import { svgNameOf } from './probe/svgNameOf.js'
 
 // Serialises the measurements used by the UI-quality rules. The browser
 // module is bundled as a self-contained IIFE; its default export keeps the
@@ -646,6 +647,7 @@ export default (mainSelector) => {
         style.transitionDuration.split(',').some((d) => parseFloat(d) > 0),
       svgDigest: svgDigestOf(element),
       svgPaint: svgPaintOf(element),
+      svgName: svgNameOf(element),
       shadowBlur: shadowBlurOf(style),
       isControl: isControl(element),
       fontSize: parseFloat(style.fontSize),

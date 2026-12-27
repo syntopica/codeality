@@ -33,6 +33,18 @@ describe('accentOveruse', () => {
     expect(finding?.subject).toBe('main')
     expect(finding?.message).toContain('Action 2, Action 3')
   })
+  it('takes the darkest fill for the accent on a screen of greys', () => {
+    const black = hexToRgba('#111827')
+    expect(
+      subjectsOf(accentOveruse, [
+        main,
+        elementBox({ id: 1, parent: 0 }),
+        button(2, 1, black),
+        button(3, 0, black),
+        button(4, 0, GREY),
+      ]),
+    ).toEqual(['main'])
+  })
   it('gives an action bar one accent of its own', () => {
     const bar = elementBox({ id: 1, parent: 0, selector: 'div.bulk' })
     expect(

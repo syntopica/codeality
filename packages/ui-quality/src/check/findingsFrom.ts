@@ -1,6 +1,7 @@
 import type { CapturedScreen } from '@/capture/CapturedScreen.js'
 import type { FailedCapture } from '@/capture/FailedCapture.js'
 import { captureFailedFinding } from '@/check/captureFailedFinding.js'
+import { pageWidthDriftFinding } from '@/check/pageWidthDriftFinding.js'
 import { schemeDuplicateFinding } from '@/check/schemeDuplicateFinding.js'
 import { textScaleIgnoredFinding } from '@/check/textScaleIgnoredFinding.js'
 import { isDisabled } from '@/config/isDisabled.js'
@@ -26,6 +27,7 @@ export const findingsFrom = (
     ...failed.map(captureFailedFinding),
     ...siteFindings,
     ...[
+      pageWidthDriftFinding(captured, config.enable),
       schemeDuplicateFinding(captured),
       textScaleIgnoredFinding(captured),
     ].filter((finding): finding is Finding => finding !== null),

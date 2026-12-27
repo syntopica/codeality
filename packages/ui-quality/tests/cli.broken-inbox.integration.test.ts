@@ -29,6 +29,7 @@ describe('codeality-ui on the broken inbox', () => {
       'icon-contrast',
       'palette',
       'raw-placeholder',
+      'row-hover-missing',
       'row-misaligned',
       'text-clipped',
       'text-hard-cut',

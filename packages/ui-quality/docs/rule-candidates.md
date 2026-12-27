@@ -273,6 +273,49 @@ built: one skeleton through the whole load, which needs captures while the page
 loads, and plain copy, deleting what is spare and studying real products, which
 are judgement.
 
+## "Unslop" tips, parts 2 and 3, 2026-12-27
+
+From the second and third videos of the same series
+(https://x.com/gkurttech/status/2136422263188586904 and
+https://x.com/gkurttech/status/2137095387035128179) and the skill they link. One
+bad page was drawn for each tip and run through the gate first, so only what it
+missed was built.
+
+On by default:
+
+- `emoji-icon` and `ornament-character`: judged on headings, buttons and
+  navigation, whose words the product writes. Any other link may carry a title
+  its user typed.
+- `mixed-column-format`: dates and the side the currency is on. The year and the
+  length of the month name are not compared, because a list may drop the current
+  year.
+- `mixed-toggles`: a Yes and No `select` is not recognised, since the probe does
+  not read options.
+- `field-edge-drift`: 2 to 12px. Further off is an indent or a second column.
+- `row-hover-missing`: moves the pointer over one row and compares how the row,
+  its parts and its pseudo-elements are painted.
+- `accent-overuse` on a screen of greys, and `purple-gradient` on buttons and
+  cards.
+
+Opt-in, because many products choose them on purpose: `vague-button`,
+`stock-phrase`, `sparkle-icon`, `rainbow-icons` and `page-width-drift`.
+
+Measured on 29 public pages of 16 sites. The default rules reported two things:
+a list of links on a PyPI project page that does not react to the pointer, which
+is true, and a customer card on supabase.com in that customer's indigo
+(`purple-gradient`), which is a false positive to switch off with `disable`. The
+other default rules reported nothing there, so only their fixtures show that
+they fire. Of the opt-in rules, `vague-button` reported the "Yes" of "Is this
+page useful?" on gov.uk, which it now accepts, `page-width-drift` the two widths
+of pypi.org, and `stock-phrase` a sentence that says a feature is "not exactly
+cutting edge".
+
+Already covered: pulsing dots (`pulsing-decoration`), small capitals over a
+heading (`eyebrow-label`), too many text sizes (`type-scale-sprawl`) and boxes
+in boxes (`nested-cards`). Not built: a styled scrollbar, because the native one
+is a sound default and headless Chromium hides it; invented figures and drawn
+stand-ins for photos, which are judgement.
+
 ## Suggested order
 
 1. Done on 2026-10-07: the probe extension and `numeric-alignment`,

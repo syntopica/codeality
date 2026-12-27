@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { hexToRgba } from '@/color/hexToRgba.js'
+import type { ElementBox } from '@/model/ElementBox.js'
 import { rowMisaligned } from '@/rules/rowMisaligned.js'
 import { rows } from '@tests/rows.js'
 import { ruleContext } from '@tests/ruleContext.js'
@@ -40,6 +42,33 @@ describe('rowMisaligned', () => {
       { x, width, text: 'ana@example.com' },
     ])
     expect(rowMisaligned(snapshotOf(rows(table)), ruleContext())).toEqual([])
+  })
+  it('leaves fields a few pixels apart to field-edge-drift', () => {
+    const line = hexToRgba('#6b7280')
+    const table = [24, 32, 24].map((x) => [
+      { x: 24, text: 'Street' },
+      { x, width: 320, text: 'Elm Road' },
+    ])
+    const fields = rows(table).map((element) =>
+      element.text === 'Elm Road'
+        ? {
+            ...element,
+            isTextEntry: true,
+            isControl: true,
+            borderWidths: [1, 1, 1, 1] as ElementBox['borderWidths'],
+            borderColors: [
+              line,
+              line,
+              line,
+              line,
+            ] as ElementBox['borderColors'],
+          }
+        : element,
+    )
+    expect(rowMisaligned(snapshotOf(rows(table)), ruleContext())).toHaveLength(
+      1,
+    )
+    expect(rowMisaligned(snapshotOf(fields), ruleContext())).toEqual([])
   })
   it('ignores siblings laid side by side, such as a row of icons', () => {
     const table = [

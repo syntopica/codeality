@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Invoices with the look of a stock template</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px/24px sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        max-width: 960px;
+        padding: 24px;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 40px;
+        margin: 0 0 24px;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 28px;
+        margin: 32px 0 16px;
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        min-height: 48px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      li:last-child {
+        border-bottom: 0;
+      }
+      .name {
+        flex: 1;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid #6b7280;
+        border-radius: 8px;
+        font: inherit;
+        color: #111827;
+        background: #ffffff;
+      }
+      .action {
+        margin: 0 0 16px;
+      }
+      .primary {
+        border-color: #111827;
+        color: #ffffff;
+        background: #111827;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        height: 48px;
+        padding: 0 16px 0 0;
+        text-align: left;
+      }
+      .amount {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #customers a {
+        flex: 1;
+        padding: 12px 0;
+        color: #111827;
+        text-decoration: none;
+      }
+      label {
+        display: block;
+        margin: 0 0 8px;
+      }
+      .field {
+        margin: 0 0 16px;
+      }
+      .field input {
+        box-sizing: border-box;
+        width: 320px;
+        height: 44px;
+        padding: 0 12px;
+        border: 1px solid #6b7280;
+        border-radius: 8px;
+        font: inherit;
+      }
+      .switch {
+        width: 48px;
+        min-height: 28px;
+        padding: 0;
+        border-radius: 14px;
+        background: #4b5563;
+      }
+      .check {
+        width: 24px;
+        height: 24px;
+      }
+      .upgrade {
+        border: 0;
+        color: #ffffff;
+        background-image: linear-gradient(90deg, #7c3aed, #4338ca);
+      }
+      #street {
+        margin-left: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>¶ Billing</h1>
+      <p>Get paid effortlessly.</p>
+      <div class="action"><button class="primary">Submit</button></div>
+      <div class="action"><button class="primary">Download</button></div>
+      <div class="action">
+        <button class="write">
+          <svg
+            class="lucide lucide-sparkles"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="8" fill="currentColor" />
+          </svg>
+          Shorten note
+        </button>
+      </div>
+      <div class="action"><button class="upgrade">Upgrade</button></div>
+      <h2>Sections</h2>
+      <ul>
+        <li><span>💰</span><span class="name">Payments</span></li>
+        <li><span>📦</span><span class="name">Orders</span></li>
+        <li><span>👥</span><span class="name">People</span></li>
+        <li><span>📈</span><span class="name">Reports</span></li>
+      </ul>
+      <h2>Categories</h2>
+      <ul>
+        <li>
+          <svg
+            style="color: #b91c1c"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="8" fill="currentColor" /></svg
+          ><span class="name">Rent</span>
+        </li>
+        <li>
+          <svg
+            style="color: #15803d"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="8" fill="currentColor" /></svg
+          ><span class="name">Travel</span>
+        </li>
+        <li>
+          <svg
+            style="color: #1d4ed8"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="8" fill="currentColor" /></svg
+          ><span class="name">Software</span>
+        </li>
+        <li>
+          <svg
+            style="color: #a16207"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="8" fill="currentColor" /></svg
+          ><span class="name">Food</span>
+        </li>
+        <li>
+          <svg
+            style="color: #7e22ce"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="8" fill="currentColor" /></svg
+          ><span class="name">Training</span>
+        </li>
+      </ul>
+      <h2>Invoices</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Sent</th>
+            <th class="amount">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Harbor Supply</td>
+            <td><time datetime="2027-01-04">Jan 4, 2027</time></td>
+            <td class="amount">$1,250.00</td>
+          </tr>
+          <tr>
+            <td>Nordic Paper</td>
+            <td><time datetime="2027-01-05">2027-01-05</time></td>
+            <td class="amount">980.00 USD</td>
+          </tr>
+          <tr>
+            <td>Quill Studio</td>
+            <td><time datetime="2027-01-06">1/6/2027</time></td>
+            <td class="amount">$310.00</td>
+          </tr>
+          <tr>
+            <td>Mesa Print</td>
+            <td><time datetime="2027-01-07">7th of January</time></td>
+            <td class="amount">$75.00</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>Notices</h2>
+      <ul>
+        <li>
+          <span class="name">Invoice paid</span
+          ><button
+            role="switch"
+            aria-checked="true"
+            aria-label="Invoice paid"
+            class="switch"
+          ></button>
+        </li>
+        <li>
+          <span class="name">Invoice late</span
+          ><input type="checkbox" aria-label="Invoice late" class="check" />
+        </li>
+        <li>
+          <span class="name">Weekly summary</span><button>On</button
+          ><button>Off</button>
+        </li>
+      </ul>
+      <h2>Customers</h2>
+      <ul id="customers">
+        <li><a href="#c0">Harbor Supply account</a></li>
+        <li><a href="#c1">Nordic Paper account</a></li>
+        <li><a href="#c2">Quill Studio account</a></li>
+        <li><a href="#c3">Mesa Print account</a></li>
+      </ul>
+      <h2>Sender</h2>
+      <form>
+        <div class="field">
+          <label for="company">Company</label><input id="company" />
+        </div>
+        <div class="field">
+          <label for="street">Street</label><input id="street" />
+        </div>
+        <div class="field">
+          <label for="city">City</label><input id="city" />
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

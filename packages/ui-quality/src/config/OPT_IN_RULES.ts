@@ -3,5 +3,10 @@ export const OPT_IN_RULES = [
   'badge-every-row',
   'helper-text-every-field',
   'label-punctuation',
+  'page-width-drift',
+  'rainbow-icons',
   'searchable-dropdown',
+  'sparkle-icon',
+  'stock-phrase',
+  'vague-button',
 ]

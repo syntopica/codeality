@@ -53,6 +53,8 @@ export type ElementBox = {
   svgDigest: string
   /** For an svg, `fill` or `stroke` by how its first shape is painted; empty otherwise. */
   svgPaint: string
+  /** For an svg, the class, data attributes and sprite reference its icon set names it by; absent in older snapshots. */
+  svgName?: string
   /** The widest blur, in px, of the visible outer box-shadows; 0 without one. */
   shadowBlur: number
   isControl: boolean

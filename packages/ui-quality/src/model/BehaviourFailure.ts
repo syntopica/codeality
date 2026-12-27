@@ -9,6 +9,7 @@ export type BehaviourFailure = {
     | 'action-silent'
     | 'interaction-shift'
     | 'modal-dismiss'
+    | 'row-hover-missing'
   /** The control: a column header, the search box, a pager, a form or a toggle group. */
   subject: string
   message: string

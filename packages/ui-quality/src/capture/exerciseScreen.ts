@@ -6,6 +6,7 @@ import { checkFiltering } from '@/capture/checkFiltering.js'
 import { checkInteractionShift } from '@/capture/checkInteractionShift.js'
 import { checkModalDismiss } from '@/capture/checkModalDismiss.js'
 import { checkPagination } from '@/capture/checkPagination.js'
+import { checkRowHover } from '@/capture/checkRowHover.js'
 import { checkSorting } from '@/capture/checkSorting.js'
 import { firstDataTable } from '@/capture/firstDataTable.js'
 import { listOfTable } from '@/capture/listOfTable.js'
@@ -24,7 +25,8 @@ import type { BehaviourFailure } from '@/model/BehaviourFailure.js'
  * its repeated collection, a card grid or a list, instead. Before any of
  * it, every toggle group is pressed through to see the bar around it keep
  * its height. First of all, an open dialog is closed by its backdrop and by
- * Escape, and opened again with the route's clicks.
+ * Escape, and opened again with the route's clicks. The pointer rests once on
+ * a row of a list that opens as a whole.
  */
 export const exerciseScreen = async (
   page: Page,
@@ -36,6 +38,7 @@ export const exerciseScreen = async (
   ).catch(() => [])
   if (await mainIsCovered(page, main).catch(() => true)) return failures
   failures.push(...(await checkInteractionShift(page, main).catch(() => [])))
+  failures.push(...(await checkRowHover(page, main).catch(() => [])))
   const table = await firstDataTable(page, main)
   if (!table) {
     failures.push(
