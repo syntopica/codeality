@@ -251,6 +251,28 @@ that does not shrink with the level, holes left by `opacity: 0` elements in the
 flow, controls missing at another width, pane count, density, hierarchy, and
 outer margins set by a child component.
 
+## "Unslop" tips batch, 2026-12-27
+
+From a review of a video with ten tips against AI-looking interfaces
+(https://x.com/gkurttech/status/2136014514784989589). As built:
+
+- `nested-modal`: two or more modal dialogs open at once. Libraries that declare
+  only `role=dialog` are recognised by a second backdrop, so a popover inside a
+  dialog is not reported.
+- `row-link-only`: a list whose rows open only through a small "View" link.
+- `badge-every-row` and `helper-text-every-field`, both opt-in: a status chip
+  per row or help under each field is a deliberate choice in many products.
+- `side-stripe-accent` also sees the stripe drawn as an empty child element.
+
+On 11 public pages the default rules reported nothing, so only their fixtures
+show that they fire. `badge-every-row` fired on two shadcn/ui demo tables with a
+type badge on every row.
+
+Already covered: layout shift (`unstable-media-size`, `interaction-shift`). Not
+built: one skeleton through the whole load, which needs captures while the page
+loads, and plain copy, deleting what is spare and studying real products, which
+are judgement.
+
 ## Suggested order
 
 1. Done on 2026-10-07: the probe extension and `numeric-alignment`,

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Every row and field says more than it needs</title>
+    <style>
+      body {
+        margin: 0;
+        font: 16px/24px sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        max-width: 720px;
+        padding: 24px;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 40px;
+        margin: 0 0 24px;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 28px;
+        margin: 32px 0 16px;
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        min-height: 48px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      li:last-child {
+        border-bottom: 0;
+      }
+      .name {
+        flex: 1;
+      }
+      a {
+        color: #1d4ed8;
+      }
+      .badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 14px;
+        line-height: 20px;
+        color: #14532d;
+        background: #dcfce7;
+      }
+      .late {
+        color: #7f1d1d;
+        background: #fee2e2;
+      }
+      label {
+        display: block;
+        margin-bottom: 4px;
+      }
+      input {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #6b7280;
+        border-radius: 6px;
+        font: inherit;
+      }
+      .field {
+        margin-bottom: 24px;
+      }
+      .hint {
+        margin: 4px 0 0;
+        font-size: 14px;
+        line-height: 20px;
+        color: #4b5563;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Shipping</h1>
+      <h2>Orders</h2>
+      <ul id="orders">
+        <li><span class="name">Harbor Supply</span><a href="#o0">View</a></li>
+        <li><span class="name">Nordic Paper</span><a href="#o1">View</a></li>
+        <li><span class="name">Quill Studio</span><a href="#o2">View</a></li>
+        <li><span class="name">Pine Hardware</span><a href="#o3">View</a></li>
+        <li><span class="name">Mesa Print</span><a href="#o4">View</a></li>
+      </ul>
+      <h2>Parcels</h2>
+      <ul id="parcels">
+        <li>
+          <span class="name">Harbor Supply parcel</span
+          ><span class="badge">Delivered</span>
+        </li>
+        <li>
+          <span class="name">Nordic Paper parcel</span
+          ><span class="badge">On time</span>
+        </li>
+        <li>
+          <span class="name">Quill Studio parcel</span
+          ><span class="badge late">Delayed</span>
+        </li>
+        <li>
+          <span class="name">Pine Hardware parcel</span
+          ><span class="badge">Delivered</span>
+        </li>
+        <li>
+          <span class="name">Mesa Print parcel</span
+          ><span class="badge">On time</span>
+        </li>
+      </ul>
+      <h2>Export</h2>
+      <form>
+        <div class="field">
+          <label for="name">File name</label>
+          <input id="name" />
+          <p class="hint">Shown at the top of the file.</p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" />
+          <p class="hint">We send the file here.</p>
+        </div>
+        <div class="field">
+          <label for="code">Password</label>
+          <input id="code" />
+          <p class="hint">Asked for when the file is opened.</p>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-58292d7e-e2f4-41f7-ba7a-da8e8c067e8c",
+  "title": "ui-quality: check that one skeleton stays from the first paint until the data arrives",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "low",
+  "kind": "later",
+  "created": "2026-12-27",
+  "notes": [
+    "Tip 10 of https://x.com/gkurttech/status/2136014514784989589. The gate captures a settled page, so it needs captures during the load; see docs/rule-candidates.md, batch of 2026-12-27."
+  ],
+  "done_when": [
+    "A fixture that swaps two different skeletons is reported and one that keeps a single skeleton is not."
+  ]
+}

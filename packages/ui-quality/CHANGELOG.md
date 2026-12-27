@@ -32,6 +32,16 @@
 
 ### Changes
 
+- New rule `nested-modal`: two or more modal dialogs open at once after the
+  route's clicks. An alert dialog over another is accepted.
+- New rule `row-link-only`: 4 or more like rows that open only through a small
+  "View" or "Open" link. Stretch the link over the row.
+- New opt-in rules `badge-every-row` (a badge on every row of a list) and
+  `helper-text-every-field` (help on every field of a form).
+- `side-stripe-accent` also reports a stripe drawn as an empty child element
+  along the edge, not only as a border. New findings may appear.
+- Fix: with two dialogs stacked, `modal-dismiss` reported the top one as still
+  open after it closed, because the one under it was.
 - Fix: a sign-in the site refuses ends the run at once with exit code 2 and
   names the credential variables. The same credentials were sent again on every
   screen, which can lock an account.

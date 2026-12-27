@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-afa24679-5714-42f1-8406-3301b46e5275",
+  "title": "ui-quality: find out why a check of one heavy public page does not finish in 75 seconds",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-27",
+  "notes": [
+    "2026-12-27: docs.stripe.com/testing, MDN CSS/Reference and github.com/microsoft/playwright/releases, one 1440x900 light screen each, four checks in parallel, were killed at 75 s. Smallest next step: run one alone and time each capture step."
+  ],
+  "done_when": [
+    "The slow step is named with its time, and fixed or accepted with a reason."
+  ]
+}
