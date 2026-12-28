@@ -120,3 +120,36 @@ jobs:
         if: failure()
         run: |
           echo "::warning title=Publish failed::If the publish step failed on auth, confirm npm Trusted Publishing for this package on npmjs.com (Settings -> Trusted publishing) points to organization 'syntopica', repository 'codeality', workflow 'publish.yml', allowed action 'npm publish', and no environment. Also check the version in packages/${{ inputs.package }}/package.json is not already published."
+
+  # A job of its own, so only it can write to the repository. When the tag is
+  # not on origin yet, push it and re-run this job: npm is not touched again.
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub Release
+    env:
+      PACKAGE: ${{ inputs.package }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Create the GitHub Release
+        run: |
+          version="$(node -p "require('./packages/$PACKAGE/package.json').version")"
+          node scripts/print-release-notes.mjs "$PACKAGE" > "$RUNNER_TEMP/notes.md"
+          # Only the CLI is what a visitor of the repository should install first.
+          latest=false
+          if [ "$PACKAGE" = codeality ]; then latest=true; fi
+          gh release create "$PACKAGE@$version" --verify-tag --latest="$latest" \
+            --title "$PACKAGE $version" --notes-file "$RUNNER_TEMP/notes.md" || {
+            echo "::error::No Release for $PACKAGE@$version. If its tag is not on origin, push it and re-run this job."
+            exit 1
+          }

@@ -26,6 +26,12 @@ The publish run tests the package first: type-check, lint, tests and
 `publish:check` of the package and the workspace packages it depends on, and a
 CHANGELOG entry for its version. The upload job starts only when they pass.
 
+After the upload, the `release` job creates the GitHub Release for the tag
+`<name>@<version>` with the CHANGELOG section of the version
+(`node scripts/print-release-notes.mjs <name>` prints it). It fails when the tag
+is not on origin: push the tag and re-run that job, which does not publish
+again. Only the `codeality` CLI is marked as the latest release.
+
 ## Turborepo & Check Pipeline
 
 The repository uses **Turborepo** to orchestrate pipelines via `pnpm check:all`.
