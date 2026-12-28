@@ -1,0 +1,16 @@
+{
+  "tadu": 2,
+  "id": "t-a49e8d63-23bf-4881-ae1f-f9e6e9908aa1",
+  "title": "Create a GitHub Release when publish.yml publishes a package",
+  "state": "pending",
+  "category": "release",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The first two Releases (codeality 0.6.0 and eslint-plugin-code-policy 0.9.2, 2026-12-28) were made by hand. No workflow or script creates one, so the Releases page goes stale at the next publish.",
+    "",
+    "Smallest next step: after the npm publish step, run gh release create for the package's tag with --verify-tag and the matching CHANGELOG section. Mark only the CLI as Latest. Join the wrapped changelog lines first: a Release turns each line break into a <br>."
+  ]
+}
