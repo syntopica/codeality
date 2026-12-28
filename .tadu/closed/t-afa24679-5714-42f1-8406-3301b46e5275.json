@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-afa24679-5714-42f1-8406-3301b46e5275",
   "title": "ui-quality: find out why a check of one heavy public page does not finish in 75 seconds",
-  "state": "pending",
+  "state": "done",
   "category": "ui-quality",
   "type": "bug",
   "priority": "low",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "The slow step is named with its time, and fixed or accepted with a reason."
+  ],
+  "closed": "2026-12-28",
+  "result": "ui-quality: find out why a check of one heavy public page does not finish in 75 seconds",
+  "evidence": [
+    "2026-12-28, one 1440x900 light screen each, Playwright API log timed step by step: docs.stripe.com/testing 15.6 s, MDN CSS/Reference 7 s, playwright/releases 13 s, and 15, 7 and 13 s with the three in parallel. The slowest step is the wait for the network to go idle on the Stripe page, 3.8 s, accepted because SETTLE_TIMEOUT_MS caps it at 5 s. The 75 s cut was not reproduced; its cause is not proven."
   ]
 }
