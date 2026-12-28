@@ -298,6 +298,8 @@ Performance:
   as written.
 - fix: `--project` accepts a relative directory, and through a symbolic link
   reports paths relative to the project.
+- fix: a report over 64 KB reaches a pipe complete on macOS. The end was lost
+  when the reader was slow, with nothing to say so.
 
 ## 0.9.1
 

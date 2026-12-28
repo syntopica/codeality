@@ -44,6 +44,24 @@ describe('codeality-db', { timeout: 60_000 }, () => {
     expect(check.status).toBe(1)
     expect(check.stdout).toMatch(/BDB001/)
   })
+  it('writes the whole report to a pipe that is read late', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dbq-pipe-'))
+    mkdirSync(join(root, 'supabase/migrations'), { recursive: true })
+    const tables = Array.from(
+      { length: 700 },
+      (_, index) =>
+        `create table public.t${String(index)} (id bigint primary key);\nalter table public.t${String(index)} enable row level security;\ncreate policy "p" on public.t${String(index)} for select using (true);`,
+    )
+    writeFileSync(join(root, 'supabase/migrations/1.sql'), tables.join('\n'))
+    expect(run(['init', '--apply'], root).status).toBe(0)
+    const late = execFileSync(
+      'sh',
+      ['-c', 'node "$0" check | (sleep 1; cat)', bin],
+      { cwd: root, encoding: 'utf8' },
+    )
+    expect(late.length).toBeGreaterThan(65_536)
+    expect(late).toMatch(/\n700 findings\n$/)
+  })
   it('runs without typescript until the PostgREST rules need it', () => {
     // A copy of the published files with no node_modules anywhere above it:
     // the bundle's own imports must all resolve, and typescript must not.
