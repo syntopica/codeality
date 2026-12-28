@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-222c7525-99e5-49e6-8756-d3311f1892f0",
   "title": "Check that the db-quality CLI writes its whole report before it exits on a pipe",
-  "state": "pending",
+  "state": "done",
   "category": "db-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "A test pipes a report over 64 KB and reads all of it; reuse the drained() approach of packages/ui-quality/src/cli/drained.ts if it is cut."
+  ],
+  "closed": "2026-12-28",
+  "result": "Check that the db-quality CLI writes its whole report before it exits on a pipe",
+  "evidence": [
+    "170971d2 on main: reproduced with a report of 111534 bytes, of which a late reader got 65536. cli.ts now sets process.exitCode; tests/cli.integration.test.ts reads the whole report through a pipe that starts late."
   ]
 }
