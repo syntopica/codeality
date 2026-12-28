@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-d8a47e11-7e38-4f53-b6e6-ea05b18b7531",
+  "title": "Measure a list again with rows selected",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: with rows ticked, the selection bar made the page scroll sideways at 1440x900, pushed its Print button off a 390px screen and put two buttons on different lines. The screen at rest was clean. routes[].click can reach this state, but every route has to be configured by hand, so nobody did.",
+    "When the main list has row checkboxes, tick one row, then several, capture each state as the disclosure captures do, and run every rule on it. Label the findings with the state and untick afterwards. Never press the actions of the bar."
+  ],
+  "done_when": [
+    "A fixture that is clean at rest and overflows once a row is ticked is reported without any routes[].click entry; a list whose bar fits stays clean."
+  ]
+}

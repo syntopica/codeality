@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-21e84cc4-ed0c-492c-8e71-ab4b9cc26bf1",
+  "title": "Report a selection action that leaves out some selected rows without saying so",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: creating recurring templates from several selected documents dropped a credit note in silence. The success message gave no count.",
+    "Behaviour probe against stubbed writes only: select rows of different kinds, press an action of the selection bar, and compare the selected ids with those in the request. Report missing ones when no visible text names or counts them. It must never let a write reach the server."
+  ],
+  "done_when": [
+    "A fixture that sends two of three selected rows with a plain success message is reported; one that says that a row was left out stays clean; no write request leaves the browser."
+  ]
+}
