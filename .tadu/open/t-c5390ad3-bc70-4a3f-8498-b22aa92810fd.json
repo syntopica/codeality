@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-c5390ad3-bc70-4a3f-8498-b22aa92810fd",
+  "title": "Detect decorative side stripes drawn with inset box shadows",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "At 719x755 in light mode, codeality-ui 0.12.0 check --json returned zero findings on a filled table row with box-shadow: inset 3px 0 #3D4DD6 on :focus-within and inset 2px 0 #C2C6D0 on :hover. Both lines were visible in the captured states. The side-stripe-accent documentation explicitly excludes inset shadows.",
+    "Add a focused row fixture with a directional inset shadow and a border-only control. Decide how to treat 2px row highlights separately from the 3px threshold. Preserve symmetric inset outlines, keyboard focus rings and time markers."
+  ],
+  "done_when": [
+    "A one-sided 3px inset stripe is reported by the interaction capture, and the control cases stay clean."
+  ]
+}
