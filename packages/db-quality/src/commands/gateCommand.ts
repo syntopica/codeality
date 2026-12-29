@@ -1,4 +1,4 @@
-import { sqliteQueriesNotice } from '@/check/sqliteQueriesNotice.js'
+import { checkNotices } from '@/check/checkNotices.js'
 import type { CommandIo } from '@/commands/CommandIo.js'
 import { withoutEmptyCheck } from '@/commands/withoutEmptyCheck.js'
 import { legacyConfigNotice } from '@/config/legacyConfigNotice.js'
@@ -16,8 +16,8 @@ export const gateCommand = (argv: string[], io: CommandIo): number => {
     const config = readConfig(io.root)
     const notice = legacyConfigNotice(config)
     if (notice) io.stderr(`${notice}\n`)
-    const skipped = sqliteQueriesNotice(io.runner, io.root, config)
-    if (skipped) io.stderr(`${skipped}\n`)
+    for (const line of checkNotices(io.runner, io.root, config))
+      io.stderr(`${line}\n`)
     const results = runGate(
       withoutEmptyCheck(
         gateStages({ root: io.root, config, runner: io.runner }),

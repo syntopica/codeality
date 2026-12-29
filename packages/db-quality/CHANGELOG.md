@@ -16,6 +16,9 @@ record the rest and drop the entries that no longer apply.
 
 New findings:
 
+- `BDB340/migration-journal-order` reports a new Drizzle migration dated no
+  later than the newest one on the release branch: the migrator would skip it.
+  Remove it and generate it again.
 - `BDB001` to `BDB005` read more of the migrations: `do` blocks, statements
   after a nested block comment, quoted names that differ only in case, tables
   with only restrictive policies (`BDB002`) and `(select auth.uid() = owner)`

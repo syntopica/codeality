@@ -158,6 +158,7 @@ reason.
 | `BDB300/<rule>`    | eslint-plugin-drizzle       | `delete` or `update` with no `.where()` on its chain                                                                                                            |
 | `BDB310/<rule>`    | Kysely ESLint rules         | `updateTable`/`deleteFrom` without `.where()`, dynamic raw SQL; see [Kysely](#kysely)                                                                           |
 | `BDB320/<rule>`    | Kysely migrations           | migration rules on the compiled SQL; see [Kysely](#kysely)                                                                                                      |
+| `BDB340/<rule>`    | Drizzle journal             | the order of the dates in `meta/_journal.json`                                                                                                                  |
 | `BDB330/<rule>`    | Kysely type drift (audit)   | the live schema and the hand-written Kysely `Database` type disagree; see [Type drift](#type-drift)                                                             |
 | `BDB401`-`BDB403`  | sqlite3                     | integrity, dangling foreign keys (`BDB402` names the row of a `WITHOUT ROWID` table by its primary key, values cut to 40 characters), table without primary key |
 | `BDB404`-`BDB406`  | SQLite query files          | optional-parameter guard, comma-list `instr()`, full scan of a large table; see [SQLite query files](#sqlite-query-files)                                       |
@@ -182,6 +183,19 @@ Disable a code for a project with an object naming the reason:
 That is the `schemaVersion: 2` shape. A `schemaVersion: 1` file still accepts
 the old bare string form (`"disable": ["BDB100/prefer-bigint-over-int"]`); see
 [Strict mode](#strict-mode).
+
+## Drizzle journal
+
+With `drizzle` configured, `check` compares every tracked or new
+`meta/_journal.json` with the one on the release branch (`origin/HEAD`, else
+`origin/main` or `origin/master`, as last fetched). Drizzle's migrator applies
+only the entries dated after the last one applied, so a migration published with
+an older `when` is skipped without an error. `BDB340/migration-journal-order`
+reports a new entry whose `when` is not later than the newest released one, or
+than the entry before it: remove that migration and generate it again, which
+renumbers and dates it. Run it before publishing: once the entry is on the
+release branch it counts as released. Without a release branch in the checkout,
+as in a shallow CI clone, the check says on stderr that it was skipped.
 
 ## Strict mode
 

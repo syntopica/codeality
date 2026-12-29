@@ -1,3 +1,4 @@
+import { runDrizzleJournalChecks } from '@/adapters/drizzle/journal/runDrizzleJournalChecks.js'
 import { runDrizzleLint } from '@/adapters/drizzle/runDrizzleLint.js'
 import { runKyselyChecks } from '@/adapters/kysely/runKyselyChecks.js'
 import { runPrismaLint } from '@/adapters/prisma/runPrismaLint.js'
@@ -30,6 +31,7 @@ export const runCheck = ({ root, config, runner }: CheckContext): Finding[] => {
   if (config.drizzle)
     findings.push(
       ...runDrizzleLint(runner, root, config.drizzle, config.disable),
+      ...runDrizzleJournalChecks(runner, root, config.disable),
     )
   if (config.kysely)
     findings.push(

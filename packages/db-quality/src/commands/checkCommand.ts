@@ -1,8 +1,8 @@
+import { checkNotices } from '@/check/checkNotices.js'
 import { noStackNotice } from '@/check/noStackNotice.js'
 import { renderFindings } from '@/check/renderFindings.js'
 import { renderFindingsJson } from '@/check/renderFindingsJson.js'
 import { runCheck } from '@/check/runCheck.js'
-import { sqliteQueriesNotice } from '@/check/sqliteQueriesNotice.js'
 import type { CommandIo } from '@/commands/CommandIo.js'
 import { legacyConfigNotice } from '@/config/legacyConfigNotice.js'
 import { readConfig } from '@/config/readConfig.js'
@@ -18,8 +18,8 @@ export const checkCommand = (argv: string[], io: CommandIo): number => {
     if (notice) io.stderr(`${notice}\n`)
     const empty = noStackNotice(config)
     if (empty) io.stderr(`${empty}\n`)
-    const skipped = sqliteQueriesNotice(io.runner, io.root, config)
-    if (skipped) io.stderr(`${skipped}\n`)
+    for (const line of checkNotices(io.runner, io.root, config))
+      io.stderr(`${line}\n`)
     const findings = runCheck({
       root: io.root,
       config,
