@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-from codeality_py.imports.dynamic_import_name import dynamic_import_name
+from codeality_py.imports.dynamic_import_reference import dynamic_import_reference
 from codeality_py.imports.import_reference import ImportReference
 from codeality_py.imports.pytest_plugin_names import pytest_plugin_names
 
@@ -13,11 +13,12 @@ def parse_imports(path: Path) -> tuple[ImportReference, ...]:
 
     A file that cannot be read or parsed has no imports here; the structural
     ``check`` reports the parse error. Imports under ``TYPE_CHECKING`` or inside
-    functions count too, and so do the modules ``pytest_plugins`` names: tracing too much only runs a test that was not needed.
+    functions count too, and so do the modules ``pytest_plugins`` names: tracing
+    too much only runs a test that was not needed.
     """
     try:
         tree = ast.parse(path.read_bytes(), filename=str(path))
-    except (SyntaxError, ValueError, OSError):
+    except (SyntaxError, ValueError, OSError, RecursionError):
         return ()
     found: list[ImportReference] = []
     for node in ast.walk(tree):
@@ -29,7 +30,7 @@ def parse_imports(path: Path) -> tuple[ImportReference, ...]:
         elif isinstance(node, ast.Assign | ast.AnnAssign):
             found.extend(ImportReference(0, name) for name in pytest_plugin_names(node))
         elif isinstance(node, ast.Call):
-            name = dynamic_import_name(node)
-            if name:
-                found.append(ImportReference(0, name))
+            reference = dynamic_import_reference(node)
+            if reference:
+                found.append(reference)
     return tuple(found)

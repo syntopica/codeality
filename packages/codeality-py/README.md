@@ -53,8 +53,10 @@ a pass. Every run ends by saying the full gate has not run. Git runs without
 `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`, so it works inside a hook of a
 linked worktree.
 
-Dynamic imports are followed only for a literal `importlib.import_module("x")`
-or `__import__("x")`. Declare the rest in `codeality-py.toml`:
+Dynamic imports are followed only for a literal name in
+`importlib.import_module("x")`, `__import__("x")` or `pytest.importorskip("x")`.
+A relative `import_module` name is resolved against a literal `package`, else
+against the importer's folder. Declare the rest in `codeality-py.toml`:
 
 ```toml
 [affected]

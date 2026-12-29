@@ -8,6 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Action required
 
+- `affected` follows a relative `importlib.import_module` name and
+  `pytest.importorskip`. A commit hook that runs `affected` starts to run tests
+  it did not select before, so a green commit can turn red.
 - `source-roots` entries that do not exist, roots without a Python file, and a
   plain string where a list belongs (`source-roots`, `test-roots`,
   `sql-resource-globs`, `[audit] ignore-vulns`, `[[overrides]] paths`) now stop
