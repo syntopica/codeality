@@ -2,6 +2,7 @@ import { relative, resolve, sep } from 'node:path'
 
 import { detectProjects } from '../discovery/detectProjects.mjs'
 import { buildProjectContext } from './buildProjectContext.mjs'
+import { judgeableWaivers } from './judgeableWaivers.mjs'
 import { loadWaivers } from './loadWaivers.mjs'
 import { checksFor } from './registry.mjs'
 import { runChecks } from './runChecks.mjs'
@@ -95,9 +96,17 @@ export async function doctorRepository(
     ),
     ...(only
       ? []
-      : unusedWaivers(waivers, projectFindings).map((finding) =>
-          toFinding(finding, repoScope),
-        )),
+      : unusedWaivers(
+          judgeableWaivers(waivers, {
+            findings: projectFindings,
+            skippedIds: checksFor('repo')
+              .filter((check) => check.onDemand)
+              .map((check) => check.id),
+            projectPaths: projects.map((project) => project.path),
+            narrowed: projects.length < all.length,
+          }),
+          projectFindings,
+        ).map((finding) => toFinding(finding, repoScope))),
   ]
   return { name: repo.name, projects: results, findings }
 }

@@ -43,6 +43,8 @@
   `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
   of the pushed commits to `scripts:` by hand.
 
+- `doctor` no longer calls a waiver unused when its check did not run, or when
+  the run was narrowed to a path the waiver reaches past.
 - `python:config` reads mypy, pytest and coverage settings from `setup.cfg`, and
   pytest and coverage settings from `tox.ini`.
 - `doctor` and `install` find a tadu backlog in `.tadu/` as well as `todo/`.
