@@ -27,6 +27,14 @@ async function main() {
   const versions = await readCatalog('npm')
   const names = Object.keys(versions)
   const flags = parseLegacyFlags(process.argv.slice(2))
+  // A dropped typing error would run `--soft`, which passes whatever it finds.
+  if (flags.unknown.length) {
+    console.error(
+      `create-baseline: unknown argument ${flags.unknown.join(' ')}. ` +
+        'Known: --soft, --check, --fix, --hard, --write.',
+    )
+    exit(2)
+  }
   const root = cwd()
 
   // pnpm refuses to add to a workspace root without -w (ERR_PNPM_ADDING_TO_ROOT),

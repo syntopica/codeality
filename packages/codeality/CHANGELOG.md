@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `create-baseline` exits 2 on an argument it does not know. It dropped it and
+  ran `--soft`, which exits 0, so `--chek` passed a CI step.
 - `baseline-estate` exits 2 when the directory it is given does not exist. It
   reported no consumers and exited 0.
 - The `ship` script `install` writes asks for `@syntopica/codeality@>=0.4.0`.

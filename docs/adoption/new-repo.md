@@ -202,7 +202,7 @@ an `eslint.config.*` and the quality-gate config files to exist.
 ## 9. The whole estate
 
 ```bash
-pnpm dlx @syntopica/create-baseline exec baseline-estate ~/p
+pnpm --package=@syntopica/create-baseline dlx baseline-estate ~/p
 ```
 
 One row per repository that depends on a `@syntopica/*` package, one column per
