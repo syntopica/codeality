@@ -1,9 +1,10 @@
+import type { ElementNames } from '@/model/ElementNames.js'
 import type { Rgba } from '@/model/Rgba.js'
 import type { ShadowLayer } from '@/model/ShadowLayer.js'
 import type { TapRect } from '@/model/TapRect.js'
 
 /** One visible element as the in-page probe serialises it; boxes are in document pixels. */
-export type ElementBox = {
+export type ElementBox = ElementNames & {
   id: number
   parent: number | null
   tag: string
@@ -110,8 +111,6 @@ export type ElementBox = {
   gap: [number, number]
   /** An input or textarea with a non-empty `placeholder`. */
   placeholder: boolean
-  /** The placeholder or `aria-label` opens with a search or filter word; absent in older snapshots. */
-  searchHint?: boolean
   /** For an input, its `type`; `textarea` for a textarea; empty for anything else. */
   inputType: string
   /** A single-line select whose dropdown arrow the engine paints; absent in older snapshots. */
@@ -161,8 +160,6 @@ export type ElementBox = {
   isDialog: boolean
   /** A dialog that makes the page behind it inert: `aria-modal="true"` or `showModal()`; absent in older snapshots. */
   isModal?: boolean
-  /** The `aria-label`, trimmed, first 80 characters; empty when absent. */
-  label: string
   isMain: boolean
   /** The page-level header (banner landmark). */
   isBanner: boolean

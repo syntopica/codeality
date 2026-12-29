@@ -1,5 +1,6 @@
 import { descendantsOf } from '@/rules/descendantsOf.js'
 import { isCloseControl } from '@/rules/isCloseControl.js'
+import { isCornerIconButton } from '@/rules/isCornerIconButton.js'
 import { isOperable } from '@/rules/isOperable.js'
 import type { Rule } from '@/rules/Rule.js'
 
@@ -13,7 +14,9 @@ export const emptyDialog: Rule = (snapshot) =>
       (dialog) =>
         !descendantsOf(dialog, snapshot.elements).some(
           (element) =>
-            isOperable(element) && !isCloseControl(element, snapshot.elements),
+            isOperable(element) &&
+            !isCloseControl(element, snapshot.elements) &&
+            !isCornerIconButton(element, dialog, snapshot.elements),
         ),
     )
     .map((dialog) => ({

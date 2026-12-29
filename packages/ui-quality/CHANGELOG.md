@@ -240,6 +240,10 @@
 - Fix: `icon-contrast` measures the fill and stroke an svg is painted with, not
   its `color`, so a white logo on a dark footer passes and a pale fixed fill
   under a dark `color` is reported.
+- Fix: `empty-dialog` knows a close button by its accessible name,
+  screen-reader-only text included, and takes a picture-only button in a top
+  corner of the dialog for the close cross, whatever language it is named in.
+  New findings may appear.
 
 ## 0.12.0
 

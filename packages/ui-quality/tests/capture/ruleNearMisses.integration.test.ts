@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { probeSource } from '@/capture/probeSource.js'
 import type { ProbeResult } from '@/model/ProbeResult.js'
 import { bareUrl } from '@/rules/bareUrl.js'
+import { emptyDialog } from '@/rules/emptyDialog.js'
 import { grayOnColor } from '@/rules/grayOnColor.js'
 import { headingRhythm } from '@/rules/headingRhythm.js'
 import { iconContrast } from '@/rules/iconContrast.js'
@@ -140,6 +141,33 @@ CASES.push(
     iconContrast,
     footerLink('#181818'),
     footerLink('url(#brand)'),
+  ],
+)
+
+const CROSS =
+  '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor"/></svg>'
+const drawer = (inside: string) =>
+  `<div role="dialog" style="position:relative;width:400px;height:300px">${inside}</div>`
+const corner = (button: string) =>
+  drawer(`<div style="text-align:right">${button}</div>`)
+const srOnly = (text: string) =>
+  `<span style="position:absolute;width:1px;height:1px;overflow:hidden">${text}</span>`
+CASES.push(
+  [
+    'empty-dialog with a screen-reader-only close name',
+    emptyDialog,
+    drawer(
+      `<p style="padding-top:150px"><button>${CROSS}${srOnly('Close')}</button></p>`,
+    ),
+    corner('<button>Save</button>'),
+  ],
+  [
+    'empty-dialog with a close button named in German',
+    emptyDialog,
+    corner(`<button aria-label="Schließen">${CROSS}</button>`),
+    drawer(
+      `<p style="padding-top:150px"><button aria-label="Aktualisieren">${CROSS}</button></p>`,
+    ),
   ],
 )
 

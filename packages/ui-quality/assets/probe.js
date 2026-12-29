@@ -1,5 +1,6 @@
 import { tapOcclusionFields } from '../src/capture/tapOcclusionFields.js'
 
+import { accessibleNameOf } from './probe/accessibleNameOf.js'
 import { clippingAncestorIds } from './probe/clippingAncestorIds.js'
 import { disclosureSelectors } from './probe/disclosureSelectors.js'
 import { isInertTarget } from './probe/isInertTarget.js'
@@ -745,6 +746,7 @@ export default (mainSelector) => {
         element.matches('[aria-modal="true"]') ||
         (element.tagName === 'DIALOG' && element.matches(':modal')),
       label: (element.getAttribute('aria-label') ?? '').trim().slice(0, 80),
+      ...(tappable && { accessibleName: accessibleNameOf(element) }),
       isMain: element === main,
       isBanner: element === banner,
       occluder: null,

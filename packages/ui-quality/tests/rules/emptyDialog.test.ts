@@ -11,11 +11,7 @@ const close = elementBox({ id: 1, parent: 0, tag: 'button', label: 'Cerrar' })
 
 describe('emptyDialog', () => {
   it('reports an open dialog holding nothing but its close control', () => {
-    expect(
-      emptyDialog(snapshotOf([dialog, close]), ruleContext()).map(
-        (finding) => finding.subject,
-      ),
-    ).toEqual(['div.drawer'])
+    expect(subjectsOf(emptyDialog, [dialog, close])).toEqual([dialog.selector])
   })
   it('passes a dialog with a link, a field, or an action of its own', () => {
     for (const part of [
@@ -41,7 +37,7 @@ describe('emptyDialog', () => {
     const closer = { ...close, tag: 'div', label: '', tappable: true }
     const name = (text: string) => elementBox({ id: 2, parent: 1, text })
     expect(subjectsOf(emptyDialog, [dialog, closer, name('Close')])).toEqual([
-      'div.drawer',
+      dialog.selector,
     ])
     expect(subjectsOf(emptyDialog, [dialog, closer, name('Save')])).toEqual([])
   })
@@ -51,5 +47,14 @@ describe('emptyDialog', () => {
     expect(subjectsOf(emptyDialog, [dialog, closer, hint])).toEqual([
       dialog.selector,
     ])
+  })
+  it('takes an icon button in a top corner for the close cross', () => {
+    const box = { ...dialog, width: 400, height: 300 }
+    const cross = { ...close, x: 360, y: 8, width: 32, height: 32, label: 'X1' }
+    const glyph = elementBox({ id: 2, parent: 1, tag: 'svg' })
+    expect(subjectsOf(emptyDialog, [box, cross, glyph])).toEqual(['div.drawer'])
+    expect(subjectsOf(emptyDialog, [box, { ...cross, y: 200 }, glyph])).toEqual(
+      [],
+    )
   })
 })
