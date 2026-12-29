@@ -1,9 +1,8 @@
 import type { Locator } from 'playwright'
 
-import { hasDecimalComma } from '@/behaviour/hasDecimalComma.js'
 import type { SortKey } from '@/behaviour/SortKey.js'
 import { cellSortReadings } from '@/capture/cellSortReadings.js'
-import { sortKeyFromReading } from '@/capture/sortKeyFromReading.js'
+import { sortKeysOfReadings } from '@/capture/sortKeysOfReadings.js'
 
 /**
  * The sort keys of one column, read from its cells in row order. A date
@@ -19,6 +18,5 @@ export const columnKeys = async (
       `tbody tr > :nth-child(${String(index + 1)}):not([colspan]:not([colspan="1"]))`,
     )
     .evaluateAll(cellSortReadings)
-  const decimalComma = readings.some(({ text }) => hasDecimalComma(text))
-  return readings.map((reading) => sortKeyFromReading(reading, decimalComma))
+  return sortKeysOfReadings(readings)
 }

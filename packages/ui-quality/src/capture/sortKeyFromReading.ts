@@ -7,8 +7,9 @@ import type { CellSortReading } from '@/capture/CellSortReading.js'
 export const sortKeyFromReading = (
   reading: CellSortReading,
   decimalComma = false,
+  monthFirst = false,
 ): SortKey =>
   explicitNumericSortKey(
     reading.declaration?.type ?? null,
     reading.declaration?.value ?? null,
-  ) ?? sortKeyOf(reading.text, decimalComma)
+  ) ?? sortKeyOf(reading.text, decimalComma, monthFirst)

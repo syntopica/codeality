@@ -80,6 +80,9 @@
 - A baseline that is not valid JSON, such as one with merge conflict markers, is
   a configuration error (exit 2) that names the file, raised before the browser
   starts. It used to exit 3 after every screen was captured.
+- `sort-broken` reads a column of MM/DD/YYYY dates month first when one of its
+  values only reads that way, and leaves unjudged a column that reads both ways
+  with different orders.
 - `pagination-broken` no longer takes the "Next" of a wizard, or of a docs page,
   beside a table for its pager. A table pager needs a sign of one; a bare
   "Previous"/"Next" pair with no disabled state, numbers or pagination container
