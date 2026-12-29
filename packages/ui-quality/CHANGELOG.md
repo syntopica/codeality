@@ -63,6 +63,8 @@
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.
+- `phone-action-missing` now reports a desktop action such as "Delete account"
+  when the phone only has the "Delete" the desktop offers as well.
 - `repeated-text` no longer reports two table columns that happen to agree, such
   as two people or two plans. Neighbouring cells are reported when they are
   styled differently, or when the two columns agree on every row over at least

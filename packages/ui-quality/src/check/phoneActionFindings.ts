@@ -28,11 +28,15 @@ export const phoneActionFindings = (captured: CapturedScreen[]): Finding[] =>
       const wanted = states
         .filter(({ screen }) => screen.viewport.width >= 1024)
         .flatMap(({ actions }) => actions ?? [])
+      const desktop = wanted.map((name) => actionKey(name))
       const missing = new Map(
         wanted
           .map((name) => [actionKey(name), name] as const)
           // A name of figures alone is a page number, not an action.
-          .filter(([key]) => /\p{L}/u.test(key) && !offersAction(offered, key)),
+          .filter(
+            ([key]) =>
+              /\p{L}/u.test(key) && !offersAction(offered, key, desktop),
+          ),
       )
       return [...missing].map(([key, name]) =>
         toFinding(
