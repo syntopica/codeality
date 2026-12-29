@@ -4,6 +4,7 @@ import { basename, resolve } from 'node:path'
 import { discoverRepositories } from '../discovery/discoverRepositories.mjs'
 import { findGitRoot } from '../discovery/findGitRoot.mjs'
 import { readWorkspaceConfig } from '../discovery/readWorkspaceConfig.mjs'
+import { folderOf } from './folderOf.mjs'
 
 /**
  * The repositories a command runs over: every one under the workspace root,
@@ -44,7 +45,8 @@ export async function resolveRepositories({
   }
   const repos = []
   for (const path of paths) {
-    const target = await real(resolve(cwd, path))
+    // A file stands for the folder that holds it.
+    const target = await folderOf(await real(resolve(cwd, path)))
     const found = await findGitRoot(target)
     if (!found) return { error: `${target} is not inside a git repository` }
     const same = repos.find((repo) => repo.root === found.root)

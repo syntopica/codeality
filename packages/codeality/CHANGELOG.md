@@ -43,6 +43,8 @@
   `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
   of the pushed commits to `scripts:` by hand.
 
+- `doctor` and `install` accept the path of a file and use the folder that holds
+  it, instead of saying it is outside a git repository.
 - The type-check gate compares referenced tsconfig projects with the script as
   whole paths, so `apps/x/tsconfig.app.json` no longer counts for the root
   `tsconfig.app.json`. A repository may get a new finding.
