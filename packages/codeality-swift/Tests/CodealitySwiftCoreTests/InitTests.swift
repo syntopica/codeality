@@ -129,6 +129,19 @@ private let dartWorkflow = """
     #expect(try planCi(fixture, "apps/a")?.disposition == .unchanged)
   }
 
+  // git answers for neither of these, as when it is not installed.
+  @Test(arguments: [".git/keep", ".git", ""])
+  func theRepositoryRootIsFoundWithoutGit(_ marker: String) throws {
+    let fixture = Fixture()
+    if !marker.isEmpty { fixture.write(marker, "gitdir: elsewhere\n") }
+    fixture.write("apps/a/Sources/A.swift", "")
+    let planned = try #require(try planCi(fixture, "apps/a"))
+    let root = marker.isEmpty ? "/apps/a/" : "/"
+    #expect(
+      planned.path.hasSuffix(
+        "/" + URL(fileURLWithPath: fixture.root).lastPathComponent + root + workflow))
+  }
+
   @Test func withNoOtherWorkflowAMinimalCallerIsPlanned() throws {
     let fixture = repo()
     let caller = try plan(fixture).first { $0.path.hasSuffix("quality.yml") }

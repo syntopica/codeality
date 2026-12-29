@@ -44,6 +44,9 @@
   instead of recording it as empty.
 - Fix: `codeality-swift.yaml` values of the wrong shape or range are
   configuration errors instead of being ignored or making a stage pass.
+- Fix: `init --ci` finds the repository root without running git, so a missing
+  git or a checkout owned by another user no longer writes the workflows below
+  the project, where GitHub never runs them.
 
 ### Action required
 

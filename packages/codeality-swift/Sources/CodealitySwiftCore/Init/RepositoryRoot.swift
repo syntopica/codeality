@@ -1,8 +1,16 @@
 import Foundation
 
-/// The git root above [projectRoot], or [projectRoot] itself outside git.
+/// The nearest directory at or above [projectRoot] that holds `.git`, a
+/// directory or the file of a worktree or submodule; outside a repository,
+/// [projectRoot] itself. Walked rather than asked of git, which may be absent
+/// or refuse a checkout another user owns.
 func repositoryRoot(_ projectRoot: String) -> String {
-  let run = runTool("git", ["rev-parse", "--show-toplevel"], workingDirectory: projectRoot)
-  guard run.exitCode == 0 else { return projectRoot }
-  return run.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+  var directory = URL(fileURLWithPath: projectRoot)
+  while directory.path != "/" {
+    if FileManager.default.fileExists(atPath: directory.appendingPathComponent(".git").path) {
+      return directory.path
+    }
+    directory.deleteLastPathComponent()
+  }
+  return projectRoot
 }
