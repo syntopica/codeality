@@ -42,6 +42,30 @@ mod tests {
     use super::looks_like_sql;
 
     #[test]
+    fn reads_a_long_string_quickly() {
+        let units = [
+            "var a={b:function(c){return d.from(c).select(e)}};select x from y where;",
+            "select ",
+            "SELECT ",
+            "UPDATE a ",
+            "; select a from b join c ",
+            "; insert into a ( ",
+            "; select [a ",
+            "; select a, ",
+            "=( select ",
+            "/* ",
+        ];
+        for unit in units {
+            let text: String = unit.chars().cycle().take(200_000).collect();
+            let started = std::time::Instant::now();
+            looks_like_sql(&text);
+            // The margin over an idle machine is for a loaded CI runner.
+            let took = started.elapsed();
+            assert!(took.as_secs() < 5, "{unit:?} repeated took {took:?}");
+        }
+    }
+
+    #[test]
     fn tells_the_shared_sql_strings_from_the_prose() {
         let table: BTreeMap<String, Vec<String>> =
             serde_json::from_str(include_str!("../../tests/fixtures/sql_strings.json")).unwrap();

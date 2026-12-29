@@ -2,6 +2,7 @@ package rule
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -12,39 +13,48 @@ var (
 	// sqlCased holds statements matched with their case: uppercase keywords,
 	// or a list of columns after a lowercase verb. "Select photos, videos from
 	// gallery" is a label.
-	sqlCased = regexp.MustCompile(expandSQL(`\b<INSERT> \S` +
-		"|" + `\bUPDATE (?:OR [A-Z]+ |ONLY )?<name>(?: (?:AS |as )?\w+)? SET\b` +
-		"|" + `\bUPDATE .+? SET <name> ?=` +
-		"|" + `\bDELETE FROM \S` +
-		"|" + `\b(?:CREATE|ALTER|DROP) <OBJECT> \S` +
-		"|" + `\bTRUNCATE TABLE \S` +
-		"|" + `^(?:<INSERT>|DELETE FROM|(?:CREATE|ALTER|DROP) <OBJECT>|TRUNCATE TABLE)$` +
-		"|" + `<start>(?:select|SELECT) (?:distinct )?<column>(?:, ?<column>)+ from <name><alias>(?:$| ?[;,)])` +
-		"|" + `<start>(?:select|SELECT) (?:distinct )?<column>(?:, ?<column>)+ from <name><alias> <clause>`))
+	sqlCased = compileSQL("",
+		`\b<INSERT> \S`,
+		`\bUPDATE (?:OR [A-Z]+ |ONLY )?<name>(?: (?:AS |as )?\w+)? SET\b`,
+		`\bUPDATE .+? SET <name> ?=`,
+		`\bDELETE FROM \S`,
+		`\b(?:CREATE|ALTER|DROP) <OBJECT> \S`,
+		`\bTRUNCATE TABLE \S`,
+		`^(?:<INSERT>|DELETE FROM|(?:CREATE|ALTER|DROP) <OBJECT>|TRUNCATE TABLE)$`,
+		`<start>(?:select|SELECT) (?:distinct )?<column>(?:, ?<column>)+ from <name><alias>(?:$| ?[;,)])`,
+		`<start>(?:select|SELECT) (?:distinct )?<column>(?:, ?<column>)+ from <name><alias> <clause>`,
+	)
 
 	// sqlAnyCase holds statements matched in any case, so each asks for more
 	// than its verb: a clause, a placeholder, a column type, a snake_case name
 	// or a closing semicolon.
-	sqlAnyCase = regexp.MustCompile("(?i)" + expandSQL(`<start>select .+? from <name><tail>`+
-		"|"+`\bselect (?:distinct |all )?(?:[^\s,]+\.)?\*(?:,.+?)? from \S`+
-		"|"+`\bselect (?:.*?[ (])?(?:count|sum|avg|min|max|coalesce)\(.*? from \S`+
-		"|"+`<start>(?:select [\w.]+|delete) from <snake> ?;?$`+
-		"|"+`<start>select <snake> from <name> ?;?$`+
-		"|"+`(?:\bin|\bexists|=|\bfrom|\bjoin) ?\( ?select .+? from \S`+
-		"|"+`\bwith (?:recursive )?<name> ?(?:\([^)]*\) )?as (?:(?:not )?materialized )?\( ?(?:select|insert|update|delete|values|with)\b`+
-		"|"+`<start><insert> <name><alias> ?\([^)]*\) ?(?:values|select)\b`+
-		"|"+`<start><insert> <name><alias> (?:values ?<param>|select .+? from \S|default values|set <name> ?=)`+
-		"|"+`<start>update (?:or [a-z]+ |only )?<name><alias> set <name> ?=`+
-		"|"+`<start>delete from (?:only )?<name><tail>`+
-		"|"+`<start>(?:create|alter|drop) <object> (?:concurrently )?if (?:not )?exists <name>`+
-		"|"+`<start>create (?:<modifier> )*table <name> ?\( ?<name> <type>`+
-		"|"+`<start>create (?:<modifier> )*(?:table|view) <name> as \(?(?:select|with)\b`+
-		"|"+`<start>create virtual table <name> using \w+ ?\(`+
-		"|"+`<start>create (?:unique )?index (?:concurrently )?<name> on <name> ?(?:\(|using )`+
-		"|"+`<start>create (?:<modifier> )*trigger <name> (?:before|after|instead of) (?:insert|update|delete)\b`+
-		"|"+`<start>alter table (?:only )?<name> (?:add|drop|alter|rename|modify|change) (?:column|constraint|to)\b`+
-		"|"+`<start>alter table (?:only )?<name> (?:enable|disable|force) row level security`+
-		"|"+`<start>(?:(?:create|alter|drop) <object>|truncate table) (?:<snake> ?;?$|<name>(?: cascade)? ?;$)`))
+	sqlAnyCase = compileSQL("(?i)",
+		`<start>select .+? from <name><tail>`,
+		`<start>select .+? from <name><joined>.*?<on>`,
+		`\bselect (?:distinct |all )?(?:[^\s,]+\.)?\* from \S`,
+		`\bselect (?:distinct |all )?(?:[^\s,]+\.)?\*,.+? from \S`,
+		`\bselect <call>.*? from \S`,
+		`\bselect .*?[ (]<call>.*? from \S`,
+		`<start>(?:select [\w.]+|delete) from <snake> ?;?$`,
+		`<start>select <snake> from <name> ?;?$`,
+		`(?:\bin|\bexists|=|\bfrom|\bjoin) ?\( ?select .+? from \S`,
+		`\bwith (?:recursive )?<name> ?(?:\([^()]*\) )?as (?:(?:not )?materialized )?\( ?(?:select|insert|update|delete|values|with)\b`,
+		`<start><insert> <name><alias> ?\([^()]*\) ?(?:values|select)\b`,
+		`<start><insert> <name><alias> (?:values ?<param>|default values|set <name> ?=)`,
+		`<start><insert> <name><alias> select .+? from \S`,
+		`<start>update (?:or [a-z]+ |only )?<name><alias> set <name> ?=`,
+		`<start>delete from (?:only )?<name><tail>`,
+		`<start>delete from (?:only )?<name><joined>.*?<on>`,
+		`<start>(?:create|alter|drop) <object> (?:concurrently )?if (?:not )?exists <name>`,
+		`<start>create (?:<modifier> )*table <name> ?\( ?<name> <type>`,
+		`<start>create (?:<modifier> )*(?:table|view) <name> as \(?(?:select|with)\b`,
+		`<start>create virtual table <name> using \w+ ?\(`,
+		`<start>create (?:unique )?index (?:concurrently )?<name> on <name> ?(?:\(|using )`,
+		`<start>create (?:<modifier> )*trigger <name> (?:before|after|instead of) (?:insert|update|delete)\b`,
+		`<start>alter table (?:only )?<name> (?:add|drop|alter|rename|modify|change) (?:column|constraint|to)\b`,
+		`<start>alter table (?:only )?<name> (?:enable|disable|force) row level security`,
+		`<start>(?:(?:create|alter|drop) <object>|truncate table) (?:<snake> ?;?$|<name>(?: cascade)? ?;$)`,
+	)
 
 	// sqlSelect matches an uppercase SELECT ... FROM, with the text between the two captured.
 	sqlSelect = regexp.MustCompile(`\bSELECT (.+?) FROM(?:$|[ (])`)
@@ -73,7 +83,8 @@ func looksLikeSQL(text string) bool {
 	}
 
 	normalised := strings.Join(strings.Fields(raw), " ")
-	if sqlCased.MatchString(normalised) || sqlAnyCase.MatchString(normalised) {
+	matches := func(shape *regexp.Regexp) bool { return shape.MatchString(normalised) }
+	if slices.ContainsFunc(sqlCased, matches) || slices.ContainsFunc(sqlAnyCase, matches) {
 		return true
 	}
 

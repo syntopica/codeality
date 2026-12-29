@@ -138,6 +138,12 @@
   package. BGO008 and BGO009 on one of 6000 files take under a second instead
   of 12.
 
+### Fixed
+
+- `BGO` inline SQL detection reads a long string literal several times faster.
+  Quoted `[...]` and `{...}` names, and the arguments inside a query, no longer
+  span a second opening bracket.
+
 ## 0.2.0
 
 - `init --json` prints one JSON object per planned file: its path relative to

@@ -84,6 +84,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `BPY006` reads a long string literal in linear time. A 100 KB minified script
+  took over half a minute. Quoted `[...]` and `{...}` names, and the arguments
+  inside a query, no longer span a second opening bracket.
 - `init` merges into a ruff configuration written with dotted keys, as an inline
   table or with lint options directly under `[tool.ruff]`. Before, the result
   could be invalid TOML or switch the project's own rules off.

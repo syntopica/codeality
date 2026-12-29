@@ -25,13 +25,12 @@ pub(crate) const FRAGMENTS: &[(&str, &str)] = &[
         "<MODIFIER>",
         r"(?:OR REPLACE|GLOBAL|LOCAL|UNIQUE|TEMP|TEMPORARY|UNLOGGED|VIRTUAL|MATERIALIZED)",
     ),
-    (
-        "<tail>",
-        r"(?:, <name>)*<alias>(?: ?;$| <where>| <sort>| <join>| <rest>)",
-    ),
+    ("<tail>", r"<list>(?: ?;$| <where>| <sort>| <rest>)"),
+    ("<joined>", r"<list> <join>"),
+    ("<list>", r"(?:, <name>)*<alias>"),
     (
         "<where>",
-        r"where (?:not )?(?:exists ?\(|\(*<name>(?: ?\([^)]*\))? ?<test>)",
+        r"where (?:not )?(?:exists ?\(|\(*<name>(?: ?\([^()]*\))? ?<test>)",
     ),
     (
         "<test>",
@@ -44,8 +43,10 @@ pub(crate) const FRAGMENTS: &[(&str, &str)] = &[
     ),
     (
         "<join>",
-        r"(?:(?:left|right|inner|outer|cross|full|natural) )*join <name>.*? (?:on \S+ ?=|using ?\()",
+        r"(?:(?:left|right|inner|outer|cross|full|natural) )*join <atom>",
     ),
+    ("<on>", r" (?:on \S+ ?=|using ?\()"),
+    ("<call>", r"(?:count|sum|avg|min|max|coalesce)\("),
     (
         "<rest>",
         r"(?:limit <param>|returning [\w*]|union (?:all )?select\b)",
@@ -62,7 +63,7 @@ pub(crate) const FRAGMENTS: &[(&str, &str)] = &[
         "<word_type>",
         r"(?:text|char|real|float|double|decimal|bool|date|datetime|time|timestamp|timestamptz)",
     ),
-    ("<column>", r"<name>(?:\([^)]*\))?(?: as <name>)?"),
+    ("<column>", r"<name>(?:\([^()]*\))?(?: as <name>)?"),
     (
         "<start>",
         r"(?:^|; ?|\bunion (?:all )?|\bexplain (?:query plan |analyze )?)\(?",
@@ -70,9 +71,10 @@ pub(crate) const FRAGMENTS: &[(&str, &str)] = &[
     ("<alias>", r"(?: as \w+| \w{1,2})?"),
     ("<param>", r"[?:$@%\d\x27\x7b(]"),
     ("<snake>", r"[a-z0-9.]*_[a-z0-9_.]*"),
+    ("<name>", r"<atom>+"),
     (
-        "<name>",
-        r"(?:\x22[^\x22]+\x22|\x60[^\x60]+\x60|\[[^\]]+\]|\x7b[^\x7d]*\x7d|[^\s\x22\x60\[\x7b;,()=&])+",
+        "<atom>",
+        r"(?:\x22[^\x22]+\x22|\x60[^\x60]+\x60|\[\[?[^\[\]]+\]|\x7b\x7b?[^\x7b\x7d]*\x7d|[^\s\x22\x60\[\x7b;,()=&])",
     ),
 ];
 
@@ -96,16 +98,21 @@ pub(crate) const CASED: &[&str] = &[
 /// semicolon.
 pub(crate) const ANY_CASE: &[&str] = &[
     r"<start>select .+? from <name><tail>",
-    r"\bselect (?:distinct |all )?(?:[^\s,]+\.)?\*(?:,.+?)? from \S",
-    r"\bselect (?:.*?[ (])?(?:count|sum|avg|min|max|coalesce)\(.*? from \S",
+    r"<start>select .+? from <name><joined>.*?<on>",
+    r"\bselect (?:distinct |all )?(?:[^\s,]+\.)?\* from \S",
+    r"\bselect (?:distinct |all )?(?:[^\s,]+\.)?\*,.+? from \S",
+    r"\bselect <call>.*? from \S",
+    r"\bselect .*?[ (]<call>.*? from \S",
     r"<start>(?:select [\w.]+|delete) from <snake> ?;?$",
     r"<start>select <snake> from <name> ?;?$",
     r"(?:\bin|\bexists|=|\bfrom|\bjoin) ?\( ?select .+? from \S",
-    r"\bwith (?:recursive )?<name> ?(?:\([^)]*\) )?as (?:(?:not )?materialized )?\( ?(?:select|insert|update|delete|values|with)\b",
-    r"<start><insert> <name><alias> ?\([^)]*\) ?(?:values|select)\b",
-    r"<start><insert> <name><alias> (?:values ?<param>|select .+? from \S|default values|set <name> ?=)",
+    r"\bwith (?:recursive )?<name> ?(?:\([^()]*\) )?as (?:(?:not )?materialized )?\( ?(?:select|insert|update|delete|values|with)\b",
+    r"<start><insert> <name><alias> ?\([^()]*\) ?(?:values|select)\b",
+    r"<start><insert> <name><alias> (?:values ?<param>|default values|set <name> ?=)",
+    r"<start><insert> <name><alias> select .+? from \S",
     r"<start>update (?:or [a-z]+ |only )?<name><alias> set <name> ?=",
     r"<start>delete from (?:only )?<name><tail>",
+    r"<start>delete from (?:only )?<name><joined>.*?<on>",
     r"<start>(?:create|alter|drop) <object> (?:concurrently )?if (?:not )?exists <name>",
     r"<start>create (?:<modifier> )*table <name> ?\( ?<name> <type>",
     r"<start>create (?:<modifier> )*(?:table|view) <name> as \(?(?:select|with)\b",

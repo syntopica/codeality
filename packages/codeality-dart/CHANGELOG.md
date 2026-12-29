@@ -161,6 +161,13 @@
   generated, as the rules do. Their clones cannot be fixed by hand. Clones of
   such files in a recorded baseline show as resolved.
 
+### Fixed
+
+- The inline SQL rule reads a long string literal in linear time. A 100 KB
+  minified script could hold the check for tens of seconds. Quoted `[...]` and
+  `{...}` names, and the arguments inside a query, no longer span a second
+  opening bracket.
+
 ## 0.2.0
 
 - `init --json` prints one JSON object per planned file: its path relative to

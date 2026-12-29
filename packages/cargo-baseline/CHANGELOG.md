@@ -160,6 +160,12 @@ needs the person upgrading to do something says so under `### Action required`.
 - `init` writes every planned file when the reader closes the pipe
   (`| head -1`). It panicked halfway and left part of the configuration.
 
+### Fixed
+
+- Inline SQL detection treats quoted `[...]` and `{...}` names, and the
+  arguments inside a query, like the other codeality tools: none spans a second
+  opening bracket.
+
 ## 0.4.0
 
 - `cargo baseline test` runs the tests of `cargo test --workspace` with several

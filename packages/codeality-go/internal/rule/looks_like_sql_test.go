@@ -3,7 +3,9 @@ package rule
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
+	"time"
 )
 
 // The table is the one every codeality tool is tested with.
@@ -37,6 +39,25 @@ func TestLooksLikeSQL(t *testing.T) {
 	for _, text := range table.Prose {
 		if looksLikeSQL(text) {
 			t.Errorf("prose reported as SQL: %q", text)
+		}
+	}
+}
+
+func TestLooksLikeSQLReadsALongStringQuickly(t *testing.T) {
+	units := []string{
+		"var a={b:function(c){return d.from(c).select(e)}};select x from y where;",
+		"select ", "SELECT ", "UPDATE a ", "; select a from b join c ",
+		"; insert into a ( ", "; select [a ", "; select a, ", "=( select ", "/* ",
+	}
+
+	for _, unit := range units {
+		text := strings.Repeat(unit, 200_000/len(unit)+1)[:200_000]
+		started := time.Now()
+		looksLikeSQL(text)
+
+		// The margin over an idle machine is for a loaded CI runner.
+		if took := time.Since(started); took > 5*time.Second {
+			t.Errorf("%q repeated took %s", unit, took)
 		}
 	}
 }
