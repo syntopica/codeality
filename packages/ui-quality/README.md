@@ -154,10 +154,12 @@ Playwright 1.57 or later is needed.
   with a trailing colon or an asterisk for a required field. `badge-every-row`
   keeps badges for the exceptions, and `helper-text-every-field` keeps help for
   the fields that need it. `table-without-controls` asks every long table for
-  sorting and filtering. `vague-button`, `stock-phrase`, `sparkle-icon`,
-  `rainbow-icons` and `page-width-drift` report choices that many products make
-  on purpose. Set `"enable": ["searchable-dropdown"]` to require a custom
-  dropdown with search. An unknown id is a configuration error.
+  sorting and filtering. `phone-action-missing` asks the phone screen for every
+  desktop action, at the cost of one more load per state. `vague-button`,
+  `stock-phrase`, `sparkle-icon`, `rainbow-icons` and `page-width-drift` report
+  choices that many products make on purpose. Set
+  `"enable": ["searchable-dropdown"]` to require a custom dropdown with search.
+  An unknown id is a configuration error.
 - `rules.z-index-sprawl` takes `maxLayers` (6) and `ceiling` (1000): the most
   distinct positive `z-index` values a screen may use, and the value from which
   one is reported by itself. A project whose own scale starts in the thousands
@@ -307,6 +309,7 @@ finding kept on purpose goes under `disable`.
 | `premature-empty-state`   | with the data requests held back, a screen or dialog that says it has nothing (English or Spanish) or paints nothing, and then fills once they answer; a skeleton, a spinner or a truly empty list is clean                                                                                                                                                                                                                                                          |
 | `repeated-text`           | the same text of two words or more in two neighbouring elements of a record: two cells of a table row, or a name and a description under it that looks different; repeated figures, buttons and separate list items are left out                                                                                                                                                                                                                                     |
 | `table-without-controls`  | a table of the main region with more than `maxRows` (20) rows and no pressable header, or no search or filter field or button outside its rows; tables inside a form or dialog are left out; opt-in through `"enable": ["table-without-controls"]`                                                                                                                                                                                                                   |
+| `phone-action-missing`    | a button, link or checkbox a route shows at 1024px or wider, in any of its states, and offers nowhere on a phone viewport, menus opened; opt-in through `"enable": ["phone-action-missing"]`, and it needs both a desktop and a phone viewport; a deliberate case goes under `disable`                                                                                                                                                                               |
 
 For `searchable-dropdown`, Codeality measures the rendered route state. Use
 `routes[].click` to expand a custom picker and render its controlled listbox for

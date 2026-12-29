@@ -5,6 +5,7 @@ import { exerciseScreen } from '@/capture/exerciseScreen.js'
 import { fileDigest } from '@/capture/fileDigest.js'
 import { interactWithRoute } from '@/capture/interactWithRoute.js'
 import { openRouteFresh } from '@/capture/openRouteFresh.js'
+import { reachableActionsOf } from '@/capture/reachableActionsOf.js'
 import { readProbedPage } from '@/capture/readProbedPage.js'
 import { recordConsoleErrors } from '@/capture/recordConsoleErrors.js'
 import { recordFailedImages } from '@/capture/recordFailedImages.js'
@@ -17,17 +18,11 @@ import type { PageSnapshot } from '@/model/PageSnapshot.js'
 import type { ProbeResult } from '@/model/ProbeResult.js'
 
 /** Loads one route in an open page and measures it. */
-export const captureScreen = async ({
-  page,
-  route,
-  screen,
-  screensDir,
-  probe,
-  exercise,
-  slowRequestMs,
-  axe: axeConfig,
-  ...request
-}: ScreenRequest): Promise<PageSnapshot> => {
+export const captureScreen = async (
+  asked: ScreenRequest,
+): Promise<PageSnapshot> => {
+  const { page, route, screen, screensDir, probe, exercise, ...rest } = asked
+  const { slowRequestMs, axe: axeConfig, ...request } = rest
   const consoleLog = recordConsoleErrors(page)
   const load = recordRequests(page)
   const imageLog = recordFailedImages(page)
@@ -51,6 +46,7 @@ export const captureScreen = async ({
     ? await disruptiveChecksOf(page, route, request.baseUrl)
     : []
   const requests = await retimeSlowRequests(page, load.requests, slowRequestMs)
+  const actions = await reachableActionsOf(asked)
   return {
     ...probed,
     ...arranged,
@@ -66,5 +62,6 @@ export const captureScreen = async ({
     failedImages: imageLog.urls,
     selectableRows: rows,
     ...reading,
+    ...actions,
   }
 }

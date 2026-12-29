@@ -16,6 +16,8 @@ export type ScreenRequest = RouteRequest & {
   exercise: boolean
   /** Whether to capture the route again with extreme values in its rows. */
   stress?: boolean | undefined
+  /** Whether to list the actions of each state, menus opened. */
+  collectActions?: boolean | undefined
   /** Data requests slower than this are timed a second time. */
   slowRequestMs: number
   /** What axe leaves out and how long it may take. */

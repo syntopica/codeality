@@ -65,6 +65,8 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New opt-in rule `phone-action-missing`: an action of the desktop screen that
+  no state or menu of the phone screen offers.
 - New opt-in rule `table-without-controls`: a table of more than
   `rules.table-without-controls.maxRows` (20) rows with no sortable header, or
   no search or filter.

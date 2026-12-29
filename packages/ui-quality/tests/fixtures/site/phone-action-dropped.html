@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sales</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        padding: 16px;
+      }
+      button {
+        font: inherit;
+        min-height: 44px;
+        margin-right: 8px;
+      }
+      .more {
+        display: none;
+      }
+      @media (max-width: 480px) {
+        .wide {
+          display: none;
+        }
+        .more {
+          display: inline-block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sales</h1>
+      <button type="button">New sale</button>
+      <button type="button" class="wide">Export selected</button>
+    </main>
+  </body>
+</html>

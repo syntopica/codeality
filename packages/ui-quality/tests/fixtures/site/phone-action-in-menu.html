@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sales</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        padding: 16px;
+      }
+      button {
+        font: inherit;
+        min-height: 44px;
+        margin-right: 8px;
+      }
+      .more {
+        display: none;
+      }
+      @media (max-width: 480px) {
+        .wide {
+          display: none;
+        }
+        .more {
+          display: inline-block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sales</h1>
+      <button type="button">New sale</button>
+      <button type="button" class="wide">Export selected</button>
+      <button type="button" class="more" aria-haspopup="menu">More</button>
+      <div role="menu" id="menu" hidden>
+        <button type="button" role="menuitem">Export selected</button>
+      </div>
+    </main>
+    <script>
+      const menu = document.getElementById('menu')
+      document.querySelector('.more').addEventListener('click', () => {
+        menu.hidden = false
+      })
+      document.addEventListener('keydown', ({ key }) => {
+        if (key === 'Escape') menu.hidden = true
+      })
+    </script>
+  </body>
+</html>

@@ -2,6 +2,7 @@ import type { CapturedScreen } from '@/capture/CapturedScreen.js'
 import type { FailedCapture } from '@/capture/FailedCapture.js'
 import { captureFailedFinding } from '@/check/captureFailedFinding.js'
 import { pageWidthDriftFinding } from '@/check/pageWidthDriftFinding.js'
+import { phoneActionFindings } from '@/check/phoneActionFindings.js'
 import { schemeDuplicateFinding } from '@/check/schemeDuplicateFinding.js'
 import { stressedFindings } from '@/check/stressedFindings.js'
 import { textScaleIgnoredFinding } from '@/check/textScaleIgnoredFinding.js'
@@ -30,6 +31,7 @@ export const findingsFrom = (
     ...stressedFindings(captured, config),
     ...failed.map(captureFailedFinding),
     ...siteFindings,
+    ...phoneActionFindings(own),
     ...[
       pageWidthDriftFinding(own, config.enable),
       schemeDuplicateFinding(own),

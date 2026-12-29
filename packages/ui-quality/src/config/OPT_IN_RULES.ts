@@ -4,6 +4,7 @@ export const OPT_IN_RULES = [
   'helper-text-every-field',
   'label-punctuation',
   'page-width-drift',
+  'phone-action-missing',
   'rainbow-icons',
   'searchable-dropdown',
   'sparkle-icon',

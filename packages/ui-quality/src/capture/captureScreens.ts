@@ -6,6 +6,7 @@ import { loadPlaywright } from '@/capture/loadPlaywright.js'
 import { openScreenPage } from '@/capture/openScreenPage.js'
 import { prepareSession } from '@/capture/prepareSession.js'
 import { probeSource } from '@/capture/probeSource.js'
+import { requestOptionsOf } from '@/capture/requestOptionsOf.js'
 import { scaleDefaultFont } from '@/capture/scaleDefaultFont.js'
 import { screenContextOptions } from '@/capture/screenContextOptions.js'
 import type { UiQualityConfig } from '@/config/UiQualityConfig.js'
@@ -57,9 +58,7 @@ export const captureScreens = async (
             screensDir,
             probe,
             exercise,
-            stress: config.stress,
-            slowRequestMs: config.rules.slowRequest.maxMs,
-            axe: config.axe,
+            ...requestOptionsOf(config),
           })
         }
         await context.close()

@@ -39,4 +39,6 @@ export type PageSnapshot = ProbeResult & {
   selectionWrote?: boolean
   /** The value written into the rows of a stressed screen; null when no row could take it. */
   stressed?: string | null
+  /** Names of the buttons, links and checkboxes shown, menus opened; only when compared. */
+  actions?: string[]
 }
