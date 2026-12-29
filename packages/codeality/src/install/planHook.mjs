@@ -1,6 +1,8 @@
 import { readProjectFile } from '../config/readProjectFile.mjs'
+import { missingLefthookScripts } from '../hooks/missingLefthookScripts.mjs'
 import { PRE_PUSH_SECRET_HOOK } from '../hooks/prePushSecretHook.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../hooks/prePushSecretScan.mjs'
+import { PRE_PUSH_SECRET_SCRIPT_PATH } from '../hooks/prePushSecretScriptPath.mjs'
 import { readHookState } from '../hooks/readHookState.mjs'
 import { readLefthookConfig } from '../hooks/readLefthookConfig.mjs'
 import { redirectedHooksPath } from '../hooks/redirectedHooksPath.mjs'
@@ -19,7 +21,8 @@ const EXEC = {
  * A hook that is wired but not installed in this clone is installed through
  * lefthook, the manager the baseline ships. The full-history secret scan the
  * baseline used to write becomes the ranged one, and the scan it wrote under
- * `commands:` moves to a script. A commit-msg or pre-push hook
+ * `commands:` moves to a script, which is written again when only its entry was
+ * committed. A commit-msg or pre-push hook
  * that lefthook.yml does not have at all is appended to it. A hook of its
  * own that lacks the tool, and any hook of a repository without lefthook (a
  * custom dispatcher, another manager), is left alone and stays reported. So
@@ -35,6 +38,15 @@ export async function planHook(ctx, finding) {
   if (finding.subject === 'pre-push:skippable') {
     return planScriptScan(ctx, lefthook, base)
   }
+  if (finding.subject === 'pre-push:script') {
+    // The entry the baseline writes, committed without its file.
+    const entry = lefthook.config['pre-push']?.scripts?.['secrets.sh']
+    const missing = await missingLefthookScripts(root, 'pre-push', lefthook)
+    if (!entry || !missing.includes(PRE_PUSH_SECRET_SCRIPT_PATH)) return null
+    const script = await planSecretScript(ctx, lefthook, base)
+    return script && [script]
+  }
+  if (finding.subject.endsWith(':script')) return null
   if (finding.subject === 'pre-push:range') {
     const moved = await planScriptScan(ctx, lefthook, base)
     if (moved) return moved
@@ -75,7 +87,8 @@ export async function planHook(ctx, finding) {
     'pre-push': PRE_PUSH_SECRET_HOOK,
   }
   if (!blocks[hook]) return null
-  const script = hook === 'pre-push' && (await planSecretScript(ctx, base))
+  const script =
+    hook === 'pre-push' && (await planSecretScript(ctx, lefthook, base))
   if (hook === 'pre-push' && !script) return null
   return [
     ...(script ? [script] : []),

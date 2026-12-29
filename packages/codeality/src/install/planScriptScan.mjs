@@ -3,8 +3,12 @@ import { PRE_PUSH_SECRET_HOOK } from '../hooks/prePushSecretHook.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../hooks/prePushSecretScan.mjs'
 import { planSecretScript } from './planSecretScript.mjs'
 
-// The two scans the baseline has written under `commands:`.
-const WRITTEN = [PRE_PUSH_SECRET_SCAN, 'gitleaks detect --no-banner --redact']
+// The scans the baseline has written under `commands:`.
+const WRITTEN = [
+  PRE_PUSH_SECRET_SCAN,
+  'gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"',
+  'gitleaks detect --no-banner --redact',
+]
 
 /**
  * Moves the pre-push scan the baseline wrote under `commands:` to the script.
@@ -21,7 +25,7 @@ export async function planScriptScan(ctx, lefthook, base) {
     // plan give the same operations.
     if (hook !== JSON.stringify({ commands: { secrets: { run } } })) continue
     if (!text.includes(block)) continue
-    const script = await planSecretScript(ctx, base)
+    const script = await planSecretScript(ctx, lefthook, base)
     return (
       script && [
         script,

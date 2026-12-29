@@ -4,6 +4,7 @@ import { ciEntrypoints } from '../conformance/ciEntrypoints.mjs'
 import { expandScripts } from '../conformance/expandScripts.mjs'
 import { hookSourcePath } from './hookSourcePath.mjs'
 import { lefthookScriptNames } from './lefthookScriptNames.mjs'
+import { missingLefthookScripts } from './missingLefthookScripts.mjs'
 import { readLefthookCommands } from './readLefthookCommands.mjs'
 import { readLefthookConfig } from './readLefthookConfig.mjs'
 import { readLefthookScripts } from './readLefthookScripts.mjs'
@@ -12,11 +13,12 @@ import { readLintStaged } from './readLintStaged.mjs'
 const LINT_STAGED = /(?:^|[\s;&|"'(])lint-staged(?=$|[\s;&|"')])/m
 
 /**
- * What one git hook runs: `{ defined, text, scripted, unread }`. The commands come from
+ * What one git hook runs: `{ defined, text, scripted, missing, unread }`. The commands come from
  * the lefthook config when there is one, otherwise from the hook file, and
  * package scripts and lint-staged are followed to the tools they name.
  * `scripted` is the part of `text` that comes from lefthook script files, or
- * null without a lefthook config. `unread` names each part that is not
+ * null without a lefthook config. `missing` lists the script files it declares
+ * and the repository does not have. `unread` names each part that is not
  * followed, or not all the way (a lefthook script, a remote config, the
  * pre-commit framework): a tool missing from `text` may be there.
  */
@@ -25,9 +27,11 @@ export async function readHookRuns(root, hook, { state, scripts }) {
   const unread = []
   let sources = []
   let scriptFiles = null
+  let missing = []
   if (lefthook) {
     sources = (await readLefthookCommands(root))[hook] ?? []
     scriptFiles = await readLefthookScripts(root, hook, lefthook.config)
+    missing = await missingLefthookScripts(root, hook, lefthook)
     unread.push(...lefthook.unread)
     if (lefthookScriptNames(lefthook.config[hook]).length) {
       unread.push('a lefthook script')
@@ -58,6 +62,7 @@ export async function readHookRuns(root, hook, { state, scripts }) {
     defined: sources.length > 0,
     text: texts.join('\n'),
     scripted: scriptFiles && scriptFiles.map(follow).join('\n'),
+    missing,
     unread,
   }
 }

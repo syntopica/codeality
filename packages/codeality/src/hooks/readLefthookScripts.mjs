@@ -1,7 +1,6 @@
-import { join } from 'node:path'
-
 import { readProjectFile } from '../config/readProjectFile.mjs'
 import { lefthookScriptNames } from './lefthookScriptNames.mjs'
+import { lefthookScriptPaths } from './lefthookScriptPaths.mjs'
 
 const COMMENT_LINE = /^\s*#.*$/gm
 
@@ -10,15 +9,10 @@ const COMMENT_LINE = /^\s*#.*$/gm
  * A file that is missing or cannot be read is left out.
  */
 export async function readLefthookScripts(repoRoot, hook, config) {
-  const directory = String(config.source_dir ?? '.lefthook')
   const texts = await Promise.all(
-    lefthookScriptNames(config[hook]).map(async (name) => {
-      try {
-        return await readProjectFile(repoRoot, join(directory, hook, name))
-      } catch {
-        return null
-      }
-    }),
+    lefthookScriptNames(config[hook])
+      .flatMap((name) => lefthookScriptPaths(config, hook, name))
+      .map((path) => readProjectFile(repoRoot, path).catch(() => null)),
   )
   return texts
     .filter((text) => text !== null)

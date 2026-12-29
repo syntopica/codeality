@@ -18,7 +18,8 @@ import { staleCargoBaseline } from './staleCargoBaseline.mjs'
  * is one, otherwise from the installed hook file itself, following package
  * scripts and lint-staged to the tool. A hook that runs none of it is a wiring
  * error of the repository, or `unknown` when part of it is in a form that is
- * not read; a wired hook missing or not executable in this clone is a local
+ * not read. A declared script that does not exist is an error, since lefthook
+ * then fails the hook; a wired hook missing or not executable in this clone is a local
  * installation warning. Nothing is executed.
  */
 export const hooksCheck = {
@@ -59,12 +60,24 @@ export const hooksCheck = {
     for (const [hook, [pattern, tool]] of Object.entries(expected)) {
       const installed = state.hooks[hook]
       const path = join(state.hooksDir, hook)
-      const { defined, text, scripted, unread } = await readHookRuns(
+      const { defined, text, scripted, missing, unread } = await readHookRuns(
         root,
         hook,
         { state, scripts },
       )
       texts.push(text)
+      if (missing.length) {
+        findings.push({
+          id: 'hooks',
+          subject: `${hook}:script`,
+          level: 'error',
+          actual: `${config} ${hook} declares ${missing.join(', ')}, which does not exist: lefthook fails the hook`,
+          expected: 'every script the hook declares exists',
+          evidence,
+          detail: `Commit the script, or remove its entry from ${config}.`,
+        })
+        continue
+      }
       if (!pattern.test(text) && unread.length) {
         findings.push({
           id: 'hooks',

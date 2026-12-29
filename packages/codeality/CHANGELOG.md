@@ -28,7 +28,11 @@
   The second run used to take the first one's journal for a killed run and undo
   its work.
 - New projects get the pre-push secret scan as a lefthook script, and `doctor`
-  and `ci:gates` read the script files a lefthook hook runs.
+  and `ci:gates` read the script files a lefthook hook runs. The scan also
+  covers commits that only a tag reaches.
+- `doctor` reports a script that `lefthook.yml` declares and the repository does
+  not have (`hooks <hook>:script`): lefthook fails the hook on it. `install`
+  writes the secret scan script again when only its entry was committed.
 
 ### Action required
 

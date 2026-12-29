@@ -411,6 +411,62 @@ describe('hooks', () => {
     expect(await planHook(ctxFor(taken), finding)).toBe(null)
   })
 
+  it('install moves the scan earlier releases wrote', async () => {
+    const run =
+      'gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"'
+    const repo = await wired({ 'lefthook.yml': commandScan(run) })
+    await applyPlanned(repo, [{ id: 'hooks', subject: 'pre-push:skippable' }])
+    expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+  })
+
+  it('install writes no script where lefthook reads another source_dir', async () => {
+    const plan = async (text, subject) =>
+      planHook(ctxFor(await wired({ 'lefthook.yml': text })), {
+        id: 'hooks',
+        subject,
+        severity: 'error',
+      })
+    const other = 'source_dir: hooks\n'
+    const scan = commandScan(PRE_PUSH_SECRET_SCAN)
+    expect(await plan(other + scan, 'pre-push:skippable')).toBeNull()
+    expect(await plan(other, 'pre-push')).toBeNull()
+    expect(await plan('source_dir: ./.lefthook/\n', 'pre-push')).toHaveLength(3)
+  })
+
+  it('names a declared script that does not exist, and install writes its own', async () => {
+    const repo = await wired({ 'lefthook.yml': FULL })
+    const findings = await hooksCheck.inspect(ctxFor(repo))
+    expect(brief(findings)).toEqual([['pre-push:script', 'error']])
+    expect(findings[0].actual).toContain(PRE_PUSH_SECRET_SCRIPT_PATH)
+    await applyPlanned(repo, findings)
+    expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+
+    const own = await wired({
+      'lefthook.yml': FULL.replace('secrets.sh', 'mine.sh'),
+    })
+    const [finding] = await hooksCheck.inspect(ctxFor(own))
+    expect(finding.subject).toBe('pre-push:script')
+    expect(await planHook(ctxFor(own), finding)).toBeNull()
+
+    const local = await wired({
+      'lefthook.yml': FULL,
+      '.lefthook-local/pre-push/secrets.sh': 'gitleaks git --log-opts=a..b\n',
+    })
+    expect(await hooksCheck.inspect(ctxFor(local))).toEqual([])
+  })
+
+  it('the scan covers a commit only a tag reaches', async () => {
+    const repo = await wired({})
+    const git = (...args) =>
+      execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim()
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+    const tree = git('write-tree')
+    const commit = git('commit-tree', tree, '-m', 'only tagged')
+    git('tag', 'v1', commit)
+    const [, range] = /--log-opts="([^"]+)"/.exec(PRE_PUSH_SECRET_SCAN)
+    expect(git('rev-list', ...range.split(' '))).toBe(commit)
+  })
+
   it('install leaves a hook the project wrote alone', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
       'package.json': '{ "packageManager": "pnpm@12.28.0" }',
@@ -486,6 +542,7 @@ describe('hooks', () => {
     const rest = FULL.slice(FULL.indexOf('commit-msg:'))
     const repo = await wired({
       ...SCRIPT,
+      '.lefthook/pre-commit/check.sh': './tools/check\n',
       'lefthook.yml': `${text}${rest}`,
     })
     const findings = await hooksCheck.inspect(ctxFor(repo))
