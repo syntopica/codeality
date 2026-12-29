@@ -1,3 +1,4 @@
+import { constraintVersion } from './constraintVersion.mjs'
 import { lintsSection } from './lintsSection.mjs'
 
 /**
@@ -11,7 +12,7 @@ export function dartToolPins({ pubspec, codealityWorkflow }) {
   if (lints) {
     pins.push({
       tool: 'codeality_lints',
-      pinned: /^\^?(\d+\.\d+\.\d+)$/.exec(lints.constraint)?.[1] ?? null,
+      pinned: constraintVersion(lints.constraint),
     })
   }
   // One job per project, each with its own activation: an old pin in the
@@ -19,9 +20,11 @@ export function dartToolPins({ pubspec, codealityWorkflow }) {
   const activated = new Set(
     [
       ...(codealityWorkflow ?? '').matchAll(
-        /dart pub global activate (?:--source git\b|codeality_dart\s+(\S+))/g,
+        /dart pub global activate (?:--source git\b|codeality_dart\s+("[^"]*"|'[^']*'|[^\s"']+))/g,
       ),
-    ].map((match) => match[1] ?? null),
+    ].map(([, written]) =>
+      written ? (constraintVersion(written) ?? written) : null,
+    ),
   )
   for (const pinned of activated) {
     pins.push({ tool: 'codeality_dart', pinned })

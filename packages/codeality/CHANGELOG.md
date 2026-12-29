@@ -66,6 +66,8 @@
   finding.
 - The Dart checks name the CI job of a folder with a dot, a space or another
   symbol the way `codeality-dart init` does.
+- The Dart pin checks read a quoted, commented or ranged version constraint as
+  its version (the lower bound of a range) instead of reporting a source pin.
 
 ## 0.6.0
 

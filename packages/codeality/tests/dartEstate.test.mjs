@@ -8,6 +8,7 @@ import { checkDartPins } from '../src/dart/checkDartPins.mjs'
 import { checkGateJobs } from '../src/dart/checkGateJobs.mjs'
 import { checkLintsDependency } from '../src/dart/checkLintsDependency.mjs'
 import { dartJobId } from '../src/dart/dartJobId.mjs'
+import { dartToolPins } from '../src/dart/dartToolPins.mjs'
 import { runDartConformance } from '../src/dart/runDartConformance.mjs'
 import { findDartConsumers } from '../src/estate/findDartConsumers.mjs'
 import { formatDartEstate } from '../src/estate/formatDartEstate.mjs'
@@ -93,6 +94,27 @@ describe('dartJobId', () => {
     ['apps/añb+c (2)', 'dart-apps-a-b-c--2-'],
   ])('gives %s the id codeality-dart init writes', (path, id) => {
     expect(dartJobId(path)).toBe(id)
+  })
+})
+
+describe('dartToolPins', () => {
+  it.each([
+    '"^0.1.0"',
+    '^0.1.0 # pinned',
+    '">=0.1.0 <0.2.0"',
+    "'0.1.0'  # pinned",
+  ])('reads the constraint %s as 0.1.0', (constraint) => {
+    const pubspec = `dev_dependencies:\n  codeality_lints: ${constraint}\n`
+    expect(dartToolPins({ pubspec })).toEqual([
+      { tool: 'codeality_lints', pinned: '0.1.0' },
+    ])
+  })
+
+  it.each(['"0.2.0"', "'^0.2.0'"])('reads the activation of %s', (written) => {
+    const codealityWorkflow = `- run: dart pub global activate codeality_dart ${written}\n`
+    expect(dartToolPins({ codealityWorkflow })).toEqual([
+      { tool: 'codeality_dart', pinned: '0.2.0' },
+    ])
   })
 })
 
