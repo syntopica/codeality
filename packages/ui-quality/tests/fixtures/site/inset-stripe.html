@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        padding: 16px;
+      }
+      td {
+        padding: 12px;
+      }
+      tr {
+        background: #eef0fb;
+      }
+      #stripe:focus-within {
+        box-shadow: inset 3px 0 #3d4dd6;
+      }
+      #thin {
+        box-shadow: inset 2px 0 #c2c6d0;
+      }
+      #ring {
+        box-shadow: inset 0 0 0 3px #3d4dd6;
+      }
+      #frame {
+        box-shadow:
+          inset 3px 0 #3d4dd6,
+          inset -3px 0 #3d4dd6;
+      }
+      #marker {
+        box-shadow: inset 0 3px #3d4dd6;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Orders</h1>
+      <table>
+        <tr id="stripe">
+          <td><a href="#stripe">Alder</a></td>
+          <td>Open</td>
+        </tr>
+        <tr id="thin">
+          <td><a href="#thin">Birch</a></td>
+          <td>Open</td>
+        </tr>
+        <tr id="ring">
+          <td><a href="#ring">Cedar</a></td>
+          <td>Open</td>
+        </tr>
+        <tr id="frame">
+          <td><a href="#frame">Elm</a></td>
+          <td>Open</td>
+        </tr>
+        <tr id="marker">
+          <td><a href="#marker">Fir</a></td>
+          <td>Open</td>
+        </tr>
+      </table>
+    </main>
+  </body>
+</html>

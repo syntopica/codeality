@@ -4,6 +4,7 @@ import { isUserContent } from '@/rules/isUserContent.js'
 import { pageBackdropOf } from '@/rules/pageBackdropOf.js'
 import type { Rule } from '@/rules/Rule.js'
 import { stripeChildSideOf } from '@/rules/stripeChildSideOf.js'
+import { stripeShadowSideOf } from '@/rules/stripeShadowSideOf.js'
 import { stripeSideOf } from '@/rules/stripeSideOf.js'
 
 // A card with one thick coloured stripe on its left or right edge is the
@@ -15,7 +16,8 @@ export const sideStripeAccent: Rule = (snapshot) => {
   const canvas = pageBackdropOf(snapshot.rootBackgrounds)
   return elements.flatMap((box) => {
     const border = stripeSideOf(box)
-    const side = border ?? stripeChildSideOf(box, elements)
+    const side =
+      border ?? stripeShadowSideOf(box) ?? stripeChildSideOf(box, elements)
     if (!side || isUserContent(box, elements)) return []
     // Beside a stripe of its own element the padding belongs to the content.
     const isCallout = border ? isCardLike : isSurface

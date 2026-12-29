@@ -63,6 +63,8 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- `side-stripe-accent` also sees a stripe of 3px or more drawn with an inset box
+  shadow, such as a row highlight on `:focus-within`. New findings may appear.
 - `stress: true` measures every screen again with long names, extreme amounts
   and empty values written into its rows, and names the value that broke the
   layout.

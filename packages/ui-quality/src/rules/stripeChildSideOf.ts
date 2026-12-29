@@ -8,8 +8,8 @@ import { STRIPE_MIN_WIDTH } from '@/rules/STRIPE_MIN_WIDTH.js'
  * `left` or `right` when an empty filled child runs along that edge of the
  * box, the stripe drawn as an element instead of a border; null otherwise.
  * A link or a tab marks the current one this way, and a drag handle is a
- * control: neither is an accent. shortcut: `::before` and inset shadows are
- * not read, extend the probe when a page needs it.
+ * control: neither is an accent. shortcut: `::before` is not read, extend the
+ * probe when a page needs it.
  */
 export const stripeChildSideOf = (
   box: ElementBox,
