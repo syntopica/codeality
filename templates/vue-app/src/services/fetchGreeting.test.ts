@@ -31,6 +31,13 @@ it('throws when the payload fails validation', async () => {
 })
 
 it('throws on a non-ok response', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }))
-  await expect(fetchGreeting('/api/greeting')).rejects.toThrow()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => Promise.resolve({ message: 'hello' }),
+    }),
+  )
+  await expect(fetchGreeting('/api/greeting')).rejects.toThrow('500')
 })
