@@ -63,6 +63,10 @@
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.
+- `repeated-text` no longer reports two table columns that happen to agree, such
+  as two people or two plans. Neighbouring cells are reported when they are
+  styled differently, or when the two columns agree on every row over at least
+  three mostly different values.
 - An animated gradient stop, or an animated shape in a clip path or pattern, no
   longer fails the capture of its whole route.
 - `premature-empty-state` no longer reports a loader that sits outside an empty
