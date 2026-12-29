@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The `ship` script `install` writes asks for `@syntopica/codeality@>=0.4.0`.
+  Inside a `minimumReleaseAge` window, pnpm now stops and names the setting; it
+  ran a release without `ship` that only printed its usage. Change an existing
+  script to the same form.
 - `ship` pushes once more when the push dies by SIGPIPE and origin has not
   moved: a server drops a connection left idle behind a long pre-push gate.
 - The `deps:graph` script names the source folders the project has, by its

@@ -79,7 +79,7 @@ written when the release is built and never changed. Copy
 the project:
 
 ```json
-"ship": "pnpm dlx @syntopica/codeality ship --live \"ssh host 'sh -s -- /srv/shop server.js' < scripts/running-commit.sh\""
+"ship": "pnpm dlx \"@syntopica/codeality@>=0.4.0\" ship --live \"ssh host 'sh -s -- /srv/shop server.js' < scripts/running-commit.sh\""
 ```
 
 It reads `/proc/<pid>/cwd` of every process of the application, and prints a

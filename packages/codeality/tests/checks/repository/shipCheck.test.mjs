@@ -19,10 +19,13 @@ it('a repository with an origin needs a script that runs codeality ship', async 
   expect(finding.level).toBe('warn')
   const [{ edit }] = await shipCheck.plan(ctx, finding)
   expect(edit.pointer).toEqual(['scripts', 'ship'])
+  // Without a range, a release-age window picks a release without `ship`.
+  expect(edit.value).toContain('"@syntopica/codeality@>=0.4.0" ship')
   for (const ship of [
     edit.value,
     'codeality ship --live "cat live"',
     'pnpm dlx @syntopica/codeality@0.4.0 ship',
+    edit.value,
   ]) {
     await writeFile(
       join(root, 'package.json'),

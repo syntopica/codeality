@@ -109,9 +109,13 @@ Use it instead of `git push` where several people or agents share a clone, or
 where each push deploys and the next one cancels it.
 
 ```json
-"ship": "pnpm dlx @syntopica/codeality ship --live \"bash scripts/live-commit.sh\""
+"ship": "pnpm dlx \"@syntopica/codeality@>=0.4.0\" ship --live \"bash scripts/live-commit.sh\""
 ```
 
+- **The range is deliberate.** `ship` exists from 0.4.0. Under
+  `minimumReleaseAge`, a `pnpm dlx` without a range runs the newest release old
+  enough, and one before 0.4.0 only prints its usage. With the range, pnpm stops
+  and names `minimumReleaseAge`.
 - **One push at a time.** Runs in the same clone (worktrees included) queue on a
   kernel lock. The first pushes everything committed so far in one push; the
   next finds its commits there and only confirms them. A killed run leaves no
