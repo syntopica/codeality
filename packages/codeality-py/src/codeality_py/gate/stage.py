@@ -21,3 +21,5 @@ class Stage:
     unusable_codes: tuple[int, ...] = ()
     # What to tell the reader first when the stage does not pass.
     failure_hint: str = ""
+    # The hint is given only when the output holds one of these; empty means always.
+    hint_markers: tuple[str, ...] = ()

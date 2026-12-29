@@ -65,7 +65,8 @@ def run_stage(stage: Stage, project_root: Path) -> StageResult:
         if completed.returncode == 0
         else stage_output_tail(output, stage.command)
     )
-    if completed.returncode != 0 and stage.failure_hint:
+    hinted = not stage.hint_markers or any(marker in output for marker in stage.hint_markers)
+    if completed.returncode != 0 and stage.failure_hint and hinted:
         detail = f"{stage.failure_hint}\n{detail}"
     # A suite that passes but takes longer than it may is a finding of its
     # own: the tail of its output holds pytest's slowest-durations table,

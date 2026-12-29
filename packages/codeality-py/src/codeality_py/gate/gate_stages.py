@@ -29,7 +29,7 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
 
     ruff reports a path that does not exist as an error, so a missing test root
     is left out here; the gate warns about it. pytest fails without a test, and
-    its own output does not say that there is none.
+    its own output does not say how to fix that.
     """
     missing = missing_test_roots(config)
     roots = [*config.source_roots, *(root for root in config.test_roots if root not in missing)]
@@ -77,6 +77,9 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
             budget_seconds=float(config.test_budget_seconds),
             budget_source=config.test_budget_source if config.test_budget_seconds else "",
             failure_hint=hint,
+            # Not the exit code: pytest exits 1, not 5, when a coverage threshold
+            # fails on top. A failing doctest is a test, though no file is one.
+            hint_markers=("no tests ran", "file or directory not found"),
         ),
         Stage("pyrefly", StageKind.SHADOW, ("pyrefly", "check")),
     )

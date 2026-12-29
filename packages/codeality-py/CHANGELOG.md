@@ -178,6 +178,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `affected` no longer selects a test under such a `norecursedirs` pattern.
 - A marker that opens with two or more hashes, such as
   `## codeality-py: ignore[BPY006]`, suppresses again.
+- The pytest stage of `gate` says that the project has no test file only when
+  pytest ran no test, not above a failing doctest.
 - A module whose only declaration is the fallback of an import, such as
   `except ImportError: def loads(s)` in `loads.py`, is clean. Before, `BPY001`
   said that it declares nothing.
