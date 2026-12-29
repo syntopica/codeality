@@ -44,4 +44,19 @@ import Testing
     #expect(files.isEmpty)
     #expect(warnings == ["root Sources does not exist"])
   }
+
+  @Test func rootsAreSpelledWithoutDotSegments() throws {
+    for roots in ["[.]", "[./]", "[./Sources/]"] {
+      let fixture = Fixture()
+      fixture.config("roots: \(roots)\nexclude: [\"Sources/Vendor/**\"]\n")
+      fixture.write("Sources/A.swift", "struct A {}\n")
+      fixture.write("Sources/Vendor/V.swift", "struct V {}\nstruct W {}\n")
+      let config = try loadConfig(projectRoot: fixture.root)
+      let files = collectSourceFiles(root: fixture.root, config: config) { _ in }
+      #expect(files == ["Sources/A.swift", "Sources/Vendor/V.swift"], "\(roots)")
+      let result = try checkProject(projectRoot: fixture.root, config: config, only: ["Sources"])
+      #expect(result.findings.isEmpty, "\(roots)")
+      #expect(result.scannedFiles == 2, "\(roots)")
+    }
+  }
 }

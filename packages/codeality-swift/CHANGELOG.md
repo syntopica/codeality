@@ -14,6 +14,8 @@
 - Fix: `check` reads `./Sources` and absolute paths, and exits 2 on a path that
   matches no file instead of reporting nothing. An existing file that the
   configuration leaves out is named on stderr and skipped.
+- Fix: `roots: [.]`, `./Sources` or `Sources/` no longer spell paths as
+  `./Vendor/V.swift`, so `exclude` and `roles` globs apply to them.
 
 ### Action required
 

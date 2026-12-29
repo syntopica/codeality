@@ -15,8 +15,8 @@ public func loadConfig(projectRoot: String) throws -> SwiftConfig {
   }
   return SwiftConfig(
     schemaVersion: schemaVersion,
-    roots: roots,
-    testRoots: try read.strings("test-roots", []),
+    roots: roots.map(normalisedRoot),
+    testRoots: try read.strings("test-roots", []).map(normalisedRoot),
     maxFileLines: try read.integer("limits.max-file-lines", 150),
     testMaxFileLines: try read.integer("limits.test-max-file-lines", 300),
     entrypoint: try read.strings("roles.entrypoint", []),
