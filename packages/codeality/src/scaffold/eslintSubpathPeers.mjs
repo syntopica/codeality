@@ -12,6 +12,7 @@ export const ESLINT_SUBPATH_PEERS = {
     'eslint-plugin-import',
     'eslint-import-resolver-typescript',
     'eslint-plugin-promise',
+    'eslint-plugin-regexp',
     'eslint-plugin-security',
     'eslint-plugin-unused-imports',
     'typescript-eslint',

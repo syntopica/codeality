@@ -51,6 +51,14 @@ describe('checkPeers', () => {
     ])
   })
 
+  it('reports eslint-plugin-regexp, which base imports', async () => {
+    await config({ 'eslint-plugin-regexp': '>=2.7.0' })
+    await flatConfig(BASE)
+    expect((await checkPeers(root)).missing).toEqual([
+      { name: 'eslint-plugin-regexp', range: '>=2.7.0' },
+    ])
+  })
+
   // A repo can carry a plugin the config declares without composing the
   // subpath that reaches for it; that is not a missing peer.
   it('ignores a peer no composed subpath reaches for', async () => {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The peer report lists `eslint-plugin-regexp` for the `base` ESLint subpath.
 - `create-baseline --hard` accepts `eslint.config.mts` and `.cts`, and `doctor`
   reads a `.cts` config.
 - `create-baseline` exits 2 on an argument it does not know. It dropped it and
