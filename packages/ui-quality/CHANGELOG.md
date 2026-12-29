@@ -63,6 +63,8 @@
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.
+- An animated gradient stop, or an animated shape in a clip path or pattern, no
+  longer fails the capture of its whole route.
 - `premature-empty-state` no longer reports a loader that sits outside an empty
   or not yet mounted main region, and it now judges a hash route, which it did
   not load again.
