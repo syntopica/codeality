@@ -102,11 +102,14 @@ findings are unambiguous - a dead export or an undeclared import is never
 correct. `binaries`/`unresolved` have a structural false-positive source (Turbo
 task graphs, pnpm's nested `node_modules`) that would make the gate cry wolf.
 
-**Entry-file exports are checked.** `createKnipConfig` sets
-`includeEntryExports: true`, so a dead export added to `src/index.ts` or
-`src/main.ts` fails the gate rather than passing unseen. Coverage is real but
-partial: a file a knip framework plugin registers as an entry of its own
-(`app/page.tsx`, `src/main.tsx`) is still outside the option's reach.
+**Entry-file exports are checked in libraries.** `createKnipConfig` sets
+`includeEntryExports` from the framework, and only some presets turn it on
+(libraries such as `ts-package`); an app framework imports what its entry files
+export, so there it is off. The values are in
+[`knip-framework.ts`](../../packages/quality-config/src/knip-framework.ts).
+Where it is on, a dead export added to `src/index.ts` fails the gate rather than
+passing unseen. Coverage is partial: a file a knip framework plugin registers as
+an entry of its own is still outside the option's reach.
 
 Set it to `false` for one case: **a package that is finished but not wired up
 yet.** With the default, a delivered-but-unconsumed package reports its entire
@@ -423,9 +426,11 @@ ruleset (`useDefault = true` in `.gitleaks.toml`), plus two allowlist entries
 for `pnpm-lock.yaml` and `Cargo.lock` (their integrity hashes read as
 high-entropy strings but cannot hold a live credential).
 
-**Runs:** in CI (`security` job, `gitleaks/gitleaks-action@v2`, full git history
-via `fetch-depth: 0` - a shallow clone cannot see a secret committed three
-commits ago), and locally in the `lefthook` `pre-push` hook
+**Runs:** in CI (`security` job, a `gitleaks` release binary at a pinned version
+with its checksum verified, because `gitleaks/gitleaks-action` needs a licence
+for organization repositories; full git history via `fetch-depth: 0` - a shallow
+clone cannot see a secret committed three commits ago), and locally in the
+`lefthook` `pre-push` hook
 (`gitleaks git --no-banner --redact --log-opts="HEAD --branches --tags --not --remotes=origin"`,
 only the commits `origin` does not have yet). The hook entry is a lefthook
 script, `.lefthook/pre-push/secrets.sh`, not a command: lefthook skips every
@@ -499,7 +504,7 @@ expressions are evaluated properly: `MIT OR Apache-2.0` passes on either term,
 fails, because its licence cannot be read; an optional one missing on this
 platform is skipped.
 
-**Why:** six packages here publish under MIT and nothing verified that a
+**Why:** the packages here publish under MIT and nothing verified that a
 transitive dependency had not introduced copyleft into that tree. It had not -
 the four copyleft packages in the workspace (`sharp-libvips`, `axe-core`,
 `lightningcss`, `node-forge`) are all reached through templates and dev
@@ -602,18 +607,14 @@ notice if the line were wrong.
 **Runs:** `pnpm --filter eslint-plugin-code-policy run mutation`, on demand.
 **Not a CI gate.**
 
-**Threshold:** `thresholds.break` at 60, which is where the first run measured.
-
-**Why here and nowhere else:** a rule that silently stops reporting stops
-protecting every repository that installs the plugin, and every one of them
-still shows a green build. Coverage cannot see that distinction. The first run
-scored 60.80% against a suite with ~100% line coverage: 678 mutants killed, 374
-survived.
+**Threshold:** `thresholds.break` in
+[`stryker.config.mjs`](../../packages/eslint-plugin-code-policy/stryker.config.mjs).
+It tracks the latest measured score of the package, rounded down, so the number
+can only ratchet upward.
 
 **Why not a gate:** a run takes over a minute and a surviving mutant is a
 question for a human ("is this branch worth a test?") rather than a build
-failure. The threshold is set at the measured floor so the number can only
-ratchet upward; raising it is tracked in `TODO.md`.
+failure.
 
 ## `create-baseline --check` (conformance)
 
@@ -622,11 +623,14 @@ ratchet upward; raising it is tracked in `TODO.md`.
 **Runs:** `conformance` at this repo's root, in the `quality` CI job; and in
 each adopting repository's own CI.
 
-**Threshold:** seven checks, all errors except hooks: `--max-warnings 0` present
-and not a numeric budget; every gate reachable from what CI actually runs; a
-workflow that fires on push or pull request; every action pinned to a commit
-SHA; coverage produced and thresholded; lefthook installed into `.git/hooks`
-(warning); dependency ranges able to resolve the pinned baseline.
+**Threshold:** the checks listed in
+[`conformanceChecks.mjs`](../../packages/codeality/src/conformance/conformanceChecks.mjs),
+each of which sets its own level. They cover `--max-warnings 0` without a
+numeric budget; every gate reachable from what CI actually runs; tsconfig
+projects and presets; a workflow that fires on push or pull request; actions
+pinned to a commit SHA; coverage produced and thresholded; the slow-test
+reporter; lefthook installed into `.git/hooks`; dependency ranges able to
+resolve the pinned baseline.
 
 **Why:** the previous `--check` asserted that four packages appeared in
 `package.json`. It reported "checks OK" for a repository with no CI, a `lint`
@@ -646,8 +650,8 @@ rather than failing, and should be checked inside each workspace.
 
 ## `baseline-estate` (the whole estate at once)
 
-**Detects:** the same seven checks, across every directory under a root that
-depends on a `@syntopica/*` package.
+**Detects:** the same conformance checks, across every directory under a root
+that depends on a `@syntopica/*` package.
 
 **Runs:** `pnpm estate ~/p`, on demand and before a release.
 
@@ -715,12 +719,9 @@ packaging conventions; `@arethetypeswrong/cli` (`attw`) simulates how TypeScript
 resolves the package's types under different `moduleResolution` settings.
 
 **Runs:** `publish:check`
-(`publint --strict && attw --pack . --profile node16`), only in the six
-published packages under `packages/*` (`eslint-config`, `prettier-config`,
-`tsconfig`, `quality-config`, `create-baseline`, `eslint-plugin-code-policy`) -
-templates are `private: true` and never published, so the check doesn't apply to
-them. `cargo-baseline` is the seventh package under `packages/*` and is
-correctly excluded: it's a Rust crate, not an npm package.
+(`publint --strict && attw --pack . --profile node16`), in each package under
+`packages/*` whose `package.json` declares that script. Templates are
+`private: true` and never published, so the check doesn't apply to them.
 
 **Threshold:** any `publint --strict` finding, or any `attw` finding not
 explicitly ignored, fails.
