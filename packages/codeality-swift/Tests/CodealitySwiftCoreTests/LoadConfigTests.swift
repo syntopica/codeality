@@ -36,4 +36,23 @@ import Testing
     fixture.config("schema-version: 2\nroots: [Sources]\n")
     #expect(throws: ConfigError.self) { try loadConfig(projectRoot: fixture.root) }
   }
+
+  @Test(arguments: [
+    "limits: 50", "limits: []", "duplicates: 3", "roles: [Sources/App.swift]",
+    "duplicates: {min-tokens: 0}", "limits: {max-file-lines: -5}",
+    "limits: {test-max-file-lines: 0}", "duplicates: {threshold: 101}",
+    "duplicates: {threshold: -1}",
+  ])
+  func aWrongShapeOrRangeIsAConfigError(_ line: String) {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\n\(line)\n")
+    #expect(throws: ConfigError.self) { try loadConfig(projectRoot: fixture.root) }
+  }
+
+  @Test(arguments: ["limits:", "roles:", "duplicates:", "duplicates: {threshold: 0}"])
+  func anEmptySectionAndAZeroThresholdAreValid(_ line: String) throws {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\n\(line)\n")
+    #expect(try loadConfig(projectRoot: fixture.root).maxFileLines == 150)
+  }
 }

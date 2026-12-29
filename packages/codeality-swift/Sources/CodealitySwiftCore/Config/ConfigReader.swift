@@ -17,16 +17,22 @@ struct ConfigReader {
     return number
   }
 
-  func optionalInteger(_ key: String) throws -> Int? {
+  func optionalPositiveInteger(_ key: String) throws -> Int? {
     guard value(key) != nil else { return nil }
-    return try integer(key, 0)
+    let number = try integer(key, 0)
+    guard number >= 1 else { throw ConfigError("\(key) must be at least 1") }
+    return number
   }
 
-  func optionalNumber(_ key: String) throws -> Double? {
+  func optionalPercentage(_ key: String) throws -> Double? {
     guard let raw = value(key) else { return nil }
-    if let number = raw as? Double { return number }
-    if let number = raw as? Int { return Double(number) }
-    throw ConfigError("\(key) must be a number")
+    guard let number = raw as? Double ?? (raw as? Int).map(Double.init) else {
+      throw ConfigError("\(key) must be a number")
+    }
+    guard (0...100).contains(number) else {
+      throw ConfigError("\(key) must be between 0 and 100")
+    }
+    return number
   }
 
   func strings(_ key: String, _ fallback: [String]) throws -> [String] {

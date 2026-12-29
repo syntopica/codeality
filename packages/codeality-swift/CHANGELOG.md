@@ -42,6 +42,8 @@
   3, instead of exit 1, which means findings.
 - Fix: `baseline create` and `update` exit 2 on an unknown `--sections` name
   instead of recording it as empty.
+- Fix: `codeality-swift.yaml` values of the wrong shape or range are
+  configuration errors instead of being ignored or making a stage pass.
 
 ### Action required
 
@@ -59,6 +61,11 @@
 - If `codeality.yml` has a `swift` job for a project in a subfolder and you add
   a Swift project at the git root, rename that job to `swift-<path>` first: the
   root project takes the id `swift`.
+
+- `gate` and the other commands exit 2 when `limits`, `roles` or `duplicates` is
+  not a mapping, when a line limit or `duplicates.min-tokens` is below 1, or
+  when `duplicates.threshold` is not between 0 and 100. Correct the value or
+  remove the key.
 
 ## 0.2.0
 
