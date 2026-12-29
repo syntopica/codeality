@@ -121,6 +121,10 @@ coverage-threshold = 80
 The gate measures every package named here. Without `coverage-threshold` the
 `fail_under` of the project's own coverage configuration decides.
 
+Without `import-package`, a source root such as `.` also holds the tests. `init`
+then writes them to `omit` under `[tool.coverage.run]`, unless the project
+already configures coverage in `pyproject.toml`.
+
 ## Scope of a check
 
 Without `source-roots` the check reads `src`, or the packages at the project

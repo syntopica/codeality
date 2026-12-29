@@ -6,6 +6,7 @@ from typing import Any
 import tomlkit
 
 from codeality_py.config.discover_test_roots import discover_test_roots
+from codeality_py.init.coverage_omit import coverage_omit
 from codeality_py.init.declares_dependency import declares_dependency
 from codeality_py.init.first_party_packages import first_party_packages
 from codeality_py.init.read_asset import read_asset
@@ -25,6 +26,9 @@ def owned_tables(document: dict[str, Any], project_root: Path) -> dict[str, Any]
         tables["deptry"]["known_first_party"] = list(packages)
     options = tables["pytest"]["ini_options"]
     options["testpaths"] = list(discover_test_roots(project_root))
+    omit = coverage_omit(project_root)
+    if omit:
+        tables["coverage"]["run"]["omit"] = list(omit)
     if not declares_dependency(document, "pytest-xdist"):
         del options["addopts"]
         options["addopts"] = "-ra"

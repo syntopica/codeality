@@ -65,6 +65,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   it found. The gate then measures every source root. An existing
   `codeality-py.toml` is not rewritten: remove an `import-package` that names
   the tests or misses part of the code, because the gate passes on the rest.
+- `init` omits the test roots from coverage when a source root contains them, so
+  the tests no longer count as covered code and a green gate can turn red. An
+  existing `[tool.coverage]` or `.coveragerc` is not changed: with
+  `source-roots = ["."]` and no `import-package`, add `omit = ["tests/*"]` under
+  `[tool.coverage.run]`.
 - Without `source-roots`, a project with modules at its root, no `src` and no
   package is checked whole, also when a pytest `pythonpath` or a hatch wheel
   names a folder. Before, only that folder was read. Set `source-roots` to
