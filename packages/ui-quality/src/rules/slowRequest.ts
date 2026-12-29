@@ -1,3 +1,5 @@
+import type { RawFinding } from '@/model/RawFinding.js'
+import { maskedQuery } from '@/rules/maskedQuery.js'
 import type { Rule } from '@/rules/Rule.js'
 import { valuelessPath } from '@/rules/valuelessPath.js'
 
@@ -12,11 +14,11 @@ export const slowRequest: Rule = (snapshot, { options }) =>
         request.durationMs > options.slowRequest.maxMs &&
         (request.retimedMs ?? Infinity) > options.slowRequest.maxMs,
     )
-    .map((request) => {
+    .map((request): RawFinding => {
       const action = request.action
         ? ` (server action ${request.action.slice(0, 12)})`
         : ''
-      const name = `${request.method} ${request.path}${action}`
+      const name = `${request.method} ${maskedQuery(request.path)}${action}`
       const took = request.unanswered
         ? `had no response ${String(request.durationMs)}ms after it was sent, when the screen was measured`
         : `took ${String(request.durationMs)}ms while the page loaded${request.retimedMs === undefined ? '' : ` and ${String(request.retimedMs)}ms again`}`
@@ -28,3 +30,8 @@ export const slowRequest: Rule = (snapshot, { options }) =>
         identity: `${request.method} ${valuelessPath(request.path)}${action}`,
       }
     })
+    // Requests that differ only in their query values are now one finding.
+    .filter(
+      (finding, index, all) =>
+        all.findIndex((other) => other.identity === finding.identity) === index,
+    )

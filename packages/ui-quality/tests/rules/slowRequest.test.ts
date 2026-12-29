@@ -28,7 +28,7 @@ describe('slowRequest', () => {
     )
     expect(findings).toHaveLength(1)
     expect(findings[0]?.subject).toBe(
-      'POST /app?view=reports (server action 7f3a9c21b4e8)',
+      'POST /app?view=* (server action 7f3a9c21b4e8)',
     )
     expect(findings[0]?.message).toContain('took 2480ms')
   })
@@ -103,5 +103,24 @@ describe('slowRequest', () => {
     )
     expect(findings[0]?.message).toContain('took 2600ms')
     expect(findings[0]?.message).toContain('2400ms again')
+  })
+  it('prints the query parameter names and none of their values', () => {
+    const [finding] = slowRequest(
+      snapshotOf([], {
+        requests: [
+          requestTiming({
+            method: 'GET',
+            path: '/files?op=list&X-Amz-Signature=abc123&page=2&raw-token&empty=',
+            action: null,
+            durationMs: 2600,
+          }),
+        ],
+      }),
+      ruleContext(),
+    )
+    expect(finding?.subject).toBe(
+      'GET /files?op=list&X-Amz-Signature=*&page=*&*&empty=*',
+    )
+    expect(finding?.message).not.toContain('abc123')
   })
 })

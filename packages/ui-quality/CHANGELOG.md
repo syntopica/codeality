@@ -15,6 +15,8 @@
   next. It has a new fingerprint: if your baseline accepts one, run
   `codeality-ui baseline update`. A `disable` entry that matches the whole
   message needs the address too.
+- `slow-request` prints `*` for every query value but the name of an operation.
+  Write `*` in a `disable` entry that names such a request.
 - A key `codeality-ui.json` does not know is now a configuration error (exit 2)
   that names it, in every section. It used to be ignored: a mistyped `selector`
   in a `disable` entry turned the rule off on every element. Correct or remove
