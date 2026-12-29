@@ -1,4 +1,5 @@
 import { expandScripts } from './expandScripts.mjs'
+import { pathWords } from './pathWords.mjs'
 
 // `tsc -b` (or `vue-tsc -b`) with no project argument builds the root
 // solution, which reaches every reference; only flags may follow before the
@@ -31,8 +32,11 @@ export function checkTsconfigProjects({ tsconfigs, scripts, runners = {} }) {
   if (BARE_BUILD.test(text)) return []
 
   const findings = []
-  for (const { reference } of tsconfigs.leaves) {
-    if (text.includes(reference)) continue
+  const words = pathWords(text)
+  for (const { reference, config } of tsconfigs.leaves) {
+    if ([...pathWords(`${reference} ${config}`)].some((p) => words.has(p))) {
+      continue
+    }
     findings.push({
       id: `tsconfig-project:${reference}`,
       level: 'error',

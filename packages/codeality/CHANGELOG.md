@@ -43,6 +43,9 @@
   `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
   of the pushed commits to `scripts:` by hand.
 
+- The type-check gate compares referenced tsconfig projects with the script as
+  whole paths, so `apps/x/tsconfig.app.json` no longer counts for the root
+  `tsconfig.app.json`. A repository may get a new finding.
 - `doctor` no longer calls a waiver unused when its check did not run, or when
   the run was narrowed to a path the waiver reaches past.
 - `python:config` reads mypy, pytest and coverage settings from `setup.cfg`, and

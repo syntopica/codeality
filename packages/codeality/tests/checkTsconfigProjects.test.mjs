@@ -67,6 +67,27 @@ describe('checkTsconfigProjects', () => {
     ])
   })
 
+  it('does not find a project inside a longer path', () => {
+    const scripts = {
+      'type-check':
+        'tsc -p ./tsconfig.node.json --noEmit && tsc -p apps/x/tsconfig.app.json && tsc --project=tsconfig.next.json',
+    }
+    expect(
+      checkTsconfigProjects({ tsconfigs: SOLUTION, scripts }).map((f) => f.id),
+    ).toEqual(['tsconfig-project:tsconfig.app.json'])
+  })
+
+  it('accepts a directory reference named by its folder or its file', () => {
+    const tsconfigs = {
+      solution: true,
+      leaves: [{ reference: 'web/', config: 'web//tsconfig.json' }],
+    }
+    for (const named of ['./web', 'web/tsconfig.json']) {
+      const scripts = { 'type-check': `tsc -p ${named}` }
+      expect(checkTsconfigProjects({ tsconfigs, scripts })).toEqual([])
+    }
+  })
+
   it('follows type-check into a runner file', () => {
     const scripts = { 'type-check': 'node scripts/type-check.mjs' }
     const runners = {
