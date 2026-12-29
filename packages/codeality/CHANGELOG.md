@@ -31,6 +31,10 @@
   generated hooks and CI workflow treat both as backlog.
 - The generated `backlog` CI job installs tadu from a pinned commit: release
   0.2.0 does not see a backlog in `.tadu/`.
+- The gate checks follow more task-runner forms: `turbo lint test`, `turbo run`
+  with flags, `nx run-many`, `npm --workspaces`, `yarn workspaces`, `run-s`,
+  `run-p`, `npm-run-all` and `concurrently`. A task run straight from CI reaches
+  the scripts of the workspace members that define it.
 
 ## 0.6.0
 

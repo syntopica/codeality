@@ -1,9 +1,4 @@
-// A script reference inside another script's command line, in every form the
-// adopting repos actually use: `pnpm x`, `pnpm run x`, `npm run x`,
-// `yarn x`, `bun run x`, and `turbo run x y z` (which names several at once).
-const RUN_REFERENCE = /\b(?:pnpm|npm|yarn|bun)\s+(?:run\s+)?([a-z][\w:-]*)/g
-const TURBO_REFERENCE =
-  /\b(?:turbo|nx)\s+run\s+((?:[a-z][\w:-]*\s+)*[a-z][\w:-]*)/g
+import { taskCalls } from './taskCalls.mjs'
 
 // `pnpm run --no-bail "/^gate:/"`: every script whose name matches.
 const PATTERN_REFERENCE =
@@ -18,13 +13,14 @@ const RUNNER_FILE =
  * Everything reachable from `entries`: the set of script names, and the
  * concatenated text of their commands.
  *
- * Four kinds of reference are followed, because all four are in use across
+ * `taskCalls` reads the forms: a package manager, `turbo`, `nx`, `run-s`,
+ * `run-p`, `npm-run-all` and `concurrently`. Four kinds of reference are followed, because all four are in use across
  * the estate:
  *
  * - another script, which is how half the repositories compose their gates
  *   (`check:ci` calls `check:all` calls `lint`);
  * - a `pnpm run "/<pattern>/"`, which runs every script whose name matches;
- * - a `turbo run <task>` target, recorded as reached even when the root
+ * - a `turbo` or `nx` target, recorded as reached even when the root
  *   defines no script by that name - in a monorepo the task lives in each
  *   workspace's manifest, and requiring it at the root would report every
  *   monorepo as missing the gates it actually runs;
@@ -46,21 +42,16 @@ export function expandScripts(scripts, entries, runners = {}) {
   const follow = (command) => {
     commands.push(command)
 
-    for (const match of command.matchAll(RUN_REFERENCE)) {
-      const target = match[1]
-      if (Object.hasOwn(scripts, target) && !names.has(target)) {
-        queue.push(target)
-      }
+    for (const { task, root, virtual } of taskCalls(
+      command,
+      Object.keys(scripts),
+    )) {
+      if (!root || names.has(task)) continue
+      if (Object.hasOwn(scripts, task)) queue.push(task)
+      else if (virtual) names.add(task)
     }
     for (const [, , pattern] of command.matchAll(PATTERN_REFERENCE)) {
       queue.push(...Object.keys(scripts).filter((n) => n.match(pattern)))
-    }
-    for (const match of command.matchAll(TURBO_REFERENCE)) {
-      for (const target of match[1].trim().split(/\s+/)) {
-        if (names.has(target)) continue
-        if (Object.hasOwn(scripts, target)) queue.push(target)
-        else names.add(target)
-      }
     }
     for (const match of command.matchAll(RUNNER_FILE)) {
       const path = match[1].replace(/^\.\//, '')
