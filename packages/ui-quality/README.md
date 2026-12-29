@@ -386,8 +386,9 @@ written without measurements is compared by count until it is updated; an older
 2 invalid usage or configuration, 3 browser failure. A single page that fails
 twice is a `capture-failed` finding, not an exit 3, except under
 `baseline create|update`: those exit 3 and leave the file alone, since a
-baseline needs every screen. A `capture-failed` finding is always new, whatever
-the baseline carries.
+baseline needs every screen. The same holds for an `a11y/axe-timeout`. A
+`capture-failed` or `a11y/axe-timeout` finding is always new, whatever the
+baseline carries; `disable` or `axe.exclude` accepts a timeout on purpose.
 
 `--routes <glob>` measures only the configured route whose path is exactly that
 text, or else those whose path matches (`/admin/**`, which includes `/admin`, or

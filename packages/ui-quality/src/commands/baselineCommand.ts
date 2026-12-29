@@ -6,7 +6,7 @@ import { baselineActionFrom } from '@/baseline/baselineActionFrom.js'
 import { classifyRun } from '@/baseline/classifyRun.js'
 import { recordedMeasurements } from '@/baseline/recordedMeasurements.js'
 import { renderClassified } from '@/baseline/renderClassified.js'
-import { isCaptureFailure } from '@/check/isCaptureFailure.js'
+import { isUnmeasured } from '@/check/isUnmeasured.js'
 import { runCheck } from '@/check/runCheck.js'
 import { writeReport } from '@/check/writeReport.js'
 import type { CommandIo } from '@/commands/CommandIo.js'
@@ -38,10 +38,10 @@ export const baselineCommand = async (
     const result = await runCheck(io.root, config, io.stderr)
     writeReport(io.root, result)
     if (action !== 'check') {
-      const failed = result.findings.filter(isCaptureFailure)
+      const failed = result.findings.filter(isUnmeasured)
       if (failed.length > 0) {
         io.stderr(
-          `${renderFindings(failed)}\n${BASELINE_FILENAME} was not written: a baseline needs every screen to load\n`,
+          `${renderFindings(failed)}\n${BASELINE_FILENAME} was not written: a baseline needs every screen measured, with its accessibility audit\n`,
         )
         return ExitCode.INFRASTRUCTURE
       }

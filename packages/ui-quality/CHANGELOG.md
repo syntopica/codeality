@@ -40,6 +40,9 @@
 - `route-uncovered` now works when `baseUrl` is not the address the sitemap
   lists, as on localhost: pages are matched by path. A run that passed silently
   may report uncovered routes.
+- A baseline that carries an `a11y/axe-timeout` no longer hides it. Fix the
+  timeout with `axe.exclude` or `axe.timeoutMs`, or accept it with a `disable`
+  entry, then run `codeality-ui baseline update`.
 
 ### Changes
 
@@ -196,6 +199,10 @@
   `sessionStorage` is filled again on each viewport and scheme, and the saved
   state now includes IndexedDB. Only the first screen was signed in; the rest
   measured the sign-in form.
+- An `a11y/axe-timeout` is never known debt: `baseline create` and `update` exit
+  3 and write nothing, and `check` reports it whatever the baseline carries. A
+  baseline recorded on a timeout passed every later run with no accessibility
+  audit.
 
 ## 0.12.0
 
