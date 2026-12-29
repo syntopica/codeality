@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Tested against `prisma-lint` 0.14.1, which moves to zod 4 and needs Node
+  22.17. 0.13 brings the zod 3 of GHSA-mrhx-c7xc-m3w5: upgrade it in your
+  project to leave that advisory behind.
 - `BDB913` no longer judges the outer side of a hash join whose inner side
   returned no row: PostgreSQL stops after one outer row, and a right estimate
   was reported as off.
