@@ -136,9 +136,10 @@ Playwright 1.57 or later is needed.
 - `rules.control-row-ragged` takes `tolerance` (2) and `maxGap` (48): how many
   px the heights, centres or tops of controls on one line may differ by, and the
   widest space between two controls still compared as one line.
-- `disable` keeps a finding on purpose. `route` and `selector` narrow it, and
-  `message` keeps only findings whose message contains that text: one
-  third-party `console-error` ("picture-in-picture is not allowed" from a
+- `disable` keeps a finding on purpose. `route` and `selector` narrow it,
+  element by element: where several elements raise one finding, only the matched
+  ones leave it. `message` keeps only findings whose message contains that text:
+  one third-party `console-error` ("picture-in-picture is not allowed" from a
   Turnstile iframe) instead of every console error on the route. A
   `slow-request` subject is the request (`POST /api/track`), so `selector`
   matches its URL. `reason` is required.

@@ -2,7 +2,7 @@ import type { DisableEntry } from '@/config/DisableEntry.js'
 import type { Finding } from '@/model/Finding.js'
 
 export const isDisabled = (
-  finding: Finding,
+  finding: Pick<Finding, 'rule' | 'route' | 'subject' | 'message'>,
   entries: DisableEntry[],
 ): boolean =>
   entries.some(

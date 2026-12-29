@@ -177,6 +177,9 @@
   inside a child element, such as a name over an email address.
 - Fix: `repeated-row-action` judges only buttons in a table or grid row. Cards
   and list items keep the label of their main action.
+- Fix: a `disable` entry with a `selector` or `message` applies to every element
+  of a grouped finding, not only to the first one. It could hide your own
+  element of the same colour, or have no effect, depending on the page order.
 
 ## 0.12.0
 
