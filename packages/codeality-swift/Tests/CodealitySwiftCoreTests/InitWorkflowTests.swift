@@ -74,3 +74,45 @@ import Yams
     #expect(planned.first { $0.path.hasSuffix(".swiftlint.yml") }?.disposition == .conflict)
   }
 }
+
+/// Forcing replaces the job of the project, whatever else has a key of its
+/// name and however its own key is written.
+@Suite struct ForceJobTests {
+  static let header = "name: codeality\non:\n  workflow_call:\njobs:\n"
+  static let matrix =
+    "  build:\n    strategy:\n      matrix:\n        swift: ['6']\n    outputs:\n      swift: x\n"
+    + "    runs-on: ubuntu-latest\n    steps:\n      - run: swift build\n"
+  static let body =
+    "    runs-on: ubuntu-latest\n# Not indented, and still inside the job.\n    steps:\n"
+    + "      - run: |\n          swift:\n\n          true\n"
+  static let next = "\n  # About the next job.\n  dart:\n    name: d\n    steps:\n      - run: x\n"
+  static let tail = "\nenv:\n  swift: 1\n"
+
+  static let cases: [(String, String)] = [
+    (header + matrix + "  swift:\n" + body, header + matrix + "{job}"),
+    (header + matrix + "  swift: # pinned by us\n" + body, header + matrix + "{job}"),
+    (header + "  'swift':\n" + body + next, header + next + "{job}"),
+    (header + "  swift :\n" + body + next + tail, header + next + "{job}" + tail),
+    (
+      "jobs:\r\n    swift:\r\n        name: a\r\n    # About b.\r\n    b:\r\n        name: b\r\n",
+      "jobs:\r\n    # About b.\r\n    b:\r\n        name: b\r\n{job}"
+    ),
+  ]
+
+  @Test(arguments: cases)
+  func forceReplacesOnlyItsJob(_ existing: String, _ want: String) throws {
+    var job = renderSwiftJob(jobId: "swift", workingDirectory: ".")
+    if existing.contains("\r\n") {
+      job = reindent(job, 4).replacingOccurrences(of: "\n", with: "\r\n")
+    }
+    let suite = InitWorkflowTests()
+    let fixture = Fixture()
+    fixture.write(suite.path, existing)
+    let planned = try suite.workflow(try suite.plan(fixture))
+    #expect(planned.disposition == .conflict)
+    _ = try applyInit([planned], force: true)
+    #expect(
+      suite.bytes(fixture, suite.path)
+        == Data(want.replacingOccurrences(of: "{job}", with: job).utf8))
+  }
+}

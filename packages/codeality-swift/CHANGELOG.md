@@ -34,6 +34,9 @@
   alone, instead of being written as a broken or emptied workflow.
 - Fix: `init` no longer takes a `.swiftlint.yml` or `.swift-format` it cannot
   read as UTF-8 for a missing one and replaces it only with `--force`.
+- Fix: `init --ci --force` replaces only its own job. A quoted key, a trailing
+  comment, a nested key of the same name or a comment before the next job no
+  longer leaves the job in place or takes lines of a neighbour with it.
 
 ### Action required
 
