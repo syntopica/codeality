@@ -34,6 +34,7 @@ pnpm dlx @syntopica/codeality ship                   # publish the pending commi
 
 Exit codes: `0` nothing fails, `1` an open error (or, with `--strict`, a warning
 or an unknown), `2` invalid invocation, `3` a repository could not be inspected.
+A repository with no supported project exits `0` with a `projects:none` note.
 
 ## Install
 

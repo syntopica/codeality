@@ -4,6 +4,7 @@ import { detectProjects } from '../discovery/detectProjects.mjs'
 import { buildProjectContext } from './buildProjectContext.mjs'
 import { judgeableWaivers } from './judgeableWaivers.mjs'
 import { loadWaivers } from './loadWaivers.mjs'
+import { noProjectFindings } from './noProjectFindings.mjs'
 import { checksFor } from './registry.mjs'
 import { runChecks } from './runChecks.mjs'
 import { toFinding } from './toFinding.mjs'
@@ -91,6 +92,9 @@ export async function doctorRepository(
   ]
   const findings = [
     ...repositoryFindings,
+    ...noProjectFindings(projects).map((finding) =>
+      toFinding(finding, repoScope),
+    ),
     ...exceptionFindings.map(({ path, finding }) =>
       toFinding(finding, { ...repoScope, project: path }),
     ),

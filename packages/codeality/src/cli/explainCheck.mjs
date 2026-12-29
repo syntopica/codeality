@@ -7,10 +7,13 @@ import { findingOwner } from './findingOwner.mjs'
  * whether `codeality install` plans its fix.
  * Accepts every id `doctor` prints: a check id (`ci:gates`), a legacy finding
  * id that an npm check reports (`lint-flag` -> `npm:lint-flag`), a finding id
- * of another check (`findingOwner`) and `exceptions`, which no check emits.
+ * of another check (`findingOwner`) and `exceptions` and `projects:none`, which no check emits.
  * Null for an id nothing has.
  */
 export function explainCheck(id) {
+  if (id === 'projects:none') {
+    return 'projects:none (repo, repository)\n  The run found no project of a supported ecosystem, so no project check ran.\n'
+  }
   if (/^exceptions(?::|$)/.test(id)) {
     return 'exceptions (repo, repository)\n  Every waiver in baseline.exceptions.json is valid, has a reason, has not expired and still matches a finding.\n'
   }

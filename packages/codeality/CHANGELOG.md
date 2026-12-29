@@ -43,6 +43,8 @@
   `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
   of the pushed commits to `scripts:` by hand.
 
+- `doctor` notes `projects:none` when it finds no supported project, instead of
+  printing the same output as a repository that passes.
 - `codeality explain` accepts every id `doctor` prints, such as `py-lock`,
   `go-pin-outdated`, `migration:<id>` and `exceptions:unused`.
 - `doctor` and `install` accept the path of a file and use the folder that holds
