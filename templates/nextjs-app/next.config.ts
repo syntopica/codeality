@@ -1,7 +1,10 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // `next dev` would write its own AGENTS.md into the project, for either one.
+  agentRules: false,
   experimental: {
+    agentUpgrade: false,
     // Next 16.3 flipped TypeScript checking to the `tsc` CLI by default, and
     // it locates that CLI through the resolved `typescript` package's own
     // `bin.tsc` entry. This project installs TypeScript under the npm alias
