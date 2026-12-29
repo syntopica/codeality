@@ -1,4 +1,5 @@
 import { automaticTriggers } from './automaticTriggers.mjs'
+import { expandMatrix } from './expandMatrix.mjs'
 import { jobSteps } from './jobSteps.mjs'
 import { neverRuns } from './neverRuns.mjs'
 import { resolveStepDirectory } from './resolveStepDirectory.mjs'
@@ -13,7 +14,7 @@ import { splitEnforcing } from './splitEnforcing.mjs'
  * `|| exit 0`, makes it not enforcing: a step with both kinds of line gives
  * two commands). Jobs and steps with `if: false`, comments and printed text
  * are left out. The steps of a local composite action (`actions`) count as
- * steps of the job. Also returns which workflows are automatic.
+ * steps of the job, and `${{ matrix.x }}` stands for each literal value. Also returns which workflows are automatic.
  */
 export function traceWorkflows(workflows, actions = []) {
   const automatic = new Set(
@@ -59,7 +60,7 @@ export function traceWorkflows(workflows, actions = []) {
           : (job.defaults?.run?.['working-directory'] ??
             workflow.defaults?.run?.['working-directory'])
         const { text, workingDirectory } = resolveStepDirectory({
-          text: runnableShell(step.run),
+          text: runnableShell(expandMatrix(step.run, job)),
           directory: step['working-directory'] ?? fallback,
           checkout,
         })

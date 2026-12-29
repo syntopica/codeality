@@ -36,6 +36,8 @@
   `run-p`, `npm-run-all` and `concurrently`. A task run straight from CI reaches
   the scripts of the workspace members that define it.
 - `ci:gates` counts the `run:` steps of the local composite actions a job uses.
+- `ci:gates` reads `${{ matrix.<name> }}` in a `run:` step as each literal value
+  of the job's matrix.
 
 ## 0.6.0
 
