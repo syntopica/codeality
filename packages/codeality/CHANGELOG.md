@@ -83,6 +83,9 @@
   the run was narrowed to a path the waiver reaches past.
 - `python:config` reads mypy, pytest and coverage settings from `setup.cfg`, and
   pytest and coverage settings from `tox.ini`.
+- The `tsconfig.json` of `ts-package` maps `@/*` to `./src/*`, as the other
+  templates and the engineering guide do.
+
 - The `nuxt-app` lint accepts what Nuxt names by convention: layouts,
   `app/error.vue`, helpers in `app/utils` and a middleware that returns
   `navigateTo()` without being `async`.

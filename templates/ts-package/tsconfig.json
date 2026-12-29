@@ -2,7 +2,7 @@
   "extends": "@syntopica/tsconfig/node.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src/**/*", "scripts/**/*"],
