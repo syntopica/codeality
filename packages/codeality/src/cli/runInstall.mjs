@@ -10,6 +10,7 @@ import { createVersionLookup } from '../versions/createVersionLookup.mjs'
 import { parseInstallArgs } from './parseInstallArgs.mjs'
 import { readCatalogs } from './readCatalogs.mjs'
 import { resolveRepositories } from './resolveRepositories.mjs'
+import { unknownOnly } from './unknownOnly.mjs'
 
 /**
  * `codeality install`: plans what would close each repository's open
@@ -33,6 +34,11 @@ export async function runInstall(argv, io = {}) {
     return 2
   }
   const options = parsed.options
+  const unknown = unknownOnly(options.only)
+  if (unknown) {
+    err.write(`codeality install: ${unknown}\n`)
+    return 2
+  }
   const resolved = await resolveRepositories({
     cwd,
     home,

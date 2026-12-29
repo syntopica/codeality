@@ -20,6 +20,16 @@ const adopted = (extra = {}) =>
   })
 
 describe('codeality install', () => {
+  it('exits 2 for an --only that names no check or ecosystem', async () => {
+    const { code, stderr, stdout } = await runInstallInProcess([
+      '--only',
+      'npm:libaries',
+    ])
+    expect(code).toBe(2)
+    expect(stderr).toContain('names no check or ecosystem')
+    expect(stdout).toBe('')
+  })
+
   it('a dry run prints the plan, runs nothing and leaves every byte', async () => {
     const repo = await gitRepo(join(await base(), 'web'), {
       'package.json': adopted(),

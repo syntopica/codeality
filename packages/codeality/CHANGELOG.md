@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `install --only` with a name that is no check or ecosystem exits 2, as in
+  `doctor`. It used to print "nothing to do" and exit 0.
 - The `--max-warnings 0` and `--coverage` fixes go to the ESLint and test runner
   command of a chained script, not to its last command. When no single command
   runs the tool, the finding is left to a person.

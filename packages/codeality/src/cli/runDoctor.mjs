@@ -1,6 +1,5 @@
 import { doctorRepository } from '../doctor/doctorRepository.mjs'
 import { exitCodeFor } from '../doctor/exitCodeFor.mjs'
-import { checksFor } from '../doctor/registry.mjs'
 import { renderEstateTable } from '../doctor/renderEstateTable.mjs'
 import { renderHuman } from '../doctor/renderHuman.mjs'
 import { renderJsonLines } from '../doctor/renderJsonLines.mjs'
@@ -9,6 +8,7 @@ import { createVersionLookup } from '../versions/createVersionLookup.mjs'
 import { parseDoctorArgs } from './parseDoctorArgs.mjs'
 import { readCatalogs } from './readCatalogs.mjs'
 import { resolveRepositories } from './resolveRepositories.mjs'
+import { unknownOnly } from './unknownOnly.mjs'
 
 /**
  * `codeality doctor`: checks one repository (the git root enclosing `path`,
@@ -39,17 +39,9 @@ export async function runDoctor(argv, io = {}) {
     fetch: io.fetch,
   })
 
-  const ecosystems = ['npm', 'python', 'dart', 'go', 'swift', 'rust', 'repo']
-  if (
-    options.only &&
-    !ecosystems.includes(options.only) &&
-    !ecosystems.some((ecosystem) =>
-      checksFor(ecosystem).some((check) => check.id === options.only),
-    )
-  ) {
-    err.write(
-      `codeality doctor: --only ${options.only} names no check or ecosystem (see codeality explain <id>)\n`,
-    )
+  const unknown = unknownOnly(options.only)
+  if (unknown) {
+    err.write(`codeality doctor: ${unknown}\n`)
     return 2
   }
   const resolved = await resolveRepositories({
