@@ -29,7 +29,9 @@ export const LIST_ACTIONS = `() => {
       (element.matches('button, [role="button"]') && /(^|\\s)(menu|more|actions|options|menú|más|acciones|opciones)($|\\s)/i.test(name))
     const opener = opens && !element.matches('a[href], input, form button:not([type="button"])') ? openers++ : null
     if (opener !== null) element.dataset.codealityOpener = String(opener)
-    found.push({ name, opener })
+    let place = element.tagName
+    for (let box = element.parentElement; box; box = box.parentElement) place = box.tagName + ' ' + place
+    found.push({ name, opener, place })
   }
   return found
 }`

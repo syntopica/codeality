@@ -63,6 +63,9 @@
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.
+- `phone-action-missing` waits for a menu that fills after it opens, opens the
+  sections of a drawer before closing it, opens a row menu named like a header
+  one, and no longer counts the actions of the page a menu button navigates to.
 - `phone-action-missing` no longer names an unlabelled checkbox "on"; only a
   button or submit input is named after its value.
 - `phone-action-missing` now reports a desktop action such as "Delete account"
