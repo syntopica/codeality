@@ -1,6 +1,7 @@
 import { parseWorkflow } from '../../ci/parseWorkflow.mjs'
 import { traceWorkflows } from '../../ci/traceWorkflows.mjs'
 import { readWorkflows } from '../../conformance/readWorkflows.mjs'
+import { originDefaultBranch } from '../../git/originDefaultBranch.mjs'
 
 const NAME = 'codeality.yml'
 
@@ -15,7 +16,7 @@ export function gateCalledCheck(ecosystem) {
     ecosystem,
     scope: 'project',
     description:
-      'A workflow that runs on push or pull_request calls .github/workflows/codeality.yml, directly or through other reusable workflows, or that one does itself.',
+      'A workflow that runs on push or pull_request of the default branch calls .github/workflows/codeality.yml, directly or through other reusable workflows, or that one does itself.',
     applies: (ctx) => ctx.project.adopted,
     async inspect(ctx) {
       const workflows = await readWorkflows(ctx.repo.root)
@@ -23,6 +24,8 @@ export function gateCalledCheck(ecosystem) {
       if (!workflows.some(({ name }) => name === NAME)) return []
       const traced = traceWorkflows(
         workflows.map((workflow) => parseWorkflow(workflow)),
+        [],
+        await originDefaultBranch(ctx.repo.root),
       )
       const runs = traced.workflows.some(
         ({ name, automatic }) => name === NAME && automatic,

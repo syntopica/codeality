@@ -129,8 +129,10 @@ export function ciWorkflow({
   branch = 'main',
 } = {}) {
   const gate = tadu ? CODE_ONLY : ''
-  // A name such as `a,b` or `{x}` would break the YAML flow list unquoted.
-  const listed = /^[a-z][\w./-]*$/i.test(branch) ? branch : `'${branch}'`
+  // Unquoted, `a,b` breaks the YAML flow list and `true` is not a string.
+  const listed = ['main', 'master'].includes(branch)
+    ? branch
+    : `'${branch.replaceAll("'", "''")}'`
   return `# Written by \`create-baseline --write\`. Four jobs, three commands:
 # \`check:ci\`, \`check:quality\` and \`check:security\` are the same entrypoints
 # you run locally, so a red job reproduces with one line.

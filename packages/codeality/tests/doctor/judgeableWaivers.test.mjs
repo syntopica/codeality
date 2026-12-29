@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { doctorRepository } from '../../src/doctor/doctorRepository.mjs'
+import { judgeableWaivers } from '../../src/doctor/judgeableWaivers.mjs'
 import { gitRepo } from '../gitRepo.mjs'
 
 const directories = []
@@ -40,6 +41,23 @@ const unused = async (exceptions, focus) => {
 const waiver = (id, scope = {}) => ({ id, ...scope, reason: 'on purpose' })
 
 describe('unused waivers of a run', () => {
+  it.each([
+    ['coverage', 'npm:coverage-thresholds'],
+    ['version:vitest', 'npm:version-ranges'],
+    ['py-lock', 'python:conformance'],
+    ['gate:knip', 'ci:gates'],
+  ])('leaves %s while %s is blocked', (id, owner) => {
+    const run = (status) =>
+      judgeableWaivers([waiver(id)], {
+        findings: [{ id: owner, status }],
+        skippedIds: [],
+        projectPaths: [],
+        narrowed: false,
+      })
+    expect(run('blocked')).toEqual([])
+    expect(run('open')).toHaveLength(1)
+  })
+
   it('leaves waivers that reach outside the inspected path', async () => {
     const exceptions = [
       waiver('npm:config', { project: 'packages/b' }),

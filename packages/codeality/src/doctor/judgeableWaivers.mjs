@@ -1,3 +1,5 @@
+import { findingOwner } from '../cli/findingOwner.mjs'
+
 /**
  * The waivers this run can call unused. One is left alone when its check did
  * not run (on demand, blocked, or it could not tell) or when the run was
@@ -13,13 +15,9 @@ export function judgeableWaivers(
   return waivers.filter((waiver) => {
     if (skippedIds.includes(waiver.id)) return false
     if (narrowed && !projectPaths.includes(waiver.project)) return false
-    // A legacy id such as `lint-flag` is blocked under `npm:lint-flag`, and a
-    // gate id such as `gate:knip` under `ci:gates`.
-    const ids = [
-      waiver.id,
-      `npm:${waiver.id}`,
-      waiver.id.startsWith('gate:') ? 'ci:gates' : null,
-    ]
+    // A legacy id such as `lint-flag` is blocked under `npm:lint-flag`, and
+    // `gate:knip` under the check that emits it, `ci:gates`.
+    const ids = [waiver.id, `npm:${waiver.id}`, findingOwner(waiver.id)]
     return !unjudged.some(
       (finding) =>
         ids.includes(finding.id) &&

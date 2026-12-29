@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process'
+
 import { describe, expect, it } from 'vitest'
 
 import { gateCalledCheck } from '../../../src/checks/ci/gateCalledCheck.mjs'
@@ -37,6 +39,19 @@ describe('ci:gate-called', () => {
         'ci.yml': caller('workflow_dispatch'),
       }),
     ).toHaveLength(1)
+  })
+
+  it('reports a caller that never runs for the default branch', async () => {
+    const ctx = await projectCtx({
+      '.github/workflows/codeality.yml': reusable,
+      '.github/workflows/ci.yml': caller('{ push: { branches: [develop] } }'),
+    })
+    const git = (...args) => execFileSync('git', args, { cwd: ctx.repo.root })
+    git('init', '-q')
+    const inspect = () => gateCalledCheck('go').inspect(ctx)
+    expect(await inspect()).toEqual([])
+    git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+    expect(await inspect()).toHaveLength(1)
   })
 
   it('follows a chain of reusable workflows, only from one that runs', async () => {

@@ -18,6 +18,7 @@ import { readManifest } from '../scaffold/readManifest.mjs'
 import { assertPnpm } from './assertPnpm.mjs'
 import { configTools } from './configTools.mjs'
 import { fitLintScript } from './fitLintScript.mjs'
+import { fitNextScripts } from './fitNextScripts.mjs'
 import { inProject } from './inProject.mjs'
 import { planActionUpdater } from './planActionUpdater.mjs'
 import { planAllowedBuild } from './planAllowedBuild.mjs'
@@ -101,7 +102,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
 
   const testAudit =
     manifest.scripts?.test == null || Boolean(deps.vitest ?? deps.jest)
-  const scripts = {
+  const shipped = {
     ...baselineScripts({
       testAudit,
       sources: await graphSources(directory, chosen.framework),
@@ -109,6 +110,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file this package ships
     ...JSON.parse(await readFile(resolve(templates, 'scripts.json'), 'utf8')),
   }
+  const scripts = fitNextScripts(shipped, deps.next)
   scripts.lint = await fitLintScript(scripts.lint, directory)
   for (const [name, value] of Object.entries(scripts)) {
     // A script the project already defines is its own, whatever it runs.

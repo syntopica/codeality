@@ -20,10 +20,15 @@
 - The `deps:graph` script names the source folders the project has, by its
   framework (`app server` for Nuxt, `app src` for Next.js). It was always
   `depcruise src`, which failed without `src/` and skipped `app/` beside it.
-- The generated CI workflow names the default branch of `origin` (the
-  checked-out branch when `origin` records none) instead of `main`, and
-  `ci:trigger` and `ci:gates` no longer count a workflow whose branch filters
-  leave that branch out.
+- `install` adds `type-coverage` with the type generation its framework needs
+  (`next typegen`, `astro sync`), and leaves `next typegen` out below Next.js
+  15.5, which has no such command.
+- `exceptions:unused` no longer calls a waiver unused when the check that emits
+  its finding was blocked or could not tell.
+- The generated CI workflow names the default branch of `origin` instead of
+  `main` (`master` when `origin` records none and that is checked out), and
+  `ci:trigger`, `ci:gates` and `ci:gate-called` no longer count a workflow whose
+  branch filters leave that branch out, or whose push runs for tags only.
 - A version written as `catalog:` or `catalog:<name>` is judged by the range its
   pnpm catalog holds; it used to pass unread. The finding points at
   `pnpm-workspace.yaml`, and `install` and `--fix` edit the catalog there.

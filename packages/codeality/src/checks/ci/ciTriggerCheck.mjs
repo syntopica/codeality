@@ -26,7 +26,7 @@ export const ciTriggerCheck = {
             path: `.github/workflows/${w.name}`,
             line: null,
           })),
-          detail: `Add ${branch} to the \`branches\` of its push and pull_request triggers.`,
+          detail: `Add ${branch} to the \`branches\` of its push and pull_request triggers. If ${branch} is no longer the default branch, run \`git remote set-head origin --auto\`.`,
         },
       ]
     }

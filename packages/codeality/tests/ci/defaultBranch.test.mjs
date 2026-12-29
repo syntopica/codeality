@@ -3,12 +3,14 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
+import { parse as parseYaml } from 'yaml'
 
 import { ciTriggerCheck } from '../../src/checks/ci/ciTriggerCheck.mjs'
 import { admitsBranch } from '../../src/ci/admitsBranch.mjs'
 import { parseWorkflow } from '../../src/ci/parseWorkflow.mjs'
 import { traceWorkflows } from '../../src/ci/traceWorkflows.mjs'
 import { defaultBranch } from '../../src/git/defaultBranch.mjs'
+import { ciWorkflow } from '../../src/scaffold/ciWorkflow.mjs'
 import { writeCiWorkflow } from '../../src/scaffold/writeCiWorkflow.mjs'
 import { writeTree } from '../npm/writeTree.mjs'
 
@@ -24,6 +26,20 @@ describe('the default branch in CI', () => {
     const text = await readFile(join(root, '.github/workflows/ci.yml'), 'utf8')
     expect(text.match(/branches: \[master\]/g)).toHaveLength(2)
   })
+
+  it('writes main from a feature branch when origin records no default', async () => {
+    const root = await writeTree({})
+    git(root, 'init', '-q', '-b', 'feature/x')
+    expect(await defaultBranch(root)).toBe('main')
+  })
+
+  it.each(["it's", 'true', 'a,b'])(
+    'writes the branch %s as a string',
+    (branch) => {
+      const { on } = parseYaml(ciWorkflow({ branch }))
+      expect(on.push.branches).toEqual([branch])
+    },
+  )
 
   it('prefers origin/HEAD to the checked-out branch', async () => {
     const root = await writeTree({})
@@ -53,5 +69,9 @@ describe('the default branch in CI', () => {
     expect(admitsBranch({ branches: ['**', '!main'] }, 'main')).toBe(false)
     expect(admitsBranch({ 'branches-ignore': ['main'] }, 'main')).toBe(false)
     expect(admitsBranch(null, 'main')).toBe(true)
+    expect(admitsBranch({ tags: ['v*'] }, 'main')).toBe(false)
+    expect(admitsBranch({ tags: ['v*'], branches: ['main'] }, 'main')).toBe(
+      true,
+    )
   })
 })

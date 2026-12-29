@@ -33,7 +33,14 @@ const FILES = [
   'tsconfig.json',
   'commitlint.config.mjs',
 ]
-const SCRIPTS = ['lint', 'type-check', 'format', 'format:check', 'test']
+const SCRIPTS = [
+  'lint',
+  'type-check',
+  'type-coverage',
+  'format',
+  'format:check',
+  'test',
+]
 
 // The template devDependencies each created config or script needs to run.
 // Packages the version catalog already adds (workspace: here) are left out.

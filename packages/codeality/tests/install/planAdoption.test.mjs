@@ -242,6 +242,23 @@ describe('planAdoption', () => {
     expect(kept.created).not.toContain('eslint.architecture.ts')
   })
 
+  it('leaves next typegen out below Next.js 15.5, which has no such command', async () => {
+    const scripts = async (next) =>
+      (
+        await adopt({
+          'package.json': json({ dependencies: { next, react: '19' } }),
+          'app/page.tsx': 'export default () => null\n',
+        })
+      ).scripts
+    const old = await scripts('^14.2.0')
+    expect(old.lint).toBe('eslint app --max-warnings 0')
+    expect(old['type-check']).not.toContain('typegen')
+    expect(old['type-coverage']).toBe('baseline-type-coverage')
+    expect((await scripts('^16.0.0'))['type-coverage']).toBe(
+      'next typegen && baseline-type-coverage',
+    )
+  })
+
   it.each([
     [
       'src/app',
