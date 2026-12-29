@@ -46,6 +46,8 @@
 - `ci:gate-called` follows a chain of reusable workflows to `codeality.yml`.
 - `instructions:commands` no longer reads the file in `bun run index.ts` as a
   missing script.
+- The Dart, Go and Swift checks find a job in `codeality.yml` whatever its
+  indentation or trailing comment.
 
 ## 0.6.0
 
