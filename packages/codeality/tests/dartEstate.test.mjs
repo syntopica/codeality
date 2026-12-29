@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { checkDartPins } from '../src/dart/checkDartPins.mjs'
 import { checkGateJobs } from '../src/dart/checkGateJobs.mjs'
 import { checkLintsDependency } from '../src/dart/checkLintsDependency.mjs'
+import { dartJobId } from '../src/dart/dartJobId.mjs'
 import { runDartConformance } from '../src/dart/runDartConformance.mjs'
 import { findDartConsumers } from '../src/estate/findDartConsumers.mjs'
 import { formatDartEstate } from '../src/estate/formatDartEstate.mjs'
@@ -78,6 +79,20 @@ describe('checkLintsDependency', () => {
     expect(checkLintsDependency({ pubspec }).map((f) => f.id)).toEqual([
       'dart-lints-not-dev-dependency',
     ])
+  })
+})
+
+// The cases of codeality-dart's project_job_id_test.dart.
+describe('dartJobId', () => {
+  it.each([
+    ['.', 'dart'],
+    ['apps/mobile', 'dart-apps-mobile'],
+    ['packages/click_core', 'dart-packages-click-core'],
+    ['apps/my app', 'dart-apps-my-app'],
+    ['example.app', 'dart-example-app'],
+    ['apps/añb+c (2)', 'dart-apps-a-b-c--2-'],
+  ])('gives %s the id codeality-dart init writes', (path, id) => {
+    expect(dartJobId(path)).toBe(id)
   })
 })
 

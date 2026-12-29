@@ -64,6 +64,8 @@
 - `rust:config` compares the thresholds of the clippy config in use,
   `.clippy.toml` or a parent folder's included. A repository may get a new
   finding.
+- The Dart checks name the CI job of a folder with a dot, a space or another
+  symbol the way `codeality-dart init` does.
 
 ## 0.6.0
 
