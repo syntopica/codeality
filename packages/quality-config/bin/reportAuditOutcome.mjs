@@ -13,11 +13,12 @@ export function reportAuditOutcome(advisories, outcome, level) {
     )
   }
   for (const advisory of outcome.failures) {
+    const paths = (advisory.findings?.[0]?.paths ?? []).slice(0, 2).join(', ')
     console.error(
       `FAIL     ${advisory.severity.padEnd(8)} ${advisory.github_advisory_id} ` +
         `${advisory.module_name} ${advisory.vulnerable_versions}\n` +
-        `         patched in ${advisory.patched_versions} - ${advisory.url}\n` +
-        `         via ${(advisory.findings?.[0]?.paths ?? []).slice(0, 2).join(', ')}`,
+        `         ${advisory.patched_versions === undefined ? '' : `patched in ${advisory.patched_versions} - `}${advisory.url}` +
+        (paths ? `\n         via ${paths}` : ''),
     )
   }
   console.log(

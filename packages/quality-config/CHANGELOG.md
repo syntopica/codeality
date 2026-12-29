@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `baseline-audit` works in a bun repository: beside a `bun.lock` or
+  `bun.lockb`, and no `pnpm-lock.yaml`, it reads `bun audit --json` instead of
+  failing with "pnpm audit did not return JSON".
 - `createLefthookConfig({ tadu: true })` also excludes and checks `.tadu/**`,
   where tadu keeps its task files now. `todo/**` stays for a repository that has
   not run `tadu migrate --write`.
