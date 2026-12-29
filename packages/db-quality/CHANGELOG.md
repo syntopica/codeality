@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `BDB913` no longer judges the outer side of a hash join whose inner side
+  returned no row: PostgreSQL stops after one outer row, and a right estimate
+  was reported as off.
+
 ### Action required
 
 `perf` now reads the statements of `authenticated` and `anon` too: PostgREST

@@ -92,3 +92,27 @@ describe('the estimate below a Merge Join', () => {
     expect(merge('Full', 'Inner')).toBeGreaterThan(100)
   })
 })
+
+describe('the estimate of the outer side of a hash join', () => {
+  const join = (type: string, hashed: number): number =>
+    ratioOf(
+      node('Hash Join', 1, 1, {
+        'Join Type': type,
+        Plans: [
+          node('Seq Scan', 200_000, 1, { 'Parent Relationship': 'Outer' }),
+          node('Hash', 1, hashed, { 'Parent Relationship': 'Inner' }),
+        ],
+      }),
+    )
+
+  it('is not judged when the inner side returned no row', () => {
+    expect(join('Inner', 0)).toBe(0)
+    expect(join('Semi', 0)).toBe(0)
+    expect(join('Right', 0)).toBe(0)
+  })
+  it('is judged for a join that keeps outer rows, or an inner side with rows', () => {
+    for (const type of ['Left', 'Full', 'Anti'])
+      expect(join(type, 0)).toBeGreaterThan(100)
+    expect(join('Inner', 1)).toBeGreaterThan(100)
+  })
+})

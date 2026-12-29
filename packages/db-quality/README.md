@@ -592,11 +592,12 @@ comment in the file — taking the median execution time. `perf bench --record`
 writes `.codeality-db-bench.json`; `perf bench` without the flag compares the
 current run against that record. A `.sql` file with no recorded entry yet is
 still judged for `BDB913` (the estimate check needs only the current run, and
-leaves out a node that a `LIMIT`, a semi join, a merge join or an `EXISTS`
-subquery stopped before its last row, and the declared row count of a
-set-returning function); `BDB911` and `BDB912` need a recorded entry to compare
-against, so they never fire for a file that has none. A statement that fails to
-run is an infrastructure error (exit 3) naming the file.
+leaves out a node that a `LIMIT`, a semi join, a merge join, a hash join with an
+empty inner side or an `EXISTS` subquery stopped before its last row, and the
+declared row count of a set-returning function); `BDB911` and `BDB912` need a
+recorded entry to compare against, so they never fire for a file that has none.
+A statement that fails to run is an infrastructure error (exit 3) naming the
+file.
 
 A bench file is one statement; a file holding more than one is refused as a
 configuration error. The server, not that check, is the boundary: the statement
