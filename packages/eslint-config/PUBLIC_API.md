@@ -10,6 +10,7 @@ are **private** and may change without a major bump.
 | `@syntopica/eslint-config/base`                | Core JS/TS correctness, imports, promise, security, Prettier last                       |
 | `@syntopica/eslint-config/nextjs`              | Next.js App Router + React + frontend boundaries                                        |
 | `@syntopica/eslint-config/vite-react`          | Vite + React + frontend boundaries                                                      |
+| `@syntopica/eslint-config/vite-vue`            | Vite + Vue + frontend boundaries                                                        |
 | `@syntopica/eslint-config/astro`               | Astro + TS + frontend boundaries                                                        |
 | `@syntopica/eslint-config/node`                | Node globals + unicorn prefer-node-protocol                                             |
 | `@syntopica/eslint-config/nestjs`              | Node preset + NestJS decorator-aware rule tweaks                                        |
@@ -18,6 +19,7 @@ are **private** and may change without a major bump.
 | `@syntopica/eslint-config/tailwind`            | Tailwind CSS plugin                                                                     |
 | `@syntopica/eslint-config/frontend-boundaries` | `eslint-plugin-boundaries` layer map only                                               |
 | `@syntopica/eslint-config/testing`             | Vitest + Testing Library rules for test files                                           |
+| `@syntopica/eslint-config/data-files`          | Correctness rules for JSON, YAML and Markdown                                           |
 
 Each entry resolves to **TypeScript source** (`*.ts`) published in the package.
 Consumers load flat config with **ESM** and a TypeScript-aware runner (for

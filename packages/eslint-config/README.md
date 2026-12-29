@@ -84,6 +84,7 @@ The list is transitive: `/code-quality` also pulls in what `/testing` needs, and
 | `/accessibility`       | jsx-a11y                               | `eslint-plugin-jsx-a11y`                                                                                                                                                                                                            |
 | `/tailwind`            | Tailwind plugin                        | `eslint-plugin-tailwindcss`                                                                                                                                                                                                         |
 | `/frontend-boundaries` | Boundaries only                        | `eslint-plugin-boundaries`                                                                                                                                                                                                          |
+| `/data-files`          | JSON, YAML and Markdown                | `@eslint/markdown`, `eslint-plugin-jsonc`, `eslint-plugin-yml`                                                                                                                                                                      |
 
 `/code-quality` composes `/testing` unconditionally, so
 `eslint-plugin-testing-library` is required there even in a project with no

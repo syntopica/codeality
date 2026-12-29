@@ -1,7 +1,7 @@
 # @syntopica/tsconfig
 
 Shared TypeScript `extends` presets for apps and libraries (Next.js, Astro,
-Vite + React, Node).
+Vite + React, Vite + Vue, Node, NestJS).
 
 ## Requirements
 
@@ -23,7 +23,9 @@ pnpm add -D @syntopica/tsconfig typescript
 | `./nextjs.json`     | Next.js App Router |
 | `./astro.json`      | Astro              |
 | `./vite-react.json` | Vite + React       |
+| `./vite-vue.json`   | Vite + Vue         |
 | `./node.json`       | Node libraries     |
+| `./nestjs.json`     | NestJS services    |
 
 ## The two root shapes
 

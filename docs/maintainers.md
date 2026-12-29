@@ -45,7 +45,7 @@ duplication threshold.
 CI splits into three parallel jobs so a failure names its own family without
 reading the log. Every gate, its threshold, and how to handle a false positive
 is documented in
-[docs/standards/quality-gates.md](./docs/standards/quality-gates.md).
+[docs/standards/quality-gates.md](./standards/quality-gates.md).
 
 - **`verify`** - `pnpm check:ci` (`sync-versions:check` for derived-file drift,
   type-check, lint with `--max-warnings 0`, test, build, format check, `jscpd`
@@ -83,5 +83,4 @@ incompatibilities in third-party plugins:
 
 ## Documentation
 
-Full standards live in
-[`docs/engineering-guide.md`](./docs/engineering-guide.md).
+Full standards live in [`docs/engineering-guide.md`](./engineering-guide.md).
