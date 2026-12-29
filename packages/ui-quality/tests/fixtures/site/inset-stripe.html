@@ -36,6 +36,10 @@
           inset 3px 0 #3d4dd6,
           inset -3px 0 #3d4dd6;
       }
+      #selected,
+      #current td:first-child {
+        box-shadow: inset 3px 0 #3d4dd6;
+      }
       #marker {
         box-shadow: inset 0 3px #3d4dd6;
       }
@@ -59,6 +63,14 @@
         </tr>
         <tr id="frame">
           <td><a href="#frame">Elm</a></td>
+          <td>Open</td>
+        </tr>
+        <tr id="selected" aria-selected="true">
+          <td><a href="#selected">Gum</a></td>
+          <td>Open</td>
+        </tr>
+        <tr id="current" aria-current="true">
+          <td><a href="#current">Hazel</a></td>
           <td>Open</td>
         </tr>
         <tr id="marker">

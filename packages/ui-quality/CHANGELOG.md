@@ -55,6 +55,8 @@
 - Fix: the saved session leaves IndexedDB out when it holds a value a state file
   cannot carry, such as a `CryptoKey` or a `Blob`, instead of restoring an empty
   object in its place. A sign-in kept there is made again.
+- Fix: `side-stripe-accent` leaves the stripe of a selected or current item
+  (`aria-selected="true"`, `aria-current`) alone.
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.

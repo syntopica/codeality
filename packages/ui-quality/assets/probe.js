@@ -721,6 +721,9 @@ export default (mainSelector) => {
         (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') &&
         hasVisibleLabel(element),
       hasTitle: (element.getAttribute('title') ?? '').trim() !== '',
+      marksCurrent:
+        element.getAttribute('aria-selected') === 'true' ||
+        !['', 'false', null].includes(element.getAttribute('aria-current')),
       datetime: element.tagName === 'TIME' && element.hasAttribute('datetime'),
       blursBackdrop: style.backdropFilter.includes('blur('),
       zIndex: style.zIndex === 'auto' ? null : parseInt(style.zIndex, 10),

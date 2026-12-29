@@ -156,6 +156,8 @@ export type ElementBox = ElementNames &
     isModal?: boolean
     /** It carries `aria-expanded`, as a section heading that folds does; absent in older snapshots. */
     expandable?: boolean
+    /** `aria-selected="true"` or a set `aria-current`; absent in older snapshots. */
+    marksCurrent?: boolean
     isMain: boolean
     /** On the main region: an open shadow root inside it shows something. */
     paintsInShadow?: boolean
