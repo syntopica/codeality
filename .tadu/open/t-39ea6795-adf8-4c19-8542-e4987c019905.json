@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-39ea6795-adf8-4c19-8542-e4987c019905",
+  "title": "Give two project paths that differ only in punctuation different CI job ids",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "created_by": "agent:claude",
+  "notes": [
+    "SwiftJobId.swift and project_job_id.dart turn every other character into `-`, so apps/a-b and apps/a/b share one id and --force replaces the first job.",
+    "Evidence: seen by reading the source; not reproduced."
+  ],
+  "done_when": [
+    "init --ci in both paths leaves two jobs, for Swift and Dart, with tests"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-dd8c8d04-1d35-4f79-87e1-1abf9ed63a0b",
+  "title": "Keep CRLF line ends when codeality-go init --ci inserts its job",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "created_by": "agent:claude",
+  "notes": [
+    "packages/codeality-go/internal/scaffold/insert_job.go never converts the line ends of the job it adds.",
+    "Evidence: seen by reading the source; not reproduced."
+  ],
+  "done_when": [
+    "a CRLF workflow has no lone LF after init --ci, with a test"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-d8a5e330-4902-49c6-b512-925ac1f76570",
+  "title": "Judge the scripts lefthook runs in the codeality-test nested run check",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "created_by": "agent:claude",
+  "notes": [
+    "packages/test-quality/src/inventory/nestedRuns.ts collects only `run` keys; an entry under `scripts:` names a file in the hook folder.",
+    "Evidence: seen by reading the source; not reproduced."
+  ],
+  "done_when": [
+    "a suite run from a lefthook script file is reported, with a test"
+  ]
+}
