@@ -37,4 +37,6 @@ export type PageSnapshot = ProbeResult & {
   selectableRows?: number
   /** Ticking the rows sent a write or left the page, so the screen is not a selection state. */
   selectionWrote?: boolean
+  /** The value written into the rows of a stressed screen; null when no row could take it. */
+  stressed?: string | null
 }

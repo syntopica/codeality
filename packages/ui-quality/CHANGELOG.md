@@ -63,6 +63,9 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- `stress: true` measures every screen again with long names, extreme amounts
+  and empty values written into its rows, and names the value that broke the
+  layout.
 - A list with row checkboxes is measured again with one row and with three rows
   ticked. New findings may appear, and a run takes two more captures of each
   such screen.

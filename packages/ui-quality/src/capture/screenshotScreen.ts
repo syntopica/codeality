@@ -12,6 +12,9 @@ export const screenshotScreen = async (
   route: RouteConfig,
   screen: Screen,
 ): Promise<string> => {
-  const keep = holdsState(route) || screen.selection !== undefined
+  const keep =
+    holdsState(route) ||
+    screen.selection !== undefined ||
+    screen.stress !== undefined
   return screenshotPage(page, screensDir, screen, keep)
 }

@@ -104,6 +104,16 @@ Playwright 1.57 or later is needed.
   are clicked, never the bar's actions. Writes are kept off the server
   meanwhile, and a checkbox that sends one is a setting, not a selection: its
   state is not reported.
+- `stress: true` measures every screen again with extreme values in its data: a
+  very long name, an unbroken word, an emoji, an empty value, and a maximum,
+  negative and zero amount. Each is written into the first row of every table or
+  list in the main region, over its longest text or over its amounts, one
+  capture per value. Only the layout rules run on those screens (overflow,
+  clipped, cut and overlapping text, row alignment, truncated values), and only
+  what the screen does not show with its own data is reported, naming the value.
+  It is off by default and takes up to seven more captures per screen. Grids of
+  cards built from plain elements are not rewritten, and a page that renders
+  again while it is measured puts its own data back.
 - `routes[].scroll`, `hover` and `focus` measure a state the page only shows
   after an interaction, applied in that order after the clicks. `scroll` is
   `"bottom"` for the end of the page, or a Playwright selector scrolled into

@@ -57,6 +57,7 @@ export const captureScreens = async (
             screensDir,
             probe,
             exercise,
+            stress: config.stress,
             slowRequestMs: config.rules.slowRequest.maxMs,
             axe: config.axe,
           })

@@ -14,6 +14,8 @@ export type ScreenRequest = RouteRequest & {
   probe: string
   /** Whether to sort and search the screen after measuring it. */
   exercise: boolean
+  /** Whether to capture the route again with extreme values in its rows. */
+  stress?: boolean | undefined
   /** Data requests slower than this are timed a second time. */
   slowRequestMs: number
   /** What axe leaves out and how long it may take. */

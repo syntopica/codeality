@@ -1,11 +1,14 @@
 import type { CaptureRun } from '@/capture/CaptureRun.js'
+import { captureSelections } from '@/capture/captureSelections.js'
+import { captureStressed } from '@/capture/captureStressed.js'
 import { captureWithRetry } from '@/capture/captureWithRetry.js'
 import { recordCapture } from '@/capture/recordCapture.js'
 import type { ScreenRequest } from '@/capture/ScreenRequest.js'
 
 /**
  * The route at rest, then each disclosure replayed from it, without exploring
- * nested states, then its main list with one row and with several ticked.
+ * nested states, then its main list with one row and with several ticked, then, when asked,
+ * with extreme values in its rows.
  */
 export const captureRouteStates = async (
   run: CaptureRun,
@@ -23,15 +26,6 @@ export const captureRouteStates = async (
     })
     recordCapture(run, request.route, screen, expanded)
   }
-  const rows = base.selectableRows ?? 0
-  for (const selection of rows > 1 ? [1, Math.min(rows, 3)] : []) {
-    const screen = { ...request.screen, selection }
-    const ticked = await captureWithRetry({
-      ...request,
-      screen,
-      exercise: false,
-    })
-    if (typeof ticked !== 'string' && ticked.selectionWrote) return
-    recordCapture(run, request.route, screen, ticked)
-  }
+  await captureSelections(run, request, base.selectableRows ?? 0)
+  if (request.stress) await captureStressed(run, request)
 }

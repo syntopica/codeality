@@ -3,6 +3,7 @@ import type { FailedCapture } from '@/capture/FailedCapture.js'
 import { captureFailedFinding } from '@/check/captureFailedFinding.js'
 import { pageWidthDriftFinding } from '@/check/pageWidthDriftFinding.js'
 import { schemeDuplicateFinding } from '@/check/schemeDuplicateFinding.js'
+import { stressedFindings } from '@/check/stressedFindings.js'
 import { textScaleIgnoredFinding } from '@/check/textScaleIgnoredFinding.js'
 import { isDisabled } from '@/config/isDisabled.js'
 import type { UiQualityConfig } from '@/config/UiQualityConfig.js'
@@ -17,18 +18,22 @@ export const findingsFrom = (
   failed: FailedCapture[],
   config: UiQualityConfig,
   siteFindings: Finding[] = [],
-): Finding[] =>
-  mergeFindings([
-    ...captured.flatMap(({ route, snapshot }) =>
+): Finding[] => {
+  // A stressed screen shows data the product does not have, so only stressedFindings reads it.
+  const own = captured.filter(({ snapshot }) => !snapshot.screen.stress)
+  return mergeFindings([
+    ...own.flatMap(({ route, snapshot }) =>
       runRules(snapshot, route, config).map((raw) =>
         toFinding(raw, snapshot.screen),
       ),
     ),
+    ...stressedFindings(captured, config),
     ...failed.map(captureFailedFinding),
     ...siteFindings,
     ...[
-      pageWidthDriftFinding(captured, config.enable),
-      schemeDuplicateFinding(captured),
-      textScaleIgnoredFinding(captured),
+      pageWidthDriftFinding(own, config.enable),
+      schemeDuplicateFinding(own),
+      textScaleIgnoredFinding(own),
     ].filter((finding): finding is Finding => finding !== null),
   ]).filter((finding) => !isDisabled(finding, config.disable))
+}

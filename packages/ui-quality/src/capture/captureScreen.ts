@@ -1,3 +1,4 @@
+import { arrangeScreen } from '@/capture/arrangeScreen.js'
 import { auditWithoutConsoleNoise } from '@/capture/auditWithoutConsoleNoise.js'
 import { checkAction } from '@/capture/checkAction.js'
 import { exerciseScreen } from '@/capture/exerciseScreen.js'
@@ -12,7 +13,6 @@ import { retimeSlowRequests } from '@/capture/retimeSlowRequests.js'
 import type { ScreenRequest } from '@/capture/ScreenRequest.js'
 import { screenshotScreen } from '@/capture/screenshotScreen.js'
 import { selectableRowsOf } from '@/capture/selectableRowsOf.js'
-import { tickScreenRows } from '@/capture/tickScreenRows.js'
 import type { PageSnapshot } from '@/model/PageSnapshot.js'
 import type { ProbeResult } from '@/model/ProbeResult.js'
 
@@ -33,7 +33,7 @@ export const captureScreen = async ({
   const imageLog = recordFailedImages(page)
   const layoutShift = await openRouteFresh(page, route, request)
   const interactionFailures = await interactWithRoute(page, route, screen)
-  const selectionWrote = await tickScreenRows(page, route.main, screen)
+  const arranged = await arrangeScreen(page, route.main, screen)
   const screenshot = await screenshotScreen(page, screensDir, route, screen)
   const axe = await auditWithoutConsoleNoise(page, axeConfig, consoleLog)
   const probed: ProbeResult = await page.evaluate(
@@ -53,6 +53,7 @@ export const captureScreen = async ({
   const requests = await retimeSlowRequests(page, load.requests, slowRequestMs)
   return {
     ...probed,
+    ...arranged,
     screen,
     axe,
     screenshot,
@@ -64,7 +65,6 @@ export const captureScreen = async ({
     layoutShift,
     failedImages: imageLog.urls,
     selectableRows: rows,
-    selectionWrote,
     ...reading,
   }
 }
