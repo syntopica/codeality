@@ -1,5 +1,6 @@
 import ArgumentParser
 import CodealitySwiftCore
+import Foundation
 
 /// `baseline check`: fail only on findings beyond the recorded debt.
 struct BaselineCheckCommand: AsyncParsableCommand {
@@ -12,6 +13,9 @@ struct BaselineCheckCommand: AsyncParsableCommand {
     let root = options.root
     let baseline = try readBaseline(projectRoot: root) ?? BaselineFile(sections: [:])
     let result = try checkProject(projectRoot: root, config: try loadConfig(projectRoot: root))
+    for warning in result.warnings {
+      FileHandle.standardError.write(Data("warning: \(warning)\n".utf8))
+    }
     let classified = classifyFingerprints(
       result.findings.map(\.fingerprint),
       acceptedDebt(baseline.section("structure"), result.findings))

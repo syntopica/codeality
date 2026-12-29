@@ -30,6 +30,8 @@
   operator.
 - Fix: a file called `main.swift` is an entrypoint without configuration: no
   BSW002, and BSW001 does not count its top-level variables.
+- Fix: `baseline check` prints the warnings of the check, such as an inline
+  ignore that covers nothing.
 - Releases carry prebuilt binaries for Linux and macOS, and the generated CI job
   downloads the one of its version instead of building it. Run
   `codeality-swift init --ci --force` to replace an existing job.
