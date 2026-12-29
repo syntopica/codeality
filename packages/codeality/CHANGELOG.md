@@ -68,6 +68,8 @@
   symbol the way `codeality-dart init` does.
 - The Dart pin checks read a quoted, commented or ranged version constraint as
   its version (the lower bound of a range) instead of reporting a source pin.
+- The Swift pin checks read `ref` and `repository` from the same checkout step,
+  in either order.
 
 ## 0.6.0
 

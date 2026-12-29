@@ -73,6 +73,17 @@ describe('checkSwiftPin', () => {
     expect(finding.message).toContain('0.0.9')
   })
 
+  it('reads the ref written before the repository', () => {
+    const codealityWorkflow = `${WORKFLOW.replace(
+      /( +)(repository: .*)\n( +ref: .*)\n/,
+      '$3\n$1$2\n',
+    )}      - uses: actions/checkout@v7\n        with:\n          ref: main\n`
+    expect(codealityWorkflow.indexOf('ref: codeality')).toBeLessThan(
+      codealityWorkflow.indexOf('repository:'),
+    )
+    expect(checkSwiftPin({ codealityWorkflow, versions: VERSIONS })).toEqual([])
+  })
+
   it('reports a branch ref as not released', () => {
     const codealityWorkflow = WORKFLOW.replace('codeality-swift-v0.1.0', 'main')
     expect(
