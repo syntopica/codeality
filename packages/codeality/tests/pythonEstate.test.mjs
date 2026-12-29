@@ -195,7 +195,7 @@ describe('runPythonConformance', () => {
     },
   )
 
-  it('plans the upgrade of a workspace member on the shared lock', async () => {
+  it('names the shared lock in the upgrade of a workspace member', async () => {
     await mkdir(join(root, 'repo', '.git'), { recursive: true })
     await project('repo', {
       'pyproject.toml': '[tool.uv.workspace]\nmembers = ["pkgs/*"]\n',
@@ -212,7 +212,12 @@ describe('runPythonConformance', () => {
       },
       { id: 'py-lock', subject: null },
     )
-    expect(operation.touches).toEqual(['uv.lock'])
+    // Every place the lock may be, so that a failed upgrade restores it.
+    expect(operation.touches).toEqual([
+      'pkgs/a/uv.lock',
+      'pkgs/uv.lock',
+      'uv.lock',
+    ])
   })
 
   it("reads a nested project's workflow from the repository root", async () => {
