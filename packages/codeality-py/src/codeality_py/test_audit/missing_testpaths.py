@@ -20,7 +20,7 @@ def missing_testpaths(root: Path, settings: PytestSettings) -> tuple[AuditFindin
     """
     if settings.testpaths:
         return ()
-    wasted = walked_directories(root, settings.python_files, settings.norecursedirs)
+    wasted = walked_directories(root, settings)
     total = sum(wasted.values())
     if total < _MIN_WASTED_DIRECTORIES:
         return ()

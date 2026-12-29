@@ -172,6 +172,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `testpaths = "te'sts"`, no longer ends in a traceback. `test-audit`,
   `affected`, `check` and `init` exit 2 naming the file and the option where
   they read it, and `gate` lets the pytest stage report it.
+- `test-audit` no longer counts folders that pytest skips through a
+  `norecursedirs` pattern with a slash, `--ignore` or `--ignore-glob`, and
+  `affected` no longer selects a test under such a `norecursedirs` pattern.
 - A module whose only declaration is the fallback of an import, such as
   `except ImportError: def loads(s)` in `loads.py`, is clean. Before, `BPY001`
   said that it declares nothing.
