@@ -1,6 +1,5 @@
-import { posix, relative } from 'node:path'
-
-import { findUvLock } from '../python/findUvLock.mjs'
+import { inProject } from '../install/inProject.mjs'
+import { lockfilesOf } from '../install/lockfilesOf.mjs'
 
 /**
  * Moves the pin of a baseline tool to the release the finding expects: the
@@ -14,26 +13,25 @@ export async function planToolUpgrade({ project }, finding) {
     subject: finding.subject,
     project: project.path,
   }
-  const command = (argv, files) => [
-    {
-      ...base,
-      kind: 'command',
-      action: 'upgrade',
-      argv,
-      touches: files.map((file) => posix.join(project.path, file)),
-    },
+  const command = (argv, touches) => [
+    { ...base, kind: 'command', action: 'upgrade', argv, touches },
   ]
   if (project.ecosystem === 'python') {
     const tool = 'syntopica-codeality-py'
-    const lock = relative(project.abs, await findUvLock(project.abs))
-    return command(['uv', 'lock', '--upgrade-package', tool], [lock])
+    return command(
+      ['uv', 'lock', '--upgrade-package', tool],
+      lockfilesOf(project.path, ['uv.lock']),
+    )
   }
   const { tool, from, to } = finding.data ?? {}
   if (!from || !to) return null
   if (tool === 'codeality_lints') {
     return command(
       ['dart', 'pub', 'upgrade', '--major-versions', tool],
-      ['pubspec.yaml', 'pubspec.lock'],
+      [
+        inProject(project.path, 'pubspec.yaml'),
+        ...lockfilesOf(project.path, ['pubspec.lock']),
+      ],
     )
   }
   const written = {
