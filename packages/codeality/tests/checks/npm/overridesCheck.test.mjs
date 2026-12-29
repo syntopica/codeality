@@ -78,6 +78,13 @@ describe('npm:overrides', () => {
     expect(await run('  bad: ^1.2.3\n', packages, manifest)).toEqual([])
   })
 
+  it('keeps an override that holds back a newer major', async () => {
+    const packages = installed('one', '1.0.0', { bad: '>=1.0.0' })
+    expect(await run('  bad: ^1.15.11\n', packages)).toEqual([])
+    expect(await run('  bad: ~1.15.11\n', packages)).toEqual([])
+    expect(await run("  bad: '>=1.15.11'\n", packages)).toHaveLength(1)
+  })
+
   it('is silent when nothing is installed', async () => {
     expect(await run('  bad: ^1.2.3\n', {})).toEqual([])
   })

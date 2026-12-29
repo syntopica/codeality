@@ -4,6 +4,7 @@ import { rangesAskedFor } from '../../npm/rangesAskedFor.mjs'
 import { readImporters } from '../../npm/readImporters.mjs'
 import { readInstalledManifests } from '../../npm/readInstalledManifests.mjs'
 import { readOverrides } from '../../npm/readOverrides.mjs'
+import { staysUnder } from '../../npm/staysUnder.mjs'
 
 const { minVersion, satisfies, validRange } = semver
 
@@ -11,8 +12,9 @@ const { minVersion, satisfies, validRange } = semver
  * An override with a floor (`^1.2.3`, `~1.2.3`, `>=1.2.3`) that no longer does
  * anything: every range it changes already admits the floor, so the lockfile
  * alone can hold the fixed version, or no installed package asks for a version
- * it changes. An exact value may be there to keep one copy, so it is left
- * alone, and so is any override with a range that is not semver. It needs the
+ * it changes. One that names no version in its selector also has to leave every
+ * range under its ceiling. An exact value may be there to keep one copy, so it
+ * is left alone, and so is any override with a range that is not semver. It needs the
  * installed packages, because the lockfile drops the ranges an override hides.
  */
 export const overridesCheck = {
@@ -43,8 +45,15 @@ export const overridesCheck = {
       const { selector, value, name, line } = override
       const floor = minVersion(value).version
       const asked = [...new Set(rangesAskedFor(override, manifests))].sort()
-      if (!asked.every((range) => validRange(range) && satisfies(floor, range)))
-        return []
+      // A selector with a range only raises a floor. Without one the value
+      // also holds back newer versions, which the lockfile cannot do.
+      const redundant = asked.every(
+        (range) =>
+          validRange(range) &&
+          satisfies(floor, range) &&
+          (override.range || staysUnder(range, floor, value)),
+      )
+      if (!redundant) return []
       return [
         {
           id: 'npm:overrides',

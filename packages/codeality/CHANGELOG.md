@@ -43,6 +43,8 @@
   `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
   of the pushed commits to `scripts:` by hand.
 
+- `npm:overrides` no longer calls an override redundant when it caps the
+  version, such as `h3: ^1.15.11` over a package that asks for `>=1.0.0`.
 - `doctor` notes `projects:none` when it finds no supported project, instead of
   printing the same output as a repository that passes.
 - `codeality explain` accepts every id `doctor` prints, such as `py-lock`,
