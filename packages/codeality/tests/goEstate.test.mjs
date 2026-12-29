@@ -91,6 +91,22 @@ describe('checkGoPin', () => {
 })
 
 describe('runGoConformance', () => {
+  it('judges each module by the pin of its own job', async () => {
+    const job = (id, ref) =>
+      `  ${id}:\n    steps:\n      - run: go install ${TOOL}/cmd/codeality-go@${ref}\n`
+    await mkdir(join(root, 'repo', '.git'), { recursive: true })
+    await project('repo', {
+      '.github/workflows/codeality.yml': `jobs:\n${job('go-a', 'v0.1.0')}${job('go-b', 'v0.0.1')}`,
+    })
+    const ids = async (module) => {
+      await project(`repo/${module}`, { 'codeality-go.yaml': CONFIG })
+      const run = await runGoConformance(join(root, 'repo', module), VERSIONS)
+      return run.findings.map((f) => f.id).filter((id) => id.includes('pin-'))
+    }
+    expect(await ids('a')).toEqual([])
+    expect(await ids('b')).toEqual(['go-pin-outdated'])
+  })
+
   it('reads a wired module as clean', async () => {
     await mkdir(join(root, 'repo', '.git'), { recursive: true })
     await project('repo', { '.github/workflows/codeality.yml': WORKFLOW })

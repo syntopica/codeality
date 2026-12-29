@@ -57,6 +57,8 @@
 - `rust:config` expands every Cargo member glob, such as `crates/foo-*` and
   `crates/**`, so members that skip the lint table are reported. `exclude`
   covers what is below a path. A repository may get a new finding.
+- The Go pin checks read the `codeality-go` version from the job of each module,
+  not from the first install line of `codeality.yml`.
 
 ## 0.6.0
 

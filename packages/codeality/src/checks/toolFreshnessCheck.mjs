@@ -1,7 +1,7 @@
 import { dartToolPins } from '../dart/dartToolPins.mjs'
 import { loadDartContext } from '../dart/loadDartContext.mjs'
 import { findRustConsumers } from '../discovery/findRustConsumers.mjs'
-import { goToolPin } from '../go/goToolPin.mjs'
+import { goToolPins } from '../go/goToolPins.mjs'
 import { loadGoContext } from '../go/loadGoContext.mjs'
 import { applicableRecords } from '../migrations/applicableRecords.mjs'
 import { planToolUpgrade } from '../native/planToolUpgrade.mjs'
@@ -37,13 +37,12 @@ export function toolFreshnessCheck(ecosystem) {
             ? 'pubspec.yaml'
             : '.github/workflows/codeality.yml',
       })),
-    go: async (root) => [
-      {
+    go: async (root) =>
+      goToolPins(await loadGoContext(root, {})).map((pinned) => ({
         tool: goModule,
-        pinned: goToolPin(await loadGoContext(root, {})),
+        pinned,
         path: '.github/workflows/codeality.yml',
-      },
-    ],
+      })),
     swift: async (root) => [
       {
         tool: 'codeality-swift',
