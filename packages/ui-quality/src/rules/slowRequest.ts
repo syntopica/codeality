@@ -17,10 +17,13 @@ export const slowRequest: Rule = (snapshot, { options }) =>
         ? ` (server action ${request.action.slice(0, 12)})`
         : ''
       const name = `${request.method} ${request.path}${action}`
+      const took = request.unanswered
+        ? `had no response ${String(request.durationMs)}ms after it was sent, when the screen was measured`
+        : `took ${String(request.durationMs)}ms while the page loaded${request.retimedMs === undefined ? '' : ` and ${String(request.retimedMs)}ms again`}`
       return {
         rule: 'slow-request',
         severity: 'error',
-        message: `${name} took ${String(request.durationMs)}ms while the page loaded${request.retimedMs === undefined ? '' : ` and ${String(request.retimedMs)}ms again`}, over ${String(options.slowRequest.maxMs)}ms; the screen waits on it to show its data`,
+        message: `${name} ${took}, over ${String(options.slowRequest.maxMs)}ms; the screen waits on it to show its data`,
         subject: name,
         identity: `${request.method} ${valuelessPath(request.path)}${action}`,
       }

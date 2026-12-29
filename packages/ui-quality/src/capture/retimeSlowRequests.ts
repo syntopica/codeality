@@ -16,7 +16,12 @@ export const retimeSlowRequests = async (
 ): Promise<RequestTiming[]> => {
   const retimed: RequestTiming[] = []
   for (const request of requests) {
-    if (request.method !== 'GET' || request.durationMs <= maxMs) {
+    // An unanswered one is not repeated: the screen was measured without it.
+    if (
+      request.method !== 'GET' ||
+      request.durationMs <= maxMs ||
+      request.unanswered
+    ) {
       retimed.push(request)
       continue
     }

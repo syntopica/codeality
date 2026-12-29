@@ -184,6 +184,11 @@
   the rest does not match: `'!/admin/**'` is everything outside admin, at any
   depth. The documented `'/!(admin)**'` skipped every nested page without saying
   so. A selected run now says how many of the configured routes it opens.
+- `slow-request` also reports a data request of the same site that still has no
+  response when the screen is measured. A 9-second endpoint passed, on a screen
+  that never showed its data, while a 3-second one failed. New findings may
+  appear; a long poll that never answers is kept with a `disable` entry naming
+  its path.
 
 ## 0.12.0
 
