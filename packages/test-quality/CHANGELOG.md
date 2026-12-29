@@ -4,13 +4,14 @@
 
 - `check` reads the lefthook config as lefthook does: any of its file names
   (`.lefthook.yml`, `.config/lefthook.toml` and the rest) with the local files
-  it `extends`. What it cannot read is named in a `lefthook-unread` observation,
-  and a file that does not parse exits 2 under its own name.
+  it `extends`. What it cannot read, a developer's `lefthook-local` included, is
+  named in a `lefthook-unread` observation, and a file that does not parse exits
+  2 under its own name.
 - `affected` counts a test file only when one of its tests passed or failed. A
   run whose tests were all skipped now ends saying the changes are untested.
 - `affected` and `measure` no longer write their JSON report over the project's
-  own report file when its Vitest config sets `outputFile` to a string, and both
-  say so when Vitest writes no report.
+  own report file when its Vitest config sets `outputFile` to a string or as an
+  option of the `json` reporter, and both say so when Vitest writes no report.
 
 ## 0.10.0
 

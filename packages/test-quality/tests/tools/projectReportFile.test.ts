@@ -46,13 +46,20 @@ describe('a run whose only test is skipped', () => {
 })
 
 describe.each([
-  ['a string', "'junit.xml'"],
-  ['one entry per reporter', "{ junit: 'junit.xml' }"],
-])("a config whose outputFile is %s keeps the project's report", (_, out) => {
+  ['a string', "reporters: ['default', 'junit'], outputFile: 'junit.xml'"],
+  [
+    'one entry per reporter',
+    "reporters: ['default', 'junit'], outputFile: { junit: 'junit.xml' }",
+  ],
+  [
+    'an option of the JSON reporter',
+    "reporters: ['default', ['json', { outputFile: 'junit.xml' }]]",
+  ],
+])("a config whose outputFile is %s keeps the project's report", (_, test) => {
   beforeEach(() => {
     writeFileSync(
       join(root, 'vitest.config.mjs'),
-      `export default { test: { reporters: ['default', 'junit'], outputFile: ${out} } }\n`,
+      `export default { test: { ${test} } }\n`,
     )
   })
 

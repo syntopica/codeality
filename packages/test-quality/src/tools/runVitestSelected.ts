@@ -1,11 +1,12 @@
 import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { env, execPath } from 'node:process'
 
 import type { SelectedRun } from '@/model/SelectedRun.js'
 import { countRanTestFiles } from '@/tools/countRanTestFiles.js'
+import { jsonReporterModule } from '@/tools/jsonReporterModule.js'
 import { readJsonReport } from '@/tools/readJsonReport.js'
 import { repositoryDiscoveryEnv } from '@/tools/repositoryDiscoveryEnv.js'
 import { resolveVitestBin } from '@/tools/resolveVitestBin.js'
@@ -21,16 +22,17 @@ export const runVitestSelected = async (
   root: string,
   args: string[],
 ): Promise<SelectedRun> => {
+  const vitest = resolveVitestBin(root)
   const dir = mkdtempSync(join(tmpdir(), 'codeality-test-'))
   const reportPath = join(dir, 'report.json')
   const child = spawn(
     execPath,
     [
-      resolveVitestBin(root),
+      vitest,
       ...args,
       '--reporter=default',
       `--reporter=${slowTestReporterModule()}`,
-      '--reporter=json',
+      `--reporter=${jsonReporterModule(dirname(vitest))}`,
       // Not `--outputFile.json`: a config's `outputFile` string wins over it,
       // and the report would land on the project's own file.
       `--outputFile=${reportPath}`,

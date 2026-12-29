@@ -143,8 +143,9 @@ match files and folders whose name starts with a dot.
 `check` executes nothing. It asks the project's vitest which files it runs, in
 which project and environment, and reads `package.json` with the lefthook config
 or `.husky/`. The config is found under any name lefthook loads and merged with
-the local files it `extends`; a remote config, a glob, a missing file or one
-outside the project is named in a `lefthook-unread` observation:
+the local files it `extends`; a remote config, a glob, a missing file, one
+outside the project or a developer's `lefthook-local` is named in a
+`lefthook-unread` observation:
 
 | finding                  | meaning                                                                                                                                                                                                |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

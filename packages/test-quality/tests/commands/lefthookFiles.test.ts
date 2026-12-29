@@ -49,6 +49,15 @@ describe('the lefthook config that check reads', () => {
     ])
   })
 
+  it.each(['lefthook-local.yml', '.lefthook-local.toml'])(
+    'names %s, which only one developer has, as not read',
+    async (name) => {
+      const result = await check({ 'lefthook.yml': HOOK, [name]: '' })
+      expect(result.rules).toEqual(['uncached-hook-lint'])
+      expect(result.unread).toEqual([name])
+    },
+  )
+
   it.each([
     ['.lefthook.yml', HOOK],
     ['.config/lefthook.yaml', HOOK],

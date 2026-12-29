@@ -1,11 +1,12 @@
 import { spawn } from 'node:child_process'
 import { availableParallelism } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { env, execPath } from 'node:process'
 
 import { latestCoverageOptions } from '@/measure/latestCoverageOptions.js'
 import type { VitestRun } from '@/model/VitestRun.js'
 import { collectText } from '@/tools/collectText.js'
+import { jsonReporterModule } from '@/tools/jsonReporterModule.js'
 import { makeScratchDirectory } from '@/tools/makeScratchDirectory.js'
 import { measuredRunEnv } from '@/tools/measuredRunEnv.js'
 import { readJsonReport } from '@/tools/readJsonReport.js'
@@ -38,7 +39,7 @@ export const runVitestMeasured = async (
         vitest,
         'run',
         '--reporter=default',
-        '--reporter=json',
+        `--reporter=${jsonReporterModule(dirname(vitest))}`,
         `--reporter=${retryReporterModule()}`,
         // Not `--outputFile.json`: a config's `outputFile` string wins over it,
         // and the report would land on the project's own file.
