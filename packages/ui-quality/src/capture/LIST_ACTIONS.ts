@@ -24,6 +24,9 @@ export const LIST_ACTIONS = `() => {
       (element.matches('input[type="button"], input[type="submit"]') ? element.value : '') ||
       ''
     ).replace(/\\s+/g, ' ').trim()
+    const shownName = element.matches('a[href^="tel:"]') && name.replace(/\\D/g, '').length >= 6
+      ? 'phone number'
+      : name.replace(/[^\\s@<>]+@[^\\s@<>]+\\.[a-z]{2,}/gi, 'email address')
     const opens =
       element.matches('summary, [aria-haspopup]:not([aria-haspopup="false"]), [aria-expanded="false"]') ||
       (element.matches('button, [role="button"]') && /(^|\\s)(menu|more|actions|options|menú|más|acciones|opciones)($|\\s)/i.test(name))
@@ -31,7 +34,27 @@ export const LIST_ACTIONS = `() => {
     if (opener !== null) element.dataset.codealityOpener = String(opener)
     let place = element.tagName
     for (let box = element.parentElement; box; box = box.parentElement) place = box.tagName + ' ' + place
-    found.push({ name, opener, place })
+    found.push({ name: shownName, opener, place, element })
   }
-  return found
+  // A row or card names its record: what differs from one to the next is data,
+  // which must not reach a finding, and is no action a phone could lack.
+  const recordOf = (element) => {
+    const record = element.closest('tbody tr, [role="row"], li, article, [role="listitem"]')
+    if (!record || element.closest('nav, header, footer, [role="navigation"], [role="menu"], [role="tablist"]')) return null
+    if (record.matches('li, article, [role="listitem"]') && record.textContent.trim() === element.textContent.trim()) return null
+    return record
+  }
+  const namesRecord = (name, element, record) =>
+    element.hasAttribute('aria-label') &&
+    record.innerText.split(/[\\n\\t]+/).map((piece) => piece.trim()).some((piece) =>
+      piece.length > 2 && piece !== element.innerText.trim() && piece !== name && name.includes(piece))
+  const records = found.map(({ element }) => recordOf(element))
+  return found.map(({ element, name, ...action }, index) => {
+    const record = records[index]
+    const perRecord = element.matches('a[href], input[type="checkbox"], [role="link"], [role="checkbox"]')
+    const shared = () => found.some((other, at) =>
+      other.name === name && records[at] && records[at] !== record && records[at].parentElement === record.parentElement)
+    const data = record && name !== 'email address' && (perRecord ? !shared() : namesRecord(name, element, record))
+    return { ...action, name: data ? '' : name }
+  })
 }`

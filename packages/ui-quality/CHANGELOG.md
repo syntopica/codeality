@@ -63,6 +63,11 @@
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.
+- `phone-action-missing` no longer puts record data in a finding: links and
+  checkboxes that differ from one row or card to the next are left out, as are
+  buttons labelled with their record's text, and an address or phone number in a
+  name is replaced. If your baseline accepts such a finding, run
+  `codeality-ui baseline update`.
 - `phone-action-missing` waits for a menu that fills after it opens, opens the
   sections of a drawer before closing it, opens a row menu named like a header
   one, and no longer counts the actions of the page a menu button navigates to.
