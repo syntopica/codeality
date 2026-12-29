@@ -91,4 +91,21 @@ describe('rust:config', () => {
       ).toEqual(['member:crates/foo-a error', 'member:crates/foo-b error'])
     },
   )
+
+  it('compares the thresholds of whichever clippy config is in use', async () => {
+    const weak = 'cognitive-complexity-threshold = 999\n'
+    const own = await run({ '.clippy.toml': weak })
+    const threshold = own.find(
+      (f) => f.subject === 'cognitive-complexity-threshold',
+    )
+    expect(threshold.level).toBe('error')
+    expect(threshold.evidence).toEqual([{ path: '.clippy.toml', line: 1 }])
+
+    const files = { 'clippy.toml': weak, 'apps/one/Cargo.toml': '' }
+    const ctx = await projectCtx(files, { project: 'apps/one' })
+    const inherited = await rustConfigCheck.inspect(ctx)
+    expect(inherited.map((f) => f.evidence[0]?.path)).toContain(
+      '../../clippy.toml',
+    )
+  })
 })

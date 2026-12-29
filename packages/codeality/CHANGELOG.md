@@ -61,6 +61,9 @@
   not from the first install line of `codeality.yml`.
 - A `cargo install` of cargo-baseline is read when it spans several lines and
   when it writes `--tag=` or `--rev=`.
+- `rust:config` compares the thresholds of the clippy config in use,
+  `.clippy.toml` or a parent folder's included. A repository may get a new
+  finding.
 
 ## 0.6.0
 

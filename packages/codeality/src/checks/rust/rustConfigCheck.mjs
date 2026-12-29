@@ -36,7 +36,7 @@ export const rustConfigCheck = {
     }
     return [
       ...findings,
-      ...(await clippyFindings(root)),
+      ...(await clippyFindings(ctx.project)),
       ...(await lintsFindings(root)),
     ]
   },

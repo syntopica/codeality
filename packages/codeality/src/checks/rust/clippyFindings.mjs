@@ -2,15 +2,16 @@ import { parse } from 'smol-toml'
 
 import { hashCommentReason } from '../../config/hashCommentReason.mjs'
 import { lineOfEntry } from '../../config/lineOfEntry.mjs'
-import { readProjectFile } from '../../config/readProjectFile.mjs'
 import { readReference } from '../../config/readReference.mjs'
 import { weakened } from '../../config/weakened.mjs'
+import { findRustConfig } from '../../rust/findRustConfig.mjs'
 
-/** clippy.toml keeps each complexity threshold at or below the shipped one. */
-export async function clippyFindings(root) {
-  const path = 'clippy.toml'
-  const text = await readProjectFile(root, path)
-  if (text === null) return []
+/** The clippy config in use keeps each threshold at or below the shipped one. */
+export async function clippyFindings(project) {
+  // clippy takes .clippy.toml over clippy.toml when both exist.
+  const found = await findRustConfig(project, ['.clippy.toml', 'clippy.toml'])
+  if (!found) return []
+  const { path, text } = found
   const own = parse(text)
   return Object.entries(parse(await readReference('clippy')))
     .filter(([key, value]) => !(own[key] <= value))
