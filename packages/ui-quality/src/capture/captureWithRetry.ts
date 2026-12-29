@@ -19,7 +19,7 @@ export const captureWithRetry = async (
 ): Promise<PageSnapshot | string> => {
   let message = ''
   const hold = request.screen.selection
-    ? blockSelectionWrites(request.page)
+    ? await blockSelectionWrites(request.page)
     : undefined
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -15,15 +16,44 @@ const PAGES: Record<string, string> = {
   '/autosave': page(
     `main.insertAdjacentHTML('beforeend', '<p><a href="#x">Row of text</a></p>'.repeat(1500)); let timer; main.addEventListener('change', () => { clearTimeout(timer); timer = setTimeout(() => fetch('/save', { method: 'POST' }), 1500) })`,
   ),
+  // A socket that hears of every change.
+  '/socket': page(
+    `const socket = new WebSocket('ws://' + location.host); socket.onopen = () => socket.send('hello'); main.addEventListener('change', () => socket.send('tick'))`,
+  ),
 }
 
 describe('codeality-ui ticking rows', () => {
-  it('keeps a write debounced past the toggle off the server', async () => {
+  it('keeps a debounced write and a socket frame off the server', async () => {
     const writes: string[] = []
+    const frames: string[] = []
     const server = createServer((request, response) => {
       if (request.method !== 'GET') writes.push(request.url ?? '')
       response.setHeader('content-type', 'text/html')
       response.end(PAGES[(request.url ?? '').split('?')[0] ?? ''] ?? '')
+    })
+    server.on('upgrade', (request, socket) => {
+      const accept = createHash('sha1')
+        .update(
+          `${String(request.headers['sec-websocket-key'])}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`,
+        )
+        .digest('base64')
+      socket.write(
+        `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
+      )
+      socket.on('error', () => undefined)
+      // Short masked frames only: two header bytes, four of mask, the text.
+      socket.on('data', (data: Buffer) => {
+        for (let at = 0; at + 6 <= data.length;) {
+          const length = (data[at + 1] ?? 0) & 127
+          const mask = data.subarray(at + 2, at + 6)
+          const text = data.subarray(at + 6, at + 6 + length)
+          if (((data[at] ?? 0) & 15) === 1)
+            frames.push(
+              String(Buffer.from(text.map((b, i) => b ^ (mask[i % 4] ?? 0)))),
+            )
+          at += 6 + length
+        }
+      })
     })
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
@@ -34,6 +64,7 @@ describe('codeality-ui ticking rows', () => {
         routes: Object.keys(PAGES),
       })
       expect(writes).toEqual([])
+      expect([...new Set(frames)]).toEqual(['hello'])
     } finally {
       server.closeAllConnections()
       server.close()

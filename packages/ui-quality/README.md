@@ -105,9 +105,10 @@ Playwright 1.57 or later is needed.
   Every rule runs on those states, their findings are labelled `ticked 1 row`
   and `ticked 3 rows`, and the rows are unticked afterwards. Only the checkboxes
   are clicked, never the bar's actions. Writes are kept off the server from the
-  first tick until the page is left, so a debounced autosave is stopped too, and
-  a checkbox that sends one is a setting, not a selection: its state is not
-  reported.
+  first tick until the page is left, so a debounced autosave is stopped too.
+  What the page sends over a WebSocket meanwhile is dropped (not the sockets of
+  a worker), and a checkbox that sends one is a setting, not a selection: its
+  state is not reported.
 - `stress: true` measures every screen again with extreme values in its data: a
   very long name, an unbroken word, an emoji, an empty value, and a maximum,
   negative and zero amount. Each is written into the first row of every table or

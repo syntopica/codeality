@@ -85,7 +85,9 @@
 - A list with row checkboxes is measured again with one row and with three rows
   ticked. New findings may appear, and a run takes two more captures of each
   such screen. Writes are held off the server from the first tick until the page
-  is left, so a debounced autosave does not get through.
+  is left, so a debounced autosave does not get through. What the page sends
+  over a WebSocket meanwhile is dropped too; a socket opened by a worker is not
+  held.
 - New rule `starved-column`: a table cuts one column while another has spare
   width that would have shown the text. New findings may appear.
 - New rule `value-truncated`: a date, amount, percentage or document number cut

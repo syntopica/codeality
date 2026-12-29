@@ -30,9 +30,9 @@ describe('row checkboxes', () => {
       })
     })
     await page.goto(URL)
-    expect(await toggleRows(page, 'main', 1, blockSelectionWrites(page))).toBe(
-      true,
-    )
+    expect(
+      await toggleRows(page, 'main', 1, await blockSelectionWrites(page)),
+    ).toBe(true)
     expect(writes).toBe(0)
     await page.close()
   })
