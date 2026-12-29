@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { stripBom } from '../config/stripBom.mjs'
 
 import { applyEdit } from '../install/applyEdit.mjs'
+import { setCatalogEntry } from '../install/setCatalogEntry.mjs'
 import { writeCiWorkflow } from '../scaffold/writeCiWorkflow.mjs'
 import { COVERAGE_THRESHOLDS_BLOCK } from './coverageThresholdsBlock.mjs'
 
@@ -60,6 +61,19 @@ export async function applyFixes(root, findings) {
       manifest[field][fix.name] = fix.value
       manifestDirty = true
       applied.push(`${field}.${fix.name} = ${fix.value}`)
+      continue
+    }
+
+    if (fix.kind === 'set-catalog') {
+      const path = resolve(root, fix.path)
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      const text = await readFile(path, 'utf8')
+      const { catalog, name, value } = fix
+      const patched = setCatalogEntry(text, catalog, name, value)
+      if (patched === null || patched === text) continue
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      await writeFile(path, patched, 'utf8')
+      applied.push(`catalog ${catalog}: ${name} = ${value}`)
       continue
     }
 

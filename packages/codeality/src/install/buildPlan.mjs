@@ -19,7 +19,7 @@ const ACTIONS = ['add', 'update', 'install', 'upgrade', 'lock', 'hooks']
  * - `files`: one entry per path, its edits chained in a fixed order, with
  *   the hash of the text read (`expect`) and of the result (`post`).
  * - `commands`: one per project and action, packages merged. A changed
- *   dependency in a package.json adds an `install` there, unless an `add`
+ *   dependency in a package.json or a catalog adds an `install` there, unless an `add`
  *   or an `update` already reinstalls.
  * - `conflicts`: edits that would overwrite what install does not own; only
  *   that edit is dropped.
@@ -88,9 +88,10 @@ export async function buildPlan({ collected, read }) {
       text = result.text
       applied.push(operation)
       if (
-        operation.edit.type === 'json-set' &&
-        path.endsWith('package.json') &&
-        DEPENDENCY_FIELDS.has(operation.edit.pointer[0])
+        operation.edit.type === 'catalog-set' ||
+        (operation.edit.type === 'json-set' &&
+          path.endsWith('package.json') &&
+          DEPENDENCY_FIELDS.has(operation.edit.pointer[0]))
       ) {
         command(operation.project, 'install', operation)
       }

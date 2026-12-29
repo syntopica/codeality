@@ -3,10 +3,12 @@ import { join, resolve } from 'node:path'
 import { planLibrary } from '../../install/planLibrary.mjs'
 import { applicableRecords } from '../../migrations/applicableRecords.mjs'
 import { rangeAdmits } from '../../npm/rangeAdmits.mjs'
+import { readCatalogs } from '../../npm/readCatalogs.mjs'
 import { readImporters } from '../../npm/readImporters.mjs'
 import { readInstalledVersion } from '../../npm/readInstalledVersion.mjs'
 import { readMinimumReleaseAge } from '../../npm/readMinimumReleaseAge.mjs'
 import { readPnpmLock } from '../../npm/readPnpmLock.mjs'
+import { resolveCatalogSpecifiers } from '../../npm/resolveCatalogSpecifiers.mjs'
 import { compareSemver } from '../../versions/compareSemver.mjs'
 
 /**
@@ -38,6 +40,7 @@ export const librariesCheck = {
     const importers = await readImporters(root)
     const lock = await readPnpmLock(root)
     const minimumAge = await readMinimumReleaseAge(root)
+    const catalogs = await readCatalogs(root)
     const findings = []
     const finding = (name, manifest, extra) =>
       findings.push({
@@ -49,8 +52,12 @@ export const librariesCheck = {
 
     for (const importer of importers) {
       const manifest = join(importer.path, 'package.json')
+      const { deps, catalogued } = resolveCatalogSpecifiers(
+        importer.deps,
+        catalogs,
+      )
       for (const name of names) {
-        const specifier = importer.deps[name]
+        const specifier = deps[name]
         if (specifier == null) continue
         const locked = lock?.importers[importer.path]?.[name]?.version ?? null
         const installed = await readInstalledVersion(
@@ -78,6 +85,8 @@ export const librariesCheck = {
           })
           continue
         }
+        // The file that holds the range, where a person widens it.
+        const declaring = catalogued[name] ? catalogs.path : manifest
         const admits = rangeAdmits(specifier, latest.version)
         const floor = specifier.replace(/^[\^~>=v]+/, '')
         if (admits && locked && /^\d/.test(locked)) {
@@ -97,12 +106,12 @@ export const librariesCheck = {
           // An exact or tilde pin can exclude a release that is compatible
           // under caret rules; that is a pin left behind, not a major.
           if (rangeAdmits(`^${floor}`, latest.version)) {
-            finding(name, manifest, {
+            finding(name, declaring, {
               level: 'warn',
               data: { state: 'pin-behind', importer: importer.path },
               actual: `pin-behind: ${specifier} excludes ${latest.version}, a compatible release`,
               expected: latest.version,
-              detail: `Widen the pin or bump it to ${latest.version}.`,
+              detail: `Widen the pin or bump it to ${latest.version} in ${declaring}.`,
             })
             continue
           }
@@ -113,7 +122,7 @@ export const librariesCheck = {
           }).filter(
             (record) => rangeAdmits(specifier, record.version) === false,
           )
-          finding(name, manifest, {
+          finding(name, declaring, {
             level: 'info',
             data: { state: 'major-available', importer: importer.path },
             actual: `major-available: ${latest.version} is outside ${specifier}; ${
@@ -122,8 +131,7 @@ export const librariesCheck = {
                 : 'blocked: no migration record covers it'
             }`,
             expected: latest.version,
-            detail:
-              'A release outside the declared range may need migration steps; widen the range by hand after reading its changelog.',
+            detail: `A release outside the declared range may need migration steps; widen the range in ${declaring} by hand after reading its changelog.`,
           })
         }
       }

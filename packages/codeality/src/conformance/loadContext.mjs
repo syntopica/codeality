@@ -4,6 +4,8 @@ import { relative, resolve, sep } from 'node:path'
 import { parse } from 'jsonc-parser'
 
 import { stripBom } from '../config/stripBom.mjs'
+import { readCatalogs } from '../npm/readCatalogs.mjs'
+import { resolveCatalogSpecifiers } from '../npm/resolveCatalogSpecifiers.mjs'
 import { repositoryRoot } from '../python/repositoryRoot.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
@@ -41,6 +43,9 @@ export async function loadContext(root, versions) {
   // none of it - which is how consumer-y, running the whole toolchain, was
   // told it had nothing installed.
   const deps = {}
+  const catalogs = await readCatalogs(root)
+  const resolved = (specifiers) =>
+    resolveCatalogSpecifiers(specifiers, catalogs).deps
   const members = []
   const memberTests = []
   for (const workspace of await workspaceRoots(root)) {
@@ -52,7 +57,10 @@ export async function loadContext(root, versions) {
       if (testConfig) {
         const dir = relative(root, workspace).split(sep).join('/')
         memberTests.push({
-          deps: { ...collectDeps(manifest), ...collectDeps(member) },
+          deps: resolved({
+            ...collectDeps(manifest),
+            ...collectDeps(member),
+          }),
           testConfig: { ...testConfig, name: `${dir}/${testConfig.name}` },
         })
       }
@@ -64,6 +72,7 @@ export async function loadContext(root, versions) {
 
   const scripts = manifest.scripts ?? {}
   const repository = await repositoryRoot(root)
+  const judged = resolveCatalogSpecifiers(deps, catalogs)
 
   return {
     root,
@@ -72,7 +81,9 @@ export async function loadContext(root, versions) {
     scripts,
     members,
     memberTests,
-    deps,
+    deps: judged.deps,
+    catalogued: judged.catalogued,
+    catalogFile: catalogs?.path,
     versions,
     runners: await readRunners(root, scripts),
     tsconfigs: await readTsconfigs(root),

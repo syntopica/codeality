@@ -1,4 +1,4 @@
-import { relative } from 'node:path'
+import { posix, relative } from 'node:path'
 
 import { COVERAGE_THRESHOLDS_BLOCK } from '../conformance/coverageThresholdsBlock.mjs'
 import { ciWorkflow } from '../scaffold/ciWorkflow.mjs'
@@ -49,6 +49,11 @@ export async function operationsFromLegacyFix(finding, ctx) {
       ? 'dependencies'
       : 'devDependencies'
     return key([field, fix.name], fix.value, true)
+  }
+  if (fix.kind === 'set-catalog') {
+    const { catalog, name, value } = fix
+    const path = posix.join(project, fix.path)
+    return file(path, { type: 'catalog-set', catalog, name, value })
   }
   if (fix.kind === 'write-workflow') {
     if (project !== '.') return null

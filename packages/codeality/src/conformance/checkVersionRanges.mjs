@@ -18,8 +18,16 @@ import { registryRange } from './registryRange.mjs'
  * A single comparator is behind when its floor is; a union or a hyphen range
  * only when it does not admit the pinned version, since its floor is old on
  * purpose.
+ *
+ * A `catalog:` specifier arrives resolved; its finding and fix are those of
+ * the catalog entry.
  */
-export function checkVersionRanges({ deps, versions }) {
+export function checkVersionRanges({
+  deps,
+  versions,
+  catalogued = {},
+  catalogFile,
+}) {
   const findings = []
 
   for (const [name, pinned] of Object.entries(versions)) {
@@ -35,10 +43,12 @@ export function checkVersionRanges({ deps, versions }) {
     if (admitted && /\|\|| - |^\s*\*\s*$/.test(range)) continue
 
     const stuck = !admitted && want.major === 0 && have.major === 0
+    const catalog = catalogued[name]
     findings.push({
       id: `version:${name}`,
       level: stuck ? 'error' : 'warn',
       message: `${name} ${installed} is behind ${pinned}`,
+      ...(catalog && { evidence: [{ path: catalogFile, line: null }] }),
       detail: stuck
         ? 'A caret on a 0.x line is locked to the minor, so this range can ' +
           'never resolve the pinned version. Widen it by hand; no update tool ' +
@@ -46,7 +56,15 @@ export function checkVersionRanges({ deps, versions }) {
         : admitted
           ? 'Within range - a plain install will pick the newer version up.'
           : 'Another major: the range has to be raised to get it.',
-      fix: { kind: 'set-dependency', name, value: pinned },
+      fix: catalog
+        ? {
+            kind: 'set-catalog',
+            path: catalogFile,
+            catalog,
+            name,
+            value: pinned,
+          }
+        : { kind: 'set-dependency', name, value: pinned },
     })
   }
 

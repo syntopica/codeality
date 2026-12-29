@@ -3,6 +3,7 @@ import { allowBuild } from './allowBuild.mjs'
 import { contentHash } from './contentHash.mjs'
 import { pinAction } from './pinAction.mjs'
 import { replaceVersioned } from './replaceVersioned.mjs'
+import { setCatalogEntry } from './setCatalogEntry.mjs'
 import { setJsonKey } from './setJsonKey.mjs'
 
 /**
@@ -15,6 +16,7 @@ import { setJsonKey } from './setJsonKey.mjs'
  * - `json-set`: adds a key; replaces a different value only when `owned`.
  * - `insert-after`: inserts `content` after the first match of `pattern`,
  *   once.
+ * - `catalog-set`: sets the entry of `name` in a pnpm `catalog`.
  * - `allow-build`: lets the package `name` run its install script.
  * - `append`: adds `content` at the end, after a blank line, once.
  * - `merge`: the whole text an ecosystem's `init` planned, for a file that
@@ -38,6 +40,13 @@ export function applyEdit(current, edit) {
       : { text }
   }
   if (current == null) return { conflict: 'file is missing' }
+  if (edit.type === 'catalog-set') {
+    const { catalog, name, value } = edit
+    const text = setCatalogEntry(current, catalog, name, value)
+    return text === null
+      ? { conflict: `set ${name} to ${value} in catalog ${catalog} by hand` }
+      : { text }
+  }
   if (edit.type === 'append') {
     return current.includes(edit.content)
       ? { text: current }

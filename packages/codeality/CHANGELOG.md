@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A version written as `catalog:` or `catalog:<name>` is judged by the range its
+  pnpm catalog holds; it used to pass unread. The finding points at
+  `pnpm-workspace.yaml`, and `install` and `--fix` edit the catalog there.
 - `install` runs a Yarn 1 project with Yarn 1 commands: `yarn upgrade` instead
   of `yarn up`, `-W` when adding at a workspace root, and `--ignore-scripts`,
   because Yarn 1 ignores `YARN_ENABLE_SCRIPTS` and ran dependency scripts.
