@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { findOtherHookManager } from '../hooks/findOtherHookManager.mjs'
 import { baselineScripts } from './baselineScripts.mjs'
 import { detectFramework } from './detectFramework.mjs'
+import { graphSources } from './graphSources.mjs'
 import { hasTaduBacklog } from './hasTaduBacklog.mjs'
 import { wiringFiles } from './wiringFiles.mjs'
 import { writeCiWorkflow } from './writeCiWorkflow.mjs'
@@ -68,7 +69,8 @@ export async function writeMissing(root, deps) {
 
   manifest.scripts ??= {}
   const added = []
-  for (const [name, command] of Object.entries(baselineScripts())) {
+  const sources = await graphSources(root, framework)
+  for (const [name, command] of Object.entries(baselineScripts({ sources }))) {
     if (manifest.scripts[name] || (otherHooks && name === 'prepare')) continue
     manifest.scripts[name] = command
     added.push(name)

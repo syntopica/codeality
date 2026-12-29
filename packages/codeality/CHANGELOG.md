@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The `deps:graph` script names the source folders the project has, by its
+  framework (`app server` for Nuxt, `app src` for Next.js). It was always
+  `depcruise src`, which failed without `src/` and skipped `app/` beside it.
 - The generated CI workflow names the default branch of `origin` (the
   checked-out branch when `origin` records none) instead of `main`, and
   `ci:trigger` and `ci:gates` no longer count a workflow whose branch filters

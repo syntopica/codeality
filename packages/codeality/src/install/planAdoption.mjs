@@ -12,6 +12,7 @@ import { REPOSITORY_PACKAGES } from '../npm/repositoryPackages.mjs'
 import { baselineScripts } from '../scaffold/baselineScripts.mjs'
 import { ciWorkflow } from '../scaffold/ciWorkflow.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
+import { graphSources } from '../scaffold/graphSources.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
 import { assertPnpm } from './assertPnpm.mjs'
@@ -101,7 +102,10 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
   const testAudit =
     manifest.scripts?.test == null || Boolean(deps.vitest ?? deps.jest)
   const scripts = {
-    ...baselineScripts({ testAudit }),
+    ...baselineScripts({
+      testAudit,
+      sources: await graphSources(directory, chosen.framework),
+    }),
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file this package ships
     ...JSON.parse(await readFile(resolve(templates, 'scripts.json'), 'utf8')),
   }

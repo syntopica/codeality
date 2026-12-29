@@ -15,8 +15,8 @@
 // that moves `knip` from one to another stays conformant.
 //
 // `testAudit` adds the suite audit of @syntopica/test-quality, for a caller
-// that also adds that package.
-export function baselineScripts({ testAudit = false } = {}) {
+// that also adds that package. `sources` are the folders `deps:graph` cruises.
+export function baselineScripts({ testAudit = false, sources = ['src'] } = {}) {
   return {
     // Without this the generated lefthook.yml is inert: the hooks are only
     // written into .git/hooks when `lefthook install` runs. Three repos in a
@@ -30,7 +30,7 @@ export function baselineScripts({ testAudit = false } = {}) {
     'lint:prune': 'eslint . --prune-suppressions',
     dupes: 'baseline-dupes .',
     knip: 'knip',
-    'deps:graph': 'depcruise src',
+    'deps:graph': `depcruise ${sources.join(' ')}`,
     'type-coverage': 'baseline-type-coverage',
     'secrets:check': 'gitleaks detect --no-banner --redact',
     // Gated at `moderate`, not `high`, because a known exception is now
