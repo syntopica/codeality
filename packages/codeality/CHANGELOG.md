@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `eslint:overrides` reads a preset passed through `.map()` whose callback
+  returns an object literal, the form of the Next.js template.
 - The peer report lists `eslint-plugin-regexp` for the `base` ESLint subpath.
 - `create-baseline --hard` accepts `eslint.config.mts` and `.cts`, and `doctor`
   reads a `.cts` config.

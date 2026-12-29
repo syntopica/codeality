@@ -1,11 +1,13 @@
 import { flattenArrayElements } from './flattenArrayElements.mjs'
+import { returnedObject } from './returnedObject.mjs'
 
 /**
  * The config-array elements of an `export default` expression, unwrapping
  * `await`, `satisfies`/`as`, a wrapping call such as `withNuxt(...)` or
  * `defineConfig([...])` with its method chain (`.append(...)`,
  * `.toConfigs()`), an array literal chained through `.concat(...)` or
- * `.flat()`, and an identifier bound to an array in the same module.
+ * `.flat()`, a `.map()` whose callback returns an object literal (that object
+ * is the element), and an identifier bound to an array in the same module.
  * `opaque` is true when the export cannot be read this way.
  */
 export function configElements(expression, program, depth = 0) {
@@ -38,6 +40,8 @@ export function configElements(expression, program, depth = 0) {
   if (node.callee.type === 'MemberExpression') {
     const receiver = node.callee.object.type
     const method = node.callee.property?.name
+    const mapped = method === 'map' ? returnedObject(node.arguments[0]) : null
+    if (mapped) return { elements: [mapped], opaque: false }
     const arrayMethod = method === 'concat' || method === 'flat'
     if (receiver === 'ArrayExpression' && !arrayMethod) {
       return { elements: [], opaque: true }

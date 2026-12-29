@@ -2,6 +2,7 @@ import { access, readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
+import { parse } from 'yaml'
 
 import { ciWorkflow } from '../src/scaffold/ciWorkflow.mjs'
 import { DEPENDABOT_CONFIG } from '../src/scaffold/dependabotConfig.mjs'
@@ -31,9 +32,13 @@ describe('templates ship the rendered CI workflow', () => {
     const dir = `${TEMPLATES}/${name}`
     const manifest = await readManifest(dir)
     const shipped = await readFile(`${dir}/.github/workflows/ci.yml`, 'utf8')
-    expect(shipped).toBe(
-      ciWorkflow({ hasBuild: Boolean(manifest.scripts?.build) }),
-    )
+    const rendered = ciWorkflow({ hasBuild: Boolean(manifest.scripts?.build) })
+    // The Rust crate has a job of its own, which no renderer writes.
+    if (name === 'tauri-app') {
+      const { rust, ...jobs } = parse(shipped).jobs
+      expect(rust['runs-on']).toBe('ubuntu-latest')
+      expect({ ...parse(shipped), jobs }).toEqual(parse(rendered))
+    } else expect(shipped).toBe(rendered)
     expect(await readFile(`${dir}/.github/dependabot.yml`, 'utf8')).toBe(
       DEPENDABOT_CONFIG,
     )

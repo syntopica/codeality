@@ -20,6 +20,6 @@ describe('resolveRepositories', () => {
       paths: ['web/go.mod'],
     })
     expect(error).toBeUndefined()
-    expect(repos).toMatchObject([{ root, focus: join(root, 'web') }])
+    expect(repos).toMatchObject([{ root, focus: [join(root, 'web')] }])
   })
 })

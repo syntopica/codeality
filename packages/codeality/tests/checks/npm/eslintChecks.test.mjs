@@ -136,6 +136,30 @@ export default [
     })
   })
 
+  it('a preset mapped to an object literal is read as that object', async () => {
+    const dir =
+      await withConfig(`import { createNodeConfig } from '@syntopica/eslint-config/node'
+export default createNodeConfig().map((preset) => {
+  const kept = preset.rules
+  return { rules: { ...kept, 'unicorn/filename-case': 'off' } }
+})
+`)
+    const findings = await eslintOverridesCheck.inspect(ctxAt(dir))
+    expect(findings.map((f) => [f.subject, f.level])).toEqual([
+      ['unicorn/filename-case', 'error'],
+    ])
+  })
+
+  it('a map that returns something else stays unknown', async () => {
+    const dir =
+      await withConfig(`import { createNodeConfig } from '@syntopica/eslint-config/node'
+export default createNodeConfig().map((preset) => adjust(preset))
+`)
+    expect(brief(await eslintOverridesCheck.inspect(ctxAt(dir)))).toEqual([
+      ['eslint:overrides', null, 'warn', 'unknown'],
+    ])
+  })
+
   it('overrides that may hide in an unreadable part are unknown', async () => {
     const dir = await withConfig(`import { extra } from './extra.mjs'
 export default [...extra()]

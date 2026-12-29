@@ -28,7 +28,7 @@ const unused = async (exceptions, focus) => {
     {
       catalogs: {},
       today: '2026-12-23',
-      focus: focus && join(root, focus),
+      focus: focus && [join(root, focus)],
       lookup: async () => ({}),
     },
   )
