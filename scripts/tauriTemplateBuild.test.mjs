@@ -20,3 +20,20 @@ test('the tauri-app template can run the Tauri CLI', () => {
   assert.equal(scripts.tauri, 'tauri')
   assert.ok(devDependencies['@tauri-apps/cli'])
 })
+
+test('the tauri-app template CI lints the Rust crate with the current linter', () => {
+  const workflow = readFileSync(
+    new URL('.github/workflows/ci.yml', template),
+    'utf8',
+  )
+  const manifest = readFileSync(
+    new URL('../packages/cargo-baseline/Cargo.toml', import.meta.url),
+    'utf8',
+  )
+  const [, version] = /^version = "(.+)"$/m.exec(manifest)
+  assert.match(workflow, /working-directory: src-tauri\n/)
+  assert.match(workflow, /cargo fmt --all --check\n/)
+  assert.match(workflow, /cargo clippy .*-D warnings/)
+  assert.ok(workflow.includes(`--tag cargo-baseline-v${version} `))
+  assert.match(workflow, /cargo baseline check\n/)
+})
