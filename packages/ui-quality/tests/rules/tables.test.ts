@@ -26,6 +26,31 @@ describe('idFirstColumn', () => {
       ),
     ).toHaveLength(1)
   })
+  it.each([
+    'ada-notification-service',
+    'grace_notification_service',
+    'eu-west-1-billing-worker-v2',
+  ])('accepts the readable name %s', (name) => {
+    expect(
+      idFirstColumn(
+        snapshotOf(tableOf({ rows: 8, firstCell: () => name })),
+        ruleContext(),
+      ),
+    ).toEqual([])
+  })
+  it.each([
+    'qZkVjXpWmTrBnYhLgFdS',
+    'cus_4eC39HqLyjWZpQ',
+    'order_k3j9xq7m2p5v8t1w',
+    'qzkvjxpwmtrbnyhlgfds',
+  ])('reports the random token %s', (token) => {
+    expect(
+      idFirstColumn(
+        snapshotOf(tableOf({ rows: 8, firstCell: () => token })),
+        ruleContext(),
+      ),
+    ).toHaveLength(1)
+  })
   it('accepts names, short numbers, a mostly-named column and short tables', () => {
     for (const spec of [
       { rows: 8, firstCell: () => 'Acme' },

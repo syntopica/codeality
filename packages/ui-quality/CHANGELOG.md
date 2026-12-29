@@ -54,6 +54,8 @@
   only a symbol, such as × or ⋯.
 - Fix: `money-without-unit` reads the unit from the title of the card around the
   list, also when header and body are separate boxes.
+- Fix: `id-first-column` accepts long readable names such as
+  `billing-notification-service`.
 - New rule `nested-modal`: two or more modal dialogs open at once after the
   route's clicks. An alert dialog over another is accepted.
 - New rule `row-link-only`: 4 or more like rows that open only through a small

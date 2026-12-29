@@ -170,10 +170,11 @@ Shipped on 2026-10-07 (third batch), as built. Nothing in this tier is open.
   caption; `type=search`, `role=searchbox` and a `role=search` ancestor are
   exempt.
 - `id-first-column`: only the opaque forms (`^[0-9a-f]{8}-` and 20 or more
-  characters of `[A-Za-z0-9_-]`) are judged, in at least 80% of the first
-  column's cells of a repeated-row group of 6 or more. The numeric form
-  (`^#?\d{3,}$`) in the candidate is dropped on purpose: its own FP note says
-  invoice and order numbers are legitimate first columns.
+  characters of `[A-Za-z0-9_-]`, unless they are lower-case words joined by `-`
+  or `_`) are judged, in at least 80% of the first column's cells of a
+  repeated-row group of 6 or more. The numeric form (`^#?\d{3,}$`) in the
+  candidate is dropped on purpose: its own FP note says invoice and order
+  numbers are legitimate first columns.
 - `sticky-table-header`: a `table` taller than 1.5 viewport heights whose header
   cells (`thead`'s `th`, else the first row's) do not all stick: each needs
   `position: sticky` on itself or an ancestor, and the nearest scroll container
