@@ -8,6 +8,7 @@ import { layoutSizeOf } from './probe/layoutSizeOf.js'
 import { markDropdownsWithoutSearch } from './probe/markDropdownsWithoutSearch.js'
 import { namesSearch } from './probe/namesSearch.js'
 import { pseudoTapBox } from './probe/pseudoTapBox.js'
+import { rootColorSchemeOf } from './probe/rootColorSchemeOf.js'
 import { stickyTapCover } from './probe/stickyTapCover.js'
 import { svgNameOf } from './probe/svgNameOf.js'
 
@@ -980,7 +981,7 @@ export default (mainSelector) => {
     documentWidth: document.documentElement.scrollWidth,
     documentHeight: document.documentElement.scrollHeight,
     scrollY: Math.round(window.scrollY),
-    rootColorScheme: getComputedStyle(document.documentElement).colorScheme,
+    rootColorScheme: rootColorSchemeOf(),
     lang: (document.documentElement.lang || '').trim().toLowerCase(),
     bodyFontFamily: getComputedStyle(document.body)
       .fontFamily.split(',')[0]

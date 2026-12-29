@@ -235,6 +235,8 @@
   for free space that is not there.
 - Fix: `pulsing-decoration` records the size an animated dot is laid out at, not
   the size its scale happens to give it when read.
+- Fix: `dark-scheme-incomplete` accepts a `<meta name="color-scheme">` tag in
+  place of the CSS `color-scheme`.
 
 ## 0.12.0
 

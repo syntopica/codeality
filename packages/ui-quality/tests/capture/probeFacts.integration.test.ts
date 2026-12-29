@@ -54,6 +54,17 @@ describe('facts read by the probe', () => {
     )
   })
 
+  it('reads the color-scheme of the meta tag when the CSS sets none', async () => {
+    const scheme = async (head: string) =>
+      (await probePage(page, `${head}<main></main>`)).rootColorScheme
+    const meta = '<meta name="color-scheme" content="dark">'
+    expect(await scheme(meta)).toBe('dark')
+    expect(
+      await scheme(`${meta}<style>:root{color-scheme:light}</style>`),
+    ).toBe('light')
+    expect(await scheme('')).toBe('normal')
+  })
+
   it('does not stretch a checkbox to the corner by its hidden label', async () => {
     const { elements } = await probePage(
       page,
