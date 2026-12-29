@@ -1,8 +1,7 @@
-import { access } from 'node:fs/promises'
-import { resolve } from 'node:path'
-
 import { compareOperations } from './compareOperations.mjs'
 import { findPackageManager } from './findPackageManager.mjs'
+import { isWorkspaceRoot } from './isWorkspaceRoot.mjs'
+import { isYarnClassic } from './isYarnClassic.mjs'
 import { managerCommand } from './managerCommand.mjs'
 
 /**
@@ -21,15 +20,15 @@ export async function resolveCommands(root, plan) {
       continue
     }
     const manager = await findPackageManager(root, command.project)
-    let workspaceRoot = true
-    try {
-      await access(resolve(root, command.project, 'pnpm-workspace.yaml'))
-    } catch {
-      workspaceRoot = false
-    }
+    const classic =
+      manager.name === 'yarn' &&
+      (await isYarnClassic(root, command.project, manager.version))
+    const name = classic ? 'yarn-classic' : manager.name
     const argv =
-      manager.name && !manager.conflicting.length
-        ? managerCommand(manager.name, command, { workspaceRoot })
+      name && !manager.conflicting.length
+        ? managerCommand(name, command, {
+            workspaceRoot: await isWorkspaceRoot(root, command.project, name),
+          })
         : null
     if (argv) {
       commands.push({ ...command, argv })

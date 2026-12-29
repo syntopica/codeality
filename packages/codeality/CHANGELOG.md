@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `install` runs a Yarn 1 project with Yarn 1 commands: `yarn upgrade` instead
+  of `yarn up`, `-W` when adding at a workspace root, and `--ignore-scripts`,
+  because Yarn 1 ignores `YARN_ENABLE_SCRIPTS` and ran dependency scripts.
 - `install` no longer adopts an npm, Yarn or Bun project with pnpm scripts, git
   hooks and CI: adoption, the CI workflow and a `lefthook.yml` are manual lines
   with the reason. A gate added to such a project's scripts is written with its

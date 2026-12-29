@@ -55,7 +55,8 @@ key that does not exist), `run` (a package manager command), `conflict` and
   is a `conflict`, printed with the proposed value, and left alone.
 - **Packages, locks and hooks** change only through the project's own package
   manager (`packageManager`, then the lockfile): `add`, `update`, `install` with
-  `--ignore-scripts`, and `lefthook install`. Two lockfiles and no
+  `--ignore-scripts`, and `lefthook install`. Yarn Berry has no such flag, so
+  its scripts are off through `YARN_ENABLE_SCRIPTS`. Two lockfiles and no
   `packageManager` is `manual`.
 - **A project that never adopted the baseline** gets the catalog packages, the
   ESLint, Prettier, TypeScript and commitlint configs of its framework's
