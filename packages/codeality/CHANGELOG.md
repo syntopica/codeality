@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `baseline-estate` exits 2 when the directory it is given does not exist. It
+  reported no consumers and exited 0.
 - The `ship` script `install` writes asks for `@syntopica/codeality@>=0.4.0`.
   Inside a `minimumReleaseAge` window, pnpm now stops and names the setting; it
   ran a release without `ship` that only printed its usage. Change an existing

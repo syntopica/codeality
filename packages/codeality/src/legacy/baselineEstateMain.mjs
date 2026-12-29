@@ -18,6 +18,7 @@ import { formatSwiftEstate } from '../estate/formatSwiftEstate.mjs'
 import { runGoConformance } from '../go/runGoConformance.mjs'
 import { runPythonConformance } from '../python/runPythonConformance.mjs'
 import { runSwiftConformance } from '../swift/runSwiftConformance.mjs'
+import { isDirectory } from './isDirectory.mjs'
 
 // Formalises the manual pre-publish sweep. Every release of these packages was
 // already being A/B'd by hand against the repositories that consume them -
@@ -26,6 +27,11 @@ import { runSwiftConformance } from '../swift/runSwiftConformance.mjs'
 
 async function main() {
   const root = resolve(cwd(), argv[2] ?? '.')
+  // A mistyped path must not read as an estate with nothing to check.
+  if (!(await isDirectory(root))) {
+    console.error(`baseline-estate: ${root} is not a directory.`)
+    exit(2)
+  }
   const versions = await readCatalog('npm')
   const pythonVersions = await readCatalog('python')
   const dartVersions = await readCatalog('dart')
