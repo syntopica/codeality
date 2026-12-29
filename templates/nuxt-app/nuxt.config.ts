@@ -7,6 +7,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-05-30',
   modules: ['@nuxt/eslint', '@nuxt/test-utils/module'],
   css: ['~/assets/css/main.css'],
+  app: {
+    // Nuxt has no default, and a screen reader needs the page language.
+    head: { htmlAttrs: { lang: 'en' } },
+  },
   vite: {
     plugins: [tailwindcss()],
   },
