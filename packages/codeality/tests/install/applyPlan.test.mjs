@@ -53,6 +53,26 @@ describe('lockfilesOf', () => {
 })
 
 describe('applyPlan', () => {
+  it('refuses while another run holds the worktree and keeps its work', async () => {
+    const root = await repo()
+    let second
+    const first = await applyPlan(root, plan(), {
+      commandFor,
+      run: async () => {
+        second = await applyPlan(root, plan(), {
+          commandFor,
+          run: ok,
+          allowDirty: true,
+        })
+        return { code: 0 }
+      },
+    })
+    expect(second).toMatchObject({ status: 'refused', restored: [] })
+    expect(second.reason).toContain('another install --write')
+    expect(first.status).toBe('applied')
+    expect(await text(root, '.github/workflows/ci.yml')).toBe('name: CI\n')
+  })
+
   it('writes the files, runs the commands and leaves nothing behind', async () => {
     const root = await repo()
     const calls = []
@@ -137,11 +157,14 @@ describe('applyPlan', () => {
     )
   })
 
-  // A run killed inside the package manager: everything after it never happens.
+  // A run killed inside the package manager: everything after it never happens,
+  // and the kernel drops its lock, which a hung promise here would keep.
+  const lock = async () => async () => {}
   const killed = async (root) => {
     let reached
     const inside = new Promise((resolve) => (reached = resolve))
     void applyPlan(root, plan(), {
+      lock,
       commandFor,
       run: () => {
         reached()
@@ -186,6 +209,7 @@ describe('applyPlan', () => {
     let calls = 0
     await new Promise((resolve) => {
       void applyPlan(root, plan({ commands: [command, command] }), {
+        lock,
         commandFor,
         run: async () => {
           calls += 1

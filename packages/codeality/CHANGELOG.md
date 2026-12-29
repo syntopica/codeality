@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `install --write` refuses while another one is running in the same worktree.
+  The second run used to take the first one's journal for a killed run and undo
+  its work.
 - `doctor` and `install` find a tadu backlog in `.tadu/` as well as `todo/`.
   `backlog:formatters` asks for the folder in use in `.prettierignore`, and the
   generated hooks and CI workflow treat both as backlog.

@@ -19,7 +19,7 @@ export async function acquireLock(path, seconds) {
     once(holder.stdout, 'data'),
     closed.then(() => [null]),
   ]).catch((error) => {
-    throw new Error(`cannot take the publish lock with ${tool}`, {
+    throw new Error(`cannot take the lock with ${tool}`, {
       cause: error,
     })
   })

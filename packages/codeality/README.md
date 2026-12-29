@@ -73,8 +73,8 @@ key that does not exist), `run` (a package manager command), `conflict` and
   every file it will touch in a journal under the git directory, writes
   atomically, and restores the journal if a command fails. The next `--write`
   after a killed run restores it too, unless one of its files was edited since:
-  then it refuses. It then plans again and prints what is left under
-  `after install:`.
+  then it refuses. One `--write` runs at a time in a worktree; a second one
+  refuses. It then plans again and prints what is left under `after install:`.
 
 `--workspace`, `--json`, `--offline` and `--only` work as in `doctor`. Exit
 codes: `0` nothing to do and nothing failing, `1` something is planned, in
