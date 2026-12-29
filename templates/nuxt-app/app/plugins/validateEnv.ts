@@ -1,8 +1,8 @@
 import { publicRuntimeConfigSchema } from '~/publicRuntimeConfigSchema'
 
-// Fail-fast runtime-config validation. Runs once on the client and (via the
-// matching nitro context) on the server during SSR, so a missing or malformed
-// NUXT_PUBLIC_* value surfaces immediately instead of as a downstream error.
+// Checks the public runtime config the browser received. It also runs for every
+// server-rendered request; the check that stops the server from starting is
+// server/plugins/validateRuntimeConfig.ts.
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
   publicRuntimeConfigSchema.parse(config.public)

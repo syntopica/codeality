@@ -29,7 +29,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      // Validated at startup by app/plugins/validateEnv.ts (Zod, fail-fast).
+      // The server does not start without it (server/plugins).
       apiBaseUrl: '',
     },
   },

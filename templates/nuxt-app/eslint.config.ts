@@ -59,7 +59,7 @@ export default await withNuxt(
   },
   // Vue composables are the framework analogue of React hooks and live in the
   // conventional `composables/` folder; the placement rule is hook/React-centric.
-  // Nuxt plugins must live in `plugins/` (a Nuxt convention), so a plugin named
+  // Nuxt and Nitro plugins must live in `plugins/` (their convention), so a plugin named
   // `validateEnv.ts` cannot move to a `validators/` folder as the rule expects.
   // Nuxt auto-imports helpers only from `app/utils/` and `server/utils/`, so that
   // folder name is mandated and the generic-folder ban cannot apply.
@@ -67,6 +67,7 @@ export default await withNuxt(
     files: [
       'app/composables/**/*.ts',
       'app/plugins/**/*.ts',
+      'server/plugins/**/*.ts',
       'app/utils/**/*.ts',
       'server/utils/**/*.ts',
     ],
