@@ -1,3 +1,7 @@
-/** A date written with a month name, such as Oct 7, 2026 or 7 October 2026. */
+/**
+ * A date written with a month name in English or Spanish, such as Oct 7, 2026
+ * or 7 octubre 2026. The name is whole or cut short, never the start of another
+ * word ("Market 12").
+ */
 export const MONTH_DATE_TEXT =
-  /^(\d{1,2}\s)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(\s\d{1,2})?,?\s\d{4}$|^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s\d{1,2}$/i
+  /^(?:(?:\d{1,2}\s)?(?:jan(?:uary)?|feb(?:ruary|rero)?|mar(?:ch|zo)?|apr(?:il)?|mayo?|june?|july?|aug(?:ust)?|sep(?:t(?:ember|iembre)?)?|oct(?:ober|ubre)?|nov(?:ember|iembre)?|dec(?:ember)?|ene(?:ro)?|abr(?:il)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|dic(?:iembre)?)\.?(?:\s\d{1,2})?,?\s\d{4}|(?:jan(?:uary)?|feb(?:ruary|rero)?|mar(?:ch|zo)?|apr(?:il)?|mayo?|june?|july?|aug(?:ust)?|sep(?:t(?:ember|iembre)?)?|oct(?:ober|ubre)?|nov(?:ember|iembre)?|dec(?:ember)?|ene(?:ro)?|abr(?:il)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|dic(?:iembre)?)\.?\s\d{1,2})$/i

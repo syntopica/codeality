@@ -37,6 +37,9 @@
 - Fix: `sticky-table-header` reports a header that scrolls away: only some cells
   sticky, or sticky inside an `overflow` wrapper that does not scroll
   vertically. New findings may appear.
+- Fix: version numbers such as `1.0.2` and names such as "Market 12" are no
+  longer read as dates. Month names must be written whole or cut to three
+  letters.
 - New rule `nested-modal`: two or more modal dialogs open at once after the
   route's clicks. An alert dialog over another is accepted.
 - New rule `row-link-only`: 4 or more like rows that open only through a small

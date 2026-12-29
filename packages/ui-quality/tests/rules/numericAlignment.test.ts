@@ -26,6 +26,20 @@ const messagesOf = (elements: ElementBox[]) =>
   )
 
 describe('numericAlignment', () => {
+  it('leaves a column of version numbers alone', () => {
+    const versions = ['1.0.2', '1.1.2', '10.15.7', '1.3.2']
+    const boxes = table(() => ({ x: 200, width: 60 })).map((box) =>
+      amounts.includes(box.text)
+        ? {
+            ...box,
+            text: versions[amounts.indexOf(box.text)] ?? '',
+            textLength: 6,
+            tabularDigits: false,
+          }
+        : box,
+    )
+    expect(messagesOf(boxes)).toEqual([])
+  })
   it.each([
     ['slash dates', ['1/2/2026', '12/12/2026', '02/03/2026', '3/11/2026']],
     ['ISO dates', ['2026-01-01', '2026-02-02', '2026-03-03', '2026-04-04']],
