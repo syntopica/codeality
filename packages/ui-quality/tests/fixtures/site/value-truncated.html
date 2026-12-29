@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Invoices</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        padding: 16px;
+      }
+      .cut {
+        width: 56px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .whole {
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Invoices</h1>
+      <div id="date" class="cut due" title="2026-12-28">2026-12-28</div>
+      <div id="amount" class="cut total">900.000,00 €</div>
+      <div id="number" class="cut ref"><span>INV-2026-000123</span></div>
+      <div id="name" class="cut">Mediterranean Logistics Holdings</div>
+      <div class="whole">2026-12-28</div>
+      <div class="whole">900.000,00 €</div>
+    </main>
+  </body>
+</html>

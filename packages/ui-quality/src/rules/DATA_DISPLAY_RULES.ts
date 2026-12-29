@@ -9,6 +9,7 @@ import { redundantTotal } from '@/rules/redundantTotal.js'
 import type { Rule } from '@/rules/Rule.js'
 import { unbreakableOverflow } from '@/rules/unbreakableOverflow.js'
 import { untranslatedText } from '@/rules/untranslatedText.js'
+import { valueTruncated } from '@/rules/valueTruncated.js'
 
 /** The rules about how data reads in lists and panels: dates, amounts, totals, labels, dividers and type. */
 export const DATA_DISPLAY_RULES: Rule[] = [
@@ -22,4 +23,5 @@ export const DATA_DISPLAY_RULES: Rule[] = [
   redundantTotal,
   unbreakableOverflow,
   untranslatedText,
+  valueTruncated,
 ]
