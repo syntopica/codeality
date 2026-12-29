@@ -73,6 +73,28 @@ private let block = """
         == .passed)
   }
 
+  @Test func filesGeneratedByTheirHeaderAreNotCompared() async throws {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\n")
+    let generated = "// Generated using SwiftGen\n" + block
+    fixture.write("Sources/A.swift", generated)
+    fixture.write("Sources/B.swift", generated)
+    let config = try loadConfig(projectRoot: fixture.root)
+    let result = await duplicatesStage(projectRoot: fixture.root, config: config, baseline: nil)
+    #expect(result.status == .passed)
+    #expect(result.findings.isEmpty)
+  }
+
+  @Test func aPatternThatMatchesNothingInCheckHidesNoClone() async throws {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\nexclude: [Two.swift]\n")
+    fixture.write("Sources/One.swift", block)
+    fixture.write("Sources/Sub/Two.swift", block.replacingOccurrences(of: "score", with: "rank"))
+    let config = try loadConfig(projectRoot: fixture.root)
+    let result = await duplicatesStage(projectRoot: fixture.root, config: config, baseline: nil)
+    #expect(result.status == .findings)
+  }
+
   @Test func aHiddenDirectoryIsNotCompared() async throws {
     let fixture = Fixture()
     fixture.config("roots: [.]\n")
