@@ -61,18 +61,20 @@ src/
       ComponentName.tsx
       types/                   # Component-private types (one type per file)
       hooks/                   # Component-local hooks
-      utils/                   # Component-local pure helpers
+      formatters/              # Component-local pure helpers, one folder per kind
       const/                   # Component-local constants
   services/
     service-name/
       types/
       hooks/                   # Integration-specific hooks (e.g. Supabase query hooks)
-      utils/                   # Thin adapters, mappers, narrow API wrappers
+      mappers/                 # Request and response mappers
+      lib/                     # Thin adapters, narrow API wrappers
   const/                       # Shared constants (after proven reuse)
   types/                       # Shared types (after proven reuse)
   hooks/                       # Shared hooks (after proven reuse)
-  utils/                       # Shared pure utilities (after proven reuse)
-  lib/                         # Optional: shared non-UI helpers (project convention)
+  formatters/                  # Shared pure helpers, one folder per kind:
+  validators/                  # also mappers/ and selectors/ (after proven reuse)
+  lib/                         # Optional: helpers with no kind of their own
   store/                       # Optional: global client state
 ```
 
@@ -119,9 +121,12 @@ belongs in hooks, services, or server layers — not in the TSX file.
 - **`services/`** — All **external** boundaries: HTTP clients,
   Supabase/Firebase/OpenAI SDKs, analytics, auth providers, generated API
   clients. Each subfolder is a **bounded context** with its own `types`,
-  `hooks`, `utils`.
-- **Root `hooks/`, `types/`, `utils/`, `const/`** — **Shared** ownership only
-  after reuse is proven (two or more call sites outside one feature folder).
+  `hooks`, `mappers` and `lib`.
+- **Root `hooks/`, `types/`, `formatters/`, `lib/`, `const/`** — **Shared**
+  ownership only after reuse is proven (two or more call sites outside one
+  feature folder).
+- **No `utils/` or `helpers/`** — `code-policy/file-kind-placement` rejects
+  both. Name the folder after what it holds.
 - **`app/`** — Framework routing and server/client boundaries (Next.js App
   Router, etc.).
 
@@ -143,8 +148,8 @@ belongs in hooks, services, or server layers — not in the TSX file.
 - **Belongs**: client factory, request/response mappers, error normalization,
   narrow hooks wrapping the provider, feature flags for that integration.
 - **Does not belong**: generic UI formatting, unrelated domain rules, or
-  arbitrary `utils` that are not integration-specific (those go to `utils/` or
-  `lib/` after promotion).
+  arbitrary helpers that are not integration-specific (those go to the folder of
+  their kind, or `lib/`, after promotion).
 
 ---
 
@@ -248,16 +253,16 @@ back this up.
 
 ### 7. Anti-patterns to forbid
 
-| Anti-pattern                                        | Detectable by ESLint?                         | Mitigation                                          |
-| --------------------------------------------------- | --------------------------------------------- | --------------------------------------------------- |
-| TSX with heavy state/effects                        | **Yes** (`code-policy/view-logic-separation`) | Fix: move to hooks                                  |
-| Multiple top-level exports in one file              | **Yes** (`code-policy/atomic-file`)           | Split files                                         |
-| Components importing `services/**` directly         | **Yes** (`boundaries`)                        | Route through `hooks/` or a thin facade in `shared` |
-| God `utils.ts` with many exports                    | **Yes** (atomic file + max-lines)             | One function per file                               |
-| Copy-pasted functions / branches                    | **Yes** (SonarJS)                             | Extract shared helper                               |
-| Inline types in implementation files                | **Yes** (`code-policy/no-inline-types`)       | Move to `types/`                                    |
-| “Orchestrator” that implements all sub-steps inline | **Partially** (complexity + length)           | Review + split                                      |
-| Heavy logic, IO, or DB access inside `.tsx`         | **Partially** (`view-logic-separation`)       | Move to hooks + `services/`; keep TSX thin          |
+| Anti-pattern                                        | Detectable by ESLint?                                    | Mitigation                                          |
+| --------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| TSX with heavy state/effects                        | **Yes** (`code-policy/view-logic-separation`)            | Fix: move to hooks                                  |
+| Multiple top-level exports in one file              | **Yes** (`code-policy/one-primary-unit`)                 | Split files                                         |
+| Components importing `services/**` directly         | **Yes** (`boundaries`)                                   | Route through `hooks/` or a thin facade in `shared` |
+| God `utils.ts` with many exports                    | **Yes** (one primary unit + max-lines)                   | One function per file                               |
+| Copy-pasted functions / branches                    | **Yes** (SonarJS)                                        | Extract shared helper                               |
+| Inline types in implementation files                | **Yes** (`code-policy/no-inline-types-in-runtime-files`) | Move to `types/`                                    |
+| “Orchestrator” that implements all sub-steps inline | **Partially** (complexity + length)                      | Review + split                                      |
+| Heavy logic, IO, or DB access inside `.tsx`         | **Partially** (`view-logic-separation`)                  | Move to hooks + `services/`; keep TSX thin          |
 
 ---
 

@@ -57,19 +57,27 @@ of the "millions of small reusable files" architecture.
 **Wrong:**
 
 ```ts
-// utils/format.ts — two exports in one file
-export function formatDate(d: Date) { ... }
-export function formatCurrency(n: number) { ... }
+// formatters/format.ts — two exports in one file
+export function formatDate(d: Date) {
+  return d.toISOString()
+}
+export function formatCurrency(n: number) {
+  return n.toFixed(2)
+}
 ```
 
 **Right:**
 
 ```ts
-// utils/format-date.ts
-export function formatDate(d: Date) { ... }
+// formatters/format-date.ts
+export function formatDate(d: Date) {
+  return d.toISOString()
+}
 
-// utils/format-currency.ts
-export function formatCurrency(n: number) { ... }
+// formatters/format-currency.ts
+export function formatCurrency(n: number) {
+  return n.toFixed(2)
+}
 ```
 
 **Automatic exemptions:** `index.*` barrel files, config files (`*.config.*`,
@@ -113,7 +121,9 @@ alongside the code that uses them.
 // components/UserCard.tsx
 type UserCardProps = { name: string; avatar: string }
 
-export function UserCard({ name, avatar }: UserCardProps) { ... }
+export function UserCard({ name, avatar }: UserCardProps) {
+  return <img src={avatar} alt={name} />
+}
 ```
 
 **Right:**
@@ -124,7 +134,9 @@ export type UserCardProps = { name: string; avatar: string }
 
 // components/UserCard.tsx
 import type { UserCardProps } from '../types/user-card-props'
-export function UserCard({ name, avatar }: UserCardProps) { ... }
+export function UserCard({ name, avatar }: UserCardProps) {
+  return <img src={avatar} alt={name} />
+}
 ```
 
 **Exception:** Simple one-off inline object types in function signatures are
@@ -173,6 +185,8 @@ export function SearchBar() {
 
 ```ts
 // hooks/useSearch.ts
+import { useEffect, useState } from 'react'
+
 export function useSearch() {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
@@ -201,19 +215,23 @@ export function SearchBar() {
 
 ### `code-policy/no-cross-module-deep-imports` — no deep internal imports (error)
 
-Import from a module's public API (`index.ts`), never from its internal file
-paths.
+Import from another module's public API, never from its internal file paths. The
+rule reads relative paths only: one that goes up two levels or more, names
+another module and enters its `src/`. An alias such as `@/features/billing/...`
+is not checked.
 
 **Wrong:**
 
 ```ts
-import { formatDate } from '@/features/billing/utils/format-date'
+// packages/web/src/invoice-date.ts
+import { formatDate } from '../../billing/src/formatters/format-date'
 ```
 
 **Right:**
 
 ```ts
-import { formatDate } from '@/features/billing'
+// packages/web/src/invoice-date.ts
+import { formatDate } from '@acme/billing'
 ```
 
 ---
@@ -310,10 +328,11 @@ applies; cross-file semantic duplication needs manual review.
 
 ```
 src/
-  components/       # UI composition; colocated types/hooks/utils/const per component
+  components/       # UI composition; colocated types/hooks/const per component
   hooks/            # Shared hooks only after reuse is proven
   types/            # Shared types only after reuse is proven
-  utils/            # Pure functions, one per file
+  formatters/       # Pure functions, one per file and one folder per kind
+  validators/       # (also mappers/ and selectors/)
   const/            # Shared constants (or constants/ — match project convention)
   services/         # External integrations (SDKs, APIs), bounded per provider
   store/            # Global client state (optional)
