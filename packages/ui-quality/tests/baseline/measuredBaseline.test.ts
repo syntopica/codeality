@@ -95,6 +95,29 @@ describe('measured UI baseline', () => {
     ).toHaveLength(1)
   })
 
+  it('compares a ticked screen with the screen at rest', () => {
+    const ticked = (observed: number): Finding => {
+      const [rest] = overflow(37).measurements ?? []
+      const rows = ['ticked 1 row', 'ticked 3 rows']
+      return {
+        ...overflow(37),
+        measurements: rest
+          ? [
+              rest,
+              ...rows.map((state) => ({
+                ...rest,
+                screen: `390x844 light ${state}`,
+                observed,
+              })),
+            ]
+          : [],
+      }
+    }
+    const baseline = accepted(overflow(37))
+    expect(classifyRun([ticked(37)], baseline).new).toEqual([])
+    expect(classifyRun([ticked(90)], baseline).worsened).toHaveLength(1)
+  })
+
   it('records nothing for an unmeasured finding', () => {
     const { measurements: _, ...unmeasured } = overflow(1)
     expect(recordedMeasurements([unmeasured])).toEqual({})

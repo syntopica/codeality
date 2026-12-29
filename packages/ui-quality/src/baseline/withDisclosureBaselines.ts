@@ -3,10 +3,10 @@ import { screenWithoutDisclosure } from '@/model/screenWithoutDisclosure.js'
 import type { BaselineFile } from '@syntopica/gate-kit/BaselineFile'
 
 /**
- * The baseline with a value for each disclosure screen it does not name: the one
- * recorded for the same viewport and scheme without the disclosure. A button's
+ * The baseline with a value for each disclosure or ticked screen it does not
+ * name: the one recorded for the same viewport and scheme at rest. A button's
  * selector can carry a generated id, so the name changes while nothing on the
- * page does.
+ * page does, and a debt accepted at rest is not new because rows are ticked.
  */
 export const withDisclosureBaselines = (
   findings: Finding[],

@@ -88,7 +88,8 @@
   is left, so a debounced autosave does not get through. What the page sends
   over a WebSocket meanwhile is dropped too; a socket opened by a worker is not
   held. A list that mirrors its selection into the query string is measured
-  ticked as well.
+  ticked as well. A ticked screen the baseline does not name is compared with
+  the value recorded for the screen at rest.
 - New rule `starved-column`: a table cuts one column while another has spare
   width that would have shown the text. New findings may appear.
 - New rule `value-truncated`: a date, amount, percentage or document number cut
