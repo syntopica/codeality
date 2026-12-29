@@ -1,24 +1,23 @@
 import { checksFor } from '../doctor/registry.mjs'
+import { findingOwner } from './findingOwner.mjs'
 
 /**
  * What a check verifies, for `codeality explain <id>`: its id, the
  * ecosystems and scope it runs in, its description, what it requires and
  * whether `codeality install` plans its fix.
- * Accepts a check id (`ci:gates`), a legacy finding id that an npm check
- * reports (`lint-flag` -> `npm:lint-flag`), a gate id (`gate:knip` ->
- * `ci:gates`) or an action pin (`action-pin:<ref>` -> `workflow:pins`). Null for an id no check has.
+ * Accepts every id `doctor` prints: a check id (`ci:gates`), a legacy finding
+ * id that an npm check reports (`lint-flag` -> `npm:lint-flag`), a finding id
+ * of another check (`findingOwner`) and `exceptions`, which no check emits.
+ * Null for an id nothing has.
  */
 export function explainCheck(id) {
+  if (/^exceptions(?::|$)/.test(id)) {
+    return 'exceptions (repo, repository)\n  Every waiver in baseline.exceptions.json is valid, has a reason, has not expired and still matches a finding.\n'
+  }
   const all = ['npm', 'python', 'dart', 'go', 'swift', 'rust', 'repo'].flatMap(
     (ecosystem) => checksFor(ecosystem),
   )
-  const wanted = [
-    id,
-    `npm:${id}`,
-    id.startsWith('gate:') ? 'ci:gates' : null,
-    id.startsWith('action-pin:') ? 'workflow:pins' : null,
-  ]
-  const target = wanted.find((candidate) =>
+  const target = [id, `npm:${id}`, findingOwner(id)].find((candidate) =>
     all.some((check) => check.id === candidate),
   )
   if (!target) return null

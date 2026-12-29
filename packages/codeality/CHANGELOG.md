@@ -43,6 +43,8 @@
   `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
   of the pushed commits to `scripts:` by hand.
 
+- `codeality explain` accepts every id `doctor` prints, such as `py-lock`,
+  `go-pin-outdated`, `migration:<id>` and `exceptions:unused`.
 - `doctor` and `install` accept the path of a file and use the folder that holds
   it, instead of saying it is outside a git repository.
 - The type-check gate compares referenced tsconfig projects with the script as
