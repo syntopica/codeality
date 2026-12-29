@@ -57,8 +57,8 @@ config is exactly what an adopter spends time on; the same goes for a `lint`
 script scoped to `src`. Re-running is a no-op.
 
 Two things the generated wiring cannot know and you should review before
-committing: `deps:graph` scopes itself to `src`, and a project with e2e specs or
-hand-run scripts needs those declared as knip entry points.
+committing: `deps:graph` covers only the source folders it found, and a project
+with e2e specs or hand-run scripts needs those declared as knip entry points.
 
 ### ESLint peer verification
 
