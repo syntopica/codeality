@@ -37,3 +37,10 @@ test('the tauri-app template CI lints the Rust crate with the current linter', (
   assert.ok(workflow.includes(`--tag cargo-baseline-v${version} `))
   assert.match(workflow, /cargo baseline check\n/)
 })
+
+test('the tauri-app template format check skips what Cargo writes', () => {
+  const ignored = readFileSync(new URL('.prettierignore', template), 'utf8')
+  const lines = ignored.split('\n')
+  assert.ok(lines.includes('src-tauri/target/'))
+  assert.ok(lines.includes('src-tauri/gen/schemas/'))
+})
