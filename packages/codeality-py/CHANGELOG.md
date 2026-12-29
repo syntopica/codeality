@@ -8,6 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Action required
 
+- `test-audit` sees a sleep imported under another name (`import time as t`,
+  `from time import sleep as pause`) and reads the `conftest.py` files above the
+  tests. A run that passed can now report `real-sleep-in-tests`.
 - `affected` follows a relative `importlib.import_module` name and
   `pytest.importorskip`. A commit hook that runs `affected` starts to run tests
   it did not select before, so a green commit can turn red.

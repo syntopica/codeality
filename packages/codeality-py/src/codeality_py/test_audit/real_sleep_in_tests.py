@@ -15,7 +15,8 @@ def real_sleep_in_tests(tests: tuple[Path, ...], root: Path) -> tuple[AuditFindi
     """Return a finding listing every literal sleep of half a second or more.
 
     Each sleep is wall time the suite spends doing nothing, and it is added to
-    every run. A computed duration is not read: only a literal is certain.
+    every run. A computed duration is not read: only a literal is certain. A
+    sleep is counted once, though one in a fixture may run for many tests.
     """
     hits = [
         (printable_name(relative_posix(test, root)), line, seconds)
@@ -30,8 +31,8 @@ def real_sleep_in_tests(tests: tuple[Path, ...], root: Path) -> tuple[AuditFindi
         AuditFinding(
             rule="real-sleep-in-tests",
             message=(
-                f"{len(hits)} test sleep(s) of {_MIN_SECONDS}s or more add {total:g}s of "
-                "idle wall time to a run; inject a clock or wait on the event"
+                f"{len(hits)} test sleep(s) of {_MIN_SECONDS}s or more, {total:g}s of idle "
+                "wall time if each runs once; inject a clock or wait on the event"
             ),
             evidence=tuple(f"{name}:{line}: sleep({seconds:g})" for name, line, seconds in hits),
         ),

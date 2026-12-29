@@ -2,10 +2,12 @@
 
 import ast
 
-_DEADLINES = {"timeout", "timeout_at"}
+from codeality_py.test_audit.called_name import called_name
+
+_DEADLINES = {"asyncio.timeout", "asyncio.timeout_at"}
 
 
-def unbounded_awaits(tree: ast.Module) -> frozenset[ast.Call]:
+def unbounded_awaits(tree: ast.Module, names: dict[str, str]) -> frozenset[ast.Call]:
     """Return each directly awaited call outside an ``asyncio.timeout`` block.
 
     A coroutine passed to ``wait_for``, ``create_task`` or ``gather`` may be
@@ -17,7 +19,7 @@ def unbounded_awaits(tree: ast.Module) -> frozenset[ast.Call]:
         node = pending.pop()
         if isinstance(node, ast.AsyncWith) and any(
             isinstance(item.context_expr, ast.Call)
-            and ast.unparse(item.context_expr.func).removeprefix("asyncio.") in _DEADLINES
+            and called_name(item.context_expr.func, names) in _DEADLINES
             for item in node.items
         ):
             continue

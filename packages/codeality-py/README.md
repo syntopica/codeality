@@ -79,18 +79,20 @@ stderr so callers can parse the JSON on stdout.
 Findings exit 1; observations never change the exit code. Both print their
 evidence, and `--json` emits `schemaVersion`, `findings` and `observations`.
 
-| Name                  | Kind        | Reported when                                                              |
-| --------------------- | ----------- | -------------------------------------------------------------------------- |
-| `coverage-in-addopts` | finding     | `addopts` has `--cov*`, so every run pays for tracing.                     |
-| `missing-testpaths`   | finding     | No `testpaths` and a bare run walks 100 or more directories with no test.  |
-| `real-sleep-in-tests` | finding     | A literal `time.sleep(n)`, or awaited `asyncio.sleep(n)`, of 0.5s or more. |
-| `xdist-candidate`     | observation | 40 or more test files and no `-n` in `addopts`.                            |
+| Name                  | Kind        | Reported when                                                               |
+| --------------------- | ----------- | --------------------------------------------------------------------------- |
+| `coverage-in-addopts` | finding     | `addopts` has `--cov*`, so every run pays for tracing.                      |
+| `missing-testpaths`   | finding     | No `testpaths` and a bare run walks 100 or more directories with no test.   |
+| `real-sleep-in-tests` | finding     | A literal `time.sleep(n)`, or awaited `asyncio.sleep(n)`, of 0.5s or more.  |
+| `xdist-candidate`     | observation | 40 or more test files and no `-n` in `addopts`.                             |
+| `hook-runs-full-gate` | observation | A lefthook, husky or `.githooks` hook runs `pytest` or `codeality-py gate`. |
 
 `asyncio.sleep` counts only where it is awaited directly, outside an
 `asyncio.timeout` or `timeout_at` block, so a sleep a timeout or a cancel ends
-is not reported. One gathered with others is missed. | `hook-runs-full-gate` |
-observation | A lefthook, husky or `.githooks` hook runs `pytest` or
-`codeality-py gate`. |
+is not reported. One gathered with others is missed. The test files and every
+`conftest.py` above them are read, under whatever name they import `time`,
+`asyncio` or `sleep`. Each sleep counts once in the total, also one in a fixture
+that many tests use.
 
 ## Rules
 
