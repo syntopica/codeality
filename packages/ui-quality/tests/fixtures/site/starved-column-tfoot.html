@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sales</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        padding: 16px;
+      }
+      table {
+        width: 800px;
+        table-layout: fixed;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 8px;
+        text-align: left;
+      }
+      .name div {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sales</h1>
+      <table>
+        <colgroup>
+          <col style="width: 140px" />
+          <col style="width: 120px" />
+          <col style="width: 540px" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Due</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name"><div>Mediterranean Logistics Holdings</div></td>
+            <td>2026-12-28</td>
+            <td>OK</td>
+          </tr>
+          <tr>
+            <td class="name"><div>Northern Fabrication Cooperative</div></td>
+            <td>2026-12-29</td>
+            <td>OK</td>
+          </tr>
+          <tr>
+            <td class="name"><div>Atlantic Provisions and Supplies</div></td>
+            <td>2026-12-30</td>
+            <td>OK</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>Total</td>
+            <td></td>
+            <td>
+              Reviewed and confirmed by the finance team for every account this
+              quarter
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </main>
+  </body>
+</html>

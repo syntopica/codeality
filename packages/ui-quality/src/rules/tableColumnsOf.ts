@@ -2,13 +2,16 @@ import type { ElementBox } from '@/model/ElementBox.js'
 import { cellSlackOf } from '@/rules/cellSlackOf.js'
 import { cutWidthOf } from '@/rules/cutWidthOf.js'
 import { headerRowsOf } from '@/rules/headerRowsOf.js'
+import { otherCellsOfTable } from '@/rules/otherCellsOfTable.js'
 import type { RowTable } from '@/rules/RowTable.js'
 import { rowTexts } from '@/rules/rowTexts.js'
+import { sameSpan } from '@/rules/sameSpan.js'
 import type { TableColumn } from '@/rules/TableColumn.js'
 
 /**
- * The columns of a run of rows, in order; none when the rows do not line their
- * cells up, as content-sized flex rows do not.
+ * The columns of a run of rows, in order, measured over every cell their table
+ * has there; none when the rows do not line their cells up, as content-sized
+ * flex rows do not, or when a span hides where a cell of the table belongs.
  */
 export const tableColumnsOf = (
   table: RowTable,
@@ -20,16 +23,17 @@ export const tableColumnsOf = (
   const aligned = (rows[0] ?? []).every((first, index) =>
     rows.every((row) => {
       const cell = row[index]
-      return (
-        cell !== undefined &&
-        Math.abs(cell.x - first.x) <= 1 &&
-        Math.abs(cell.width - first.width) <= 1
-      )
+      return cell !== undefined && sameSpan(cell, first)
     }),
   )
   if (columns < 2 || !aligned) return []
+  const others = otherCellsOfTable(rows[0] ?? [], [...head, ...rows], elements)
+  if (!others) return []
   return (rows[0] ?? []).map((first, index) => {
-    const cells = [...head, ...rows].flatMap((row) => row[index] ?? [])
+    const cells = [
+      ...[...head, ...rows].flatMap((row) => row[index] ?? []),
+      ...(others[index] ?? []),
+    ]
     const textOf = (cell: ElementBox): string =>
       rowTexts(cell, elements)
         .map(({ text }) => text)

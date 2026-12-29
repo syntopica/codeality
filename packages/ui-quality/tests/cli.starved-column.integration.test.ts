@@ -9,6 +9,8 @@ describe('codeality-ui starved-column', () => {
         '/starved-column.html',
         '/starved-column-tight.html',
         '/starved-column-whole.html',
+        '/starved-column-tfoot.html',
+        '/starved-column-colspan.html',
       ],
     })
     const starved = findings.filter(({ rule }) => rule === 'starved-column')

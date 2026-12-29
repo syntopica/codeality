@@ -91,7 +91,8 @@
   ticked as well. A ticked screen the baseline does not name is compared with
   the value recorded for the screen at rest.
 - New rule `starved-column`: a table cuts one column while another has spare
-  width that would have shown the text. New findings may appear.
+  width that would have shown the text, `tfoot` and odd rows included. A table
+  with a partial `colspan` is left out. New findings may appear.
 - New rule `value-truncated`: a date, amount, percentage or document number cut
   with an ellipsis or a line clamp. New findings may appear.
 - A baseline that is not valid JSON, such as one with merge conflict markers, is
