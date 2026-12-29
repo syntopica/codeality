@@ -2,6 +2,7 @@
 export function matchingScripts(glob, names) {
   if (!glob.includes('*')) return names.includes(glob) ? [glob] : []
   const source = glob
+    .replace(/\*{3,}/g, '**')
     .split('**')
     .map((part) =>
       part

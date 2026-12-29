@@ -35,6 +35,27 @@ describe('applyEdit', () => {
     })
   })
 
+  it('edits a JSON file that starts with a byte order mark', () => {
+    const { text } = applyEdit(`\uFEFF${manifest}`, {
+      type: 'json-set',
+      pointer: ['scripts', 'knip'],
+      value: 'knip',
+      owned: false,
+    })
+    expect(text.startsWith('\uFEFF{')).toBe(true)
+    expect(JSON.parse(text.slice(1)).scripts.knip).toBe('knip')
+  })
+
+  it('does not take a version for the start of a longer one', () => {
+    const edit = { type: 'replace', pairs: [['go@v0.1.1', 'go@v0.1.10']] }
+    const after = 'go@v0.1.10\ngo@v0.1.10.\n'
+    expect(applyEdit('go@v0.1.1\ngo@v0.1.10.\n', edit).text).toBe(after)
+    expect(applyEdit(after, edit).text).toBe(after)
+    expect(applyEdit('go@v0.1.2\n', edit)).toEqual({
+      conflict: 'go@v0.1.1 not found',
+    })
+  })
+
   it('allows an install script once, beside the ones already allowed', () => {
     const allow = (text) =>
       applyEdit(text, { type: 'allow-build', name: 'lefthook' }).text

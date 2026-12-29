@@ -52,7 +52,7 @@ export function toolFreshnessCheck(ecosystem) {
     ],
   }
   const finding = (fields) => ({ id: 'tool:freshness', ...fields })
-  const compare = async (ctx, { tool, pinned, path, line = null }) => {
+  const compare = async (ctx, { tool, pinned, written, path, line = null }) => {
     const latest = await ctx.lookup(ecosystem, tool)
     const subject = tool === goModule ? 'codeality-go' : tool
     if (latest.status !== 'ok') {
@@ -79,7 +79,7 @@ export function toolFreshnessCheck(ecosystem) {
         level: crossing.length ? 'error' : 'warn',
         actual: `pinned ${pinned}`,
         expected: latest.version,
-        data: { tool, from: pinned, to: latest.version },
+        data: { tool, from: pinned, to: latest.version, written },
         evidence: [{ path, line }],
         detail: crossing.length
           ? `Upgrade to ${latest.version} and do what ${crossing.map((record) => record.id).join(', ')} asks.`

@@ -37,6 +37,20 @@ const trace = async (steps, files) => {
 }
 
 describe('local composite actions', () => {
+  it('follows ten nested actions, as GitHub does, and no more', async () => {
+    const files = Object.fromEntries(
+      Array.from({ length: 12 }, (_, index) => [
+        `a${index}/action.yml`,
+        action(
+          `run: step ${index}\n      shell: bash`,
+          `uses: ./a${index + 1}`,
+        ),
+      ]),
+    )
+    const commands = await trace('      - uses: ./a0\n', files)
+    expect(commands.map(({ text }) => text)).toHaveLength(10)
+  })
+
   it('counts their run steps, nested ones too, as steps of the job', async () => {
     const commands = await trace('      - uses: ./.github/actions/check\n', {
       '.github/actions/check/action.yml': action(

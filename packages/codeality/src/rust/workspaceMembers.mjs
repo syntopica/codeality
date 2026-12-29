@@ -11,7 +11,13 @@ import { isUnderPath } from './isUnderPath.mjs'
 export async function workspaceMembers(root, { members = [], exclude = [] }) {
   const found = new Set()
   for (const member of members) {
-    const segments = posix.normalize(member).split('/').filter(Boolean)
+    const segments = posix
+      .normalize(member)
+      .split('/')
+      .filter(Boolean)
+      .filter((part, index, all) => part !== '**' || all[index - 1] !== '**')
+    // `../**` would walk whatever is around the repository.
+    if (segments[0] === '..' && segments.includes('**')) continue
     for (const path of await expandMemberGlob(root, segments)) found.add(path)
   }
   return [...found]

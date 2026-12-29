@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { toolFreshnessCheck } from '../../src/checks/toolFreshnessCheck.mjs'
+import { applyEdit } from '../../src/install/applyEdit.mjs'
 
 const LATEST = {
   'python syntopica-codeality-py': '0.4.0',
@@ -87,6 +88,18 @@ describe('tool:freshness', () => {
     expect(brief(await toolFreshnessCheck('dart').inspect(ctx))).toEqual([
       ['codeality_dart', 'warn', 'open'],
     ])
+  })
+
+  it('dart: rewrites a quoted activation as the plain new version', async () => {
+    const line = 'dart pub global activate codeality_dart'
+    const text = workflow(`${line} "^0.1.0"`)
+    const ctx = await project('dart', {
+      '.github/workflows/codeality.yml': text,
+    })
+    const check = toolFreshnessCheck('dart')
+    const [found] = await check.inspect(ctx)
+    const [{ edit }] = await check.plan(ctx, found)
+    expect(applyEdit(text, edit)).toEqual({ text: workflow(`${line} 0.2.0`) })
   })
 
   it('go and swift read the CI install refs', async () => {

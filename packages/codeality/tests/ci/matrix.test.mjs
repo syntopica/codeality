@@ -35,4 +35,14 @@ describe('matrix values in run steps', () => {
       ),
     ).toEqual(['pnpm ${{ matrix.task }}'])
   })
+
+  it('stops at the 256 jobs GitHub allows', () => {
+    const keys = ['a', 'b', 'c', 'd', 'e', 'f']
+    const values = Array.from({ length: 12 }, (_, index) => index).join(', ')
+    const [text] = commands(
+      `{ ${keys.map((key) => `${key}: [${values}]`).join(', ')} }`,
+      `run ${keys.map((key) => `\${{ matrix.${key} }}`).join(' ')}`,
+    )
+    expect(text.split('\n')).toHaveLength(144)
+  })
 })

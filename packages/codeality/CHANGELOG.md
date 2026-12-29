@@ -20,7 +20,8 @@
   `doctor`. It used to print "nothing to do" and exit 0.
 - The `--max-warnings 0` and `--coverage` fixes go to the ESLint and test runner
   command of a chained script, not to its last command. When no single command
-  runs the tool, the finding is left to a person.
+  runs the tool, or a script runner would keep the flag, the finding is left to
+  a person.
 - A failed `install --write` in a uv or Dart workspace member now restores the
   lock at the workspace root, and uncommitted changes in it refuse the run.
 - `install --write` refuses while another one is running in the same worktree.
@@ -49,7 +50,11 @@
 - The Dart, Go and Swift checks find a job in `codeality.yml` whatever its
   indentation or trailing comment.
 - `doctor` reads JSON and config files saved with a UTF-8 byte order mark, so a
-  repository with such a `package.json` is no longer reported as not adopted.
+  repository with such a `package.json` is no longer reported as not adopted,
+  and `install` edits it and keeps the mark.
+- `install` upgrades a quoted or ranged
+  `dart pub global activate codeality_dart` and no longer turns a pin of
+  `v0.1.10` into `v0.1.100`.
 - `go:config` judges the file golangci-lint reads when a module has several:
   `.golangci.json`, then `.toml`, `.yaml` and `.yml`.
 - `rust:config` no longer reports a missing file that cargo reads from a parent

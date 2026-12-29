@@ -1,9 +1,9 @@
 /** The expression for one path segment of a Cargo member glob. */
 export function segmentPattern(segment) {
   const source = segment.replaceAll(
-    /\[[^\]]+\]|[$()*+.?[\\\]^{|}]/g,
+    /\[[^\]]+\]|\*+|[$()+.?[\\\]^{|}]/g,
     (part) => {
-      if (part === '*') return '.*'
+      if (part.startsWith('*')) return '.*'
       if (part === '?') return '.'
       if (part.length === 1) return `\\${part}`
       return part.replace('[!', '[^')

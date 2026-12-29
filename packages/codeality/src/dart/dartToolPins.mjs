@@ -4,7 +4,8 @@ import { lintsSection } from './lintsSection.mjs'
 /**
  * The codeality_lints constraint in pubspec.yaml and the codeality_dart
  * version the CI job activates. `pinned` is the version, null for a git or
- * path source; an entry is absent when the tool is not used at all.
+ * path source, and `written` the activation as the workflow has it; an entry is
+ * absent when the tool is not used at all.
  */
 export function dartToolPins({ pubspec, codealityWorkflow }) {
   const pins = []
@@ -22,12 +23,11 @@ export function dartToolPins({ pubspec, codealityWorkflow }) {
       ...(codealityWorkflow ?? '').matchAll(
         /dart pub global activate (?:--source git\b|codeality_dart\s+("[^"]*"|'[^']*'|[^\s"']+))/g,
       ),
-    ].map(([, written]) =>
-      written ? (constraintVersion(written) ?? written) : null,
-    ),
+    ].map(([, written]) => written ?? null),
   )
-  for (const pinned of activated) {
-    pins.push({ tool: 'codeality_dart', pinned })
+  for (const written of activated) {
+    const pinned = written && (constraintVersion(written) ?? written)
+    pins.push({ tool: 'codeality_dart', pinned, written })
   }
   return pins
 }

@@ -1,6 +1,8 @@
+import { stripBom } from '../config/stripBom.mjs'
 import { allowBuild } from './allowBuild.mjs'
 import { contentHash } from './contentHash.mjs'
 import { pinAction } from './pinAction.mjs'
+import { replaceVersioned } from './replaceVersioned.mjs'
 import { setJsonKey } from './setJsonKey.mjs'
 
 /**
@@ -51,14 +53,14 @@ export function applyEdit(current, edit) {
   }
   if (edit.type === 'replace') {
     const [[first, replacement]] = edit.pairs
-    if (!current.includes(first)) {
+    if (replaceVersioned(current, first, replacement) === current) {
       return current.includes(replacement)
         ? { text: current }
         : { conflict: `${first} not found` }
     }
     return {
       text: edit.pairs.reduce(
-        (text, [from, to]) => text.replaceAll(from, to),
+        (text, [from, to]) => replaceVersioned(text, from, to),
         current,
       ),
     }
@@ -72,9 +74,12 @@ export function applyEdit(current, edit) {
     const at = match.index + match[0].length
     return { text: current.slice(0, at) + edit.content + current.slice(at) }
   }
+  // A byte order mark stays where it was; no JSON parser reads one.
+  const json = stripBom(current)
+  const bom = current.slice(0, current.length - json.length)
   let existing
   try {
-    existing = JSON.parse(current)
+    existing = JSON.parse(json)
   } catch {
     return { conflict: 'not valid JSON' }
   }
@@ -82,7 +87,7 @@ export function applyEdit(current, edit) {
   if (existing === undefined || edit.owned) {
     return existing === edit.value
       ? { text: current }
-      : { text: setJsonKey(current, edit.pointer, edit.value) }
+      : { text: bom + setJsonKey(json, edit.pointer, edit.value) }
   }
   if (JSON.stringify(existing) === JSON.stringify(edit.value)) {
     return { text: current }

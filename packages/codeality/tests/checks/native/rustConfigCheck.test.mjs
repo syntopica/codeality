@@ -92,6 +92,23 @@ describe('rust:config', () => {
     },
   )
 
+  it('does not walk around the repository for a member glob', async () => {
+    const files = {
+      'apps/one/Cargo.toml': wired['Cargo.toml'].replace(
+        '["crates/*"]',
+        '["../**", "crates/**/**/**", "crates/********z"]',
+      ),
+      'apps/one/crates/a/Cargo.toml': '[package]\nname = "a"\n',
+      [`apps/one/crates/${'a'.repeat(40)}/README.md`]: '',
+      'apps/two/Cargo.toml': '[package]\nname = "two"\n',
+    }
+    const ctx = await projectCtx(files, { project: 'apps/one' })
+    const findings = briefFindings(await rustConfigCheck.inspect(ctx))
+    expect(findings.filter((line) => line.startsWith('member:'))).toEqual([
+      'member:crates/a error',
+    ])
+  })
+
   it('compares the thresholds of whichever clippy config is in use', async () => {
     const weak = 'cognitive-complexity-threshold = 999\n'
     const own = await run({ '.clippy.toml': weak })

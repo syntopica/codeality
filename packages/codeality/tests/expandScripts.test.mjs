@@ -61,6 +61,25 @@ describe('expandScripts', () => {
     expect(names.has('test')).toBe(true)
   })
 
+  it.each([
+    'dotenv -e .env -- turbo run lint',
+    'pnpm -w turbo run lint',
+    'op run -- nx run-many -t lint',
+    'timeout 600 turbo run lint',
+  ])('reads the task of a wrapped runner: %s', (command) => {
+    const { names } = expandScripts({ 'check:ci': command }, ['check:ci'])
+    expect(names.has('lint')).toBe(true)
+  })
+
+  it('collapses the stars of a script glob', () => {
+    const scripts = {
+      'check:ci': `run-s ${'*'.repeat(30)}z`,
+      [`lint:${'a'.repeat(40)}`]: 'eslint .',
+      'lint:z': 'eslint .',
+    }
+    expect([...expandScripts(scripts, ['check:ci']).names]).toContain('lint:z')
+  })
+
   it('returns the concatenated command text for tool-level matching', () => {
     const { text } = expandScripts({ 'check:ci': 'depcruise src' }, [
       'check:ci',

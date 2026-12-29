@@ -113,7 +113,7 @@ describe('dartToolPins', () => {
   it.each(['"0.2.0"', "'^0.2.0'"])('reads the activation of %s', (written) => {
     const codealityWorkflow = `- run: dart pub global activate codeality_dart ${written}\n`
     expect(dartToolPins({ codealityWorkflow })).toEqual([
-      { tool: 'codeality_dart', pinned: '0.2.0' },
+      { tool: 'codeality_dart', pinned: '0.2.0', written },
     ])
   })
 })

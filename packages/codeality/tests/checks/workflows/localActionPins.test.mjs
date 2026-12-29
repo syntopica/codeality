@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -24,11 +24,16 @@ describe('workflow:pins in local actions', () => {
       '.github/actions/setup/action.yml': action('foo/bar@main'),
       '.github/actions/unused/deep/action.yaml': action('foo/unused@v1'),
       'tools/build/action.yml': action('foo/build@v2'),
+      '.github/actions/setup/node_modules/dep/action.yml':
+        action('foo/vendored@v1'),
+      'elsewhere/action.yml': action('foo/linked@v1'),
     }
     for (const [path, text] of Object.entries(files)) {
       await mkdir(dirname(join(root, path)), { recursive: true })
       await writeFile(join(root, path), text)
     }
+    await symlink(join(root, 'elsewhere'), join(root, '.github/actions/link'))
+    await symlink('..', join(root, '.github/actions/up'))
     const findings = await actionPinsCheck.inspect({ repo: { root } })
     expect(
       Object.fromEntries(findings.map((f) => [f.data.ref, f.evidence])),

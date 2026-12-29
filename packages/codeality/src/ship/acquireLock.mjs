@@ -6,13 +6,14 @@ import { once } from 'node:events'
  * resolves to a function that releases it, or to null when the wait ran out.
  * A child process holds the lock for as long as this one keeps its stdin
  * open, so the lock of a killed process never goes stale. Node has no file
- * lock of its own: this uses lockf(1) on macOS and FreeBSD, flock(1) elsewhere.
+ * lock of its own: this uses lockf(1) on macOS and FreeBSD, flock(1) elsewhere,
+ * with `-n` for no wait, since the flock of BusyBox has no `-w`.
  */
 export async function acquireLock(path, seconds) {
   const hold = ['sh', '-c', 'echo locked; exec cat >/dev/null']
   const [tool, ...args] = ['darwin', 'freebsd'].includes(process.platform)
     ? ['lockf', '-k', '-s', '-t', String(seconds), path, ...hold]
-    : ['flock', '-w', String(seconds), path, ...hold]
+    : ['flock', ...(seconds ? ['-w', String(seconds)] : ['-n']), path, ...hold]
   const holder = spawn(tool, args, { stdio: ['pipe', 'pipe', 'inherit'] })
   const closed = once(holder, 'close')
   const [locked] = await Promise.race([

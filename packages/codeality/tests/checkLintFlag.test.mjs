@@ -37,6 +37,14 @@ describe('checkLintFlag', () => {
     expect(fixed('eslint src && eslint tests')).toBeUndefined()
     expect(fixed('pnpm run a && pnpm run b')).toBeUndefined()
     expect(fixed('(cd app && eslint .) && tsc')).toBeUndefined()
+    expect(fixed('run-s lint:eslint lint:css')).toBeUndefined()
+    expect(fixed('npm run lint:eslint && tsc')).toBeUndefined()
+    expect(fixed('npm run lint:eslint --')).toBe(
+      'npm run lint:eslint -- --max-warnings 0',
+    )
+    expect(fixed('pnpm run lint:eslint')).toBe(
+      'pnpm run lint:eslint --max-warnings 0',
+    )
   })
 
   // The estate had exactly one of these: a budget frozen at the day's warning
