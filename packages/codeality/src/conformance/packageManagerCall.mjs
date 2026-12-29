@@ -4,7 +4,15 @@ import { skipForeach } from './skipForeach.mjs'
 // script in workspace members, and the ones that run it in another directory.
 const MANAGERS = {
   pnpm: {
-    valued: ['--filter', '-F', '-C', '--dir', '--workspace-concurrency'],
+    valued: [
+      '--filter',
+      '-F',
+      '-C',
+      '--dir',
+      '--workspace-concurrency',
+      '--reporter',
+      '--loglevel',
+    ],
     members: ['-r', '--recursive', '--filter', '-F'],
     moved: ['-C', '--dir'],
   },

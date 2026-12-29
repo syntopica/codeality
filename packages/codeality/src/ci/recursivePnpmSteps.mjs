@@ -14,7 +14,7 @@ export function recursivePnpmSteps(ctx) {
     (dir ?? '.').replace(/^\.\//, '').replace(/\/$/, '') || '.'
   const project = ctx.project.path
   const flags =
-    /\bpnpm((?:\s+(?:-r|--recursive|--filter(?:=|\s+)\S+|-F\s+\S+|--parallel|--stream|--if-present|--no-bail))+)/g
+    /\bpnpm((?:\s+(?:-r|--recursive|--filter(?:=|\s+)\S+|-F\s+\S+|--parallel|--stream|--if-present|--no-bail|-s|--silent))+)/g
   return ctx.ci.commands
     .filter((command) => {
       const dir = here(command.workingDirectory)

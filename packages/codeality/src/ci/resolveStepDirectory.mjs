@@ -1,6 +1,8 @@
 import { posix } from 'node:path'
 
-const PNPM_DIR = /\bpnpm\s+(?:--dir|-C)(?:=|\s+)(\S+)/g
+// Flags that take no value may come before the directory one.
+const PNPM_DIR =
+  /\bpnpm((?:\s+(?:-s|--silent|--if-present))*)\s+(?:--dir|-C)(?:=|\s+)(\S+)/g
 
 /**
  * Where a `run:` step works inside this repository, and its command without
@@ -9,8 +11,8 @@ const PNPM_DIR = /\bpnpm\s+(?:--dir|-C)(?:=|\s+)(\S+)/g
  * `path` the job checks this repository out to, is its root.
  */
 export function resolveStepDirectory({ text, directory, checkout }) {
-  const dirs = new Set([...text.matchAll(PNPM_DIR)].map((match) => match[1]))
-  const plain = text.replace(PNPM_DIR, 'pnpm')
+  const dirs = new Set([...text.matchAll(PNPM_DIR)].map((match) => match[2]))
+  const plain = text.replace(PNPM_DIR, 'pnpm$1')
   const calls = (value) => value.match(/\bpnpm\s/g)?.length ?? 0
   const flagged = text.match(PNPM_DIR)?.length ?? 0
   const moved = dirs.size === 1 && calls(text) === flagged

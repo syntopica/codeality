@@ -38,6 +38,9 @@
 - `ci:gates` counts the `run:` steps of the local composite actions a job uses.
 - `ci:gates` reads `${{ matrix.<name> }}` in a `run:` step as each literal value
   of the job's matrix.
+- The gate checks skip package manager flags before a script name, so
+  `pnpm -s run check:ci`, `pnpm --silent check:ci` and
+  `npm run --if-present lint` reach the script.
 
 ## 0.6.0
 
