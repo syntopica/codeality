@@ -61,24 +61,34 @@ export default await withNuxt(
   // conventional `composables/` folder; the placement rule is hook/React-centric.
   // Nuxt plugins must live in `plugins/` (a Nuxt convention), so a plugin named
   // `validateEnv.ts` cannot move to a `validators/` folder as the rule expects.
-  // Nuxt auto-imports server helpers only from `server/utils/`, so that folder
-  // name is mandated by the framework and the generic-folder ban cannot apply.
+  // Nuxt auto-imports helpers only from `app/utils/` and `server/utils/`, so that
+  // folder name is mandated and the generic-folder ban cannot apply.
   {
     files: [
       'app/composables/**/*.ts',
       'app/plugins/**/*.ts',
+      'app/utils/**/*.ts',
       'server/utils/**/*.ts',
     ],
     rules: {
       'code-policy/file-kind-placement': 'off',
     },
   },
-  // Nuxt file-based routing derives the route name from the filename, so a
-  // top-level page like `index.vue` is single-word by design.
+  // Nuxt derives these names from the file: a page like `index.vue`, a layout
+  // like `default.vue` and the `error.vue` page are single-word by design.
   {
-    files: ['app/pages/**/*.vue'],
+    files: ['app/pages/**/*.vue', 'app/layouts/**/*.vue', 'app/error.vue'],
     rules: {
       'vue/multi-word-component-names': 'off',
+    },
+  },
+  // A route middleware answers with `navigateTo()` or with nothing. An `async`
+  // middleware would turn the synchronous "nothing" into a promise on every
+  // navigation.
+  {
+    files: ['app/middleware/**/*.ts'],
+    rules: {
+      '@typescript-eslint/promise-function-async': 'off',
     },
   },
   // Root tooling configs and test files live outside the single tsconfig the
