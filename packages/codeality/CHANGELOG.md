@@ -50,6 +50,8 @@
   indentation or trailing comment.
 - `doctor` reads JSON and config files saved with a UTF-8 byte order mark, so a
   repository with such a `package.json` is no longer reported as not adopted.
+- `go:config` judges the file golangci-lint reads when a module has several:
+  `.golangci.json`, then `.toml`, `.yaml` and `.yml`.
 
 ## 0.6.0
 

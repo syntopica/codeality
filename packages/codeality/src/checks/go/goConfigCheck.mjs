@@ -5,11 +5,12 @@ import { readProjectFile } from '../../config/readProjectFile.mjs'
 import { readReference } from '../../config/readReference.mjs'
 import { planNativeFinding } from '../../native/planNativeFinding.mjs'
 
+/** The order golangci-lint looks the names up in: the first one wins. */
 const FILES = [
-  '.golangci.yml',
-  '.golangci.yaml',
-  '.golangci.toml',
   '.golangci.json',
+  '.golangci.toml',
+  '.golangci.yaml',
+  '.golangci.yml',
 ]
 
 /**
