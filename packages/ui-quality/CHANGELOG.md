@@ -78,6 +78,8 @@
 - A baseline that is not valid JSON, such as one with merge conflict markers, is
   a configuration error (exit 2) that names the file, raised before the browser
   starts. It used to exit 3 after every screen was captured.
+- A disclosure button that removes or hides itself once pressed, such as a
+  one-way "Show more", no longer fails the capture when what it controls shows.
 - A finding worse than recorded now names each screen that rose, with the
   recorded and the current value.
 - `check --routes` no longer counts the accepted findings of the routes it did

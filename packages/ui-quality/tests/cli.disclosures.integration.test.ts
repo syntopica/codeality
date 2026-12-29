@@ -35,4 +35,20 @@ describe('codeality-ui disclosure states', () => {
       rmSync(project, { recursive: true, force: true })
     }
   }, 120_000)
+
+  it('captures a button that is removed once it has opened', async () => {
+    const findings = await fixtureFindings({ routes: ['/show-more.html'] })
+    expect(
+      findings.filter((finding) => finding.rule === 'capture-failed'),
+    ).toEqual([])
+    const date = findings.find((finding) => finding.rule === 'date-locale')
+    expect(date?.screens[0]).toContain('disclosure')
+  }, 120_000)
+
+  it('still fails a disclosure button that opens nothing', async () => {
+    const findings = await fixtureFindings({
+      routes: ['/dead-disclosure.html'],
+    })
+    expect(findings.map((finding) => finding.rule)).toContain('capture-failed')
+  }, 120_000)
 })

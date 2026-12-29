@@ -94,8 +94,10 @@ Playwright 1.57 or later is needed.
 - Each screen also captures up to four visible, enabled disclosure buttons in
   the main region that declare `aria-expanded="false"` and `aria-controls`.
   Codeality reloads the configured route state before opening each one and
-  labels its screenshot and findings separately. Submit buttons, links, popup
-  controls and disclosures mounted inside another disclosure are skipped.
+  labels its screenshot and findings separately. A button that removes or hides
+  itself once pressed counts as open when what it controls shows. Submit
+  buttons, links, popup controls and disclosures mounted inside another
+  disclosure are skipped.
 - When a list in the main region has a checkbox on two or more rows, all of them
   unticked, the screen is measured again with one row ticked and with three, so
   a selection bar that pushes the page wide is found without `routes[].click`.

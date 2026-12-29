@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+  <title>Release notes</title>
+  <main>
+    <h1>Release notes</h1>
+    <p>Version 3 is out.</p>
+    <button type="button" aria-expanded="false" aria-controls="rest">
+      Show more
+    </button>
+    <p id="rest" hidden>Shipped on <time id="shipped">2026-03-04</time></p>
+  </main>
+  <script>
+    document.querySelector('button').addEventListener('click', (event) => {
+      document.querySelector('#rest').hidden = false
+      event.currentTarget.remove()
+    })
+  </script>
+</html>
