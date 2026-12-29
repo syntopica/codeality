@@ -16,10 +16,13 @@ export const journalOrderFindings = (
   disabled: DisableEntry[],
 ): Finding[] => {
   if (isDisabled(DRIZZLE_JOURNAL_CODE, disabled)) return []
-  const tags = new Set(released.map((entry) => entry.tag))
+  // By date as well: another migration can take the name of a released one.
+  const known = new Set(
+    released.map(({ tag, when }) => `${String(when)} ${tag}`),
+  )
   const newest = [...released].sort((a, b) => a.when - b.when).at(-1)
   return local.flatMap((entry, index) => {
-    if (tags.has(entry.tag)) return []
+    if (known.has(`${String(entry.when)} ${entry.tag}`)) return []
     const previous = local[index - 1]
     const [bound, what] =
       newest !== undefined && entry.when <= newest.when

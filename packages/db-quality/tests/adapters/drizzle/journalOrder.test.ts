@@ -84,6 +84,14 @@ describe('BDB340/migration-journal-order', () => {
     ).toEqual(['0003_d'])
   })
 
+  it('does not take another migration for the released one of the same name', () => {
+    const findings = check(
+      project(released),
+      journal(['0000_a', 100], ['0001_b', 200]),
+    )
+    expect(findings.map((finding) => finding.subject)).toEqual(['0001_b'])
+  })
+
   it('says it was skipped without a release branch', () => {
     const root = project()
     expect(check(root, journal(['0001_b', 300], ['0000_a', 100]))).toEqual([])
