@@ -12,9 +12,14 @@ const page = (script: string): string =>
 const PAGES: Record<string, string> = {
   '/slow9': page(`fetch('/api/9')`),
   '/slow3': page(`fetch('/api/3')`),
+  // The first request of a long poll has no earlier answer to go by.
+  '/poll': page(`fetch('/api/poll')`),
   '/stream': page(`new EventSource('/events'); fetch('/events')`),
 }
-const DELAYS: Record<string, number> = { '/api/9': 9_000, '/api/3': 3_000 }
+const DELAYS: Record<string, number> = {
+  '/api/9': 9_000,
+  '/api/3': 3_000,
+}
 
 describe('codeality-ui on a request still open when the screen is measured', () => {
   it('reports it, and leaves an open event stream alone', async () => {
@@ -27,7 +32,8 @@ describe('codeality-ui on a request still open when the screen is measured', () 
       } else if (pathname === '/events') {
         response.writeHead(200, { 'content-type': 'text/event-stream' })
         response.write('data: 1\n\n')
-      } else setTimeout(() => response.end('ok'), DELAYS[pathname] ?? 0)
+      } else if (pathname !== '/api/poll')
+        setTimeout(() => response.end('ok'), DELAYS[pathname] ?? 0)
     })
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
@@ -42,7 +48,11 @@ describe('codeality-ui on a request still open when the screen is measured', () 
       const slow = findings.filter((finding) => finding.rule === 'slow-request')
       expect(
         slow.map(({ route, subject }) => `${route} ${subject}`).sort(),
-      ).toEqual(['/slow3 GET /api/3', '/slow9 GET /api/9'])
+      ).toEqual([
+        '/poll GET /api/poll',
+        '/slow3 GET /api/3',
+        '/slow9 GET /api/9',
+      ])
       expect(slow.find(({ route }) => route === '/slow3')?.message).toContain(
         'while the page loaded and',
       )

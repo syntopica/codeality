@@ -9,7 +9,8 @@ import { unansweredTimingOf } from '@/capture/unansweredTimingOf.js'
  * Follows the data requests of a page's own site that have no response yet. A
  * response that has started (an event stream) takes its request out, and so
  * does a failure before the screen was measured. A path that already answered
- * once is left out: the next request of a long poll is meant to stay open.
+ * once is left out, as the next request of a long poll. The first request of a
+ * long poll looks like any hung request and is reported.
  */
 export const trackUnansweredRequests = (page: Page): UnansweredRequests => {
   const open = new Map<Request, number>()

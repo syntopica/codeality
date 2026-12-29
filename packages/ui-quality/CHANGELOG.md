@@ -4,6 +4,10 @@
 
 ### Action required
 
+- `slow-request` reports a long poll that has not answered when the screen is
+  measured, the first request of each load included: it cannot be told from a
+  hung request. Keep each one with a `disable` entry, for example
+  `{ "rule": "slow-request", "selector": "/api/poll", "reason": "long poll" }`.
 - Dates and times in a `console-error` message, and query values in a
   `slow-request` address, no longer count towards the fingerprint, so an
   accepted finding stays accepted on the next run. Only the name of an operation
@@ -245,8 +249,7 @@
 - `slow-request` also reports a data request of the same site that still has no
   response when the screen is measured. A 9-second endpoint passed, on a screen
   that never showed its data, while a 3-second one failed. New findings may
-  appear; a long poll that never answers is kept with a `disable` entry naming
-  its path.
+  appear.
 - Fix: apps that route by the URL hash (`/#/orders`,
   `auth.loginPath: "/#/login"`) sign in and are checked for arrival. Only
   pathnames were compared, so the sign-in form was measured as every route.
