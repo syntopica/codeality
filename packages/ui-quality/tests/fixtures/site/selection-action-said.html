@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documents</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      th,
+      td {
+        padding: 8px;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Documents</h1>
+      <div class="bar" hidden>
+        <button type="button">Clear selection</button>
+        <button type="button">Create templates</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Pick</th>
+            <th>Number</th>
+            <th>Kind</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-id="d-101">
+            <td><input type="checkbox" aria-label="Select INV-101" /></td>
+            <td>INV-101</td>
+            <td>Invoice</td>
+          </tr>
+          <tr data-id="d-102">
+            <td><input type="checkbox" aria-label="Select CRN-102" /></td>
+            <td>CRN-102</td>
+            <td>Credit note</td>
+          </tr>
+          <tr data-id="d-103">
+            <td><input type="checkbox" aria-label="Select INV-103" /></td>
+            <td>INV-103</td>
+            <td>Invoice</td>
+          </tr>
+        </tbody>
+      </table>
+      <p role="status"></p>
+    </main>
+    <script>
+      const bar = document.querySelector('.bar')
+      document.querySelector('tbody').addEventListener('change', () => {
+        bar.hidden = !document.querySelector('tbody input:checked')
+      })
+      bar.lastElementChild.addEventListener('click', async () => {
+        const ticked = [...document.querySelectorAll('tbody tr')].filter(
+          (row) => row.querySelector('input:checked'),
+        )
+        const ids = ticked
+          .map((row) => row.dataset.id)
+          .filter((id) => id !== 'd-102')
+        await fetch('/templates', {
+          method: 'POST',
+          body: JSON.stringify({ ids }),
+        })
+        document.querySelector('[role="status"]').textContent =
+          'Templates created. CRN-102 cannot be a template.'
+      })
+    </script>
+  </body>
+</html>

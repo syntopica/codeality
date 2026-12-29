@@ -80,6 +80,9 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New rule `selection-partial`: a selection action that sends only some of the
+  ticked rows without saying which or how many it left out. It presses the
+  buttons of the selection with every write answered in the browser.
 - New opt-in rule `phone-action-missing`: an action of the desktop screen that
   no state or menu of the phone screen offers.
 - New opt-in rule `table-without-controls`: a table of more than
