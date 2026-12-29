@@ -167,7 +167,8 @@ Shipped on 2026-10-07 (third batch), as built. Nothing in this tier is open.
 - `placeholder-as-label`: as specified. A visible label is a label with text
   that paints, or an `aria-labelledby` target with some; any other text within
   48px above the field, or to its left on the same line, also counts as its
-  caption; `type=search`, `role=searchbox` and a `role=search` ancestor are
+  caption; `type=search`, `role=searchbox`, a `role=search` ancestor and a
+  placeholder or `aria-label` opening with search, filter, buscar or filtrar are
   exempt.
 - `id-first-column`: only the opaque forms (`^[0-9a-f]{8}-` and 20 or more
   characters of `[A-Za-z0-9_-]`, unless they are lower-case words joined by `-`

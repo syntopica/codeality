@@ -12,7 +12,8 @@ export const placeholderAsLabel: Rule = (snapshot) =>
     if (!field.placeholder || field.visibleLabel) return []
     if (
       NON_LABELLED_INPUT_TYPES.has(field.inputType) ||
-      field.role === 'searchbox'
+      field.role === 'searchbox' ||
+      field.searchHint
     )
       return []
     const chain = ancestorsOf(field, snapshot.elements)

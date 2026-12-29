@@ -108,6 +108,8 @@ export type ElementBox = {
   gap: [number, number]
   /** An input or textarea with a non-empty `placeholder`. */
   placeholder: boolean
+  /** The placeholder or `aria-label` opens with a search or filter word; absent in older snapshots. */
+  searchHint?: boolean
   /** For an input, its `type`; `textarea` for a textarea; empty for anything else. */
   inputType: string
   /** A single-line select whose dropdown arrow the engine paints; absent in older snapshots. */

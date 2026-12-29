@@ -228,6 +228,8 @@
 - Fix: `redundant-column` and `repeated-row-action` no longer take an editable
   picker inside a table row for the value the page shows, or for a repeated
   action.
+- Fix: `placeholder-as-label` leaves alone a search or filter box written as a
+  plain text input, told by the first word of its placeholder or `aria-label`.
 
 ## 0.12.0
 

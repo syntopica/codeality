@@ -11,6 +11,7 @@ import { lineLength } from '@/rules/lineLength.js'
 import { mixedIconFamily } from '@/rules/mixedIconFamily.js'
 import { moneyWithoutUnit } from '@/rules/moneyWithoutUnit.js'
 import { numericAlignment } from '@/rules/numericAlignment.js'
+import { placeholderAsLabel } from '@/rules/placeholderAsLabel.js'
 import type { Rule } from '@/rules/Rule.js'
 import { subjectsOf } from '@tests/subjectsOf.js'
 
@@ -91,6 +92,12 @@ const CASES: [string, Rule, string, string][] = [
     mixedIconFamily,
     `<div>${star(FILLED)}${square}</div>`,
     `<div>${star(FILLED).repeat(4)}${star(OUTLINED)}</div>`,
+  ],
+  [
+    'placeholder-as-label on a plain text search box',
+    placeholderAsLabel,
+    '<input type="text" placeholder="Email">',
+    '<input type="text" placeholder="Search customers…"><br><input aria-label="Filtrar pedidos" placeholder="Nombre">',
   ],
 ]
 

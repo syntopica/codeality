@@ -5,6 +5,7 @@ import { disclosureSelectors } from './probe/disclosureSelectors.js'
 import { isInertTarget } from './probe/isInertTarget.js'
 import { isNativeDropdown } from './probe/isNativeDropdown.js'
 import { markDropdownsWithoutSearch } from './probe/markDropdownsWithoutSearch.js'
+import { namesSearch } from './probe/namesSearch.js'
 import { pseudoTapBox } from './probe/pseudoTapBox.js'
 import { stickyTapCover } from './probe/stickyTapCover.js'
 import { svgNameOf } from './probe/svgNameOf.js'
@@ -696,6 +697,7 @@ export default (mainSelector) => {
       placeholder:
         (element.getAttribute('placeholder') ?? '').trim() !== '' &&
         (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA'),
+      searchHint: namesSearch(element),
       inputType:
         element.tagName === 'INPUT'
           ? element.type
