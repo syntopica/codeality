@@ -34,7 +34,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `codeality-py baseline update`.
 - `codeality-py.toml` exits 2 naming the key where a value of the wrong type was
   converted or crashed before: `coverage-threshold = 79.9`, `true` or `"80"`, a
-  negative `test-budget-seconds`, `respect-gitignore = "false"`, a line limit
+  negative `test-budget-seconds`, `schema-version = 1.0`, an `[[overrides]]`
+  `reason` that is not a string, `respect-gitignore = "false"`, a line limit
   under 1, a number or a list in place of `[limits]`, `[audit]`, `[roles]`,
   `[affected]` or `[[overrides]]`, and a glob with a broken bracket such as
   `src/[`. Zero stays valid for the budget and the threshold.
