@@ -7,8 +7,8 @@ import { readWorkspaceConfig } from '../discovery/readWorkspaceConfig.mjs'
 
 /**
  * The repositories a command runs over: every one under the workspace root,
- * or the git root enclosing each path, which then carries that path as its
- * `focus`. Returns `{ repos, ignored }`, or `{ error }` for an invocation
+ * or the git root enclosing each path. Each repository appears once and carries
+ * the paths given inside it as its `focus`. Returns `{ repos, ignored }`, or `{ error }` for an invocation
  * that names nothing usable (exit 2).
  */
 export async function resolveRepositories({
@@ -47,7 +47,9 @@ export async function resolveRepositories({
     const target = await real(resolve(cwd, path))
     const found = await findGitRoot(target)
     if (!found) return { error: `${target} is not inside a git repository` }
-    repos.push({ name: basename(found.root), ...found, focus: target })
+    const same = repos.find((repo) => repo.root === found.root)
+    if (same) same.focus.push(target)
+    else repos.push({ name: basename(found.root), ...found, focus: [target] })
   }
   return { repos, ignored: [] }
 }

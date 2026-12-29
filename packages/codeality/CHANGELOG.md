@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `install` given several paths of one repository plans it once. The second pass
+  used to refuse the changes the first one had made.
 - `install --only` with a name that is no check or ecosystem exits 2, as in
   `doctor`. It used to print "nothing to do" and exit 0.
 - The `--max-warnings 0` and `--coverage` fixes go to the ESLint and test runner

@@ -9,7 +9,7 @@ import { toFinding } from './toFinding.mjs'
 import { unusedWaivers } from './unusedWaivers.mjs'
 
 /**
- * Every check for one repository: its projects (narrowed to `focus`, a path
+ * Every check for one repository: its projects (narrowed to `focus`, paths
  * inside it, when given) and the repository-level findings. Returns
  * `{ name, projects: [{ path, ecosystem, adopted, findings }], findings }`,
  * where the top-level `findings` are the repository's own.
@@ -19,15 +19,21 @@ export async function doctorRepository(
   { catalogs, today, only, focus, lookup, onOpen },
 ) {
   const all = await detectProjects(repo.root)
-  const focusRel = focus ? relative(repo.root, resolve(focus)) : ''
+  const focused = (focus ?? []).map((path) =>
+    relative(repo.root, resolve(path)),
+  )
   const inFocus = (path) => {
-    if (!focusRel) return true
     const project = path === '.' ? '' : path
     return (
-      project === '' ||
-      focusRel === project ||
-      focusRel.startsWith(project + sep) ||
-      project.startsWith(focusRel + sep)
+      !focused.length ||
+      focused.some(
+        (rel) =>
+          !rel ||
+          !project ||
+          rel === project ||
+          rel.startsWith(project + sep) ||
+          project.startsWith(rel + sep),
+      )
     )
   }
   const projects = all.filter((project) => inFocus(project.path))

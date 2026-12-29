@@ -30,6 +30,25 @@ describe('codeality install', () => {
     expect(stdout).toBe('')
   })
 
+  it('plans two paths of one repository once and applies both', async () => {
+    const repo = await gitRepo(join(await base(), 'web'), {
+      'package.json': json({ name: 'web', packageManager: 'pnpm@10.0.0' }),
+      'apps/a/package.json': adopted({ name: 'a' }),
+      'apps/b/package.json': adopted({ name: 'b' }),
+    })
+    const { stdout, stderr, ran } = await runInstallInProcess([
+      join(repo, 'apps/a'),
+      join(repo, 'apps/b'),
+      '--offline',
+      '--write',
+    ])
+    expect(stderr).not.toContain('uncommitted changes')
+    expect(stdout.match(/^web$/gm)).toHaveLength(2)
+    expect(ran.map(([, cwd]) => cwd)).toEqual(
+      expect.arrayContaining([join(repo, 'apps/a'), join(repo, 'apps/b')]),
+    )
+  })
+
   it('a dry run prints the plan, runs nothing and leaves every byte', async () => {
     const repo = await gitRepo(join(await base(), 'web'), {
       'package.json': adopted(),
