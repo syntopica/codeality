@@ -63,6 +63,8 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New rule `starved-column`: a table cuts one column while another has spare
+  width that would have shown the text. New findings may appear.
 - New rule `value-truncated`: a date, amount, percentage or document number cut
   with an ellipsis or a line clamp. New findings may appear.
 - New rule `nested-modal`: two or more modal dialogs open at once after the
