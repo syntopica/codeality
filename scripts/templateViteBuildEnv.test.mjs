@@ -7,7 +7,7 @@ const templates = new URL('../templates/', import.meta.url)
 
 // A variable set in the environment wins over .env, so an empty one stands for
 // a missing one even on a machine that has the file.
-test('a Vite template does not build without its API address', async () => {
+test('a Vite template does not build without its API address', async (t) => {
   for (const template of ['vite-react-app', 'vue-app', 'tauri-app']) {
     const root = new URL(`${template}/`, templates)
     const vite = createRequire(root).resolve('vite')
@@ -27,7 +27,13 @@ test('a Vite template does not build without its API address', async () => {
     process.env.VITE_API_BASE_URL = ''
     await assert.rejects(load('build'), /VITE_API_BASE_URL/, template)
     await assert.doesNotReject(load('serve'), template)
+    const warn = t.mock.method(console, 'warn', () => {})
     process.env.VITE_API_BASE_URL = 'https://api.test.invalid'
     await assert.doesNotReject(load('build'), template)
+    assert.equal(warn.mock.callCount(), 0, template)
+    process.env.VITE_API_BASE_URL = 'https://api.example.com'
+    await load('build')
+    assert.match(warn.mock.calls[0]?.arguments[0], /example API/, template)
+    warn.mock.restore()
   }
 })

@@ -14,7 +14,12 @@ export default defineConfig({
       name: 'require-env',
       apply: 'build',
       config: (_, { mode }) => {
-        envSchema.parse(loadEnv(mode, import.meta.dirname))
+        const env = envSchema.parse(loadEnv(mode, import.meta.dirname))
+        if (new URL(env.VITE_API_BASE_URL).hostname === 'api.example.com') {
+          console.warn(
+            'This build calls the example API: set VITE_API_BASE_URL.',
+          )
+        }
       },
     },
   ],
