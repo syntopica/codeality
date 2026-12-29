@@ -143,6 +143,11 @@ export default [
 Create `eslint.architecture.ts` in your project root and spread it as the third
 layer.
 
+A flat config that names `boundaries/dependencies` again replaces the options of
+the preset, and `boundaries/elements` replaces its elements. Spread the ones
+`createFrontendBoundariesConfig()` returns and add yours, as
+`templates/nextjs-app/eslint.architecture.ts` does.
+
 ## What is forbidden
 
 - `.eslintrc.*` files

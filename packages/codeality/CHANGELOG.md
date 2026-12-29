@@ -83,6 +83,12 @@
   the run was narrowed to a path the waiver reaches past.
 - `python:config` reads mypy, pytest and coverage settings from `setup.cfg`, and
   pytest and coverage settings from `tox.ini`.
+### Action required
+
+- A Next.js project whose `eslint.architecture.ts` came from `install` or the
+  template has every shared import boundary switched off. Copy the new file of
+  `nextjs-app` over it and fix what `boundaries/dependencies` then reports.
+
 - `doctor` and `install` find a tadu backlog in `.tadu/` as well as `todo/`.
   `backlog:formatters` asks for the folder in use in `.prettierignore`, and the
   generated hooks and CI workflow treat both as backlog.
