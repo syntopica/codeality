@@ -80,6 +80,8 @@
 - A baseline that is not valid JSON, such as one with merge conflict markers, is
   a configuration error (exit 2) that names the file, raised before the browser
   starts. It used to exit 3 after every screen was captured.
+- `blank-route` no longer fails on a main region that web components draw in
+  open shadow roots.
 - `sort-broken` reads a column of MM/DD/YYYY dates month first when one of its
   values only reads that way, and leaves unjudged a column that reads both ways
   with different orders.

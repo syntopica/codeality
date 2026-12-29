@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Web component</title>
+  </head>
+  <body>
+    <main><app-root></app-root></main>
+    <script>
+      // With #empty the component renders a shadow root with nothing in it.
+      const content =
+        location.hash === '#empty' ? '<div></div>' : '<app-orders></app-orders>'
+      document
+        .querySelector('app-root')
+        .attachShadow({ mode: 'open' }).innerHTML = content
+      document
+        .querySelector('app-root')
+        .shadowRoot.querySelector('app-orders')
+        ?.attachShadow({ mode: 'open' })
+        .append(
+          Object.assign(document.createElement('h1'), {
+            textContent: 'Orders',
+          }),
+        )
+    </script>
+  </body>
+</html>

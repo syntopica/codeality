@@ -17,7 +17,11 @@ export const blankRoute: Rule = (snapshot, context) => {
       },
     ]
   }
-  if (descendantsOf(main, snapshot.elements).some(isInk) || main.text !== '')
+  if (
+    main.text !== '' ||
+    main.paintsInShadow ||
+    descendantsOf(main, snapshot.elements).some(isInk)
+  )
     return []
   return [
     {

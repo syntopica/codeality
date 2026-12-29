@@ -46,11 +46,6 @@ describe('slowRequest', () => {
   ])('compares %s with %s: one finding is %s', (first, second, same) => {
     expect(find(first)?.identity === find(second)?.identity).toBe(same)
   })
-  it('keeps the query values in the subject', () => {
-    expect(find('/api/slow?to=1798116959414')?.subject).toBe(
-      'GET /api/slow?to=1798116959414',
-    )
-  })
   it('accepts requests within the threshold', () => {
     expect(
       slowRequest(

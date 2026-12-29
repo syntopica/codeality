@@ -8,6 +8,7 @@ import { isNativeDropdown } from './probe/isNativeDropdown.js'
 import { layoutSizeOf } from './probe/layoutSizeOf.js'
 import { markDropdownsWithoutSearch } from './probe/markDropdownsWithoutSearch.js'
 import { namesSearch } from './probe/namesSearch.js'
+import { paintsInShadow } from './probe/paintsInShadow.js'
 import { pseudoTapBox } from './probe/pseudoTapBox.js'
 import { rootColorSchemeOf } from './probe/rootColorSchemeOf.js'
 import { stickyTapCover } from './probe/stickyTapCover.js'
@@ -750,6 +751,7 @@ export default (mainSelector) => {
       ...(tappable && { accessibleName: accessibleNameOf(element) }),
       expandable: element.hasAttribute('aria-expanded'),
       isMain: element === main,
+      ...(element === main && { paintsInShadow: paintsInShadow(main) }),
       isBanner: element === banner,
       occluder: null,
       ...(style.position === 'absolute' && {
