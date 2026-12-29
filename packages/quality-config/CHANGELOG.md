@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `baseline-changes` keeps a `.baseline-versions.json` it cannot read, such as
+  one with merge conflict markers, and names it in a warning. It used to take it
+  for a missing file and overwrite it, with the entries of the Python and Rust
+  tools.
 - `baseline-audit` works in a bun repository: beside a `bun.lock` or
   `bun.lockb`, and no `pnpm-lock.yaml`, it reads `bun audit --json` instead of
   failing with "pnpm audit did not return JSON".

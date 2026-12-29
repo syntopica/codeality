@@ -145,7 +145,8 @@ the installed versions with `.baseline-versions.json`, prints the changelog
 sections of every release in between with each `### Action required` subsection
 first, then records the installed versions. The notice appears once, in the
 first run after the upgrade. It always exits 0 and never writes under `CI` or
-with `--no-write`. Commit `.baseline-versions.json`.
+with `--no-write`. Commit `.baseline-versions.json`. A stamp that cannot be read
+or parsed is left as it is, with a warning.
 
 ```json
 {

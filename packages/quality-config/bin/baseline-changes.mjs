@@ -16,7 +16,7 @@
 // Exit code is always 0: a notice is not a gate. Under `CI` the file is never
 // written, so a pipeline cannot swallow a notice a person has not seen.
 import { join, resolve } from 'node:path'
-import { argv, cwd, env } from 'node:process'
+import { argv, cwd, env, exit } from 'node:process'
 import { findChanges } from './findChanges.mjs'
 import { formatChanges } from './formatChanges.mjs'
 import { readInstalledPackages } from './readInstalledPackages.mjs'
@@ -30,7 +30,15 @@ const mayWrite = !args.includes('--no-write') && !env.CI
 
 const installed = await readInstalledPackages(root)
 const stampPath = join(root, STAMP_FILE)
-const stamp = await readVersionStamp(stampPath)
+let stamp
+try {
+  stamp = await readVersionStamp(stampPath)
+} catch (error) {
+  console.warn(
+    `baseline-changes: cannot read ${STAMP_FILE} (${error instanceof SyntaxError ? 'not a JSON object' : error.code}), left as it is. Repair it, or delete it to record the installed versions again.`,
+  )
+  exit(0)
+}
 const changes = stamp ? findChanges(installed, stamp) : []
 
 if (changes.length > 0) {

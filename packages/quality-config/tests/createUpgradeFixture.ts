@@ -62,7 +62,11 @@ export function createUpgradeFixture(options: {
         encoding: 'utf8',
         env: { ...process.env, CI: '', ...env },
       })
-      return { status: result.status, stdout: result.stdout }
+      return {
+        status: result.status,
+        stdout: result.stdout,
+        stderr: result.stderr,
+      }
     },
     stamp: () =>
       JSON.parse(

@@ -1,4 +1,10 @@
-import { lstatSync, readFileSync, renameSync, symlinkSync } from 'node:fs'
+import {
+  lstatSync,
+  readFileSync,
+  renameSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createUpgradeFixture } from './createUpgradeFixture'
@@ -87,5 +93,19 @@ describe('baseline-changes', () => {
     })
     fixture.run()
     expect(fixture.stamp()['syntopica-codeality-py']).toBe('0.2.6')
+  })
+
+  it.each([
+    ['merge conflict markers', '<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> x\n'],
+    ['an empty file', ''],
+    ['an array', '[]'],
+  ])('keeps a stamp holding %s and names it', (_case, content) => {
+    const fixture = createUpgradeFixture({ installed: '0.2.0', stamp: STAMP })
+    const stamp = join(fixture.root, '.baseline-versions.json')
+    writeFileSync(stamp, content)
+    const { status, stderr } = fixture.run()
+    expect(status).toBe(0)
+    expect(stderr).toContain('cannot read .baseline-versions.json')
+    expect(readFileSync(stamp, 'utf8')).toBe(content)
   })
 })
