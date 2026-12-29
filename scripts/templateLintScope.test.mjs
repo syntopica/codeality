@@ -10,6 +10,9 @@ test('the ESLint scripts of a template cover what its pre-commit hook lints', ()
     const manifest = new URL(`${name}/package.json`, templates)
     if (!existsSync(manifest)) continue
     const { scripts } = JSON.parse(readFileSync(manifest, 'utf8'))
+    // A git hook that runs the gate needs both warm: test:audit reports them.
+    assert.match(scripts.lint, / --cache /, `${name} lint`)
+    assert.match(scripts['format:check'], / --cache /, `${name} format:check`)
     for (const script of ['lint', 'lint:fix', 'lint:suppress', 'lint:prune']) {
       assert.match(scripts[script], /\beslint \. --/, `${name} ${script}`)
     }

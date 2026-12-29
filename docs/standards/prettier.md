@@ -68,7 +68,7 @@ Every project must expose:
 {
   "scripts": {
     "format": "prettier --write . --list-different",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check . --cache --cache-location node_modules/.cache/prettier/.prettier-cache",
   },
 }
 ```

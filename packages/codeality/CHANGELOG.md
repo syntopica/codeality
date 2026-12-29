@@ -90,6 +90,10 @@
   the run was narrowed to a path the waiver reaches past.
 - `python:config` reads mypy, pytest and coverage settings from `setup.cfg`, and
   pytest and coverage settings from `tox.ini`.
+- The `lint` and `format:check` scripts of the templates keep a cache under
+  `node_modules/.cache`, so a project that runs the gate from a git hook passes
+  `codeality-test check` (`uncached-hook-lint`).
+
 - The `lint` scripts of the templates cover the whole project (`eslint .`), as
   the pre-commit hook does. They named `src`, or `app` and `src`, so an error in
   another folder passed `check:ci` and appeared at commit time. `tauri-app`

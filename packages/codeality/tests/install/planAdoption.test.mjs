@@ -109,8 +109,9 @@ describe('planAdoption', () => {
       'tsconfig.json',
     ])
     expect(plan.scripts).toMatchObject({
-      lint: 'eslint . --max-warnings 0',
-      'format:check': 'prettier --check .',
+      lint: 'eslint . --max-warnings 0 --cache --cache-strategy content --cache-location node_modules/.cache/eslint/',
+      'format:check':
+        'prettier --check . --cache --cache-location node_modules/.cache/prettier/.prettier-cache',
       test: 'vitest run --coverage',
       knip: 'knip',
       prepare: 'lefthook install',
@@ -264,7 +265,9 @@ describe('planAdoption', () => {
       'package.json': json({ dependencies: { next: '16', react: '19' } }),
       'src/app/page.tsx': 'export default () => null\n',
     })
-    expect(plan.scripts.lint).toBe('next typegen && eslint . --max-warnings 0')
+    expect(plan.scripts.lint).toBe(
+      'next typegen && eslint . --max-warnings 0 --cache --cache-strategy content --cache-location node_modules/.cache/eslint/',
+    )
   })
 
   it.each([
