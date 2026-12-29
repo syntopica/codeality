@@ -41,6 +41,8 @@
 - The gate checks skip package manager flags before a script name, so
   `pnpm -s run check:ci`, `pnpm --silent check:ci` and
   `npm run --if-present lint` reach the script.
+- `workflow:pins` reads composite actions too: the ones under `.github/actions`
+  and the local ones a workflow uses. A repository may get a new finding.
 
 ## 0.6.0
 

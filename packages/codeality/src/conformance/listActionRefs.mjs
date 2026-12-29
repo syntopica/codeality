@@ -2,7 +2,7 @@ import { parseWorkflow } from '../ci/parseWorkflow.mjs'
 import { matchActionRefs } from './matchActionRefs.mjs'
 
 /**
- * Every remote action a workflow uses, as `{ ref, line, pinned }`, `pinned`
+ * Every remote action a workflow or a composite action uses, as `{ ref, line, pinned }`, `pinned`
  * when the reference is a full commit. Read from the parsed YAML, so a flow
  * mapping or a quoted key counts too; a workflow that does not parse is read
  * as text. Local (`./.github/actions/x`) and container (`docker://`)
@@ -11,7 +11,7 @@ import { matchActionRefs } from './matchActionRefs.mjs'
 export function listActionRefs(text) {
   let refs
   try {
-    const { jobs, lineOf } = parseWorkflow({ name: 'workflow', text })
+    const { jobs, runs, lineOf } = parseWorkflow({ name: 'workflow', text })
     refs = Object.entries(jobs).flatMap(([id, job]) => [
       { ref: job?.uses, line: lineOf(['jobs', id, 'uses']) },
       ...(Array.isArray(job?.steps) ? job.steps : []).map((step, index) => ({
@@ -19,6 +19,13 @@ export function listActionRefs(text) {
         line: lineOf(['jobs', id, 'steps', index, 'uses']),
       })),
     ])
+    // A composite `action.yml` keeps its steps under `runs`.
+    for (const [index, step] of (runs?.steps ?? []).entries()) {
+      refs.push({
+        ref: step?.uses,
+        line: lineOf(['runs', 'steps', index, 'uses']),
+      })
+    }
   } catch {
     refs = matchActionRefs(text)
   }

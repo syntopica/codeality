@@ -1,4 +1,6 @@
+import { listActionDirs } from '../../conformance/listActionDirs.mjs'
 import { listActionRefs } from '../../conformance/listActionRefs.mjs'
+import { readLocalActions } from '../../conformance/readLocalActions.mjs'
 import { readWorkflows } from '../../conformance/readWorkflows.mjs'
 import { planActionPin } from '../../install/planActionPin.mjs'
 
@@ -12,16 +14,30 @@ export const actionPinsCheck = {
   ecosystem: 'repo',
   scope: 'repository',
   description:
-    'Every action a workflow uses is pinned to a commit, adopted baseline or not.',
+    'Every action a workflow or a local composite action uses is pinned to a commit, adopted baseline or not.',
   applies: () => true,
   plan: planActionPin,
   async inspect(ctx) {
     const unpinned = new Map()
-    for (const { name, text } of await readWorkflows(ctx.repo.root)) {
+    const root = ctx.repo.root
+    const workflows = await readWorkflows(root)
+    const actions = await readLocalActions(
+      root,
+      workflows,
+      await listActionDirs(root),
+    )
+    const files = [
+      ...workflows.map(({ name, text }) => ({
+        path: `.github/workflows/${name}`,
+        text,
+      })),
+      ...actions,
+    ]
+    for (const { path, text } of files) {
       for (const { ref, line, pinned } of listActionRefs(text)) {
         if (pinned) continue
         if (!unpinned.has(ref)) unpinned.set(ref, [])
-        unpinned.get(ref).push({ path: `.github/workflows/${name}`, line })
+        unpinned.get(ref).push({ path, line })
       }
     }
     return [...unpinned].map(([ref, evidence]) => ({

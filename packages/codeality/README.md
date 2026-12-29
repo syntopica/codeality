@@ -174,10 +174,11 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
   leaves a tadu backlog alone) and `instructions:commands` (`CLAUDE.md` and
   `AGENTS.md` name scripts that exist).
 - **workflows**, in every repository that has any, adopted or not:
-  `workflow:pins` (each action at a commit), `workflow:permissions` (a top-level
-  block), `workflow:updater` (Renovate, or Dependabot with `github-actions`) and
-  `workflow:pnpm-version` (`pnpm/action-setup` stops the job when its `version`
-  differs from `packageManager`).
+  `workflow:pins` (each action at a commit, those inside local composite actions
+  too), `workflow:permissions` (a top-level block), `workflow:updater`
+  (Renovate, or Dependabot with `github-actions`) and `workflow:pnpm-version`
+  (`pnpm/action-setup` stops the job when its `version` differs from
+  `packageManager`).
 - **on demand**: `workflow:zizmor` counts the high-severity findings of
   [zizmor](https://docs.zizmor.sh) through `uvx`. A normal run skips it. The CI
   `install` writes runs zizmor with no severity filter, on purpose: a new
