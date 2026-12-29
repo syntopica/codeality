@@ -168,6 +168,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A test package under another name, such as `checks`, is no longer read as
   source when `testpaths` names it and it holds only tests, and `init` does not
   write it as `import-package` or first party.
+- A pytest option with an unbalanced quote, such as `addopts = -m don't` or
+  `testpaths = "te'sts"`, no longer ends in a traceback. `test-audit`,
+  `affected`, `check` and `init` exit 2 naming the file and the option where
+  they read it, and `gate` lets the pytest stage report it.
 - A module whose only declaration is the fallback of an import, such as
   `except ImportError: def loads(s)` in `loads.py`, is clean. Before, `BPY001`
   said that it declares nothing.

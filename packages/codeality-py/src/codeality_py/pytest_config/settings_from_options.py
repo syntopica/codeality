@@ -12,9 +12,10 @@ def settings_from_options(source: str, options: Mapping[str, Any]) -> PytestSett
     defaults = PytestSettings()
     return PytestSettings(
         source=source,
-        addopts=option_words(options.get("addopts")),
-        testpaths=option_words(options.get("testpaths")),
-        python_files=option_words(options.get("python_files")) or defaults.python_files,
-        pythonpath=option_words(options.get("pythonpath")),
-        norecursedirs=option_words(options.get("norecursedirs")),
+        addopts=option_words(options.get("addopts"), f"{source}: addopts"),
+        testpaths=option_words(options.get("testpaths"), f"{source}: testpaths"),
+        python_files=option_words(options.get("python_files"), f"{source}: python_files")
+        or defaults.python_files,
+        pythonpath=option_words(options.get("pythonpath"), f"{source}: pythonpath"),
+        norecursedirs=option_words(options.get("norecursedirs"), f"{source}: norecursedirs"),
     )

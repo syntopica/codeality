@@ -2,6 +2,7 @@
 
 from codeality_py.baseline.baseline_file import BASELINE_FILENAME
 from codeality_py.config.baseline_config import BaselineConfig
+from codeality_py.config.config_error import ConfigError
 from codeality_py.config.missing_test_roots import missing_test_roots
 from codeality_py.gate.stage import Stage
 from codeality_py.gate.stage_kind import StageKind
@@ -32,8 +33,14 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
     """
     missing = missing_test_roots(config)
     roots = [*config.source_roots, *(root for root in config.test_roots if root not in missing)]
-    tests = collected_tests(config, read_pytest_config(config.project_root))
     example = f"{config.test_roots[0]}/test_example.py" if config.test_roots else "test_example.py"
+    hint = f"the project has no test file; add one, as in {example}"
+    try:
+        if collected_tests(config, read_pytest_config(config.project_root)):
+            hint = ""
+    except ConfigError:
+        # No hint: pytest reports the option it cannot split itself.
+        hint = ""
     measured = config.import_packages or config.source_roots
     threshold = config.coverage_threshold
     # A recorded baseline is the migration plan; the gate must honor it, or
@@ -69,7 +76,7 @@ def gate_stages(config: BaselineConfig) -> tuple[Stage, ...]:
             ),
             budget_seconds=float(config.test_budget_seconds),
             budget_source=config.test_budget_source if config.test_budget_seconds else "",
-            failure_hint="" if tests else f"the project has no test file; add one, as in {example}",
+            failure_hint=hint,
         ),
         Stage("pyrefly", StageKind.SHADOW, ("pyrefly", "check")),
     )

@@ -23,9 +23,9 @@ def test_audit_command(project: Path, as_json: bool) -> None:
     """
     try:
         config = load_config(project.resolve())
+        report = run_test_audit(config)
     except ConfigError as error:
         click.echo(f"configuration error: {error}", err=True)
         sys.exit(ExitCode.CONFIGURATION)
-    report = run_test_audit(config)
     click.echo(render_audit_report(report, as_json=as_json))
     sys.exit(ExitCode.FINDINGS if report.findings else ExitCode.OK)

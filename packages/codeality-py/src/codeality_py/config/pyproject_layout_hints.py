@@ -35,5 +35,8 @@ def pyproject_layout_hints(
         for item in wheel.get("packages", ())
         if isinstance(item, str)
     )
-    sources = (*option_words(pytest_options.get("pythonpath")), *packages)
-    return (sources, option_words(pytest_options.get("testpaths")))
+    pythonpath, testpaths = (
+        option_words(pytest_options.get(name), f"pyproject.toml: {name}")
+        for name in ("pythonpath", "testpaths")
+    )
+    return ((*pythonpath, *packages), testpaths)

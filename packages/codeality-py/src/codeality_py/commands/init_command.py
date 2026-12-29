@@ -5,6 +5,7 @@ from pathlib import Path
 
 import click
 
+from codeality_py.config.config_error import ConfigError
 from codeality_py.init.apply_init import apply_init
 from codeality_py.init.plan_disposition import PlanDisposition
 from codeality_py.init.plan_init import plan_init
@@ -43,7 +44,11 @@ def init_command(  # noqa: PLR0913, PLR0917 - one parameter per click option
     if check_only and (should_apply or force):
         raise click.UsageError("--check only plans; it cannot be combined with --apply or --force")
     root = project.resolve()
-    plan = plan_init(root, profile, with_ci)
+    try:
+        plan = plan_init(root, profile, with_ci)
+    except ConfigError as error:
+        click.echo(f"configuration error: {error}", err=True)
+        sys.exit(ExitCode.CONFIGURATION)
     for managed in plan:
         if as_json:
             click.echo(render_plan_json(managed, root))

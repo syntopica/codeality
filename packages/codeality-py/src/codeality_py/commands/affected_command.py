@@ -49,11 +49,11 @@ def affected_command(
     try:
         config = load_config(project.resolve())
         changed = read_changed_files(config.project_root, base)
+        settings = read_pytest_config(config.project_root)
     except ConfigError as error:
         click.echo(f"configuration error: {error}", err=True)
         sys.exit(ExitCode.CONFIGURATION)
     root = config.project_root
-    settings = read_pytest_config(root)
     plan = plan_affected(changed, config.affected, root, base)
     if plan.kind != "full" and plan.ignored:
         names = ", ".join(printable_name(relative_posix(path, root)) for path in plan.ignored)
