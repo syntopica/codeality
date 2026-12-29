@@ -1,9 +1,9 @@
 /// The gate job, as text indented to sit under `jobs:`. It builds
 /// codeality-swift from its release tag, caching `.build` per toolchain.
-func renderSwiftJob(workingDirectory: String) -> String {
+func renderSwiftJob(jobId: String, workingDirectory: String) -> String {
   let tool = ".codeality-swift/packages/codeality-swift"
   return """
-      \(swiftJobId):
+      \(jobId):
         name: codeality-swift (\(workingDirectory))
         runs-on: ubuntu-latest
         container: \(ActionPins.swiftImage)

@@ -18,7 +18,7 @@ public func planInit(
   let relative = relativePath(root.path, to: repoRoot)
   let workingDirectory = relative == root.path || relative.isEmpty ? "." : relative
   planned.append(
-    planCiWorkflow(repoRoot: repoRoot, jobText: renderSwiftJob(workingDirectory: workingDirectory)))
+    planCiWorkflow(repoRoot: repoRoot, workingDirectory: workingDirectory))
   if let caller = planCallerWorkflow(repoRoot: repoRoot) { planned.append(caller) }
   return planned
 }

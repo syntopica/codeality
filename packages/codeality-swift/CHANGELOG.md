@@ -5,6 +5,15 @@
 - The generated CI job uses setup-node v7.2.0.
 - The generated CI job names the exact release of each pinned action. `# v7` is
   a tag that moves, and zizmor reports the comment once it does.
+- Fix: `init --ci` gives each project its own job, `swift-<path>` below the git
+  root, so a second project no longer conflicts with the first. A `swift` job
+  that already runs in the project keeps its id.
+
+### Action required
+
+- If `codeality.yml` has a `swift` job for a project in a subfolder and you add
+  a Swift project at the git root, rename that job to `swift-<path>` first: the
+  root project takes the id `swift`.
 
 ## 0.2.0
 

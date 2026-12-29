@@ -98,6 +98,37 @@ private let dartWorkflow = """
     #expect(try plan(fixture).first { $0.path.hasSuffix(workflow) }?.disposition == .unchanged)
   }
 
+  func planCi(_ fixture: Fixture, _ project: String) throws -> PlannedFile? {
+    try planInit(
+      projectRoot: fixture.root + "/" + project, ci: true, roots: ["Sources"], testRoots: [],
+      entrypoints: []
+    ).first { $0.path.hasSuffix(workflow) }
+  }
+
+  @Test func twoProjectsGetTwoJobs() throws {
+    let fixture = repo()
+    for project in ["apps/a", "apps/b"] {
+      fixture.write(project + "/Sources/A.swift", "")
+      let planned = try #require(try planCi(fixture, project))
+      #expect(planned.disposition != .conflict)
+      _ = try applyInit([planned], force: false)
+    }
+    let merged = read(fixture, workflow)
+    #expect(merged.contains("\n  swift-apps-a:\n"))
+    #expect(merged.contains("\n  swift-apps-b:\n"))
+    #expect(try planCi(fixture, "apps/a")?.disposition == .unchanged)
+  }
+
+  @Test func aProjectKeepsTheSwiftJobAnEarlierReleaseWroteForIt() throws {
+    let fixture = repo()
+    fixture.write("apps/a/Sources/A.swift", "")
+    _ = try applyInit([try #require(try planCi(fixture, "apps/a"))], force: false)
+    fixture.write(
+      workflow,
+      read(fixture, workflow).replacingOccurrences(of: "  swift-apps-a:", with: "  swift:"))
+    #expect(try planCi(fixture, "apps/a")?.disposition == .unchanged)
+  }
+
   @Test func withNoOtherWorkflowAMinimalCallerIsPlanned() throws {
     let fixture = repo()
     let caller = try plan(fixture).first { $0.path.hasSuffix("quality.yml") }
