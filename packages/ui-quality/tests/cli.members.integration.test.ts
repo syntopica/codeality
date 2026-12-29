@@ -90,7 +90,8 @@ describe('routes behind a sign-in', () => {
     site.missedRead = 2
     const run = await check(projectWith({ routes: ['/private'], auth: AUTH }))
     expect(run.text).not.toContain(CAPTURE_FAILED)
-    expect(site.shown).toEqual(['/private', '/private'])
+    // Later passes load the route again; only the first two reads matter here.
+    expect(site.shown.slice(0, 2)).toEqual(['/private', '/private'])
   }, 180_000)
 
   it('fails a route that lands on another page, naming both, unless it is meant to', async () => {

@@ -20,7 +20,7 @@ export const reachableActionsOf = async ({
   if (!collectActions || screen.stress) return {}
   await openRouteFresh(page, route, request)
   await interactWithRoute(page, route, screen)
-  await arrangeScreen(page, route.main, screen)
+  await arrangeScreen(page, route.main, screen, request.hold)
   const failure = await failWrites(page.context())
   try {
     return { actions: await actionsBehindMenusOf(page) }

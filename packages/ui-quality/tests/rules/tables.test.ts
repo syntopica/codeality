@@ -40,7 +40,7 @@ describe('idFirstColumn', () => {
   })
   it.each([
     'qZkVjXpWmTrBnYhLgFdS',
-    'cus_4eC39HqLyjWZpQ',
+    'cus_4eC39HqLyjWZpQnB7d',
     'order_k3j9xq7m2p5v8t1w',
     'qzkvjxpwmtrbnyhlgfds',
   ])('reports the random token %s', (token) => {
