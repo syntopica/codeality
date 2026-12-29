@@ -32,6 +32,10 @@ needs no SDK, and sends nothing until `SENTRY_DSN` is set on the server.
   server. The endpoint is public, takes only that exact shape from the same
   origin, and has limits per page, per address and in total. List the fixed
   words of your routes in `routeWords.ts`: any other segment is sent as `*`.
+- **`basePath` and `assetPrefix`:** set them in `next.config.ts`; the reports
+  read them from there. With an `assetPrefix` on another origin, also set
+  `crossOrigin: 'anonymous'` and send CORS headers from that origin, or the
+  browser hides the errors of those files.
 - **Proxy:** the limit per address reads the last entry of `x-forwarded-for`.
   With two proxies in front that is the inner one, so change it in
   `allowBrowserFailure.ts`.

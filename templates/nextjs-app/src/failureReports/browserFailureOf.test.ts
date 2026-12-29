@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 
 import { browserFailureOf } from './browserFailureOf'
 
@@ -54,4 +54,37 @@ it('replaces an error name that is not a plain word and caps the frames', () => 
   )
   expect(failure?.type).toBe('Error')
   expect(failure?.frames).toHaveLength(20)
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
+it.each([
+  ['a basePath', '/shop', '', 'https://app.example/shop/_next/static/'],
+  [
+    'a CDN assetPrefix',
+    '/shop',
+    'https://cdn.example/assets/',
+    'https://cdn.example/assets/_next/static/',
+  ],
+  [
+    'a path assetPrefix',
+    '',
+    '/assets',
+    'https://app.example/assets/_next/static/',
+  ],
+])('reads the frames of an app with %s', (_, basePath, assetPrefix, root) => {
+  vi.stubEnv('APP_BASE_PATH', basePath)
+  vi.stubEnv('APP_ASSET_PREFIX', assetPrefix)
+  expect(
+    browserFailureOf(
+      failed(`x\n    at ${root}chunks/a.js?dpl=1:1:2`),
+      `https://app.example${basePath}/api/abc`,
+    ),
+  ).toEqual({
+    type: 'TypeError',
+    route: '/api/*',
+    frames: [{ file: '_next/static/chunks/a.js', line: 1, column: 2 }],
+  })
 })

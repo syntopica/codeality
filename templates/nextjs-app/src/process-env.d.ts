@@ -10,6 +10,8 @@ declare namespace NodeJS {
   // `interface`, not `type`, and it has to be: this augments Node's own
   // ProcessEnv by declaration merging, which only interfaces do.
   interface ProcessEnv {
+    APP_ASSET_PREFIX?: string
+    APP_BASE_PATH?: string
     NEXT_PUBLIC_SITE_URL?: string
     SENTRY_DSN?: string
     SENTRY_RELEASE?: string

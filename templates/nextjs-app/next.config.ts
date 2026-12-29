@@ -22,4 +22,10 @@ const nextConfig: NextConfig = {
   },
 }
 
+// The browser failure reports need to know where Next serves the app from.
+nextConfig.env = {
+  APP_BASE_PATH: nextConfig.basePath ?? '',
+  APP_ASSET_PREFIX: nextConfig.assetPrefix ?? '',
+}
+
 export default nextConfig

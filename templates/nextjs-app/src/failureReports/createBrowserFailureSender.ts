@@ -12,7 +12,7 @@ export function createBrowserFailureSender(): (
       const failure = browserFailureOf(error, globalThis.location.href)
       if (failure === null) return
       left -= 1
-      await fetch('/api/browser-error', {
+      await fetch(`${process.env.APP_BASE_PATH ?? ''}/api/browser-error`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(failure),

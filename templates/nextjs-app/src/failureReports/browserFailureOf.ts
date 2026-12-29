@@ -14,7 +14,10 @@ export function browserFailureOf(
 ): BrowserFailure | null {
   if (!(error instanceof Error)) return null
   const page = new URL(pageUrl)
-  const ours = `${page.origin}/_next/static/`
+  // Next serves its files under assetPrefix, or else basePath (next.config.ts).
+  const basePath = process.env.APP_BASE_PATH ?? ''
+  const prefix = process.env.APP_ASSET_PREFIX || basePath
+  const ours = new URL(`${prefix.replace(/\/$/, '')}/_next/static/`, page).href
   const frames = (error.stack ?? '').split('\n').flatMap((line) => {
     // The stack may repeat the message, so only a line that is a frame counts.
     const [, url, row, column] =
@@ -22,15 +25,19 @@ export function browserFailureOf(
         line,
       ) ?? []
     if (!url?.startsWith(ours)) return []
-    const { pathname } = new URL(url)
+    const [path = ''] = url.slice(ours.length).split(/[?#]/)
     return [
-      { file: pathname.slice(1), line: Number(row), column: Number(column) },
+      {
+        file: `_next/static/${path}`,
+        line: Number(row),
+        column: Number(column),
+      },
     ]
   })
   if (frames.length === 0) return null
   return {
     type: /^[a-z][a-z0-9]{0,59}$/i.test(error.name) ? error.name : 'Error',
-    route: routeTemplateOf(page.pathname),
+    route: routeTemplateOf(page.pathname.slice(basePath.length) || '/'),
     frames: frames.slice(0, browserFailureLimits.frames),
   }
 }
