@@ -7,11 +7,12 @@ struct NoInlineSql: Rule {
     visitor.walk(file.tree)
     return visitor.found.filter { looksLikeSql(stringLiteralText($0)) }.map { literal in
       let location = file.converter.location(for: literal.positionAfterSkippingLeadingTrivia)
+      let endLine = file.converter.location(for: literal.endPositionBeforeTrailingTrivia).line
       return Finding(
         code: code,
         message: "inline SQL; move this query into a .sql resource and load it from there",
-        location: Location(file.path, location.line, location.column),
-        endLine: file.converter.location(for: literal.endPositionBeforeTrailingTrivia).line)
+        location: Location(file.path, location.line, location.column), endLine: endLine,
+        context: literalContext(literal, file.text, location.line, endLine))
     }
   }
 }

@@ -15,7 +15,8 @@ public func structureStage(projectRoot: String, config: SwiftConfig, baseline: B
       code: "\($0.code.code) \($0.code.slug)", message: $0.message, location: $0.location,
       fingerprint: $0.fingerprint)
   }
-  let classified = classifyGateFindings(findings, baseline?.section("structure") ?? [:])
+  let classified = classifyGateFindings(
+    findings, acceptedDebt(baseline?.section("structure") ?? [:], check.findings))
   return StageResult(
     name: "structure", kind: .required,
     command: baseline == nil ? "codeality-swift check" : "codeality-swift baseline check",

@@ -21,6 +21,9 @@ struct CodealitySwift: AsyncParsableCommand {
       } else {
         try command.run()
       }
+    } catch let error as UnparsedSourcesError {
+      FileHandle.standardError.write(Data("\(error.message)\n".utf8))
+      Foundation.exit(CodealitySwiftCore.ExitCode.findings.rawValue)
     } catch let error as ConfigError {
       FileHandle.standardError.write(Data("configuration error: \(error.message)\n".utf8))
       Foundation.exit(CodealitySwiftCore.ExitCode.configuration.rawValue)

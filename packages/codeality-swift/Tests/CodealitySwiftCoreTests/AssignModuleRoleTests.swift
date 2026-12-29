@@ -35,6 +35,17 @@ import Testing
     )
   }
 
+  @Test func aSentenceThatGoesOnIsNotAMarker() throws {
+    for line in [
+      "// DO NOT EDIT without asking the platform team.", "// Generated code lives elsewhere",
+    ] {
+      #expect(try role("Sources/A.swift", line + "\n") == .ordinary)
+    }
+    for line in ["// DO NOT EDIT.", "// DO NOT EDIT", "/* Generated code */"] {
+      #expect(try role("Sources/A.swift", line + "\r\n") == .generated)
+    }
+  }
+
   @Test func testsByNameOrDirectory() throws {
     #expect(try role("Sources/FooTests.swift") == .test)
     #expect(try role("Tests/Core/Foo.swift") == .test)

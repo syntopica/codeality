@@ -4,6 +4,17 @@
 
 ### Action required
 
+- An inline `// codeality-swift: ignore[...]` no longer covers BSW001 to BSW004,
+  which are about the whole file; use `ignore-file[...] reason: ...`. A warning
+  names each ignore that covers nothing.
+- A suppression counts only as a comment that starts with the marker: one inside
+  a string, or quoted later in a comment, silences nothing.
+- `baseline create` and `baseline update` refuse to record while a file does not
+  parse, and an entry recorded for a parse error covers nothing.
+- A string over several lines is identified by its whole text, so a recorded
+  BSW005 for one reads as new; run `baseline update` once.
+- `DO NOT EDIT` and `Generated code` mark a file generated only when the
+  sentence ends there, so a file that was exempt may now be checked.
 - BSW005 reads more: strings are judged with their escapes resolved
   (`"SELECT id\nFROM t"`), and so are the literals inside another one's
   interpolation. A green project can turn red.

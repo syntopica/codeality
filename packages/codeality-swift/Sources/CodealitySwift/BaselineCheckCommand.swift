@@ -13,7 +13,8 @@ struct BaselineCheckCommand: AsyncParsableCommand {
     let baseline = try readBaseline(projectRoot: root) ?? BaselineFile(sections: [:])
     let result = try checkProject(projectRoot: root, config: try loadConfig(projectRoot: root))
     let classified = classifyFingerprints(
-      result.findings.map(\.fingerprint), baseline.section("structure"))
+      result.findings.map(\.fingerprint),
+      acceptedDebt(baseline.section("structure"), result.findings))
     for (finding, state) in zip(result.findings, classified.states) where state == "new" {
       print(renderFindingLine(finding))
     }

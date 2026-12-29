@@ -8,6 +8,8 @@ public func recordSections(projectRoot: String, base: BaselineFile, sections: [S
   var result = base
   if sections.contains("structure") {
     let check = try checkProject(projectRoot: projectRoot, config: config)
+    let unparsed = check.findings.filter { $0.code == .bsw000 }.map(\.location.path)
+    if !unparsed.isEmpty { throw UnparsedSourcesError(paths: unparsed) }
     result = result.withSection("structure", fingerprintCounts(check.findings.map(\.fingerprint)))
   }
   for name in ["swiftlint", "duplicates"] where sections.contains(name) {

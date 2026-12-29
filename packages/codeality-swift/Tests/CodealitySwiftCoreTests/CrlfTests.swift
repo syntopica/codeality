@@ -7,9 +7,15 @@ import Testing
     #expect(lineContext("a\r\n  b  c\r\nd", 2) == "b c")
   }
 
-  @Test func suppressionsKeepTheirCrlfLineNumbers() {
+  @Test func suppressionsKeepTheirCrlfLineNumbers() throws {
     let text = "let a = 1\r\nlet b = 2 // codeality-swift: ignore[BSW005]\r\n"
-    #expect(parseSuppressions(text) == [Suppression(code: "BSW005", line: 2)])
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\n")
+    fixture.write("Sources/a.swift", text)
+    let file = try parseSourceFile(
+      projectRoot: fixture.root, path: "Sources/a.swift",
+      config: try loadConfig(projectRoot: fixture.root))
+    #expect(parseSuppressions(file) == [Suppression(code: "BSW005", line: 2)])
   }
 
   @Test func aGeneratedMarkerOnACrlfSecondLineCounts() {

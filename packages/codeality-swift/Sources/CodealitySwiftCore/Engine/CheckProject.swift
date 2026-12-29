@@ -17,7 +17,7 @@ public func checkProject(
   var findings: [Finding] = []
   for path in paths {
     let file = try parseSourceFile(projectRoot: projectRoot, path: path, config: config)
-    for finding in try checkSourceFile(file, config) {
+    for finding in try checkSourceFile(file, config, warn: { warnings.append($0) }) {
       let identity = fingerprint(
         section: "structure", code: finding.code.code, path: path,
         context: fingerprintContext(finding, file.text))
