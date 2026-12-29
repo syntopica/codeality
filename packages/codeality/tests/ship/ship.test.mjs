@@ -77,6 +77,27 @@ describe('codeality ship', { timeout: 30_000 }, () => {
     expect(repo.git('worktree', 'list').split('\n')).toHaveLength(1)
   })
 
+  it('pushes once more when the connection drops', async () => {
+    const repo = await shipFixture()
+    const last = await repo.commit('one')
+    await repo.dropPushes(1)
+    const { code, text } = await repo.ship()
+    expect(text).toContain('pushing once more')
+    expect(code).toBe(0)
+    expect(repo.remote()).toBe(last)
+  })
+
+  it('stops after the second dropped push', async () => {
+    const repo = await shipFixture()
+    const before = repo.remote()
+    await repo.commit('one')
+    await repo.dropPushes(2)
+    const { code, text } = await repo.ship()
+    expect(text).toContain('failed (SIGPIPE)')
+    expect(code).toBe(1)
+    expect(repo.remote()).toBe(before)
+  })
+
   it('runs the hook of the clone when the checkout has none', async () => {
     const repo = await shipFixture()
     const before = repo.remote()

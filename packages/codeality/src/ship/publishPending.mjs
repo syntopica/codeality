@@ -54,7 +54,7 @@ export async function publishPending({ root, commonDir, live, env, say }) {
     const tree = checkoutPath({ commonDir, env })
     try {
       await prepareCheckout({ root, tree, commit, env })
-      await pushCommit({ root, tree, commit, branch, env })
+      await pushCommit({ root, tree, commit, branch, env, say })
     } finally {
       await removeCheckout({ root, tree, say })
     }

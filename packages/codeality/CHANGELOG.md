@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ship` pushes once more when the push dies by SIGPIPE and origin has not
+  moved: a server drops a connection left idle behind a long pre-push gate.
 - The `deps:graph` script names the source folders the project has, by its
   framework (`app server` for Nuxt, `app src` for Next.js). It was always
   `depcruise src`, which failed without `src/` and skipped `app/` beside it.

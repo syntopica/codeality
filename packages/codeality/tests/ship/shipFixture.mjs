@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import {
+  mkdir,
   mkdtemp,
   readdir,
   readFile,
@@ -36,6 +37,7 @@ export async function shipFixture() {
   await hook(
     `sleep 0.3; git status --porcelain >> ${pushes}; echo "push $PWD" >> ${pushes}`,
   )
+  let path = process.env.PATH
   return {
     root,
     git,
@@ -50,6 +52,26 @@ export async function shipFixture() {
       git('commit', '-q', '-m', name)
       return git('rev-parse', 'HEAD')
     },
+    // A `git` first on PATH whose first `failures` pushes die by SIGPIPE, as
+    // when the server has dropped the connection.
+    async dropPushes(failures) {
+      const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim()
+      const count = join(base, 'drops')
+      await mkdir(join(base, 'bin'), { recursive: true })
+      await writeFile(
+        join(base, 'bin/git'),
+        `#!/bin/sh
+case " $* " in *" push "*)
+  if [ "$(wc -l < ${count} 2>/dev/null || echo 0)" -lt ${failures} ]; then
+    echo >> ${count}; kill -PIPE $$
+  fi ;;
+esac
+exec ${real} "$@"
+`,
+        { mode: 0o755 },
+      )
+      path = `${join(base, 'bin')}:${process.env.PATH}`
+    },
     async ship(...args) {
       const bin = fileURLToPath(
         new URL('../../bin/codeality.mjs', import.meta.url),
@@ -58,6 +80,7 @@ export async function shipFixture() {
         cwd: root,
         env: {
           ...process.env,
+          PATH: path,
           XDG_CACHE_HOME: join(base, 'cache'),
           CODEALITY_SHIP_POLL: '0.1',
           CODEALITY_SHIP_PREVIOUS_WAIT: '0.2',

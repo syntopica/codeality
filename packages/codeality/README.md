@@ -122,6 +122,9 @@ where each push deploys and the next one cancels it.
   `.env`. `ship` deletes it when the push ends, published or not. A checkout
   without the pre-push hook of the clone runs that of the clone, and a lefthook
   hook that finds no lefthook stops the push.
+- **A dropped connection.** A server can close the connection while a long
+  pre-push hook runs, and `git push` dies by SIGPIPE. When origin has not moved,
+  `ship` pushes once more, which runs the hook again.
 - **`--live <command>`** is a shell command, run at the repository root, that
   prints the commit production runs. `ship` then waits up to 4 minutes for the
   release before it, and up to 15 for its own. Without it, `ship` ends at the
