@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { classifyRun } from '@/baseline/classifyRun.js'
 import { recordedMeasurements } from '@/baseline/recordedMeasurements.js'
 import { renderClassified } from '@/baseline/renderClassified.js'
 import { UI_MEASUREMENT_POLICY } from '@/baseline/UI_MEASUREMENT_POLICY.js'
@@ -58,6 +59,22 @@ describe('measured UI baseline', () => {
     expect(renderClassified(grown)).toMatch(
       /^1 new \(1 worse than recorded\), 0 known, 0 resolved\n/u,
     )
+  })
+
+  it('compares a renamed disclosure with the screen without it', () => {
+    const open = (id: string, observed: number): Finding => {
+      const [closed] = overflow(37).measurements ?? []
+      const screen = `390x844 light disclosure [aria-controls="${id}"]`
+      return {
+        ...overflow(37),
+        measurements: closed ? [closed, { ...closed, screen, observed }] : [],
+      }
+    }
+    const baseline = accepted(open('radix-:r1:', 37))
+    expect(classifyRun([open('radix-:r3:', 37)], baseline).new).toEqual([])
+    expect(
+      classifyRun([open('radix-:r3:', 90)], baseline).worsened,
+    ).toHaveLength(1)
   })
 
   it('records nothing for an unmeasured finding', () => {

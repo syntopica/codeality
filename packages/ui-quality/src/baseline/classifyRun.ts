@@ -1,4 +1,5 @@
 import { UI_MEASUREMENT_POLICY } from '@/baseline/UI_MEASUREMENT_POLICY.js'
+import { withDisclosureBaselines } from '@/baseline/withDisclosureBaselines.js'
 import { isUnmeasured } from '@/check/isUnmeasured.js'
 import type { Finding } from '@/model/Finding.js'
 import type { BaselineFile } from '@syntopica/gate-kit/BaselineFile'
@@ -15,9 +16,10 @@ export const classifyRun = (
   findings: Finding[],
   baseline: BaselineFile,
 ): ClassifiedFindings<Finding> => {
+  const measured = findings.filter((finding) => !isUnmeasured(finding))
   const classified = classifyFindings(
-    findings.filter((finding) => !isUnmeasured(finding)),
-    baseline,
+    measured,
+    withDisclosureBaselines(measured, baseline),
     UI_MEASUREMENT_POLICY,
   )
   classified.new.unshift(...findings.filter(isUnmeasured))

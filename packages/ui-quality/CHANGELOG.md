@@ -203,6 +203,10 @@
   3 and write nothing, and `check` reports it whatever the baseline carries. A
   baseline recorded on a timeout passed every later run with no accessibility
   audit.
+- Fix: a disclosure screen the baseline does not name is compared with the value
+  of the same viewport and scheme without it, instead of 0. A button whose
+  `aria-controls` is a generated id failed every accepted accessibility and
+  overflow finding of its route when the id changed.
 
 ## 0.12.0
 
