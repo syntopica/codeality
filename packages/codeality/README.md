@@ -62,7 +62,9 @@ key that does not exist), `run` (a package manager command), `conflict` and
   template, the scripts it lacks, the devDependencies those configs and scripts
   need, the gate wiring files and, at the repository root with no workflow yet,
   the CI workflow. Hooks and commitlint are set up at the repository root only.
-  A framework without a template of its own asks for `--profile <template>`.
+  A framework without a template of its own asks for `--profile <template>`. The
+  scripts, hooks and workflow are written for pnpm, so a project of npm, Yarn or
+  Bun gets a `manual` line.
 - **Workflows that exist**, in any repository: each action pinned to a tag moves
   to the commit that tag points at now, so the same code keeps running and the
   updater offers later releases, a workflow that only reads gets

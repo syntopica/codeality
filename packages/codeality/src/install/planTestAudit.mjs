@@ -1,5 +1,6 @@
 import { GATES } from '../conformance/gates.mjs'
 import { inProject } from './inProject.mjs'
+import { runScriptCommand } from './runScriptCommand.mjs'
 
 const GATE = GATES.find(({ id }) => id === 'test-audit')
 
@@ -34,7 +35,12 @@ export function planTestAudit(ctx, finding) {
   return [
     script(GATE.script, 'codeality-test check'),
     ...(scripts['check:ci']
-      ? [script('check:ci', `${scripts['check:ci']} && pnpm ${GATE.script}`)]
+      ? [
+          script(
+            'check:ci',
+            `${scripts['check:ci']} && ${runScriptCommand(ctx.manager, GATE.script)}`,
+          ),
+        ]
       : []),
   ]
 }

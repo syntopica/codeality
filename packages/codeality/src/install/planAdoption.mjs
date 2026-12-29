@@ -13,6 +13,7 @@ import { ciWorkflow } from '../scaffold/ciWorkflow.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
+import { assertPnpm } from './assertPnpm.mjs'
 import { configTools } from './configTools.mjs'
 import { fitLintScript } from './fitLintScript.mjs'
 import { inProject } from './inProject.mjs'
@@ -51,12 +52,14 @@ const CONFIGS = [
  * is planned for a project at its root only. Nothing that exists is replaced:
  * a repository with git hooks of its own gets no lefthook, and a line that
  * says what to add to them.
- * Throws when the framework has no single template: `--profile` decides.
+ * Throws for a project of another package manager than pnpm, and when the
+ * framework has no single template: `--profile` decides.
  */
 export async function planAdoption(ctx, finding, { profile } = {}) {
   const root = ctx.repo.root
   const project = ctx.project.path
   const directory = ctx.project.abs
+  assertPnpm(ctx.manager, 'adoption')
   const manifest = await readManifest(directory)
   const deps = collectDeps(manifest)
   const chosen = profileFor(deps, profile)

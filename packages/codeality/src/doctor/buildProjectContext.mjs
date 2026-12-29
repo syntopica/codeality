@@ -4,6 +4,7 @@ import { parseWorkflow } from '../ci/parseWorkflow.mjs'
 import { traceWorkflows } from '../ci/traceWorkflows.mjs'
 import { loadContext } from '../conformance/loadContext.mjs'
 import { readWorkflows } from '../conformance/readWorkflows.mjs'
+import { findPackageManager } from '../install/findPackageManager.mjs'
 
 /**
  * The snapshot every check of one project reads, built once. The legacy npm
@@ -28,6 +29,11 @@ export async function buildProjectContext({
     // Read by migration predicates: a waiver of migration:<id> is the
     // manual receipt for that record.
     waivers,
+  }
+  // What install renders commands for; adoption needs it too, so it is read
+  // for a project that has not adopted yet.
+  if (project.ecosystem === 'npm') {
+    ctx.manager = (await findPackageManager(repo.root, project.path)).name
   }
   if (project.ecosystem === 'npm' && project.adopted) {
     try {

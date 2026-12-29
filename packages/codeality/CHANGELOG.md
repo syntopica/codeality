@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `install` no longer adopts an npm, Yarn or Bun project with pnpm scripts, git
+  hooks and CI: adoption, the CI workflow and a `lefthook.yml` are manual lines
+  with the reason. A gate added to such a project's scripts is written with its
+  own manager (`npm run test:audit`).
 - `install` indents a new `allowBuilds` entry like the ones in the file. A
   four-space block used to become invalid YAML and the install was rolled back.
 - `install` no longer creates a `pnpm-workspace.yaml` in a project that declares

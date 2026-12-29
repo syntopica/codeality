@@ -3,8 +3,10 @@ import { relative } from 'node:path'
 import { COVERAGE_THRESHOLDS_BLOCK } from '../conformance/coverageThresholdsBlock.mjs'
 import { ciWorkflow } from '../scaffold/ciWorkflow.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
+import { assertPnpm } from './assertPnpm.mjs'
 import { inProject } from './inProject.mjs'
 import { planActionUpdater } from './planActionUpdater.mjs'
+import { runScriptCommand } from './runScriptCommand.mjs'
 
 /**
  * The operations for a finding of a legacy conformance check, from the `fix`
@@ -31,10 +33,14 @@ export async function operationsFromLegacyFix(finding, ctx) {
   }
   if (fix.kind === 'append-to-script') {
     const current = manifest.scripts?.[fix.name]
-    if (current?.split(' && ').includes(fix.value)) return []
+    // The checks write `pnpm <script>`; say it the project's way.
+    const value = fix.value.replace(/^pnpm ([\w:-]+)$/, (_, script) =>
+      runScriptCommand(ctx.manager, script),
+    )
+    if (current?.split(' && ').includes(value)) return []
     return key(
       ['scripts', fix.name],
-      current ? `${current} && ${fix.value}` : fix.value,
+      current ? `${current} && ${value}` : value,
       false,
     )
   }
@@ -46,6 +52,7 @@ export async function operationsFromLegacyFix(finding, ctx) {
   }
   if (fix.kind === 'write-workflow') {
     if (project !== '.') return null
+    assertPnpm(ctx.manager, 'the CI workflow')
     return [
       ...file('.github/workflows/ci.yml', {
         type: 'create',

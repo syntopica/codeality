@@ -1,5 +1,6 @@
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
+import { assertPnpm } from './assertPnpm.mjs'
 import { inProject } from './inProject.mjs'
 import { planConfigPackages } from './planConfigPackages.mjs'
 import { planTestAudit } from './planTestAudit.mjs'
@@ -45,6 +46,9 @@ export async function planConfigFile(ctx, finding, { profile } = {}) {
       path,
       edit: { type: 'create', content },
     })
+  }
+  if (/\bpnpm\b/.test(planned[0].edit.content)) {
+    assertPnpm(ctx.manager, create)
   }
   const packages = await planConfigPackages(
     {
