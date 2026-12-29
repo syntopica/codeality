@@ -29,6 +29,25 @@ describe('repeatedRowAction', () => {
     expect(count('')).toBe(0)
     expect(count('row')).toBe(1)
   })
+  it.each(['×', '⋯', '▶', '+'])(
+    'leaves a button showing only %s alone, as an icon',
+    (symbol) => {
+      expect(
+        repeatedRowAction(
+          snapshotOf(withRowButtons(tableOf({ rows: 5 }), () => symbol)),
+          ruleContext(),
+        ),
+      ).toEqual([])
+    },
+  )
+  it('reports four rows with Edit', () => {
+    expect(
+      repeatedRowAction(
+        snapshotOf(withRowButtons(tableOf({ rows: 4 }), () => 'Edit')),
+        ruleContext(),
+      ),
+    ).toHaveLength(1)
+  })
   it('accepts three rows, distinct labels and buttons with no text', () => {
     for (const [rows, label] of [
       [3, () => LABEL],

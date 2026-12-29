@@ -50,6 +50,8 @@
   letters.
 - Fix: `redundant-total` leaves a subtotal alone when more amounts follow it
   before the total.
+- Fix: `repeated-row-action` no longer asks for an icon where the button shows
+  only a symbol, such as × or ⋯.
 - New rule `nested-modal`: two or more modal dialogs open at once after the
   route's clicks. An alert dialog over another is accepted.
 - New rule `row-link-only`: 4 or more like rows that open only through a small
