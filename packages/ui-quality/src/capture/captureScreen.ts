@@ -1,6 +1,6 @@
 import { arrangeScreen } from '@/capture/arrangeScreen.js'
 import { auditWithoutConsoleNoise } from '@/capture/auditWithoutConsoleNoise.js'
-import { checkAction } from '@/capture/checkAction.js'
+import { disruptiveChecksOf } from '@/capture/disruptiveChecksOf.js'
 import { exerciseScreen } from '@/capture/exerciseScreen.js'
 import { fileDigest } from '@/capture/fileDigest.js'
 import { interactWithRoute } from '@/capture/interactWithRoute.js'
@@ -47,8 +47,8 @@ export const captureScreen = async ({
   consoleLog.stop()
   load.stop()
   // After the recorders stop: the failures it injects are not the site's.
-  const actions = exercise
-    ? await checkAction(page, route.main).catch(() => [])
+  const disrupted = exercise
+    ? await disruptiveChecksOf(page, route, request.baseUrl)
     : []
   const requests = await retimeSlowRequests(page, load.requests, slowRequestMs)
   return {
@@ -61,7 +61,7 @@ export const captureScreen = async ({
     consoleErrors: consoleLog.errors,
     interactionFailures,
     requests,
-    behaviour: [...behaviour, ...actions],
+    behaviour: [...behaviour, ...disrupted],
     layoutShift,
     failedImages: imageLog.urls,
     selectableRows: rows,

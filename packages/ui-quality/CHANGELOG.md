@@ -65,6 +65,9 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New rule `premature-empty-state`: each route is loaded once more with its data
+  requests held back, and an empty message or a blank panel that content later
+  replaces is reported. New findings may appear.
 - New rule `tab-strip-overflow`: a tab list or navigation strip that scrolls
   sideways and hides some of its items. New findings may appear.
 - `side-stripe-accent` also sees a stripe of 3px or more drawn with an inset box

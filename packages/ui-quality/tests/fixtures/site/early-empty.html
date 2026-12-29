@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoices</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        padding: 16px;
+      }
+      .skeleton {
+        width: 320px;
+        height: 24px;
+        background: #e5e7eb;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Invoices</h1>
+      <div id="list">No invoices yet</div>
+    </main>
+    <script>
+      fetch('/invoice-names.json')
+        .then((response) => response.json())
+        .then((names) => {
+          const list = document.querySelector('#list')
+          list.textContent = names.length ? '' : 'No invoices yet'
+          for (const name of names) {
+            const item = document.createElement('p')
+            item.textContent = name
+            list.append(item)
+          }
+        })
+    </script>
+  </body>
+</html>
