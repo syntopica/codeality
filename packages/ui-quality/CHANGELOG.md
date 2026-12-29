@@ -230,6 +230,9 @@
   action.
 - Fix: `placeholder-as-label` leaves alone a search or filter box written as a
   plain text input, told by the first word of its placeholder or `aria-label`.
+- Fix: `label-wrap` counts inputs, media and painted boxes as space the value
+  takes, so a label beside a full-width field or a progress bar is not reported
+  for free space that is not there.
 
 ## 0.12.0
 

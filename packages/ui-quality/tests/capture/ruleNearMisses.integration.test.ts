@@ -7,6 +7,7 @@ import type { ProbeResult } from '@/model/ProbeResult.js'
 import { bareUrl } from '@/rules/bareUrl.js'
 import { grayOnColor } from '@/rules/grayOnColor.js'
 import { headingRhythm } from '@/rules/headingRhythm.js'
+import { labelWrap } from '@/rules/labelWrap.js'
 import { lineLength } from '@/rules/lineLength.js'
 import { mixedIconFamily } from '@/rules/mixedIconFamily.js'
 import { moneyWithoutUnit } from '@/rules/moneyWithoutUnit.js'
@@ -100,6 +101,29 @@ const CASES: [string, Rule, string, string][] = [
     '<input type="text" placeholder="Search customers…"><br><input aria-label="Filtrar pedidos" placeholder="Nombre">',
   ],
 ]
+
+const FORM_LABELS = [
+  'Billing contact email',
+  'Company legal name',
+  'Preferred invoice language',
+]
+const labelRows = (value: string) =>
+  `<div style="width:600px">${FORM_LABELS.map((label) => `<div style="display:flex"><label style="width:110px">${label}</label><div style="flex:1">${value}</div></div>`).join('')}</div>`
+const progressTable = `<table style="width:600px">${FORM_LABELS.map((label) => `<tr><td style="width:110px">${label}</td><td><div style="background:#ddd;height:8px"><div style="background:#06c;width:40%;height:8px"></div></div></td></tr>`).join('')}</table>`
+CASES.push(
+  [
+    'label-wrap beside a full-width input',
+    labelWrap,
+    labelRows('Ready'),
+    labelRows('<input style="width:100%">'),
+  ],
+  [
+    'label-wrap beside a progress bar',
+    labelWrap,
+    labelRows('Ready'),
+    progressTable,
+  ],
+)
 
 describe('rules on a rendered page and its near miss', () => {
   let browser: Browser

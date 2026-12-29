@@ -1,10 +1,10 @@
 import type { ElementBox } from '@/model/ElementBox.js'
 import type { RawFinding } from '@/model/RawFinding.js'
+import { contentSpanOf } from '@/rules/contentSpanOf.js'
 import { LABEL_MAX_WORDS } from '@/rules/LABEL_MAX_WORDS.js'
 import { labelIconIsMisaligned } from '@/rules/labelIconIsMisaligned.js'
 import { labelIconTextOf } from '@/rules/labelIconTextOf.js'
 import { textBoxOf } from '@/rules/textBoxOf.js'
-import { textSpanOf } from '@/rules/textSpanOf.js'
 
 /** One width or icon finding for an eligible short wrapped label. */
 export const labelWrapFindingOf = (
@@ -18,7 +18,7 @@ export const labelWrapFindingOf = (
   if (!label || label.lines < 2) return null
   if (label.text.split(/\s+/).length > LABEL_MAX_WORDS) return null
   const needed = (label.lines - 1) * (label.textRight - label.textLeft)
-  const free = value.width - textSpanOf(value, elements)
+  const free = value.width - contentSpanOf(value, elements)
   const misaligned = composition && labelIconIsMisaligned(composition)
   if (!misaligned && free < needed + 8) return null
   return {
