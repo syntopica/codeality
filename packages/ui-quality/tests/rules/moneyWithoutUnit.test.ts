@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { moneyWithoutUnit } from '@/rules/moneyWithoutUnit.js'
+import { elementBox } from '@tests/elementBox.js'
 import { rows } from '@tests/rows.js'
 import { subjectsOf } from '@tests/subjectsOf.js'
 
@@ -38,6 +39,31 @@ describe('moneyWithoutUnit', () => {
     ['another amount after its sign', '€12', 288],
   ])('reports figures with %s', (_label, sign, x) => {
     expect(subjectsOf(moneyWithoutUnit, list(sign, x))).toEqual(['ul'])
+  })
+  it.each([
+    ['Fees (EUR)', []],
+    ['Fees', ['ul']],
+  ])('reads the unit from the card title "%s"', (title, expected) => {
+    const [root, ...rest] = list('x', 100)
+    const offset = rest.length + 1
+    const card = elementBox({ id: offset, tag: 'div', borderRadius: 8 })
+    const body = elementBox({ id: offset + 1, parent: offset, tag: 'div' })
+    const head = elementBox({ id: offset + 2, parent: offset, tag: 'div' })
+    const heading = elementBox({
+      id: offset + 3,
+      parent: offset + 2,
+      tag: 'h3',
+      text: title,
+    })
+    const boxes = [
+      { ...(root ?? card), parent: body.id },
+      ...rest,
+      card,
+      body,
+      head,
+      heading,
+    ]
+    expect(subjectsOf(moneyWithoutUnit, boxes)).toEqual(expected)
   })
   it('reports a sign on another line of the row', () => {
     const stacked = list('€', 288).map((box) =>

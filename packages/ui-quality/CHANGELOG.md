@@ -52,6 +52,8 @@
   before the total.
 - Fix: `repeated-row-action` no longer asks for an icon where the button shows
   only a symbol, such as × or ⋯.
+- Fix: `money-without-unit` reads the unit from the title of the card around the
+  list, also when header and body are separate boxes.
 - New rule `nested-modal`: two or more modal dialogs open at once after the
   route's clicks. An alert dialog over another is accepted.
 - New rule `row-link-only`: 4 or more like rows that open only through a small
