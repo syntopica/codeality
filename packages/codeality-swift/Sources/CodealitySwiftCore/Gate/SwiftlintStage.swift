@@ -17,8 +17,11 @@ public func swiftlintStage(
       detail: "swiftlint is not installed")
   }
   guard [0, 2].contains(run.exitCode),
-    let findings = try? parseSwiftlintReport(run.stdout, projectRoot: projectRoot)
+    let reported = try? parseSwiftlintReport(run.stdout, projectRoot: projectRoot)
   else { return infrastructureFailure(name, .optional, run) }
+  let findings = reported.filter {
+    !isLeftOut($0.location.path, projectRoot: projectRoot, config: config)
+  }
   let classified = classifyGateFindings(findings, baseline?.section("swiftlint") ?? [:])
   return StageResult(
     name: name, kind: .optional, command: run.command,

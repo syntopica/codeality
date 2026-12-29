@@ -27,15 +27,20 @@ public func formatStage(
   guard run.exitCode == 0 || run.exitCode == 1 else {
     return infrastructureFailure(name, .required, run)
   }
+  var dropped = 0
   let findings = (run.stdout + "\n" + run.stderr).split(separator: "\n").compactMap {
     line -> GateFinding? in
     guard let match = line.wholeMatch(of: diagnosticLinePattern) else { return nil }
+    if isLeftOut(String(match.path), projectRoot: projectRoot, config: config) {
+      dropped += 1
+      return nil
+    }
     return GateFinding(
       code: "format", message: String(match.message),
       location: Location(String(match.path), Int(match.line) ?? 1, Int(match.column) ?? 1))
   }
   return StageResult(
     name: name, kind: .required, command: run.command,
-    status: run.exitCode == 0 ? .passed : .findings,
+    status: run.exitCode == 0 || (findings.isEmpty && dropped > 0) ? .passed : .findings,
     exitCode: run.exitCode, findings: findings, newCount: findings.count)
 }

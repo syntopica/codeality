@@ -16,6 +16,8 @@
   configuration leaves out is named on stderr and skipped.
 - Fix: `roots: [.]`, `./Sources` or `Sources/` no longer spell paths as
   `./Vendor/V.swift`, so `exclude` and `roles` globs apply to them.
+- Fix: the format and swiftlint stages drop findings in excluded and generated
+  files, which `check` and the duplicates stage already leave out.
 
 ### Action required
 

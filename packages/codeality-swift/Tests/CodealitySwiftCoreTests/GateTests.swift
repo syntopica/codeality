@@ -63,6 +63,37 @@ private func stage(_ name: String, _ status: StageStatus, _ kind: StageKind = .r
     #expect(await formatStage(projectRoot: fixture.root, config: config).status == .passed)
   }
 
+  @Test func formatLeavesOutGeneratedAndExcludedFiles() async throws {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\nexclude: [\"Sources/Vendor/**\"]\n")
+    fixture.write("Sources/A.swift", "struct A {}\n")
+    fixture.write("Sources/A.pb.swift", "// DO NOT EDIT.\nstruct  P{}\n")
+    fixture.write("Sources/Vendor/V.swift", "struct  V{}\n")
+    let config = try loadConfig(projectRoot: fixture.root)
+    let result = await formatStage(projectRoot: fixture.root, config: config)
+    #expect(result.status == .passed)
+    #expect(result.findings.isEmpty)
+  }
+
+  @Test func swiftlintLeavesOutGeneratedAndExcludedFiles() async throws {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\nexclude: [\"Sources/Vendor/**\"]\n")
+    fixture.write("Sources/A.pb.swift", "// DO NOT EDIT.\nlet x = 1\n")
+    fixture.write("Sources/Vendor/V.swift", "let x = 1\n")
+    let violations = ["Sources/A.pb.swift", "Sources/Vendor/V.swift"].map {
+      "{\"file\": \"\(fixture.root)/\($0)\", \"line\": 1, \"rule_id\": \"r\", \"reason\": \"x\"}"
+    }
+    fixture.write(
+      "bin/swiftlint", "#!/bin/sh\necho '[\(violations.joined(separator: ","))]'\nexit 2\n")
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755], ofItemAtPath: fixture.root + "/bin/swiftlint")
+    let result = await swiftlintStage(
+      projectRoot: fixture.root, config: try loadConfig(projectRoot: fixture.root), baseline: nil,
+      environment: ["PATH": fixture.root + "/bin"])
+    #expect(result.status == .passed)
+    #expect(result.findings.isEmpty)
+  }
+
   @Test func withoutSwiftlintTheStageIsSkippedAndTheGatePasses() async throws {
     let fixture = Fixture()
     fixture.config("roots: [Sources]\n")
