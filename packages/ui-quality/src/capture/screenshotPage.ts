@@ -2,6 +2,7 @@ import { join } from 'node:path'
 
 import type { Page } from 'playwright'
 
+import { awaitFonts } from '@/capture/awaitFonts.js'
 import { screenshotName } from '@/capture/screenshotName.js'
 import type { Screen } from '@/model/Screen.js'
 
@@ -15,8 +16,7 @@ export const screenshotPage = async (
   screen: Screen,
   keepScroll: boolean,
 ): Promise<string> => {
-  // A string, because this package compiles without the DOM library.
-  await page.evaluate('document.fonts.ready.then(() => true)')
+  await awaitFonts(page)
   // A page that scrolls itself (a chat opening on its last message) would
   // stitch its sticky header into the middle of a full-page capture.
   if (!keepScroll) await page.evaluate('window.scrollTo(0, 0)')
