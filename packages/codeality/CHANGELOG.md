@@ -43,6 +43,7 @@
   `npm run --if-present lint` reach the script.
 - `workflow:pins` reads composite actions too: the ones under `.github/actions`
   and the local ones a workflow uses. A repository may get a new finding.
+- `ci:gate-called` follows a chain of reusable workflows to `codeality.yml`.
 
 ## 0.6.0
 

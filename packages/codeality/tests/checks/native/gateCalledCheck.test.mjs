@@ -38,4 +38,14 @@ describe('ci:gate-called', () => {
       }),
     ).toHaveLength(1)
   })
+
+  it('follows a chain of reusable workflows, only from one that runs', async () => {
+    const chain = (on) => ({
+      'codeality.yml': reusable,
+      'quality.yml': caller('workflow_call'),
+      'main.yml': `on: ${on}\njobs:\n  all:\n    uses: ./.github/workflows/quality.yml\n`,
+    })
+    expect(await actual(chain('push'))).toEqual([])
+    expect(await actual(chain('workflow_dispatch'))).toHaveLength(1)
+  })
 })

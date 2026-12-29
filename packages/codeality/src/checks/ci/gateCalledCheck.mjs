@@ -1,5 +1,5 @@
-import { automaticTriggers } from '../../ci/automaticTriggers.mjs'
 import { parseWorkflow } from '../../ci/parseWorkflow.mjs'
+import { traceWorkflows } from '../../ci/traceWorkflows.mjs'
 import { readWorkflows } from '../../conformance/readWorkflows.mjs'
 
 const NAME = 'codeality.yml'
@@ -15,22 +15,18 @@ export function gateCalledCheck(ecosystem) {
     ecosystem,
     scope: 'project',
     description:
-      'A workflow that runs on push or pull_request calls .github/workflows/codeality.yml, or that one does itself.',
+      'A workflow that runs on push or pull_request calls .github/workflows/codeality.yml, directly or through other reusable workflows, or that one does itself.',
     applies: (ctx) => ctx.project.adopted,
     async inspect(ctx) {
       const workflows = await readWorkflows(ctx.repo.root)
       // No file at all is the missing gate job's finding.
       if (!workflows.some(({ name }) => name === NAME)) return []
-      const runs = workflows.some((workflow) => {
-        const { name, on, jobs } = parseWorkflow(workflow)
-        return (
-          automaticTriggers(on).length > 0 &&
-          (name === NAME ||
-            Object.values(jobs).some((job) =>
-              String(job?.uses ?? '').endsWith(`/.github/workflows/${NAME}`),
-            ))
-        )
-      })
+      const traced = traceWorkflows(
+        workflows.map((workflow) => parseWorkflow(workflow)),
+      )
+      const runs = traced.workflows.some(
+        ({ name, automatic }) => name === NAME && automatic,
+      )
       if (runs) return []
       return [
         {
