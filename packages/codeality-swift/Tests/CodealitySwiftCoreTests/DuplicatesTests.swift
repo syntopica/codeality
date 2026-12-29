@@ -73,6 +73,17 @@ private let block = """
         == .passed)
   }
 
+  @Test func aHiddenDirectoryIsNotCompared() async throws {
+    let fixture = Fixture()
+    fixture.config("roots: [.]\n")
+    fixture.write("A.swift", block)
+    fixture.write(".codeality-swift/B.swift", block.replacingOccurrences(of: "score", with: "rank"))
+    let config = try loadConfig(projectRoot: fixture.root)
+    let result = await duplicatesStage(projectRoot: fixture.root, config: config, baseline: nil)
+    #expect(result.status == .passed)
+    #expect(result.findings.isEmpty)
+  }
+
   @Test func aCheckoutUnderADirectoryCalledBuildStillFindsItsClone() async throws {
     let fixture = Fixture()
     fixture.write("build/app/codeality-swift.yaml", "roots: [Sources]\n")

@@ -7,7 +7,13 @@ public func duplicatesStage(
   environment: [String: String]? = nil
 ) async -> StageResult {
   let name = "duplicates"
-  let sources = duplicateSources(projectRoot: projectRoot, config: config)
+  let sources: [String]
+  do {
+    sources = try duplicateSources(projectRoot: projectRoot, config: config)
+  } catch {
+    return StageResult(
+      name: name, kind: .required, command: "jscpd", status: .failedToRun, detail: "\(error)")
+  }
   // Without a path jscpd falls back to the whole directory.
   if sources.isEmpty {
     return StageResult(

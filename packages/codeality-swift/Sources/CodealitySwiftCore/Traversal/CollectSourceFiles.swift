@@ -3,7 +3,7 @@ import Foundation
 /// Every `.swift` file under the roots and test roots, sorted and
 /// project-relative. A root that does not exist is reported through [warn].
 public func collectSourceFiles(root: String, config: SwiftConfig, warn: (String) -> Void)
-  -> [String]
+  throws -> [String]
 {
   var files = Set<String>()
   for directory in config.roots + config.testRoots {
@@ -15,7 +15,7 @@ public func collectSourceFiles(root: String, config: SwiftConfig, warn: (String)
       warn("root \(directory) does not exist")
       continue
     }
-    files.formUnion(walkRoot(projectRoot: root, root: directory))
+    files.formUnion(try walkRoot(projectRoot: root, root: directory, warn: warn))
   }
   return files.sorted()
 }

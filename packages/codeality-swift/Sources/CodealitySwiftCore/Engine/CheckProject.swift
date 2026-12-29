@@ -11,7 +11,7 @@ public func checkProject(
   var warnings: [String] = []
   let paths = try selectFiles(
     projectRoot: projectRoot, config: config,
-    files: collectSourceFiles(root: projectRoot, config: config) { warnings.append($0) },
+    files: try collectSourceFiles(root: projectRoot, config: config) { warnings.append($0) },
     arguments: only, warn: skipped)
   var findings: [Finding] = []
   for path in paths {
