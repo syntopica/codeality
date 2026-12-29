@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { ESLINT_CONFIG_NAMES } from './eslintConfigNames.mjs'
 import { readConfigModule } from './readConfigModule.mjs'
 
 /**
@@ -14,9 +15,7 @@ import { readConfigModule } from './readConfigModule.mjs'
 export async function readEslintConfig(root) {
   let path
   let text
-  for (const name of ['ts', 'mts', 'js', 'mjs', 'cjs'].map(
-    (extension) => `eslint.config.${extension}`,
-  )) {
+  for (const name of ESLINT_CONFIG_NAMES) {
     try {
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       text = await readFile(resolve(root, name), 'utf8')

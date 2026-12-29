@@ -1,14 +1,10 @@
 import { access } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { ESLINT_CONFIG_NAMES } from '../eslint/eslintConfigNames.mjs'
+
 export async function hasEslintConfig(root) {
-  const candidates = [
-    'eslint.config.js',
-    'eslint.config.mjs',
-    'eslint.config.cjs',
-    'eslint.config.ts',
-  ]
-  for (const f of candidates) {
+  for (const f of ESLINT_CONFIG_NAMES) {
     try {
       await access(resolve(root, f))
       return true

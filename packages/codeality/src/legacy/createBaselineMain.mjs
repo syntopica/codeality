@@ -245,7 +245,7 @@ async function main() {
     }
     if (flags.hard && !eslintOk) {
       console.error(
-        'create-baseline --hard: expected eslint.config.js|mjs|cjs|ts in project root.',
+        'create-baseline --hard: expected eslint.config.js|mjs|cjs|ts|mts|cts in project root.',
       )
       failed = true
     }

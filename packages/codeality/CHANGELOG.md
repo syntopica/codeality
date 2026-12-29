@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `create-baseline --hard` accepts `eslint.config.mts` and `.cts`, and `doctor`
+  reads a `.cts` config.
 - `create-baseline` exits 2 on an argument it does not know. It dropped it and
   ran `--soft`, which exits 0, so `--chek` passed a CI step.
 - `baseline-estate` exits 2 when the directory it is given does not exist. It
