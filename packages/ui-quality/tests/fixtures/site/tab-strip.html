@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Record</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        padding: 16px;
+      }
+      [role='tablist'] {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+      }
+      button {
+        flex: none;
+        min-height: 44px;
+        padding: 0 16px;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Record</h1>
+      <div role="tablist">
+        <button role="tab" type="button">Summary</button>
+        <button role="tab" type="button">Lines</button>
+        <button role="tab" type="button">Payments</button>
+        <button role="tab" type="button">Attachments</button>
+        <button role="tab" type="button">History</button>
+        <button role="tab" type="button">Reminders</button>
+      </div>
+    </main>
+  </body>
+</html>

@@ -65,6 +65,8 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New rule `tab-strip-overflow`: a tab list or navigation strip that scrolls
+  sideways and hides some of its items. New findings may appear.
 - `side-stripe-accent` also sees a stripe of 3px or more drawn with an inset box
   shadow, such as a row highlight on `:focus-within`. New findings may appear.
 - `stress: true` measures every screen again with long names, extreme amounts
