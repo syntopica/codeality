@@ -74,11 +74,12 @@ export const createLefthookConfig = ({
         },
       },
     },
+    // A script and not a command: lefthook skips every command on a push that
+    // only deletes, renames or moves files. The project needs
+    // `.lefthook/pre-push/secrets.sh`, which runs gitleaks.
     'pre-push': {
-      commands: {
-        secrets: {
-          run: 'gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"',
-        },
+      scripts: {
+        'secrets.sh': { runner: 'sh' },
       },
     },
   }

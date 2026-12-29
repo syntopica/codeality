@@ -50,7 +50,9 @@ commit-msg:
         pnpm_config_verify_deps_before_run: 'false'
       run: pnpm exec commitlint --edit {1}
 
+# The scan is a script, .lefthook/pre-push/secrets.sh: lefthook skips every
+# command on a push that only deletes, renames or moves files.
 pre-push:
-  commands:
-    secrets:
-      run: gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"
+  scripts:
+    secrets.sh:
+      runner: sh

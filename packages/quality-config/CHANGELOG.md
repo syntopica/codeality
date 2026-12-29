@@ -8,6 +8,11 @@
 
 ### Action required
 
+- `createLefthookConfig()` runs the pre-push secret scan from `scripts:`, since
+  lefthook skips `commands:` on a push that only deletes, renames or moves
+  files. A project that generates `lefthook.yml` from it needs
+  `.lefthook/pre-push/secrets.sh`; copy it from a template or run
+  `codeality install --write`.
 - An `expires` in `.baseline-advisories.json` or `.baseline-licenses.json` must
   be a real date written `YYYY-MM-DD`. `baseline-audit` and `baseline-licenses`
   stop with exit 2 on anything else: a value such as `never` sorted after every

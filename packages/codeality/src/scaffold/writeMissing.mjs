@@ -7,6 +7,7 @@ import { detectFramework } from './detectFramework.mjs'
 import { hasTaduBacklog } from './hasTaduBacklog.mjs'
 import { wiringFiles } from './wiringFiles.mjs'
 import { writeCiWorkflow } from './writeCiWorkflow.mjs'
+import { writeNewScript } from './writeNewScript.mjs'
 
 // Writes the quality-gate wiring a project is missing and returns what it did.
 //
@@ -41,7 +42,7 @@ export async function writeMissing(root, deps) {
     ([name]) => !(otherHooks && name === 'lefthook.yml'),
   )
 
-  for (const [name, render, alternatives] of files) {
+  for (const [name, render, alternatives, runs = []] of files) {
     let found
     for (const candidate of [name, ...alternatives]) {
       try {
@@ -59,6 +60,10 @@ export async function writeMissing(root, deps) {
     // eslint-disable-next-line security/detect-non-literal-fs-filename
     await writeFile(resolve(root, name), render(), 'utf8')
     written.push(name)
+    for (const [path, content] of runs) {
+      if (await writeNewScript(resolve(root, path), content()))
+        written.push(path)
+    }
   }
 
   manifest.scripts ??= {}

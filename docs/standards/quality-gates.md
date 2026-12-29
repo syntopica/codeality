@@ -427,7 +427,11 @@ high-entropy strings but cannot hold a live credential).
 via `fetch-depth: 0` - a shallow clone cannot see a secret committed three
 commits ago), and locally in the `lefthook` `pre-push` hook
 (`gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"`,
-only the commits `origin` does not have yet).
+only the commits `origin` does not have yet). The hook entry is a lefthook
+script, `.lefthook/pre-push/secrets.sh`, not a command: lefthook skips every
+command on a push that only deletes, renames or moves files
+([lefthook#1612](https://github.com/evilmartians/lefthook/issues/1612)). Any
+other scan of the pushed commits belongs under `scripts:` too.
 
 **Threshold:** any finding fails. There is no severity tiering.
 
@@ -748,7 +752,8 @@ subset of the other gates locally, before a commit or push leaves the machine.
 **Runs:** `pre-commit` (parallel, staged files only) - ESLint
 (`--max-warnings 0 --no-warn-ignored`) and `prettier --check`. `pre-push` -
 `gitleaks git --no-banner --redact --log-opts="HEAD --branches --not --remotes=origin"`,
-over the commits `origin` does not have yet.
+over the commits `origin` does not have yet, from a `scripts:` entry (see
+gitleaks above).
 
 **Threshold:** whatever the underlying tool's threshold is (see the ESLint and
 gitleaks sections above).

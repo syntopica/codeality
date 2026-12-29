@@ -31,13 +31,18 @@ describe('createLefthookConfig', () => {
       run: 'tadu doctor .',
     })
   })
+  it('scans for secrets from a script, which lefthook does not skip', () => {
+    expect(createLefthookConfig()['pre-push']).toEqual({
+      scripts: { 'secrets.sh': { runner: 'sh' } },
+    })
+  })
   it('lets no pnpm command install dependencies from a hook', () => {
     const config = createLefthookConfig() as Record<
       string,
-      { commands: Commands }
+      { commands?: Commands }
     >
     const pnpm = Object.values(config)
-      .flatMap((hook) => Object.values(hook.commands))
+      .flatMap((hook) => Object.values(hook.commands ?? {}))
       .filter((command) => String(command.run).startsWith('pnpm '))
     expect(pnpm).toHaveLength(4)
     for (const command of pnpm)

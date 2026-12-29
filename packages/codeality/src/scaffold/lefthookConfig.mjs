@@ -1,4 +1,5 @@
-import { PRE_PUSH_SECRET_SCAN } from '../hooks/prePushSecretScan.mjs'
+import { PRE_PUSH_SECRET_HOOK } from '../hooks/prePushSecretHook.mjs'
+import { PRE_PUSH_SECRET_SCRIPT_PATH } from '../hooks/prePushSecretScriptPath.mjs'
 
 // The git hooks every baseline project runs: lint and format on the staged
 // files at commit, secret scan before push. Mirrors createLefthookConfig() in
@@ -64,9 +65,7 @@ commit-msg:
         pnpm_config_verify_deps_before_run: 'false'
       run: pnpm exec commitlint --edit {1}
 
-pre-push:
-  commands:
-    secrets:
-      run: ${PRE_PUSH_SECRET_SCAN}
-`
+# The scan is a script, ${PRE_PUSH_SECRET_SCRIPT_PATH}: lefthook skips every
+# command on a push that only deletes, renames or moves files.
+${PRE_PUSH_SECRET_HOOK}`
 }

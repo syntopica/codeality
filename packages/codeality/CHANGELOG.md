@@ -27,6 +27,18 @@
 - `install --write` refuses while another one is running in the same worktree.
   The second run used to take the first one's journal for a killed run and undo
   its work.
+- New projects get the pre-push secret scan as a lefthook script, and `doctor`
+  and `ci:gates` read the script files a lefthook hook runs.
+
+### Action required
+
+- `doctor` warns (`hooks pre-push:skippable`) when gitleaks runs on pre-push
+  from `commands:` or `jobs[].run`: lefthook skips those on a push that only
+  deletes, renames or moves files, so that push went out unscanned. Run
+  `codeality install --write` and commit `.lefthook/pre-push/secrets.sh` with
+  `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
+  of the pushed commits to `scripts:` by hand.
+
 - `doctor` and `install` find a tadu backlog in `.tadu/` as well as `todo/`.
   `backlog:formatters` asks for the folder in use in `.prettierignore`, and the
   generated hooks and CI workflow treat both as backlog.

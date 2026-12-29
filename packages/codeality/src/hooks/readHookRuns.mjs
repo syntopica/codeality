@@ -3,28 +3,33 @@ import { readFile } from 'node:fs/promises'
 import { ciEntrypoints } from '../conformance/ciEntrypoints.mjs'
 import { expandScripts } from '../conformance/expandScripts.mjs'
 import { hookSourcePath } from './hookSourcePath.mjs'
+import { lefthookScriptNames } from './lefthookScriptNames.mjs'
 import { readLefthookCommands } from './readLefthookCommands.mjs'
 import { readLefthookConfig } from './readLefthookConfig.mjs'
+import { readLefthookScripts } from './readLefthookScripts.mjs'
 import { readLintStaged } from './readLintStaged.mjs'
-import { runsLefthookScript } from './runsLefthookScript.mjs'
 
 const LINT_STAGED = /(?:^|[\s;&|"'(])lint-staged(?=$|[\s;&|"')])/m
 
 /**
- * What one git hook runs: `{ defined, text, unread }`. The commands come from
+ * What one git hook runs: `{ defined, text, scripted, unread }`. The commands come from
  * the lefthook config when there is one, otherwise from the hook file, and
  * package scripts and lint-staged are followed to the tools they name.
- * `unread` names each part that is not followed (a lefthook script, a remote
- * config, the pre-commit framework): a tool missing from `text` may be there.
+ * `scripted` is the part of `text` that comes from lefthook script files, or
+ * null without a lefthook config. `unread` names each part that is not
+ * followed, or not all the way (a lefthook script, a remote config, the
+ * pre-commit framework): a tool missing from `text` may be there.
  */
 export async function readHookRuns(root, hook, { state, scripts }) {
   const lefthook = await readLefthookConfig(root)
   const unread = []
   let sources = []
+  let scriptFiles = null
   if (lefthook) {
     sources = (await readLefthookCommands(root))[hook] ?? []
+    scriptFiles = await readLefthookScripts(root, hook, lefthook.config)
     unread.push(...lefthook.unread)
-    if (runsLefthookScript(lefthook.config[hook])) {
+    if (lefthookScriptNames(lefthook.config[hook]).length) {
       unread.push('a lefthook script')
     }
   } else if (state.hooks[hook].exists) {
@@ -49,5 +54,10 @@ export async function readHookRuns(root, hook, { state, scripts }) {
     texts.push(...staged.commands.map(follow))
     if (staged.unread) unread.push(staged.unread)
   }
-  return { defined: sources.length > 0, text: texts.join('\n'), unread }
+  return {
+    defined: sources.length > 0,
+    text: texts.join('\n'),
+    scripted: scriptFiles && scriptFiles.map(follow).join('\n'),
+    unread,
+  }
 }

@@ -5,15 +5,17 @@ import {
   mkdtemp,
   readFile,
   realpath,
+  rm,
   writeFile,
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
 import { hooksCheck } from '../../../src/checks/hooks/hooksCheck.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../../../src/hooks/prePushSecretScan.mjs'
+import { PRE_PUSH_SECRET_SCRIPT_PATH } from '../../../src/hooks/prePushSecretScriptPath.mjs'
 import { readHookState } from '../../../src/hooks/readHookState.mjs'
 import { readLefthookCommands } from '../../../src/hooks/readLefthookCommands.mjs'
 import { applyEdit } from '../../../src/install/applyEdit.mjs'
@@ -30,9 +32,19 @@ commit-msg:
   jobs:
     - run: pnpm exec commitlint --edit {1}
 pre-push:
+  scripts:
+    secrets.sh:
+      runner: sh
+`
+const SCRIPT = {
+  [PRE_PUSH_SECRET_SCRIPT_PATH]:
+    '#!/bin/sh\nexec gitleaks git --redact --log-opts=origin/main..HEAD\n',
+}
+const commandScan = (run) =>
+  `${FULL.slice(0, FULL.indexOf('pre-push:'))}pre-push:
   commands:
     secrets:
-      run: gitleaks git --redact --log-opts=origin/main..HEAD
+      run: ${run}
 `
 const base = async () => realpath(await mkdtemp(join(tmpdir(), 'cq-hooks-')))
 const installHook = async (hooksDir, name, mode = 0o755) => {
@@ -42,6 +54,20 @@ const installHook = async (hooksDir, name, mode = 0o755) => {
 }
 const ctxFor = (root) => ({ repo: { root } })
 const brief = (findings) => findings.map((f) => [f.subject, f.level])
+
+// Every file operation of the plans for these findings, applied in order.
+const applyPlanned = async (repo, findings) => {
+  const plans = []
+  for (const finding of findings) {
+    plans.push(await planHook(ctxFor(repo), finding))
+  }
+  for (const { path, edit } of plans.flat()) {
+    const file = join(repo, path)
+    const current = await readFile(file, 'utf8').catch(() => null)
+    await mkdir(dirname(file), { recursive: true })
+    await writeFile(file, applyEdit(current, edit).text)
+  }
+}
 
 describe('readHookState', () => {
   it('a linked worktree resolves the main checkout hooks dir', async () => {
@@ -143,12 +169,13 @@ commit-msg:
 
   it('reads commands and jobs per hook, null without a config', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
+      ...SCRIPT,
       'lefthook.yml': FULL,
     })
     expect(await readLefthookCommands(repo)).toEqual({
       'pre-commit': ['pnpm lint:staged', 'prettier --check {staged_files}'],
       'commit-msg': ['pnpm exec commitlint --edit {1}'],
-      'pre-push': ['gitleaks git --redact --log-opts=origin/main..HEAD'],
+      'pre-push': ['exec gitleaks git --redact --log-opts=origin/main..HEAD'],
     })
     expect(
       await readLefthookCommands(await gitRepo(join(await base(), 'x'))),
@@ -173,6 +200,7 @@ describe('hooks', () => {
   it('a hook wired but not installed, or not executable, is a warning', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
       'package.json': '{}',
+      ...SCRIPT,
       'lefthook.yml': FULL,
     })
     await installHook(join(repo, '.git/hooks'), 'pre-commit')
@@ -192,6 +220,7 @@ describe('hooks', () => {
       'package.json': JSON.stringify({
         scripts: { 'lint:staged': 'eslint --fix' },
       }),
+      ...SCRIPT,
       'lefthook.yml': FULL.replace(
         'prettier --check {staged_files}',
         'echo ok',
@@ -230,6 +259,7 @@ describe('hooks', () => {
   ])('%s satisfies pre-commit', async (run) => {
     const repo = await gitRepo(join(await base(), 'repo'), {
       'package.json': '{}',
+      ...SCRIPT,
       'lefthook.yml': FULL.replace('pnpm lint:staged', run).replace(
         'prettier --check {staged_files}',
         'echo ok',
@@ -273,6 +303,7 @@ describe('hooks', () => {
   it('a pre-commit that only runs the affected tests does not lint', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
       'package.json': '{}',
+      ...SCRIPT,
       'lefthook.yml': FULL.replace(
         'pnpm lint:staged',
         'uv run codeality-py affected',
@@ -300,12 +331,14 @@ describe('hooks', () => {
     const [edit, command] = await plan('commit-msg')
     expect(edit.edit.content).toContain('pnpm exec commitlint --edit {1}')
     expect(command.action).toBe('hooks')
-    expect((await plan('pre-push'))[0].edit.content).toContain('gitleaks')
+    const [script, hook] = await plan('pre-push')
+    expect(script.path).toBe(PRE_PUSH_SECRET_SCRIPT_PATH)
+    expect(hook.edit.content).toContain('scripts:')
     expect(await plan('pre-commit')).toBe(null)
   })
 
   it('a pre-push scan of the whole history is a warning install can close', async () => {
-    const lefthook = (run) => FULL.replace(/gitleaks .*/, run)
+    const lefthook = commandScan
     const repo = await gitRepo(join(await base(), 'repo'), {
       'package.json': JSON.stringify({
         scripts: { 'secrets:check': 'gitleaks detect --redact' },
@@ -315,18 +348,18 @@ describe('hooks', () => {
     for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
       await installHook(join(repo, '.git/hooks'), hook)
     }
-    const [finding] = await hooksCheck.inspect(ctxFor(repo))
-    expect(brief([finding])).toEqual([['pre-push:range', 'warn']])
-    const [{ edit }] = await planHook(ctxFor(repo), finding)
-    const { text } = applyEdit(
-      await readFile(join(repo, 'lefthook.yml'), 'utf8'),
-      edit,
-    )
-    await writeFile(join(repo, 'lefthook.yml'), text)
+    const findings = await hooksCheck.inspect(ctxFor(repo))
+    expect(brief(findings)).toEqual([
+      ['pre-push:range', 'warn'],
+      ['pre-push:skippable', 'warn'],
+    ])
+    const [finding] = findings
+    await applyPlanned(repo, findings)
     expect((await readLefthookCommands(repo))['pre-push']).toEqual([
-      PRE_PUSH_SECRET_SCAN,
+      `exec ${PRE_PUSH_SECRET_SCAN}`,
     ])
     expect(await hooksCheck.inspect(ctxFor(repo))).toEqual([])
+    await rm(join(repo, PRE_PUSH_SECRET_SCRIPT_PATH))
 
     // Through a package script, and not the baseline's line: reported only.
     await writeFile(
@@ -335,8 +368,47 @@ describe('hooks', () => {
     )
     expect(brief(await hooksCheck.inspect(ctxFor(repo)))).toEqual([
       ['pre-push:range', 'warn'],
+      ['pre-push:skippable', 'warn'],
     ])
     expect(await planHook(ctxFor(repo), finding)).toBe(null)
+  })
+
+  it('a scan under commands or jobs is one lefthook can skip', async () => {
+    for (const text of [
+      commandScan(PRE_PUSH_SECRET_SCAN),
+      FULL.slice(0, FULL.indexOf('pre-push:')) +
+        `pre-push:\n  jobs:\n    - run: ${PRE_PUSH_SECRET_SCAN}\n`,
+    ]) {
+      const repo = await wired({ 'lefthook.yml': text })
+      expect(brief(await hooksCheck.inspect(ctxFor(repo)))).toEqual([
+        ['pre-push:skippable', 'warn'],
+      ])
+    }
+    const scripted = await wired({
+      ...SCRIPT,
+      'lefthook.yml':
+        FULL.slice(0, FULL.indexOf('pre-push:')) +
+        'pre-push:\n  jobs:\n    - script: secrets.sh\n      runner: sh\n',
+    })
+    expect(await hooksCheck.inspect(ctxFor(scripted))).toEqual([])
+  })
+
+  it('install moves only the pre-push block it wrote to a script', async () => {
+    const finding = { id: 'hooks', subject: 'pre-push:skippable' }
+    const written = await wired({
+      'lefthook.yml': commandScan(PRE_PUSH_SECRET_SCAN),
+    })
+    await applyPlanned(written, [finding])
+    expect(await hooksCheck.inspect(ctxFor(written))).toEqual([])
+    const own = await wired({
+      'lefthook.yml': `${commandScan(PRE_PUSH_SECRET_SCAN)}    test:\n      run: pnpm test\n`,
+    })
+    expect(await planHook(ctxFor(own), finding)).toBe(null)
+    const taken = await wired({
+      'lefthook.yml': commandScan(PRE_PUSH_SECRET_SCAN),
+      [PRE_PUSH_SECRET_SCRIPT_PATH]: 'echo mine\n',
+    })
+    expect(await planHook(ctxFor(taken), finding)).toBe(null)
   })
 
   it('install leaves a hook the project wrote alone', async () => {
@@ -392,6 +464,7 @@ describe('hooks', () => {
         ctxFor(
           await wired({
             'package.json': own(commands),
+            ...SCRIPT,
             'lefthook.yml': staged,
           }),
         ),
@@ -411,7 +484,10 @@ describe('hooks', () => {
     ['extends ../base.yml', 'extends: [../base.yml]\n'],
   ])('%s is not read, so it cannot tell', async (unread, text) => {
     const rest = FULL.slice(FULL.indexOf('commit-msg:'))
-    const repo = await wired({ 'lefthook.yml': `${text}${rest}` })
+    const repo = await wired({
+      ...SCRIPT,
+      'lefthook.yml': `${text}${rest}`,
+    })
     const findings = await hooksCheck.inspect(ctxFor(repo))
     expect(findings).toMatchObject([
       { subject: 'pre-commit', level: 'warn', status: 'unknown' },
@@ -422,6 +498,7 @@ describe('hooks', () => {
 
   it('counts the hooks of an extended file, and install leaves them', async () => {
     const repo = await wired({
+      ...SCRIPT,
       'lefthook.yml': 'extends: [cfg/base.yml]\n',
       'cfg/base.yml': FULL,
     })
@@ -433,6 +510,7 @@ describe('hooks', () => {
   it('plans no lefthook install where core.hooksPath is set', async () => {
     const repo = await gitRepo(join(await base(), 'repo'), {
       'package.json': '{}',
+      ...SCRIPT,
       'lefthook.yml': FULL,
     })
     execFileSync('git', ['config', 'core.hooksPath', 'hooks'], { cwd: repo })
@@ -445,6 +523,7 @@ describe('hooks', () => {
     const home = await base()
     vi.stubEnv('CARGO_HOME', home)
     const repo = await wired({
+      ...SCRIPT,
       'lefthook.yml': FULL.replace(
         'pnpm lint:staged',
         'cargo baseline affected src-tauri',

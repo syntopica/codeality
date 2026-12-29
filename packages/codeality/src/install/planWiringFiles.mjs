@@ -18,7 +18,7 @@ export async function planWiringFiles(
 ) {
   const operations = []
   const directory = resolve(root, project)
-  for (const [name, render, alternatives] of wiringFiles({
+  for (const [name, render, alternatives, runs = []] of wiringFiles({
     root: directory,
     framework,
     tadu,
@@ -35,12 +35,14 @@ export async function planWiringFiles(
       }
     }
     if (present) continue
-    operations.push({
-      ...base,
-      kind: 'file',
-      path: inProject(project, name),
-      edit: { type: 'create', content: render() },
-    })
+    for (const [path, content] of [[name, render], ...runs]) {
+      operations.push({
+        ...base,
+        kind: 'file',
+        path: inProject(project, path),
+        edit: { type: 'create', content: content() },
+      })
+    }
   }
   return operations
 }

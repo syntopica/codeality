@@ -160,7 +160,8 @@ export default createKnipConfig({ framework: 'nextjs' }) // or astro, nestjs, nu
 `lefthook.yml` is plain YAML, not a TypeScript factory loaded at runtime - copy
 it from the closest matching template under `templates/*/lefthook.yml` (or from
 `createLefthookConfig()` in `@syntopica/quality-config/lefthook` if generating
-it programmatically), then run `pnpm exec lefthook install`.
+it programmatically), copy the template's `.lefthook/` folder with it (the
+pre-push secret scan lives there), then run `pnpm exec lefthook install`.
 
 `dependency-cruiser` only pays off once there is more than one package to graph;
 a single-package repo can skip `deps:graph` until it becomes a monorepo. Every

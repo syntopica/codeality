@@ -161,7 +161,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
       { root, project, framework: chosen.framework, tadu },
       base,
     )
-  ).filter(({ path }) => !(otherHooks && path === 'lefthook.yml'))
+  ).filter(({ path }) => !(otherHooks && /^\.?lefthook[./]/.test(path)))
   operations.push(...wiring)
   if (wiring.some(({ path }) => path === 'lefthook.yml')) {
     operations.push({ ...base, kind: 'command', action: 'hooks' })

@@ -4,6 +4,7 @@ import {
   mkdtemp,
   readFile,
   realpath,
+  stat,
   writeFile,
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -98,6 +99,7 @@ describe('planAdoption', () => {
       '.dependency-cruiser.cjs',
       '.github/dependabot.yml',
       '.github/workflows/ci.yml',
+      '.lefthook/pre-push/secrets.sh',
       '.oxlintrc.json',
       'commitlint.config.mjs',
       'eslint.config.ts',
@@ -160,6 +162,7 @@ describe('planAdoption', () => {
     })
     expect(plan.created).toEqual([
       '.dependency-cruiser.cjs',
+      '.lefthook/pre-push/secrets.sh',
       '.oxlintrc.json',
       'lefthook.yml',
     ])
@@ -320,6 +323,8 @@ describe('codeality install on an unadopted project', () => {
     const written = await runInstallInProcess([repo, '--offline', '--write'])
     expect(written.ran).toHaveLength(2)
     expect(written.ran[1][0]).toBe('pnpm exec lefthook install')
+    const script = await stat(join(repo, '.lefthook/pre-push/secrets.sh'))
+    expect(script.mode & 0o100).toBe(0o100)
     expect(written.ran[0][0]).toMatch(/^pnpm add -D --ignore-scripts /)
     expect(await readFile(join(repo, 'eslint.config.ts'), 'utf8')).toContain(
       '@syntopica/eslint-config',

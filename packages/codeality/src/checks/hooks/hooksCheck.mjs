@@ -2,6 +2,7 @@ import { join } from 'node:path'
 
 import { findLefthookConfig } from '../../hooks/findLefthookConfig.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../../hooks/prePushSecretScan.mjs'
+import { PRE_PUSH_SECRET_SCRIPT_PATH } from '../../hooks/prePushSecretScriptPath.mjs'
 import { readHookRuns } from '../../hooks/readHookRuns.mjs'
 import { readHookState } from '../../hooks/readHookState.mjs'
 import { redirectedHooksPath } from '../../hooks/redirectedHooksPath.mjs'
@@ -25,7 +26,7 @@ export const hooksCheck = {
   ecosystem: 'repo',
   scope: 'repository',
   description:
-    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint where there is a package.json; pre-push runs gitleaks, on the commits origin does not have yet; and each wired hook is installed and executable, with a cargo-baseline that has the commands it runs.',
+    'pre-commit runs ESLint, oxlint or Prettier; commit-msg runs commitlint where there is a package.json; pre-push runs gitleaks, on the commits origin does not have yet, where lefthook cannot skip it; and each wired hook is installed and executable, with a cargo-baseline that has the commands it runs.',
   applies: (ctx) => ctx.adopted !== false,
   plan: planHook,
   async inspect(ctx) {
@@ -58,10 +59,11 @@ export const hooksCheck = {
     for (const [hook, [pattern, tool]] of Object.entries(expected)) {
       const installed = state.hooks[hook]
       const path = join(state.hooksDir, hook)
-      const { defined, text, unread } = await readHookRuns(root, hook, {
-        state,
-        scripts,
-      })
+      const { defined, text, scripted, unread } = await readHookRuns(
+        root,
+        hook,
+        { state, scripts },
+      )
       texts.push(text)
       if (!pattern.test(text) && unread.length) {
         findings.push({
@@ -98,6 +100,18 @@ export const hooksCheck = {
           expected: PRE_PUSH_SECRET_SCAN,
           evidence,
           detail: 'Scan only the commits origin does not have yet.',
+        })
+      }
+      if (hook === 'pre-push' && scripted !== null && !pattern.test(scripted)) {
+        findings.push({
+          id: 'hooks',
+          subject: 'pre-push:skippable',
+          level: 'warn',
+          actual:
+            'lefthook skips the pre-push gitleaks scan when a push only deletes, renames or moves files',
+          expected: `gitleaks runs from a lefthook script, ${PRE_PUSH_SECRET_SCRIPT_PATH}`,
+          evidence,
+          detail: `Move the scan, and any other scan of the pushed commits, from \`commands:\` or \`jobs[].run\` to \`scripts:\` in ${config}.`,
         })
       }
       if (!installed.exists || !installed.executable) {
