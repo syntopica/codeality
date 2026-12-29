@@ -1,4 +1,5 @@
-import { runGit } from '../git/runGit.mjs'
+import { originDefaultBranch } from '../git/originDefaultBranch.mjs'
+import { readSymbolicRef } from '../git/readSymbolicRef.mjs'
 
 /**
  * The branch `ship` publishes to: the default branch of `origin`, or `main`
@@ -6,19 +7,8 @@ import { runGit } from '../git/runGit.mjs'
  * so a feature branch never lands on it by accident. A detached HEAD passes.
  */
 export async function publishBranch(root) {
-  const symbolic = async (ref) => {
-    try {
-      const { stdout } = await runGit(['symbolic-ref', '--short', '-q', ref], {
-        cwd: root,
-      })
-      return stdout.trim()
-    } catch {
-      return null
-    }
-  }
-  const remote = await symbolic('refs/remotes/origin/HEAD')
-  const target = remote?.replace(/^origin\//, '') ?? 'main'
-  const current = await symbolic('HEAD')
+  const target = (await originDefaultBranch(root)) ?? 'main'
+  const current = await readSymbolicRef(root, 'HEAD')
   if (current && current !== target) {
     throw new Error(`on branch ${current}: ship publishes ${target} only`)
   }

@@ -122,8 +122,15 @@ ${setup(node)}
  * so type-check, tests, knip, jscpd, dependency-cruiser and type-coverage have
  * no automatic trigger at all.
  */
-export function ciWorkflow({ node = 22, hasBuild = false, tadu = false } = {}) {
+export function ciWorkflow({
+  node = 22,
+  hasBuild = false,
+  tadu = false,
+  branch = 'main',
+} = {}) {
   const gate = tadu ? CODE_ONLY : ''
+  // A name such as `a,b` or `{x}` would break the YAML flow list unquoted.
+  const listed = /^[a-z][\w./-]*$/i.test(branch) ? branch : `'${branch}'`
   return `# Written by \`create-baseline --write\`. Four jobs, three commands:
 # \`check:ci\`, \`check:quality\` and \`check:security\` are the same entrypoints
 # you run locally, so a red job reproduces with one line.
@@ -135,9 +142,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [${listed}]
   pull_request:
-    branches: [main]
+    branches: [${listed}]
 
 concurrency:
   group: \${{ github.workflow }}-\${{ ${tadu ? PUSH_GROUP : 'github.ref'} }}

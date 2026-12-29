@@ -152,15 +152,15 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
   registry versions), `npm:lockfile` (present, tracked, one manager, no
   specifier drift), `npm:overrides` (overrides the installed packages no longer
   need), `ci:trigger` and `ci:gates` (each gate reached by an automatic,
-  enforcing CI step, traced through package scripts and the tasks `turbo`, `nx`,
-  `npm --workspaces`, `yarn workspaces`, `run-s`, `run-p`, `npm-run-all` and
-  `concurrently` name, and the steps of local composite actions),
-  `eslint:presets` and `eslint:overrides` (read statically from
-  `eslint.config.*`), `npm:config` (the Prettier, knip, dependency-cruiser,
-  oxlint and commitlint configs build on the baseline's; jscpd is not looser;
-  advisory waivers have not expired), `tsconfig:strictness` and `migration`. A
-  `catalog:` specifier is judged by the range in `pnpm-workspace.yaml`, and
-  fixed there.
+  enforcing CI step on the default branch of `origin`, traced through package
+  scripts and the tasks `turbo`, `nx`, `npm --workspaces`, `yarn workspaces`,
+  `run-s`, `run-p`, `npm-run-all` and `concurrently` name, and the steps of
+  local composite actions), `eslint:presets` and `eslint:overrides` (read
+  statically from `eslint.config.*`), `npm:config` (the Prettier, knip,
+  dependency-cruiser, oxlint and commitlint configs build on the baseline's;
+  jscpd is not looser; advisory waivers have not expired), `tsconfig:strictness`
+  and `migration`. A `catalog:` specifier is judged by the range in
+  `pnpm-workspace.yaml`, and fixed there.
 - **python, dart, go, swift**: the `baseline-estate` checks, plus
   `tool:freshness` for the baseline tool each pins.
 - **rust**: adoption (`baseline.toml`) and `tool:freshness` of the

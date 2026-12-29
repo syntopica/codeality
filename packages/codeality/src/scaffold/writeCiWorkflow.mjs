@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { findActionUpdater } from '../ci/findActionUpdater.mjs'
+import { defaultBranch } from '../git/defaultBranch.mjs'
 import { ciWorkflow } from './ciWorkflow.mjs'
 import { DEPENDABOT_CONFIG } from './dependabotConfig.mjs'
 import { hasTaduBacklog } from './hasTaduBacklog.mjs'
@@ -57,7 +58,11 @@ export async function writeCiWorkflow(root, { hasBuild }) {
   // eslint-disable-next-line security/detect-non-literal-fs-filename
   await writeFile(
     resolve(dir, WORKFLOW_NAME),
-    ciWorkflow({ hasBuild, tadu: await hasTaduBacklog(root) }),
+    ciWorkflow({
+      hasBuild,
+      tadu: await hasTaduBacklog(root),
+      branch: await defaultBranch(root),
+    }),
     'utf8',
   )
   const { active, config } = await findActionUpdater(root)

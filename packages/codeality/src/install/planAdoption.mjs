@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { readWorkflows } from '../conformance/readWorkflows.mjs'
+import { defaultBranch } from '../git/defaultBranch.mjs'
 import { findOtherHookManager } from '../hooks/findOtherHookManager.mjs'
 import { PRE_PUSH_SECRET_SCAN } from '../hooks/prePushSecretScan.mjs'
 import { extendsGeneratedTsConfig } from '../legacy/extendsGeneratedTsConfig.mjs'
@@ -185,6 +186,7 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
         content: ciWorkflow({
           hasBuild: Boolean(manifest.scripts?.build),
           tadu,
+          branch: await defaultBranch(root),
         }),
       },
     })

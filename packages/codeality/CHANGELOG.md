@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The generated CI workflow names the default branch of `origin` (the
+  checked-out branch when `origin` records none) instead of `main`, and
+  `ci:trigger` and `ci:gates` no longer count a workflow whose branch filters
+  leave that branch out.
 - A version written as `catalog:` or `catalog:<name>` is judged by the range its
   pnpm catalog holds; it used to pass unread. The finding points at
   `pnpm-workspace.yaml`, and `install` and `--fix` edit the catalog there.

@@ -4,6 +4,7 @@ import { jobSteps } from './jobSteps.mjs'
 import { neverRuns } from './neverRuns.mjs'
 import { resolveStepDirectory } from './resolveStepDirectory.mjs'
 import { runnableShell } from './runnableShell.mjs'
+import { skipsBranch } from './skipsBranch.mjs'
 import { splitEnforcing } from './splitEnforcing.mjs'
 
 /**
@@ -14,12 +15,22 @@ import { splitEnforcing } from './splitEnforcing.mjs'
  * `|| exit 0`, makes it not enforcing: a step with both kinds of line gives
  * two commands). Jobs and steps with `if: false`, comments and printed text
  * are left out. The steps of a local composite action (`actions`) count as
- * steps of the job, and `${{ matrix.x }}` stands for each literal value. Also returns which workflows are automatic.
+ * steps of the job, and `${{ matrix.x }}` stands for each literal value. Also
+ * returns which workflows are automatic. With `branch`, the default branch, a
+ * workflow whose filters leave it out is not.
  */
-export function traceWorkflows(workflows, actions = []) {
+export function traceWorkflows(workflows, actions = [], branch = null) {
+  const filtered = new Set(
+    workflows
+      .filter((workflow) => branch && skipsBranch(workflow.on, branch))
+      .map((workflow) => workflow.name),
+  )
   const automatic = new Set(
     workflows
-      .filter((workflow) => automaticTriggers(workflow.on).length)
+      .filter(
+        (workflow) =>
+          automaticTriggers(workflow.on).length && !filtered.has(workflow.name),
+      )
       .map((workflow) => workflow.name),
   )
   const local = /^\.\/\.github\/workflows\/([^@\s]+)$/
@@ -94,6 +105,9 @@ export function traceWorkflows(workflows, actions = []) {
     workflows: workflows.map((workflow) => ({
       name: workflow.name,
       automatic: automatic.has(workflow.name),
+      // Set where only the branch filters keep the workflow from running.
+      ...(filtered.has(workflow.name) &&
+        !automatic.has(workflow.name) && { skips: branch }),
     })),
   }
 }

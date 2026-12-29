@@ -5,6 +5,7 @@ import { traceWorkflows } from '../ci/traceWorkflows.mjs'
 import { loadContext } from '../conformance/loadContext.mjs'
 import { readLocalActions } from '../conformance/readLocalActions.mjs'
 import { readWorkflows } from '../conformance/readWorkflows.mjs'
+import { originDefaultBranch } from '../git/originDefaultBranch.mjs'
 import { findPackageManager } from '../install/findPackageManager.mjs'
 
 /**
@@ -50,6 +51,7 @@ export async function buildProjectContext({
       ctx.ci = traceWorkflows(
         workflows.map((workflow) => parseWorkflow(workflow)),
         actions.map((action) => parseWorkflow(action)),
+        await originDefaultBranch(repo.root),
       )
     } catch (error) {
       ctx.ciError = error

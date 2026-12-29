@@ -1,6 +1,7 @@
 import { posix, relative } from 'node:path'
 
 import { COVERAGE_THRESHOLDS_BLOCK } from '../conformance/coverageThresholdsBlock.mjs'
+import { defaultBranch } from '../git/defaultBranch.mjs'
 import { ciWorkflow } from '../scaffold/ciWorkflow.mjs'
 import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { assertPnpm } from './assertPnpm.mjs'
@@ -64,6 +65,7 @@ export async function operationsFromLegacyFix(finding, ctx) {
         content: ciWorkflow({
           hasBuild: Boolean(manifest.scripts?.build),
           tadu: await hasTaduBacklog(ctx.repo.root),
+          branch: await defaultBranch(ctx.repo.root),
         }),
       }),
       ...((await planActionUpdater(ctx, finding)) ?? []),
