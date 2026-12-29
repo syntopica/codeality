@@ -134,6 +134,13 @@ describe('checkGateWorkflow', () => {
     const found = checkGateWorkflow({ workflows: [{ name: 'ci.yml', text }] })
     expect(found[0].message).toMatch(/manual or scheduled/)
   })
+
+  it('does not take a `push:` input of a step for a trigger', () => {
+    const text =
+      'on: workflow_dispatch\njobs:\n  g:\n    steps:\n      - uses: docker/build-push-action@v6\n        with:\n          push: true\n      - run: codeality-py gate\n'
+    const [found] = checkGateWorkflow({ workflows: [{ name: 'ci.yml', text }] })
+    expect(found.message).toMatch(/manual or scheduled/)
+  })
 })
 
 describe('checkLockPin', () => {

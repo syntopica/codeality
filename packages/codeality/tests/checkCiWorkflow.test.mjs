@@ -67,4 +67,11 @@ describe('checkCiWorkflow', () => {
     ]
     expect(checkCiWorkflow({ workflows })).toEqual([])
   })
+
+  it('does not take a `push:` input of a step for a trigger', () => {
+    const text =
+      'on: workflow_dispatch\njobs:\n  g:\n    steps:\n      - uses: docker/build-push-action@v6\n        with:\n          push: true\n      - run: codeality-py gate\n'
+    const [found] = checkCiWorkflow({ workflows: [{ name: 'ci.yml', text }] })
+    expect(found.message).toMatch(/no workflow runs on push/)
+  })
 })
