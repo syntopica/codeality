@@ -45,6 +45,12 @@
 - Fix: `check` reads `./Sources` and absolute paths, and exits 2 on a path that
   matches no file instead of reporting nothing. An existing file that the
   configuration leaves out is named on stderr and skipped.
+- Fix: `check ../Shared/A.swift` checks a file below a root outside the project,
+  such as `../Shared`, instead of calling it outside the configured roots and
+  passing.
+- Fix: the format stage fails to run, instead of passing, when swift format
+  reports an error of its own beside findings in excluded files.
+- Fix: the generated CI job quotes a project path that YAML would misread.
 - Fix: `roots: [.]`, `./Sources` or `Sources/` no longer spell paths as
   `./Vendor/V.swift`, so `exclude` and `roles` globs apply to them.
 - Fix: the format and swiftlint stages drop findings in excluded and generated

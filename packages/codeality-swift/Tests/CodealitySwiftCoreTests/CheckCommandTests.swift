@@ -128,4 +128,15 @@ import Testing
       #expect(result.stdout.contains("0 findings in 0 files"))
     }
   }
+
+  @Test func aPathBelowARootOutsideTheProjectIsChecked() throws {
+    let fixture = Fixture()
+    fixture.write("App/codeality-swift.yaml", "roots: [../App/../Shared]\n")
+    fixture.write("Shared/A.swift", "struct A {}\nstruct B {}\n")
+    for path in ["../Shared/A.swift", "../Shared", fixture.root + "/Shared/A.swift"] {
+      let result = try runBinary(["check", "--project", fixture.root + "/App", path])
+      #expect(result.status == 1, "\(path): \(result.stderr)")
+      #expect(result.stdout.hasPrefix("../Shared/A.swift:1:1: BSW001"))
+    }
+  }
 }

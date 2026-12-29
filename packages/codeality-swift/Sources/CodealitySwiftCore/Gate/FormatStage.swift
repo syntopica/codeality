@@ -29,9 +29,13 @@ public func formatStage(
     return infrastructureFailure(name, .required, run)
   }
   var dropped = 0
+  var toolFailed = false
   let findings = (run.stdout + "\n" + run.stderr).split(separator: "\n").compactMap {
     line -> GateFinding? in
-    guard let match = line.wholeMatch(of: diagnosticLinePattern) else { return nil }
+    guard let match = line.wholeMatch(of: diagnosticLinePattern) else {
+      if line.contains("error: ") { toolFailed = true }
+      return nil
+    }
     if isLeftOut(String(match.path), projectRoot: projectRoot, config: config) {
       dropped += 1
       return nil
@@ -40,9 +44,9 @@ public func formatStage(
       code: "format", message: String(match.message),
       location: Location(String(match.path), Int(match.line) ?? 1, Int(match.column) ?? 1))
   }
-  // Exit 1 without a diagnostic is a failure of the tool, such as a
-  // configuration it cannot read.
-  if run.exitCode == 1 && findings.isEmpty && dropped == 0 {
+  // Exit 1 without a diagnostic, or with an error that names no line, is a
+  // failure of the tool, such as a configuration it cannot read.
+  if run.exitCode == 1 && findings.isEmpty && (dropped == 0 || toolFailed) {
     return infrastructureFailure(name, .required, run)
   }
   return StageResult(

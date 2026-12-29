@@ -6,12 +6,12 @@ func renderSwiftJob(jobId: String, workingDirectory: String) -> String {
     "https://github.com/syntopica/codeality/releases/download/codeality-swift-v\(packageVersion)"
   return """
       \(jobId):
-        name: codeality-swift (\(workingDirectory))
+        name: \(yamlScalar("codeality-swift (\(workingDirectory))"))
         runs-on: ubuntu-latest
         container: \(ActionPins.swiftImage)
         defaults:
           run:
-            working-directory: \(workingDirectory)
+            working-directory: \(yamlScalar(workingDirectory))
         steps:
           - uses: \(ActionPins.checkout)
             with:
