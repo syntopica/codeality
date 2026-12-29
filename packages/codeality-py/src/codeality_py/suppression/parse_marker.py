@@ -6,12 +6,12 @@ from codeality_py.model.rule_code import RuleCode
 from codeality_py.suppression.build_suppression import build_suppression
 from codeality_py.suppression.suppression import Suppression
 
-_INLINE = re.compile(r"#\s*codeality-py:\s*ignore\[(?P<code>[A-Z]{3}\d{3})\]")
+_INLINE = re.compile(r"#+\s*codeality-py:\s*ignore\[(?P<code>[A-Z]{3}\d{3})\]")
 _FILE_WIDE = re.compile(
-    r"#\s*codeality-py:\s*ignore-file\[(?P<code>[A-Z]{3}\d{3})\](?:\s*reason:\s*(?P<reason>.+))?"
+    r"#+\s*codeality-py:\s*ignore-file\[(?P<code>[A-Z]{3}\d{3})\](?:\s*reason:\s*(?P<reason>.+))?"
 )
 # "ignore" as a word of its own: "ignored" and "ignores" are prose.
-_ATTEMPT = re.compile(r"#\s*codeality-py:\s*ignore(?!\w)")
+_ATTEMPT = re.compile(r"#+\s*codeality-py:\s*ignore(?!\w)")
 #: Rules that judge the whole file and report it at line 1. No statement
 #: carries their finding, so no line-end comment can answer for it.
 _WHOLE_FILE = frozenset({RuleCode.BPY001, RuleCode.BPY003, RuleCode.BPY004})

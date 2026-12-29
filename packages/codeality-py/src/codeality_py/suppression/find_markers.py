@@ -6,7 +6,7 @@ import tokenize
 
 # A marker opens a comment, also one chained after another tool's directive on
 # the same line, such as a noqa. Quoted in the middle of prose it is only text.
-_CHAINED = re.compile(r"(?:^|\s+)(?=#\s*codeality-py:)")
+_CHAINED = re.compile(r"(?:^|\s+)(?=#+\s*codeality-py:)")
 
 
 def find_markers(text: str) -> tuple[tuple[int, str], ...]:

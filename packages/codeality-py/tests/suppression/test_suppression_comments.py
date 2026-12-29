@@ -120,3 +120,13 @@ def test_prose_about_the_marker_is_no_warning(check, comment: str) -> None:
 def test_a_marker_below_a_form_feed_covers_its_line(check) -> None:
     query = 'QUERY = "SELECT id FROM users"'
     assert check(f"A = 1\n\f\n{query}  {_IGNORE}[BPY006]\nclass Unit:\n    pass\n") == ([], ())
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [f"  #{_IGNORE}[BPY006]", f"  ##{_IGNORE}[BPY006]", f"  # noqa: S608 #{_IGNORE}[BPY006]"],
+)
+def test_a_marker_opened_by_repeated_hashes_works(check, tail: str) -> None:
+    query = 'QUERY = "SELECT id FROM users"'
+    body = f"{query}{tail}\nclass Unit:\n    pass\n"
+    assert check(body) == ([], ())

@@ -176,6 +176,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `test-audit` no longer counts folders that pytest skips through a
   `norecursedirs` pattern with a slash, `--ignore` or `--ignore-glob`, and
   `affected` no longer selects a test under such a `norecursedirs` pattern.
+- A marker that opens with two or more hashes, such as
+  `## codeality-py: ignore[BPY006]`, suppresses again.
 - A module whose only declaration is the fallback of an import, such as
   `except ImportError: def loads(s)` in `loads.py`, is clean. Before, `BPY001`
   said that it declares nothing.
