@@ -3,9 +3,8 @@ import type { Dialog, Page } from 'playwright'
 import { actionFailureOf } from '@/behaviour/actionFailureOf.js'
 import { CLICK_TIMEOUT_MS } from '@/capture/CLICK_TIMEOUT_MS.js'
 import type { DisruptedReading } from '@/capture/DisruptedReading.js'
-import { failWrites } from '@/capture/failWrites.js'
+import { failPageWrites } from '@/capture/failPageWrites.js'
 import { feedbackCount } from '@/capture/feedbackCount.js'
-import { parkPage } from '@/capture/parkPage.js'
 import { sawFeedback } from '@/capture/sawFeedback.js'
 import { submitControlOf } from '@/capture/submitControlOf.js'
 import { toldFailureOf } from '@/capture/toldFailureOf.js'
@@ -41,18 +40,12 @@ export const checkAction = async (
     dialogShown = true
     void dialog.dismiss()
   }
-  const opened: Page[] = []
-  const onOpened = (window: Page): void => {
-    opened.push(window)
-  }
-  const context = page.context()
   page.on('dialog', onDialog)
-  context.on('page', onOpened)
-  const writes = await failWrites(context)
+  const writes = await failPageWrites(page)
   try {
     await submit.click({ timeout: CLICK_TIMEOUT_MS })
     const informed =
-      (await sawFeedback(page, before)) || dialogShown || opened.length > 0
+      (await sawFeedback(page, before)) || dialogShown || writes.openedWindow()
     const failure = actionFailureOf(subject, informed, writes.attempted())
     if (failure) return { behaviour: [failure] }
     const form = { subject, before: before.lines, url: before.url, button }
@@ -60,9 +53,6 @@ export const checkAction = async (
   } finally {
     // Off first: dismissing a "leave this page?" prompt would keep it open.
     page.off('dialog', onDialog)
-    await parkPage(page)
-    await Promise.allSettled(opened.map(async (window) => window.close()))
-    context.off('page', onOpened)
     await writes.stop()
   }
 }

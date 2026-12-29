@@ -63,6 +63,8 @@
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.
+- The pass that opens menus for `phone-action-missing` no longer lets a delayed
+  write of a button reach the server, or leaves a window it opened.
 - Fix: `row-height-scale` no longer reports a header row that is taller only
   because a column name wraps, as on a phone.
 - Fix: `sticky-table-header` reports a header that scrolls away: only some cells
