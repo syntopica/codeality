@@ -4,6 +4,10 @@
 
 ### Action required
 
+- BSW005 uses the inline SQL detector of the other codeality tools. It now
+  reports `INSERT OR IGNORE INTO`, `REPLACE INTO`, `CREATE UNIQUE INDEX` and
+  other forms it missed, and no longer reports English such as
+  `Delete from favorites`. A green project can turn red.
 - An inline `// codeality-swift: ignore[...]` no longer covers BSW001 to BSW004,
   which are about the whole file; use `ignore-file[...] reason: ...`. A warning
   names each ignore that covers nothing.

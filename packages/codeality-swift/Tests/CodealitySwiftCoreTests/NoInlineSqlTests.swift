@@ -4,19 +4,6 @@ import Testing
 @testable import CodealitySwiftCore
 
 @Suite struct NoInlineSqlTests {
-  @Test func proseIsNotSql() {
-    #expect(!looksLikeSql("Select an option from the menu below"))
-  }
-
-  @Test func statementShapesAreSql() {
-    #expect(looksLikeSql("SELECT id, name FROM users WHERE id = ?"))
-    #expect(looksLikeSql("select\n  id\nfrom\n  users"))
-    #expect(looksLikeSql("INSERT INTO users (id) VALUES (?)"))
-    #expect(looksLikeSql("UPDATE users SET name = ?"))
-    #expect(looksLikeSql("DELETE FROM users WHERE id = ?"))
-    #expect(looksLikeSql("CREATE TABLE users (id INTEGER)"))
-  }
-
   @Test func aSqlLiteralIsAFinding() throws {
     let found = try checkFile(
       "Sources/q.swift", "let q = \"SELECT id, name FROM songs WHERE id = ?\"\n")

@@ -34,7 +34,8 @@ let package = Package(
     ),
     .testTarget(
       name: "CodealitySwiftCoreTests",
-      dependencies: ["CodealitySwiftCore", "CodealitySwift"]
+      dependencies: ["CodealitySwiftCore", "CodealitySwift"],
+      exclude: ["sql_strings.json"]
     ),
   ]
 )

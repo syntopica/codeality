@@ -16,6 +16,7 @@ COPIES = (
     "cargo-baseline/tests/fixtures/sql_strings.json",
     "codeality-dart/test/rules/sql_strings.json",
     "codeality-go/internal/rule/testdata/sql_strings.json",
+    "codeality-swift/Tests/CodealitySwiftCoreTests/sql_strings.json",
 )
 
 
