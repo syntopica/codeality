@@ -4,6 +4,7 @@ import { clippingAncestorIds } from './probe/clippingAncestorIds.js'
 import { disclosureSelectors } from './probe/disclosureSelectors.js'
 import { isInertTarget } from './probe/isInertTarget.js'
 import { isNativeDropdown } from './probe/isNativeDropdown.js'
+import { layoutSizeOf } from './probe/layoutSizeOf.js'
 import { markDropdownsWithoutSearch } from './probe/markDropdownsWithoutSearch.js'
 import { namesSearch } from './probe/namesSearch.js'
 import { pseudoTapBox } from './probe/pseudoTapBox.js'
@@ -932,8 +933,8 @@ export default (mainSelector) => {
     const target = animation.effect?.target
     if (!target || animation.constructor.name === 'CSSTransition') return null
     if (animation.playState !== 'running') return null
-    const rect = target.getBoundingClientRect()
-    if (rect.width === 0 && rect.height === 0) return null
+    const [width, height] = layoutSizeOf(target)
+    if (width === 0 && height === 0) return null
     const keyframes = animation.effect.getKeyframes()
     const properties = [
       ...new Set(
@@ -951,8 +952,8 @@ export default (mainSelector) => {
     return {
       selector: selectorOf(target),
       signature: signatureOf(target),
-      width: Math.round(rect.width),
-      height: Math.round(rect.height),
+      width: Math.round(width),
+      height: Math.round(height),
       properties,
       scales:
         properties.includes('scale') ||

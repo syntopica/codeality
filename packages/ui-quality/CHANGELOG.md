@@ -233,6 +233,8 @@
 - Fix: `label-wrap` counts inputs, media and painted boxes as space the value
   takes, so a label beside a full-width field or a progress bar is not reported
   for free space that is not there.
+- Fix: `pulsing-decoration` records the size an animated dot is laid out at, not
+  the size its scale happens to give it when read.
 
 ## 0.12.0
 

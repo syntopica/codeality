@@ -39,6 +39,21 @@ describe('facts read by the probe', () => {
     expect(await measured('"ss01" on')).toEqual(plain)
   })
 
+  it('sizes an animated dot by its layout box, not by its current scale', async () => {
+    // A negative delay holds each dot mid-way, then at scale 0.
+    const dot = (delay: string) =>
+      `<span style="display:block;width:12px;height:12px;animation:ping 100s linear ${delay} infinite"></span>
+      <svg width="12" height="12" viewBox="0 0 24 24" style="display:block;animation:ping 100s linear ${delay} infinite"><circle cx="12" cy="12" r="12" style="transform-origin:center;animation:ping 100s linear ${delay} infinite"/></svg>`
+    const { animations } = await probePage(
+      page,
+      `<style>@keyframes ping { from { transform: scale(0) } to { transform: scale(2) } }</style>
+      <main>${dot('-50s')}${dot('0s')}</main>`,
+    )
+    expect(animations.map(({ width, height }) => [width, height])).toEqual(
+      Array.from({ length: 6 }, () => [12, 12]),
+    )
+  })
+
   it('does not stretch a checkbox to the corner by its hidden label', async () => {
     const { elements } = await probePage(
       page,
