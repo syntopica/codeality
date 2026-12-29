@@ -1,4 +1,5 @@
 import { readWorkflows } from '../conformance/readWorkflows.mjs'
+import { joinContinuations } from './joinContinuations.mjs'
 
 /**
  * Every place a repository's CI installs cargo-baseline, with what pins it:
@@ -9,23 +10,23 @@ import { readWorkflows } from '../conformance/readWorkflows.mjs'
 export async function findRustConsumers(repoRoot) {
   const consumers = []
   for (const { name, text } of await readWorkflows(repoRoot)) {
-    for (const [index, line] of text.split('\n').entries()) {
+    for (const { line: number, text: line } of joinContinuations(text)) {
       // The crate name, not the tag that happens to contain it.
       if (
         !/\bcargo\s+install\b/.test(line) ||
-        !/\bcargo-baseline\b/.test(line.replace(/--tag\s+\S+/, ''))
+        !/\bcargo-baseline\b/.test(line.replace(/--tag[\s=]+\S+/, ''))
       ) {
         continue
       }
-      const tag = /--tag\s+(\S+)/.exec(line)?.[1] ?? null
-      const rev = /--rev\s+(\S+)/.exec(line)?.[1] ?? null
+      const tag = /--tag[\s=]+(\S+)/.exec(line)?.[1] ?? null
+      const rev = /--rev[\s=]+(\S+)/.exec(line)?.[1] ?? null
       const version =
         /--version[\s=]+(\d+\.\d+\.\d+)/.exec(line)?.[1] ??
         /cargo-baseline-v(\d+\.\d+\.\d+)/.exec(tag ?? '')?.[1] ??
         null
       consumers.push({
         workflow: name,
-        line: index + 1,
+        line: number,
         pinned: version,
         ref: tag ?? rev,
       })

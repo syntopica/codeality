@@ -43,4 +43,19 @@ describe('findRustConsumers', () => {
       { workflow: 'ci.yml', line: 9, pinned: null, ref: null },
     ])
   })
+
+  it('reads an install that spans several lines or uses the equals form', async () => {
+    const root = await repoWith(
+      steps(
+        '|\n          cargo install --locked --git https://github.com/syntopica/codeality \\\n            --tag cargo-baseline-v0.4.0 cargo-baseline',
+        'cargo install --git https://github.com/syntopica/codeality --tag=cargo-baseline-v0.3.0 cargo-baseline',
+        'cargo install cargo-baseline --rev=7982b96',
+      ),
+    )
+    expect(await findRustConsumers(root)).toMatchObject([
+      { line: 7, pinned: '0.4.0', ref: 'cargo-baseline-v0.4.0' },
+      { line: 9, pinned: '0.3.0', ref: 'cargo-baseline-v0.3.0' },
+      { line: 10, pinned: null, ref: '7982b96' },
+    ])
+  })
 })
