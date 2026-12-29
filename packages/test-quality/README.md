@@ -141,8 +141,10 @@ runs when one of them changes. Globs are relative to the project root and also
 match files and folders whose name starts with a dot.
 
 `check` executes nothing. It asks the project's vitest which files it runs, in
-which project and environment, and reads `package.json` with `lefthook.yml` or
-`.husky/`:
+which project and environment, and reads `package.json` with the lefthook config
+or `.husky/`. The config is found under any name lefthook loads and merged with
+the local files it `extends`; a remote config, a glob, a missing file or one
+outside the project is named in a `lefthook-unread` observation:
 
 | finding                  | meaning                                                                                                                                                                                                |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -226,8 +228,8 @@ for the cached local gate.
 ## Exit codes
 
 `0` no findings, `1` findings (observations never count), `2` invalid usage or
-configuration (including a project vitest cannot list, a `lefthook.yml` that is
-not valid YAML and a `--top` that is not a positive whole number), `3` anything
+configuration (including a project vitest cannot list, a lefthook config that
+does not parse and a `--top` that is not a positive whole number), `3` anything
 else.
 
 `measure` fails with `suite-failed` when the suite it ran fails.

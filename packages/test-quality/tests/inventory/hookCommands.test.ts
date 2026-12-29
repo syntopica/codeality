@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { hookCommands } from '@/inventory/hookCommands.js'
+import { parseLefthookFile } from '@/inventory/parseLefthookFile.js'
 import { scriptsReachedFrom } from '@/inventory/scriptsReachedFrom.js'
+
+const yml = (text: string): Record<string, unknown> =>
+  parseLefthookFile('lefthook.yml', text)
 
 const LEFTHOOK = `pre-commit:
   commands:
@@ -18,7 +22,7 @@ pre-push:
 
 describe('hookCommands', () => {
   it('reads only the named hook from lefthook.yml', () => {
-    expect(hookCommands('pre-push', LEFTHOOK, undefined)).toEqual([
+    expect(hookCommands('pre-push', yml(LEFTHOOK), undefined)).toEqual([
       'gitleaks detect --no-banner',
       'pnpm run check:ci && pnpm run test',
     ])
@@ -38,7 +42,7 @@ describe('hookCommands', () => {
               pnpm test
     - run: "pnpm run types"
 `
-    expect(hookCommands('pre-push', jobs, undefined)).toEqual([
+    expect(hookCommands('pre-push', yml(jobs), undefined)).toEqual([
       'pnpm run lint',
       'pnpm run format --check',
       'pnpm test',
@@ -61,7 +65,7 @@ describe('hookCommands', () => {
     - root: ./
       run: pnpm test
 `
-    expect(hookCommands('pre-push', rooted, undefined)).toEqual([
+    expect(hookCommands('pre-push', yml(rooted), undefined)).toEqual([
       'cd web && npm run lint',
       'cd api && npm run build',
       'cd api && npm test',
@@ -71,7 +75,7 @@ describe('hookCommands', () => {
     expect(
       hookCommands(
         'pre-push',
-        undefined,
+        {},
         'cd web\nnpm test\ncd ..\n(\ncd api\n)\nnpm run lint\n',
       ),
     ).toEqual([
@@ -85,14 +89,14 @@ describe('hookCommands', () => {
     ])
   })
   it('names a lefthook.yml that is not YAML', () => {
-    expect(() => hookCommands('pre-push', 'pre-push: [\n', undefined)).toThrow(
+    expect(() => yml('pre-push: [\n')).toThrow(
       /lefthook\.yml is not valid YAML/,
     )
   })
   it('reads a husky script, skipping comments and blank lines', () => {
-    expect(
-      hookCommands('pre-push', undefined, '#!/bin/sh\n\nnpm test\n'),
-    ).toEqual(['npm test'])
+    expect(hookCommands('pre-push', {}, '#!/bin/sh\n\nnpm test\n')).toEqual([
+      'npm test',
+    ])
   })
 })
 

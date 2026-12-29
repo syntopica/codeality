@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `check` reads the lefthook config as lefthook does: any of its file names
+  (`.lefthook.yml`, `.config/lefthook.toml` and the rest) with the local files
+  it `extends`. What it cannot read is named in a `lefthook-unread` observation,
+  and a file that does not parse exits 2 under its own name.
 - `affected` counts a test file only when one of its tests passed or failed. A
   run whose tests were all skipped now ends saying the changes are untested.
 - `affected` and `measure` no longer write their JSON report over the project's

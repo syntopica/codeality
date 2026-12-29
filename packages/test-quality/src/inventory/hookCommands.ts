@@ -4,17 +4,17 @@ import { shellCommands } from '@/inventory/shellCommands.js'
 import { walkShell } from '@/inventory/walkShell.js'
 
 /**
- * The commands a git hook runs, from `lefthook.yml` (every `run` under the
+ * The commands a git hook runs, from a lefthook config (every `run` under the
  * hook, in `commands`, `jobs` and nested groups) or a husky script. A line
  * after a `cd` to another directory names that directory itself, because each
  * line is read on its own later.
  */
 export const hookCommands = (
   hook: string,
-  lefthook: string | undefined,
+  lefthook: Record<string, unknown>,
   husky: string | undefined,
 ): string[] =>
-  [husky ?? '', ...lefthookRuns(hook, lefthook ?? '')].flatMap((script) => {
+  [husky ?? '', ...lefthookRuns(hook, lefthook)].flatMap((script) => {
     const lines = shellCommands(script)
     return lines.map((line, at) =>
       inDirectory(walkShell(lines.slice(0, at).join('\n')).directory, line),
