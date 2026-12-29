@@ -68,7 +68,7 @@ describe('takePerfSnapshot', () => {
       takenAt: '2026-09-25T16:00:00.000Z',
     })
     expect(sqls[0]).toContain(
-      "r.rolname in ('authenticator', 'service_role', 'postgres')",
+      "r.rolname in ('authenticator', 'authenticated', 'anon', 'service_role', 'postgres')",
     )
   })
   it('tolerates a null reset marker', () => {

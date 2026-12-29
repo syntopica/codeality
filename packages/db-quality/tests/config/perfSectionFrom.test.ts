@@ -7,6 +7,16 @@ describe('perfSectionFrom', () => {
   it('fills every default when the section is absent', () => {
     expect(perfSectionFrom(undefined)).toEqual(PERF_DEFAULTS)
   })
+  it('reads the roles PostgREST runs requests as, unless told otherwise', () => {
+    expect(perfSectionFrom(undefined).roles).toEqual([
+      'authenticator',
+      'authenticated',
+      'anon',
+      'service_role',
+      'postgres',
+    ])
+    expect(perfSectionFrom({ roles: ['app'] }).roles).toEqual(['app'])
+  })
   it('overrides one key and keeps the rest', () => {
     expect(perfSectionFrom({ slowMs: 250, inGate: false })).toEqual({
       ...PERF_DEFAULTS,

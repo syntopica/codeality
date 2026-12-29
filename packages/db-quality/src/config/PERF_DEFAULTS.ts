@@ -9,6 +9,8 @@ export const PERF_DEFAULTS: PerfConfig = {
   benchDir: 'db-quality/bench',
   benchRuns: 5,
   benchTimeoutMs: 60000,
-  roles: ['authenticator', 'service_role', 'postgres'],
+  // PostgREST logs in as authenticator and switches to anon or authenticated,
+  // and pg_stat_statements records the role switched to.
+  roles: ['authenticator', 'authenticated', 'anon', 'service_role', 'postgres'],
   ignore: [],
 }

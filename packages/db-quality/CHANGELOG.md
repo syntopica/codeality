@@ -4,6 +4,12 @@
 
 ### Action required
 
+`perf` now reads the statements of `authenticated` and `anon` too: PostgREST
+runs each request as one of them, so API queries were missing from every
+snapshot. Run `codeality-db perf snapshot` again. A config that lists
+`perf.roles`, as the one `init` writes does, keeps its list: add the two roles
+to it.
+
 Run `check` after upgrading, and `codeality-db audit` if you use it. Fix the new
 findings you did not know, then run `codeality-db baseline update` once to
 record the rest and drop the entries that no longer apply.

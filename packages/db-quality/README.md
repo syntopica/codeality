@@ -103,7 +103,13 @@ stack it says so.
     "benchDir": "db-quality/bench",
     "benchRuns": 5,
     "benchTimeoutMs": 60000,
-    "roles": ["authenticator", "service_role", "postgres"],
+    "roles": [
+      "authenticator",
+      "authenticated",
+      "anon",
+      "service_role",
+      "postgres"
+    ],
     "ignore": []
   },
   "disable": [
@@ -526,7 +532,9 @@ codeality-db perf bench [--record]         # EXPLAIN ANALYZE the project's own b
 
 `perf snapshot` writes `.codeality-db-perf.json`: per-statement counters from
 `pg_stat_statements`, for the roles named in `perf.roles` (default
-`authenticator`, `service_role`, `postgres`), and per-table
+`authenticator`, `authenticated`, `anon`, `service_role`, `postgres`; PostgREST
+logs in as `authenticator` and runs each request as `anon` or `authenticated`,
+which is the role the statement is recorded under), and per-table
 `pg_stat_user_tables` counters, alongside the target's host name and the tool's
 own version — never a password or a connection string. `pg_stat_statements`
 counters are cumulative, and the `postgres` role cannot reset them on Supabase,
