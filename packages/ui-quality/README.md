@@ -385,9 +385,10 @@ baseline needs every screen. A `capture-failed` finding is always new, whatever
 the baseline carries.
 
 `--routes <glob>` measures only the configured route whose path is exactly that
-text, or else those whose path matches (`/admin/**`, or `'/!(admin)**'` for
-everything else). A full run with `auth` stops before the browser starts when
-the credentials or the session file are missing; a selected run does not, so the
-public pages can be checked on a machine without them, and a selected route that
-bounces to the login page still fails there. A glob that selects nothing is an
-exit 2.
+text, or else those whose path matches (`/admin/**`, which includes `/admin`, or
+`'!/admin/**'` for everything else; quote the `!` for the shell), and says on
+stderr how many of the configured routes it selected. A full run with `auth`
+stops before the browser starts when the credentials or the session file are
+missing; a selected run does not, so the public pages can be checked on a
+machine without them, and a selected route that bounces to the login page still
+fails there. A glob that selects nothing is an exit 2.

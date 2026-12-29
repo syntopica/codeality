@@ -14,6 +14,10 @@ export const runCheck = async (
   routeGlob: string | null = null,
 ): Promise<CheckResult> => {
   const scoped = routeGlob === null ? config : routesMatching(config, routeGlob)
+  if (routeGlob !== null)
+    log(
+      `--routes selected ${String(scoped.routes.length)} of ${String(config.routes.length)} configured routes\n`,
+    )
   const { captured, failed } = await captureScreens(
     root,
     scoped,

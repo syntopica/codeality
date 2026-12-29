@@ -180,6 +180,10 @@
 - Fix: a `disable` entry with a `selector` or `message` applies to every element
   of a grouped finding, not only to the first one. It could hide your own
   element of the same colour, or have no effect, depending on the page order.
+- Fix: `--routes '/admin/**'` includes `/admin`, and a leading `!` selects what
+  the rest does not match: `'!/admin/**'` is everything outside admin, at any
+  depth. The documented `'/!(admin)**'` skipped every nested page without saying
+  so. A selected run now says how many of the configured routes it opens.
 
 ## 0.12.0
 
