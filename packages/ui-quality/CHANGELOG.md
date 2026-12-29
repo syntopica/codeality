@@ -4,6 +4,10 @@
 
 ### Action required
 
+- A `console-error` for a failed request now names its address, so one accepted
+  404 no longer hides the next. It has a new fingerprint: if your baseline
+  accepts one, run `codeality-ui baseline update`. A `disable` entry that
+  matches the whole message needs the address too.
 - A key `codeality-ui.json` does not know is now a configuration error (exit 2)
   that names it, in every section. It used to be ignored: a mistyped `selector`
   in a `disable` entry turned the rule off on every element. Correct or remove
