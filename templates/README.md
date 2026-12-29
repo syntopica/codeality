@@ -66,8 +66,10 @@ codeality-dart gate
 ```
 
 `flutter-app` carries no platform folders; add the ones you need with
-`flutter create --platforms ios,android .`, which leaves the existing files
-alone.
+`flutter create --empty --platforms ios,android .`. It adds the platform
+folders, `.metadata` and a `README.md`, and leaves the existing files alone.
+Without `--empty` it also writes `test/widget_test.dart` for a counter app the
+template does not have.
 
 ## swift-package
 
