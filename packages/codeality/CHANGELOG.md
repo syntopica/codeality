@@ -43,6 +43,8 @@
   `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
   of the pushed commits to `scripts:` by hand.
 
+- `doctor` no longer reports the `example/` of a Dart package, which depends on
+  it by path, as a project that has not adopted the baseline.
 - `npm:overrides` no longer calls an override redundant when it caps the
   version, such as `h3: ^1.15.11` over a package that asks for `>=1.0.0`.
 - `doctor` notes `projects:none` when it finds no supported project, instead of

@@ -107,4 +107,21 @@ describe('detectProjects', () => {
       { path: '.', ecosystem: 'swift', adopted: true },
     ])
   })
+
+  it('leaves out the example of a Dart package, not other packages', async () => {
+    const base = await realpath(await mkdtemp(join(tmpdir(), 'cq-proj-')))
+    const onParent = (name) =>
+      `name: ${name}\ndependencies:\n  lib:\n    path: ../\n`
+    const repo = await gitRepo(join(base, 'repo'), {
+      'pubspec.yaml': 'name: lib\n',
+      'example/pubspec.yaml': onParent('lib_example'),
+      'tool/pubspec.yaml': onParent('tool'),
+      'other/example/pubspec.yaml': 'name: standalone\n',
+    })
+    expect((await detectProjects(repo)).map(({ path }) => path)).toEqual([
+      '.',
+      'other/example',
+      'tool',
+    ])
+  })
 })

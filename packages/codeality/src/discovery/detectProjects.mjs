@@ -1,10 +1,11 @@
 import { access, readdir, readFile } from 'node:fs/promises'
-import { relative, resolve, sep } from 'node:path'
+import { dirname, relative, resolve, sep } from 'node:path'
 
 import { collectWorkspaceDeps } from '../legacy/collectWorkspaceDeps.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
 import { workspaceRoots } from '../scaffold/workspaceRoots.mjs'
+import { isDartExample } from './isDartExample.mjs'
 import { isModuleMarker } from './isModuleMarker.mjs'
 import { listIgnoredDirectories } from './listIgnoredDirectories.mjs'
 
@@ -15,7 +16,8 @@ import { listIgnoredDirectories } from './listIgnoredDirectories.mjs'
  * with the markers the estate finders use - because the estate denominator
  * has to include what never adopted anything. Workspace members of an npm
  * root, and crates under a Cargo project, belong to that root. A package.json
- * that only sets the module type is not a project. The baseline's
+ * that only sets the module type is not a project, and neither is a Dart
+ * package's unadopted `example/`. The baseline's
  * own tools are not consumers of themselves. Nested repositories (a `.git`
  * below the root) are their own repositories, and directories git ignores
  * are build output; neither is entered.
@@ -94,7 +96,11 @@ export async function detectProjects(repoRoot, { maxDepth = 3 } = {}) {
       pubspec != null &&
       !/^name:\s*codeality_(?:dart|lints)\s*$/m.test(pubspec)
     ) {
-      add(dir, 'dart', /^\s+codeality_lints:/m.test(pubspec))
+      const adopted = /^\s+codeality_lints:/m.test(pubspec)
+      const example =
+        !adopted &&
+        isDartExample(dir, pubspec, await text(dirname(dir), 'pubspec.yaml'))
+      if (!example) add(dir, 'dart', adopted)
     }
     const goMod = await text(dir, 'go.mod')
     if (goMod != null && !/^module\s+\S+\/codeality-go$/m.test(goMod)) {
