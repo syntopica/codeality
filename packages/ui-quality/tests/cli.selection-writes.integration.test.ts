@@ -16,9 +16,9 @@ const PAGES: Record<string, string> = {
   '/autosave': page(
     `main.insertAdjacentHTML('beforeend', '<p><a href="#x">Row of text</a></p>'.repeat(1500)); let timer; main.addEventListener('change', () => { clearTimeout(timer); timer = setTimeout(() => fetch('/save', { method: 'POST' }), 1500) })`,
   ),
-  // A socket that hears of every change.
+  // A selection kept in the query, and a socket that hears of every change.
   '/socket': page(
-    `const socket = new WebSocket('ws://' + location.host); socket.onopen = () => socket.send('hello'); main.addEventListener('change', () => socket.send('tick'))`,
+    `const socket = new WebSocket('ws://' + location.host); socket.onopen = () => socket.send('hello'); main.addEventListener('change', () => { history.replaceState(null, '', '?ticked=1'); document.querySelector('.bar').hidden = false; socket.send('tick') })`,
   ),
 }
 
@@ -59,12 +59,20 @@ describe('codeality-ui ticking rows', () => {
     await once(server, 'listening')
     const { port } = server.address() as AddressInfo
     try {
-      await fixtureFindings({
+      const findings = await fixtureFindings({
         baseUrl: `http://127.0.0.1:${String(port)}`,
         routes: Object.keys(PAGES),
       })
       expect(writes).toEqual([])
       expect([...new Set(frames)]).toEqual(['hello'])
+      const overflow = findings.find(
+        ({ rule, route }) =>
+          rule === 'horizontal-overflow' && route === '/socket',
+      )
+      expect(overflow?.screens).toEqual([
+        '1440x900 light ticked 1 row',
+        '1440x900 light ticked 3 rows',
+      ])
     } finally {
       server.closeAllConnections()
       server.close()
