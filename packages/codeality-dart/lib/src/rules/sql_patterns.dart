@@ -111,9 +111,4 @@ abstract final class SqlPatterns {
   static final RegExp laidOut = RegExp(
     r'(?:^|\n)[^\S\n]*select\s+(?:distinct\s+)?[^\s,]+[^\S\n]*\n\s*from\s+\S',
   );
-
-  /// SQL comments, which would hide the start of a statement.
-  static final RegExp comment = RegExp(
-    r'/\*[\s\S]*?\*/|(?:^|\n)[^\S\n]*--[^\n]*',
-  );
 }

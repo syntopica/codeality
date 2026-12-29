@@ -2,22 +2,25 @@
 
 import re
 
-from codeality_py.rules.sql_patterns import SQL_COMMENT
-
-_COMMENT = re.compile(SQL_COMMENT)
+# A line comment, or where a block comment opens.
+_COMMENT = re.compile(r"/\*|(?:^|\n)[^\S\n]*--[^\n]*")
 
 
 def strip_sql_comments(text: str) -> str:
     """Return the text with a line break where each comment was.
 
-    A block comment is only looked for up to the line of the last "*/": past it,
-    every "/*" would be scanned to the end of the text and never close.
+    A "/*" past the last "*/" never closes, so nothing is searched for it: a
+    minified script holds thousands of them, in strings such as "image/*".
     """
-    closer = text.rfind("*/")
-    end = 0
-    if closer >= 0:
-        line_break = text.find("\n", closer)
-        end = len(text) if line_break < 0 else line_break
-    head, tail = text[:end], text[end:]
-    tail_comment = r"\n[^\S\n]*--[^\n]*" if head else r"(?:^|\n)[^\S\n]*--[^\n]*"
-    return _COMMENT.sub("\n", head) + re.sub(tail_comment, "\n", tail)
+    last_closer = text.rfind("*/")
+    kept: list[str] = []
+    start = position = 0
+    while comment := _COMMENT.search(text, position):
+        position = comment.end()
+        if comment[0] == "/*":
+            if position > last_closer:
+                continue
+            position = text.index("*/", position) + 2
+        kept.append(text[start : comment.start()])
+        start = position
+    return "\n".join([*kept, text[start:]])

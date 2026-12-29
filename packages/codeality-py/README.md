@@ -87,12 +87,12 @@ evidence, and `--json` emits `schemaVersion`, `findings` and `observations`.
 | `xdist-candidate`     | observation | 40 or more test files and no `-n` in `addopts`.                             |
 | `hook-runs-full-gate` | observation | A lefthook, husky or `.githooks` hook runs `pytest` or `codeality-py gate`. |
 
-`asyncio.sleep` counts only where it is awaited directly, outside an
-`asyncio.timeout` or `timeout_at` block, so a sleep a timeout or a cancel ends
-is not reported. One gathered with others is missed. The test files and every
-`conftest.py` above them are read, under whatever name they import `time`,
-`asyncio` or `sleep`. Each sleep counts once in the total, also one in a fixture
-that many tests use.
+`asyncio.sleep` counts only where it is awaited directly, or given to
+`asyncio.run` or `run_until_complete`, outside an `asyncio.timeout` or
+`timeout_at` block, so a sleep a timeout or a cancel ends is not reported. One
+gathered with others is missed. The test files and every `conftest.py` above
+them are read, under whatever name they import `time`, `asyncio` or `sleep`.
+Each sleep counts once in the total, also one in a fixture that many tests use.
 
 ## Rules
 

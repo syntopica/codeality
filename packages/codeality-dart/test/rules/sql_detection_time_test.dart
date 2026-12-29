@@ -13,11 +13,13 @@ void main() {
     '; select a, ',
     '=( select ',
     '/* ',
+    'b="image/* ";',
   ];
 
   for (final unit in units) {
     test('a long string of "$unit" is checked quickly', () {
-      final text = (unit * (200000 ~/ unit.length + 1)).substring(0, 200000);
+      final text =
+          'a="*/*";${(unit * (200000 ~/ unit.length + 1)).substring(0, 200000)}';
       final watch = Stopwatch()..start();
       looksLikeSql(text);
       // The margin over an idle machine is for a loaded CI runner.

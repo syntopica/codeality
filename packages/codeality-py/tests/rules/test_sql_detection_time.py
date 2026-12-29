@@ -17,12 +17,13 @@ HOSTILE_UNITS = (
     "; select a, ",
     "=( select ",
     "/* ",
+    'b="image/* ";',
 )
 
 
 @pytest.mark.parametrize("unit", HOSTILE_UNITS)
 def test_a_long_string_is_checked_quickly(unit: str) -> None:
-    text = (unit * (200_000 // len(unit) + 1))[:200_000]
+    text = 'a="*/*";' + (unit * (200_000 // len(unit) + 1))[:200_000]
     started = time.perf_counter()
     looks_like_sql(text)
     # Under a second on an idle machine; the margin is for a loaded CI runner.

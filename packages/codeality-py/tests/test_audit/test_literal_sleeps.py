@@ -33,6 +33,8 @@ def test_a_sleep_that_is_ended_early_is_not_counted(tmp_path: Path, body: str) -
     [
         "import asyncio\n\nasync def test_a():\n    await asyncio.sleep(2)\n",
         "import time\n\ndef test_a():\n    time.sleep(2)\n",
+        "import asyncio\n\ndef test_a():\n    asyncio.run(asyncio.sleep(2))\n",
+        "import asyncio\n\ndef test_a(loop):\n    loop.run_until_complete(asyncio.sleep(2))\n",
     ],
 )
 def test_a_real_wait_is_counted(tmp_path: Path, source: str) -> None:

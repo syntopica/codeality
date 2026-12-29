@@ -133,6 +133,3 @@ SQL_CLAUSE = r"\b(?:where|join|group by|order by|having|limit|union|returning)\b
 
 # A lowercase select whose FROM starts a line of its own, matched on raw text.
 SQL_LAID_OUT = r"(?:^|\n)[^\S\n]*select\s+(?:distinct\s+)?[^\s,]+[^\S\n]*\n\s*from\s+\S"
-
-# SQL comments, which would hide the start of a statement.
-SQL_COMMENT = r"/\*[\s\S]*?\*/|(?:^|\n)[^\S\n]*--[^\n]*"

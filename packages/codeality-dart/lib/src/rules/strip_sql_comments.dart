@@ -1,19 +1,25 @@
-import 'sql_patterns.dart';
+/// A line comment, or where a block comment opens.
+final RegExp _comment = RegExp(r'/\*|(?:^|\n)[^\S\n]*--[^\n]*');
 
 /// [text] with a line break where each SQL comment was.
 ///
-/// A block comment is only looked for up to the line of the last `*/`: past it,
-/// every `/*` would be scanned to the end of the text and never close.
+/// A `/*` past the last `*/` never closes, so nothing is searched for it: a
+/// minified script holds thousands of them, in strings such as `image/*`.
 String stripSqlComments(String text) {
-  final closer = text.lastIndexOf('*/');
-  var end = 0;
-  if (closer >= 0) {
-    final lineBreak = text.indexOf('\n', closer);
-    end = lineBreak < 0 ? text.length : lineBreak;
+  final lastCloser = text.lastIndexOf('*/');
+  final kept = <String>[];
+  var start = 0;
+  var position = 0;
+  while (true) {
+    final comment = _comment.allMatches(text, position).firstOrNull;
+    if (comment == null) break;
+    position = comment.end;
+    if (comment[0] == '/*') {
+      if (position > lastCloser) continue;
+      position = text.indexOf('*/', position) + 2;
+    }
+    kept.add(text.substring(start, comment.start));
+    start = position;
   }
-  final tailComment = RegExp(
-    end > 0 ? r'\n[^\S\n]*--[^\n]*' : r'(?:^|\n)[^\S\n]*--[^\n]*',
-  );
-  return text.substring(0, end).replaceAll(SqlPatterns.comment, '\n') +
-      text.substring(end).replaceAll(tailComment, '\n');
+  return [...kept, text.substring(start)].join('\n');
 }
