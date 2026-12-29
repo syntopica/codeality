@@ -1,3 +1,5 @@
+import { AMOUNT_PATTERN } from '@/capture/AMOUNT_PATTERN.js'
+
 /**
  * Writes one extreme value into the first row of every list in the main region
  * that has two or more, and says what it wrote, or null when no row had such a
@@ -7,7 +9,7 @@
 export const STRESS_ROWS_SCRIPT = `(main, value, amount) => {
   const region = document.querySelector(main)
   if (!region) return null
-  const AMOUNT = /^\\s*[-+\\u2212]?\\s*(?:\\p{Sc}|[A-Z]{3})?\\s*[-+\\u2212]?(?:\\d{1,3}(?:[.,' \\u00a0]\\d{3})*|\\d+)(?:[.,]\\d{1,2})?\\s*(?:\\p{Sc}|[A-Z]{3})?\\s*$/u
+  const AMOUNT = ${String(AMOUNT_PATTERN)}
   const MONEY = /\\p{Sc}|[A-Z]{3}|\\d[.,]\\d{2}(?!\\d)|\\d[.,]\\d{3}(?!\\d)/u
   const SKIP = 'th, [role="columnheader"], [role="rowheader"] button, button, select, textarea, label, svg, script, style'
   const lists = new Map()

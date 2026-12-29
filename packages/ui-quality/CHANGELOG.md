@@ -52,6 +52,7 @@
 
 ### Changes
 
+- Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.
 - Fix: `row-height-scale` no longer reports a header row that is taller only
