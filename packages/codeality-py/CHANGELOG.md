@@ -89,6 +89,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `gate` says when it shows only the end of a failing stage's output: the block
+  starts with a note naming how much was left out and the command that prints
+  all of it, then a whole line. It keeps up to 8000 characters instead of 2000.
 - `BPY006` reads a long string literal in linear time. A 100 KB minified script
   took over half a minute. Quoted `[...]` and `{...}` names, and the arguments
   inside a query, no longer span a second opening bracket.

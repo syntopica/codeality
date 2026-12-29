@@ -12,6 +12,7 @@ from codeality_py.gate.build_stage_result import build_stage_result
 from codeality_py.gate.over_budget_detail import over_budget_detail
 from codeality_py.gate.stage import Stage
 from codeality_py.gate.stage_kind import StageKind
+from codeality_py.gate.stage_output_tail import stage_output_tail
 from codeality_py.gate.stage_result import StageResult
 from codeality_py.gate.stage_status import StageStatus
 
@@ -62,7 +63,7 @@ def run_stage(stage: Stage, project_root: Path) -> StageResult:
     detail = (
         budget_note(stage.budget_seconds, stage.budget_source)
         if completed.returncode == 0
-        else output[-2000:]
+        else stage_output_tail(output, stage.command)
     )
     if completed.returncode != 0 and stage.failure_hint:
         detail = f"{stage.failure_hint}\n{detail}"

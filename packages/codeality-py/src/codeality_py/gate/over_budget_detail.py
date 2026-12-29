@@ -1,6 +1,7 @@
 """What the report says about a stage that passed too slowly."""
 
 from codeality_py.gate.stage import Stage
+from codeality_py.gate.stage_output_tail import stage_output_tail
 
 # The suite-time procedure: profile the slowest tests, make the unit under
 # test cheaper, then parallelise, then serialise what must stay shared.
@@ -21,5 +22,5 @@ def over_budget_detail(stage: Stage, elapsed: float, output: str) -> str:
         f"{stage.budget_seconds:g}s (from {stage.budget_source}). "
         f"Profile before adding hardware: {PROCEDURE_URL}"
     )
-    tail = output[-2000:].strip()
+    tail = stage_output_tail(output.strip(), stage.command)
     return f"{header}\n{tail}" if tail else header
