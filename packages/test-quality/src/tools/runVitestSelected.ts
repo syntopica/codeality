@@ -30,7 +30,9 @@ export const runVitestSelected = async (
       '--reporter=default',
       `--reporter=${slowTestReporterModule()}`,
       '--reporter=json',
-      `--outputFile.json=${reportPath}`,
+      // Not `--outputFile.json`: a config's `outputFile` string wins over it,
+      // and the report would land on the project's own file.
+      `--outputFile=${reportPath}`,
     ],
     {
       cwd: root,
@@ -41,5 +43,5 @@ export const runVitestSelected = async (
   const exitCode = await waitForExit(child)
   const report = readJsonReport(reportPath)
   rmSync(dir, { recursive: true, force: true })
-  return { exitCode, testFiles: report?.testResults.length ?? 0 }
+  return { exitCode, testFiles: report?.testResults.length ?? null }
 }

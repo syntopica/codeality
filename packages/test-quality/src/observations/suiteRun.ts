@@ -9,5 +9,7 @@ export const suiteRun = (run: VitestRun): Observation => ({
     ? [
         `files: ${String(run.report.testResults.length)}, tests: ${String(run.report.testResults.reduce((total, file) => total + (file.assertionResults?.length ?? 0), 0))}`,
       ]
-    : [],
+    : [
+        'vitest wrote no JSON report: the slowest files and tests are not listed',
+      ],
 })

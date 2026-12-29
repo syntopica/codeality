@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `affected` and `measure` no longer write their JSON report over the project's
+  own report file when its Vitest config sets `outputFile` to a string, and both
+  say so when Vitest writes no report.
+
 ## 0.10.0
 
 ### Action required

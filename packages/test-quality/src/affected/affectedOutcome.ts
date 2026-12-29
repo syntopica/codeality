@@ -12,6 +12,9 @@ export const affectedOutcome = (
   run: SelectedRun,
   root: string,
 ): string => {
+  if (run.testFiles === null) {
+    return 'affected: vitest passed but wrote no JSON report, so whether a test reaches these changes is unknown; the full gate has not run\n'
+  }
   if (run.testFiles > 0) {
     return `affected: ${String(run.testFiles)} test file(s) passed; the full gate has not run\n`
   }

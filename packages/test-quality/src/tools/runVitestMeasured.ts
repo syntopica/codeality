@@ -40,7 +40,9 @@ export const runVitestMeasured = async (
         '--reporter=default',
         '--reporter=json',
         `--reporter=${retryReporterModule()}`,
-        `--outputFile.json=${reportPath}`,
+        // Not `--outputFile.json`: a config's `outputFile` string wins over it,
+        // and the report would land on the project's own file.
+        `--outputFile=${reportPath}`,
         ...latestCoverageOptions(args),
       ],
       { cwd: root, env: measuredRunEnv(env) },

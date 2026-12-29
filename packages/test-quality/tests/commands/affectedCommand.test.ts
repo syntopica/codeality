@@ -26,6 +26,15 @@ describe('affected', () => {
     )
   })
 
+  it('says so when vitest wrote no report, instead of calling the changes untested', async () => {
+    const io = commandIoFor({}, [], [], {
+      changed: changed('/repo/src/Button.tsx'),
+      selected: [{ exitCode: 0, testFiles: null }],
+    })
+    expect(await runCli(['affected'], io)).toBe(0)
+    expect(io.out.join('')).toMatch(/wrote no JSON report/)
+  })
+
   it('reports untested changes instead of a silent pass, and fails when vitest fails', async () => {
     const io = commandIoFor({}, [], [], {
       changed: changed('/repo/src/Leaf.tsx'),
