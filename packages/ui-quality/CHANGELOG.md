@@ -192,6 +192,10 @@
 - Fix: apps that route by the URL hash (`/#/orders`,
   `auth.loginPath: "/#/login"`) sign in and are checked for arrival. Only
   pathnames were compared, so the sign-in form was measured as every route.
+- Fix: a sign-in form shown in place by an app that keeps its token in
+  `sessionStorage` is filled again on each viewport and scheme, and the saved
+  state now includes IndexedDB. Only the first screen was signed in; the rest
+  measured the sign-in form.
 
 ## 0.12.0
 

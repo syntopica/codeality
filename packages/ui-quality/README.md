@@ -59,7 +59,10 @@ Playwright 1.57 or later is needed.
   so public and private routes can share one run, and keeps the session in
   `.codeality-ui/state.json` for the rest of the run. A sign-in form shown in
   place, with no redirect, is filled only while the run has no session yet: once
-  signed in, a page with an email and a password field is a page of the app. A
+  signed in, a page with an email and a password field is a page of the app. The
+  exception is that same sign-in form (its fields and button text) coming back
+  on a later viewport or scheme, when the app keeps its token somewhere the
+  saved state does not reach, such as `sessionStorage`: it is filled again. A
   field with `autocomplete="new-password"` is never taken for a sign-in. The
   credentials come from the environment variables it names, never from the file;
   a missing one fails the run before the browser starts.

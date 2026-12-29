@@ -23,7 +23,7 @@ export const captureScreens = async (
   log: (text: string) => void,
   assertSession = true,
 ): Promise<CaptureRun> => {
-  const statePath = prepareSession(root, config.auth, assertSession)
+  const { statePath, signIn } = prepareSession(root, config.auth, assertSession)
   const session = config.auth && statePath
   const { chromium, devices } = await loadPlaywright()
   const screensDir = ensureScreensDir(root)
@@ -51,6 +51,7 @@ export const captureScreens = async (
             baseUrl: config.baseUrl,
             auth: config.auth,
             statePath,
+            signIn,
             route,
             screen,
             screensDir,

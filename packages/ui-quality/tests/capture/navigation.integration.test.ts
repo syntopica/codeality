@@ -110,6 +110,7 @@ describe('navigation with an unfinished image', () => {
           storageState: null,
         },
         statePath: join(root, 'state.json'),
+        signIn: { form: null, signedIn: new WeakSet() },
       })
       expect(new URL(page.url()).pathname).toBe('/gate')
       expect(await page.locator('h1').innerText()).toBe('Account')
