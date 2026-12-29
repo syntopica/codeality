@@ -13,6 +13,7 @@ import { rootColorSchemeOf } from './probe/rootColorSchemeOf.js'
 import { stickyTapCover } from './probe/stickyTapCover.js'
 import { svgColorsOf } from './probe/svgColorsOf.js'
 import { svgNameOf } from './probe/svgNameOf.js'
+import { usedColorOf } from './probe/usedColorOf.js'
 
 // Serialises the measurements used by the UI-quality rules. The browser
 // module is bundled as a self-contained IIFE; its default export keeps the
@@ -899,10 +900,13 @@ export default (mainSelector) => {
   for (const scope of [document.documentElement, main]) {
     if (!scope) continue
     const scoped = getComputedStyle(scope)
+    const host = scope === main ? main : document.body
     for (const name of scoped) {
       if (!name.startsWith('--')) continue
       const value = scoped.getPropertyValue(name).trim()
-      const rgba = toRgba(HSL_TRIPLET.test(value) ? `hsl(${value})` : value)
+      const rgba = toRgba(
+        HSL_TRIPLET.test(value) ? `hsl(${value})` : usedColorOf(value, host),
+      )
       if (rgba) variables[name] = rgba
     }
   }

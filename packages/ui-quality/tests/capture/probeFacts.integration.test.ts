@@ -65,6 +65,20 @@ describe('facts read by the probe', () => {
     expect(await scheme('')).toBe('normal')
   })
 
+  it('resolves a light-dark() token in the scheme of the capture', async () => {
+    const token = async (colorScheme: 'light' | 'dark') => {
+      await page.emulateMedia({ colorScheme })
+      const { variables } = await probePage(
+        page,
+        '<style>:root { color-scheme: light dark; --brand-bg: light-dark(#fff, #111) }</style><main></main>',
+      )
+      return variables['--brand-bg']
+    }
+    expect(await token('dark')).toEqual([17, 17, 17, 1])
+    expect(await token('light')).toEqual([255, 255, 255, 1])
+    await page.emulateMedia({ colorScheme: null })
+  })
+
   it('does not stretch a checkbox to the corner by its hidden label', async () => {
     const { elements } = await probePage(
       page,

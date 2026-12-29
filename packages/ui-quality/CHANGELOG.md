@@ -244,6 +244,8 @@
   screen-reader-only text included, and takes a picture-only button in a top
   corner of the dialog for the close cross, whatever language it is named in.
   New findings may appear.
+- Fix: `palette` reads a `light-dark()` token as the colour it takes in the
+  scheme of the capture. It came out as a grey that is neither value.
 
 ## 0.12.0
 
