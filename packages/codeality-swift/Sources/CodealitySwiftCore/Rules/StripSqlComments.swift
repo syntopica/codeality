@@ -5,14 +5,13 @@ import Foundation
 /// thousands of them, in strings such as `image/*`.
 func stripSqlComments(_ text: String) -> String {
   let source = text as NSString
-  let comment = sqlRegex(SqlPatterns.comment)
   let lastCloser = source.range(of: "*/", options: [.backwards, .literal]).location
   var kept: [String] = []
   var start = 0
   var position = 0
   // One walk over the matches would miss a comment opening inside what an
   // earlier match took, so each is searched from where the last one ended.
-  while let match = comment.firstMatch(
+  while let match = SqlChains.comment.firstMatch(
     in: text, options: [.withTransparentBounds, .withoutAnchoringBounds],
     range: NSRange(location: position, length: source.length - position))
   {
