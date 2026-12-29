@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-829291e5-4ef4-4667-8bfa-07f018f3e8f2",
+  "title": "State the oldest Linux that the codeality-swift binary runs on",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "documentation",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "queue": "backlog",
+  "notes": [
+    "package-binary.sh links the Swift runtime statically but glibc dynamically, on an Ubuntu 24.04 image, and the README only says that no Swift runtime is needed. Ubuntu 22.04 and Debian 12 probably fail with a GLIBC version error; not reproduced."
+  ],
+  "done_when": [
+    "The README names the minimum glibc, or the binary is built on an older base and runs there."
+  ]
+}

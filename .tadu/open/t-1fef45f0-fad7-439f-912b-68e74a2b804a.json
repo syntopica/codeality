@@ -1,0 +1,18 @@
+{
+  "tadu": 2,
+  "id": "t-1fef45f0-fad7-439f-912b-68e74a2b804a",
+  "title": "Attest the codeality-swift release binaries and verify them in the generated CI job",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "security",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "queue": "backlog",
+  "notes": [
+    "RenderSwiftJob.swift downloads the tarball and SHA256SUMS from the same release, so the checksum catches corruption and not a replaced binary. The actions of that job are pinned by commit and this download is not. Use actions/attest-build-provenance in publish-swift.yml and gh attestation verify in the job, or immutable releases."
+  ],
+  "done_when": [
+    "A binary replaced after the release makes the generated job fail."
+  ]
+}
