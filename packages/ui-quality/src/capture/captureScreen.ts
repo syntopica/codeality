@@ -5,11 +5,11 @@ import { exerciseScreen } from '@/capture/exerciseScreen.js'
 import { fileDigest } from '@/capture/fileDigest.js'
 import { interactWithRoute } from '@/capture/interactWithRoute.js'
 import { openRouteFresh } from '@/capture/openRouteFresh.js'
-import { reachableActionsOf } from '@/capture/reachableActionsOf.js'
 import { readProbedPage } from '@/capture/readProbedPage.js'
 import { recordConsoleErrors } from '@/capture/recordConsoleErrors.js'
 import { recordFailedImages } from '@/capture/recordFailedImages.js'
 import { recordRequests } from '@/capture/recordRequests.js'
+import { reloadedReadingsOf } from '@/capture/reloadedReadingsOf.js'
 import { retimeSlowRequests } from '@/capture/retimeSlowRequests.js'
 import type { ScreenRequest } from '@/capture/ScreenRequest.js'
 import { screenshotScreen } from '@/capture/screenshotScreen.js'
@@ -48,7 +48,7 @@ export const captureScreen = async (
     ? await disruptiveChecksOf(page, route, request.baseUrl, asked.feedback)
     : { behaviour: [] }
   const requests = await retimeSlowRequests(page, load.requests, slowRequestMs)
-  const actions = await reachableActionsOf(asked)
+  const reloaded = await reloadedReadingsOf(asked)
   return {
     ...probed,
     ...arranged,
@@ -66,6 +66,6 @@ export const captureScreen = async (
     selectableRows: rows,
     ...parts,
     ...reading,
-    ...actions,
+    ...reloaded,
   }
 }

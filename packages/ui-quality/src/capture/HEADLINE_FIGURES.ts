@@ -1,0 +1,26 @@
+/**
+ * Runs in the page: the figures of the main region set larger than its text,
+ * largest first, each named by the text of its panel. An empty box in that
+ * size beside a label counts as a figure that did not fill in.
+ */
+export const HEADLINE_FIGURES = `(mainSelector) => {
+  const main = document.querySelector(mainSelector) ?? document.body
+  const large = Math.max(20, parseFloat(getComputedStyle(document.body).fontSize) * 1.4)
+  const figure = /^([-+]?\\s?\\p{Sc}?\\s?[-+]?\\d[\\d.,\\s]*\\s?(%|\\p{Sc}|[A-Za-z]{1,3})?|[-\\u2013\\u2014]+|n\\/a|)$/iu
+  const text = (element) => (element.innerText || '').trim()
+  const labelOf = (element) => {
+    for (let box = element.parentElement; box && box !== main; box = box.parentElement) {
+      const line = text(box).split('\\n').map((part) => part.trim()).find((part) => part && part !== text(element) && !figure.test(part))
+      if (line) return line
+    }
+    return ''
+  }
+  return [...main.querySelectorAll('*')]
+    .filter((element) => !element.children.length && element.checkVisibility({ visibilityProperty: true }) && !element.matches('input, select, textarea, img, br, hr, svg *'))
+    .map((element) => ({ element, size: parseFloat(getComputedStyle(element).fontSize), value: text(element) }))
+    .filter(({ size, value }) => size >= large && figure.test(value))
+    .sort((a, b) => b.size - a.size)
+    .map(({ element, value }) => ({ label: labelOf(element), blank: !/[1-9]/.test(value) }))
+    .filter(({ label }) => label)
+    .slice(0, 6)
+}`

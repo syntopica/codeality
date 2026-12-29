@@ -1,5 +1,7 @@
 export type RouteConfig = {
   path: string
+  /** Paths of other records of this screen, to compare their headline figures. */
+  samples?: string[]
   /**
    * Where the route redirects on purpose, as a path or a glob: `/en`,
    * `/orders/*`. Any other redirect is a capture failure.

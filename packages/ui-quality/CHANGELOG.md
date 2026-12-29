@@ -80,6 +80,8 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New `routes[].samples` and `headline-figure-blank`: a headline figure that is
+  zero, a dash or empty on most sample records of a route is reported once.
 - New `codeality-ui pdf <file|url>...` command for generated documents:
   overlapping text, text off the page or inside the margin, left edges off their
   column and fonts that are not embedded. It adds the `unpdf` dependency.

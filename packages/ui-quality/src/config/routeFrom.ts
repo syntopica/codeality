@@ -24,6 +24,7 @@ export const routeFrom = (value: unknown, index: number): RouteConfig => {
       'scroll',
       'hover',
       'focus',
+      'samples',
     ],
     where,
   )
@@ -34,8 +35,14 @@ export const routeFrom = (value: unknown, index: number): RouteConfig => {
     redirectsTo === null || redirectsTo.startsWith('/'),
     `${where}.redirectsTo must start with "/"`,
   )
+  const samples = stringList(record['samples'], `${where}.samples`)
+  expectConfig(
+    samples.every((sample) => sample.startsWith('/')),
+    `${where}.samples must be paths starting with "/"`,
+  )
   return {
     path,
+    ...(samples.length > 0 ? { samples } : {}),
     redirectsTo,
     main: stringField(record, 'main', 'main', where),
     waitFor: optionalString(record, 'waitFor', where),
