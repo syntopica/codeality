@@ -225,6 +225,9 @@
 - Fix: the `routes[].localStorage` entries of one route are removed before the
   next route opens, and are not saved with the sign-in session. Later routes
   were measured with them, so findings depended on the order of the routes.
+- Fix: `redundant-column` and `repeated-row-action` no longer take an editable
+  picker inside a table row for the value the page shows, or for a repeated
+  action.
 
 ## 0.12.0
 

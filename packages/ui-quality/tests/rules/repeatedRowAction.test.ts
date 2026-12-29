@@ -61,4 +61,10 @@ describe('repeatedRowAction', () => {
         ),
       ).toEqual([])
   })
+  it('leaves the value of an editable picker in each row alone', () => {
+    const boxes = withRowButtons(tableOf({ rows: 5 }), () => 'Member').map(
+      (box) => (box.tag === 'button' ? { ...box, role: 'combobox' } : box),
+    )
+    expect(repeatedRowAction(snapshotOf(boxes), ruleContext())).toEqual([])
+  })
 })

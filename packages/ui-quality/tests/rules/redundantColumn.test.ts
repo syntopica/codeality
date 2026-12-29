@@ -57,4 +57,21 @@ describe('redundantColumn', () => {
       run(withPageBox(tableOf({ rows: 3, firstCell: () => COMPANY }), picker)),
     ).toEqual([])
   })
+  it('does not take the pickers inside the rows for the page value', () => {
+    const table = tableOf({ rows: 5, firstCell: () => '' })
+    const cells = table.filter((box) => box.tag === 'td')
+    const pickers = cells
+      .filter((_, index) => index % 3 === 0)
+      .reduce(
+        (boxes, cell) =>
+          withPageBox(boxes, {
+            parent: cell.id,
+            tag: 'button',
+            role: 'combobox',
+            text: 'Member',
+          }),
+        table,
+      )
+    expect(run(pickers)).toEqual([])
+  })
 })
