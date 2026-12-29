@@ -60,4 +60,16 @@ describe('rust:config', () => {
       briefFindings(await rustConfigCheck.inspect(await projectCtx(files))),
     ).toEqual(['deny.toml error'])
   })
+
+  it('accepts the files cargo reads from a parent folder or another name', async () => {
+    const files = {
+      'clippy.toml': wired['clippy.toml'],
+      'rustfmt.toml': '',
+      'rust-toolchain': 'stable',
+      'apps/one/.config/deny.toml': '',
+      'apps/one/Cargo.toml': `[package]\nname = "one"\n${lints.replaceAll('[workspace.lints', '[lints')}`,
+    }
+    const ctx = await projectCtx(files, { project: 'apps/one' })
+    expect(await rustConfigCheck.inspect(ctx)).toEqual([])
+  })
 })

@@ -52,6 +52,8 @@
   repository with such a `package.json` is no longer reported as not adopted.
 - `go:config` judges the file golangci-lint reads when a module has several:
   `.golangci.json`, then `.toml`, `.yaml` and `.yml`.
+- `rust:config` no longer reports a missing file that cargo reads from a parent
+  folder of the repository or from `.config/deny.toml`.
 
 ## 0.6.0
 

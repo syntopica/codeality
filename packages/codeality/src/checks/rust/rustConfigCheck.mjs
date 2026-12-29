@@ -1,12 +1,12 @@
-import { readProjectFile } from '../../config/readProjectFile.mjs'
 import { planNativeFinding } from '../../native/planNativeFinding.mjs'
+import { findRustConfig } from '../../rust/findRustConfig.mjs'
 import { clippyFindings } from './clippyFindings.mjs'
 import { lintsFindings } from './lintsFindings.mjs'
 
 const FILES = [
   ['clippy.toml', ['.clippy.toml']],
   ['rustfmt.toml', ['.rustfmt.toml']],
-  ['deny.toml', ['.deny.toml', '.cargo/deny.toml']],
+  ['deny.toml', ['.deny.toml', '.cargo/deny.toml', '.config/deny.toml']],
   ['rust-toolchain.toml', ['rust-toolchain']],
 ]
 
@@ -23,11 +23,7 @@ export const rustConfigCheck = {
     const root = ctx.project.abs
     const findings = []
     for (const [name, alternatives] of FILES) {
-      let present = false
-      for (const candidate of [name, ...alternatives]) {
-        present ||= (await readProjectFile(root, candidate)) !== null
-      }
-      if (present) continue
+      if (await findRustConfig(ctx.project, [name, ...alternatives])) continue
       findings.push({
         id: 'rust:config',
         subject: name,
