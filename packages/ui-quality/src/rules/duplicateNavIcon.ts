@@ -9,7 +9,12 @@ import type { Rule } from '@/rules/Rule.js'
 export const duplicateNavIcon: Rule = (snapshot) => {
   const byIcon = new Map<string, Set<string>>()
   for (const item of snapshot.elements) {
-    if (!ACTION_TAGS.has(item.tag)) continue
+    // A folding section heading draws the same chevron on purpose.
+    if (
+      !ACTION_TAGS.has(item.tag) ||
+      (item.tag === 'button' && item.expandable)
+    )
+      continue
     if (!ancestorsOf(item, snapshot.elements).some((a) => a.tag === 'nav'))
       continue
     const icon = navIconOf(item, snapshot.elements)

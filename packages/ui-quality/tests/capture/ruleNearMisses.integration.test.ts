@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { probeSource } from '@/capture/probeSource.js'
 import type { ProbeResult } from '@/model/ProbeResult.js'
 import { bareUrl } from '@/rules/bareUrl.js'
+import { duplicateNavIcon } from '@/rules/duplicateNavIcon.js'
 import { emptyDialog } from '@/rules/emptyDialog.js'
 import { grayOnColor } from '@/rules/grayOnColor.js'
 import { headingRhythm } from '@/rules/headingRhythm.js'
@@ -170,6 +171,15 @@ CASES.push(
     ),
   ],
 )
+
+const navEntries = (tag: string, attributes: string) =>
+  `<nav style="width:240px">${['Sales', 'Billing'].map((name) => `<${tag} ${attributes} style="display:flex;width:240px"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg>${name}</${tag}>`).join('')}</nav>`
+CASES.push([
+  'duplicate-nav-icon on the chevron of folding section headings',
+  duplicateNavIcon,
+  navEntries('a', 'href="#"'),
+  navEntries('button', 'aria-expanded="false"'),
+])
 
 describe('rules on a rendered page and its near miss', () => {
   let browser: Browser

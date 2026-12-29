@@ -748,6 +748,7 @@ export default (mainSelector) => {
         (element.tagName === 'DIALOG' && element.matches(':modal')),
       label: (element.getAttribute('aria-label') ?? '').trim().slice(0, 80),
       ...(tappable && { accessibleName: accessibleNameOf(element) }),
+      expandable: element.hasAttribute('aria-expanded'),
       isMain: element === main,
       isBanner: element === banner,
       occluder: null,

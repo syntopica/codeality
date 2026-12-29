@@ -246,6 +246,8 @@
   New findings may appear.
 - Fix: `palette` reads a `light-dark()` token as the colour it takes in the
   scheme of the capture. It came out as a grey that is neither value.
+- Fix: `duplicate-nav-icon` leaves out buttons with `aria-expanded`, so the
+  chevron shared by folding section headings is not reported.
 
 ## 0.12.0
 

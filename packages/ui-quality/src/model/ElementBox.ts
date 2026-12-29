@@ -160,6 +160,8 @@ export type ElementBox = ElementNames & {
   isDialog: boolean
   /** A dialog that makes the page behind it inert: `aria-modal="true"` or `showModal()`; absent in older snapshots. */
   isModal?: boolean
+  /** It carries `aria-expanded`, as a section heading that folds does; absent in older snapshots. */
+  expandable?: boolean
   isMain: boolean
   /** The page-level header (banner landmark). */
   isBanner: boolean
