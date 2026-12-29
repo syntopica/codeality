@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The `--max-warnings 0` and `--coverage` fixes go to the ESLint and test runner
+  command of a chained script, not to its last command. When no single command
+  runs the tool, the finding is left to a person.
 - A failed `install --write` in a uv or Dart workspace member now restores the
   lock at the workspace root, and uncommitted changes in it refuse the run.
 - `install --write` refuses while another one is running in the same worktree.

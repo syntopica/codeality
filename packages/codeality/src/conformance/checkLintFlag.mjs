@@ -1,3 +1,4 @@
+import { appendScriptFlag } from './appendScriptFlag.mjs'
 import { memberScripts } from './memberScripts.mjs'
 
 const NUMERIC_BUDGET = /--max-warnings[=\s]+([1-9]\d*)/
@@ -75,6 +76,11 @@ export function checkLintFlag({ scripts, members }) {
 
   if (ZERO_BUDGET.test(lint)) return []
 
+  const value = appendScriptFlag(
+    lint,
+    /\beslint\b|\bnext\s+lint\b/,
+    '--max-warnings 0',
+  )
   return [
     {
       id: 'lint-flag',
@@ -83,11 +89,7 @@ export function checkLintFlag({ scripts, members }) {
       detail:
         'Every warn-level rule in the baseline is advisory until this flag ' +
         'is present.',
-      fix: {
-        kind: 'set-script',
-        name: 'lint',
-        value: `${lint.trim()} --max-warnings 0`,
-      },
+      fix: value ? { kind: 'set-script', name: 'lint', value } : undefined,
     },
   ]
 }

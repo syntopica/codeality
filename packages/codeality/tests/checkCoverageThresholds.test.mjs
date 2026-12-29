@@ -33,6 +33,18 @@ describe('checkCoverageThresholds', () => {
     ).toEqual([])
   })
 
+  it('adds --coverage to the test runner of a chain', () => {
+    const fixed = (test) =>
+      checkCoverageThresholds({
+        scripts: { test },
+        testConfig: WITH_THRESHOLDS,
+      })[0].fix?.value
+    expect(fixed('vitest run && playwright test')).toBe(
+      'vitest run --coverage && playwright test',
+    )
+    expect(fixed('vitest run && vitest run -c e2e.ts')).toBeUndefined()
+  })
+
   // consumer-u: thresholds configured at 80, and a test script that never
   // produces a report for them to be compared against.
   it('reports thresholds that are never evaluated', () => {

@@ -1,3 +1,4 @@
+import { appendScriptFlag } from './appendScriptFlag.mjs'
 import { checkNodeTestCoverage } from './checkNodeTestCoverage.mjs'
 import { coverageBlockPattern } from './coverageBlockPattern.mjs'
 import { coverageTestScripts } from './coverageTestScripts.mjs'
@@ -68,16 +69,13 @@ export function checkCoverageThresholds(context) {
           ) &&
           !/(?:^|\s)--no-coverage(?:\.enabled)?(?:\s|$|=)/.test(test)
     if (measures) continue
+    const value = appendScriptFlag(test, /\b(?:vitest|jest)\b/, '--coverage')
     findings.push({
       id: 'coverage-run',
       level: 'error',
       message: `\`${name}\` does not produce a coverage report`,
       detail: 'Without `--coverage` the thresholds below are never evaluated.',
-      fix: {
-        kind: 'set-script',
-        name,
-        value: `${test.trim()} --coverage`,
-      },
+      fix: value ? { kind: 'set-script', name, value } : undefined,
     })
   }
 

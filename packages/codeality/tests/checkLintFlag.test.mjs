@@ -26,6 +26,19 @@ describe('checkLintFlag', () => {
     })
   })
 
+  it('adds the flag to the eslint command of a chain', () => {
+    const fixed = (lint) => checkLintFlag({ scripts: { lint } })[0].fix?.value
+    expect(fixed('eslint . && prettier --check .')).toBe(
+      'eslint . --max-warnings 0 && prettier --check .',
+    )
+    expect(fixed('tsc; eslint "a&&b" 2>&1')).toBe(
+      'tsc; eslint "a&&b" 2>&1 --max-warnings 0',
+    )
+    expect(fixed('eslint src && eslint tests')).toBeUndefined()
+    expect(fixed('pnpm run a && pnpm run b')).toBeUndefined()
+    expect(fixed('(cd app && eslint .) && tsc')).toBeUndefined()
+  })
+
   // The estate had exactly one of these: a budget frozen at the day's warning
   // count, which reads as configured and can only ever be raised.
   it('reports a numeric budget separately and rewrites it to zero', () => {
