@@ -3,7 +3,10 @@ import { captureWithRetry } from '@/capture/captureWithRetry.js'
 import { recordCapture } from '@/capture/recordCapture.js'
 import type { ScreenRequest } from '@/capture/ScreenRequest.js'
 
-/** Replay each disclosure from the initial route, without exploring nested states. */
+/**
+ * The route at rest, then each disclosure replayed from it, without exploring
+ * nested states, then its main list with one row and with several ticked.
+ */
 export const captureRouteStates = async (
   run: CaptureRun,
   request: ScreenRequest,
@@ -19,5 +22,16 @@ export const captureRouteStates = async (
       exercise: false,
     })
     recordCapture(run, request.route, screen, expanded)
+  }
+  const rows = base.selectableRows ?? 0
+  for (const selection of rows > 1 ? [1, Math.min(rows, 3)] : []) {
+    const screen = { ...request.screen, selection }
+    const ticked = await captureWithRetry({
+      ...request,
+      screen,
+      exercise: false,
+    })
+    if (typeof ticked !== 'string' && ticked.selectionWrote) return
+    recordCapture(run, request.route, screen, ticked)
   }
 }

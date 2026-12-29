@@ -63,6 +63,9 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- A list with row checkboxes is measured again with one row and with three rows
+  ticked. New findings may appear, and a run takes two more captures of each
+  such screen.
 - New rule `starved-column`: a table cuts one column while another has spare
   width that would have shown the text. New findings may appear.
 - New rule `value-truncated`: a date, amount, percentage or document number cut

@@ -96,6 +96,14 @@ Playwright 1.57 or later is needed.
   Codeality reloads the configured route state before opening each one and
   labels its screenshot and findings separately. Submit buttons, links, popup
   controls and disclosures mounted inside another disclosure are skipped.
+- When a list in the main region has a checkbox on two or more rows, all of them
+  unticked, the screen is measured again with one row ticked and with three, so
+  a selection bar that pushes the page wide is found without `routes[].click`.
+  Every rule runs on those states, their findings are labelled `ticked 1 row`
+  and `ticked 3 rows`, and the rows are unticked afterwards. Only the checkboxes
+  are clicked, never the bar's actions. Writes are kept off the server
+  meanwhile, and a checkbox that sends one is a setting, not a selection: its
+  state is not reported.
 - `routes[].scroll`, `hover` and `focus` measure a state the page only shows
   after an interaction, applied in that order after the clicks. `scroll` is
   `"bottom"` for the end of the page, or a Playwright selector scrolled into

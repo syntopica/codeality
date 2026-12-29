@@ -10,8 +10,9 @@ import { recordFailedImages } from '@/capture/recordFailedImages.js'
 import { recordRequests } from '@/capture/recordRequests.js'
 import { retimeSlowRequests } from '@/capture/retimeSlowRequests.js'
 import type { ScreenRequest } from '@/capture/ScreenRequest.js'
-import { screenshotPage } from '@/capture/screenshotPage.js'
-import { holdsState } from '@/config/holdsState.js'
+import { screenshotScreen } from '@/capture/screenshotScreen.js'
+import { selectableRowsOf } from '@/capture/selectableRowsOf.js'
+import { tickScreenRows } from '@/capture/tickScreenRows.js'
 import type { PageSnapshot } from '@/model/PageSnapshot.js'
 import type { ProbeResult } from '@/model/ProbeResult.js'
 
@@ -32,14 +33,15 @@ export const captureScreen = async ({
   const imageLog = recordFailedImages(page)
   const layoutShift = await openRouteFresh(page, route, request)
   const interactionFailures = await interactWithRoute(page, route, screen)
-  const keep = holdsState(route)
-  const screenshot = await screenshotPage(page, screensDir, screen, keep)
+  const selectionWrote = await tickScreenRows(page, route.main, screen)
+  const screenshot = await screenshotScreen(page, screensDir, route, screen)
   const axe = await auditWithoutConsoleNoise(page, axeConfig, consoleLog)
   const probed: ProbeResult = await page.evaluate(
     `(${probe})(${JSON.stringify(route.main)})`,
   )
   imageLog.stop()
   const reading = await readProbedPage(page, probe, route.main)
+  const rows = await selectableRowsOf(page, route.main, screen.selection)
   load.ignoreNew()
   const behaviour = exercise ? await exerciseScreen(page, route) : []
   consoleLog.stop()
@@ -61,6 +63,8 @@ export const captureScreen = async ({
     behaviour: [...behaviour, ...actions],
     layoutShift,
     failedImages: imageLog.urls,
+    selectableRows: rows,
+    selectionWrote,
     ...reading,
   }
 }

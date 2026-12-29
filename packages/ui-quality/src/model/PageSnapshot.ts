@@ -33,4 +33,8 @@ export type PageSnapshot = ProbeResult & {
   freeAnimations: MotionRecord[]
   /** The picker icons the browser draws inside date-family inputs; empty off Chromium. */
   inputIcons: InputIcon[]
+  /** The main list's row checkboxes, all unticked at rest; 0 or absent when the screen is not measured with rows ticked. */
+  selectableRows?: number
+  /** Ticking the rows sent a write or left the page, so the screen is not a selection state. */
+  selectionWrote?: boolean
 }

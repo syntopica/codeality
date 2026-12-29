@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        padding: 16px;
+      }
+      th,
+      td {
+        padding: 8px;
+        text-align: left;
+      }
+      .bar[hidden] {
+        display: none;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        width: 1700px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Orders</h1>
+      <div class="bar" hidden>
+        <button type="button">Print</button>
+        <button type="button">Archive</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" aria-label="Select all" /></th>
+            <th>Customer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Alder" /></td>
+            <td>Alder</td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Birch" /></td>
+            <td>Birch</td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Cedar" /></td>
+            <td>Cedar</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+    <script>
+      const bar = document.querySelector('.bar')
+      document.querySelector('tbody').addEventListener('change', () => {
+        bar.hidden = !document.querySelector('tbody input:checked')
+      })
+    </script>
+  </body>
+</html>

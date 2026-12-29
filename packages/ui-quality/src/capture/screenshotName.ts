@@ -11,5 +11,6 @@ export const screenshotName = (screen: Screen): string => {
     ? '.disclosure-' +
       createHash('sha256').update(screen.disclosure).digest('hex').slice(0, 16)
     : ''
-  return `${route}.${size}.${screen.colorScheme}${state}.png`
+  const ticked = screen.selection ? `.ticked-${String(screen.selection)}` : ''
+  return `${route}.${size}.${screen.colorScheme}${state}${ticked}.png`
 }
