@@ -50,7 +50,7 @@ Root command: `pnpm fix:all` (recursive `pnpm -r run fix`, then
 
 ```jsonc
 {
-  "packageManager": "pnpm@9.15.4",
+  "packageManager": "pnpm@12.28.0",
 }
 ```
 

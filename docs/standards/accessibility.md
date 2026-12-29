@@ -14,6 +14,7 @@ Add `createAccessibilityConfig()` after the framework layer:
 ```ts
 import { createAccessibilityConfig } from '@syntopica/eslint-config/accessibility'
 import { createBaseConfig } from '@syntopica/eslint-config/base'
+import { createCodeQualityConfig } from '@syntopica/eslint-config/code-quality'
 import { createNextjsConfig } from '@syntopica/eslint-config/nextjs'
 
 export default [
@@ -27,11 +28,12 @@ export default [
 Add the devDependency:
 
 ```json
-{ "eslint-plugin-jsx-a11y": "^6.10.0" }
+{ "eslint-plugin-jsx-a11y": "^6.10.2" }
 ```
 
-All three React/JSX templates (`nextjs-app`, `vite-react-app`, `astro-site`)
-include this by default.
+The React templates (`nextjs-app`, `vite-react-app`, `tauri-app`) include this
+by default. `astro-site` does not use this preset: `createAstroConfig` brings
+the jsx-a11y rules for `.astro` files.
 
 ## Key rules enforced
 

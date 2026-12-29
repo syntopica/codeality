@@ -7,7 +7,7 @@ a risky full rewrite.
 
 1. Confirm the project uses pnpm. If not, migrate with `pnpm import` then delete
    the old lockfile.
-2. Add `"packageManager": "pnpm@9.15.4"` to `package.json`.
+2. Add `"packageManager": "pnpm@12.28.0"` to `package.json`.
 3. Add `.editorconfig` (copy from `templates/`).
 4. Add or update `.npmrc` — remove any hardcoded tokens. Move auth to
    `~/.npmrc`.

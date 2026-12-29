@@ -37,8 +37,8 @@ Add the required devDependencies:
 
 ```json
 {
-  "eslint-plugin-code-policy": "^0.2.1",
-  "eslint-plugin-sonarjs": "^3.0.0"
+  "eslint-plugin-code-policy": "^0.9.2",
+  "eslint-plugin-sonarjs": "^4.2.3"
 }
 ```
 
