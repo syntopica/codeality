@@ -85,7 +85,9 @@ Playwright 1.57 or later is needed.
   selector to wait for before measuring.
 - `routes[].localStorage` is written before the route's own scripts run, for an
   app that keeps its current view in client state instead of the URL. Give each
-  such route a distinct path, such as `/app?view=sales`.
+  such route a distinct path, such as `/app?view=sales`. The entries are removed
+  before the next route opens, and a key the login state already held gets its
+  value back.
 - `routes[].click` is a list of Playwright selectors clicked in order after the
   route loads, to measure a tab, drawer or dialog. A selector that matches
   nothing is reported as `click-failed` and the run carries on.

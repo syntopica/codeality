@@ -7,6 +7,7 @@ import { gotoSettled } from '@/capture/gotoSettled.js'
 import { hashRouteOf } from '@/capture/hashRouteOf.js'
 import { login } from '@/capture/login.js'
 import { needsSignIn } from '@/capture/needsSignIn.js'
+import { RESTORE_STORAGE_SCRIPT } from '@/capture/RESTORE_STORAGE_SCRIPT.js'
 import type { RouteRequest } from '@/capture/RouteRequest.js'
 import { samePage } from '@/capture/samePage.js'
 import { signInFormOf } from '@/capture/signInFormOf.js'
@@ -50,6 +51,9 @@ export const openRoute = async (
   }
   signIn.signedIn.add(page)
   mkdirSync(dirname(statePath), { recursive: true })
+  // The saved session must not carry this route's seeded entries to the others;
+  // opening the route again writes them back.
+  await page.evaluate(RESTORE_STORAGE_SCRIPT)
   await page.context().storageState({ path: statePath, indexedDB: true })
   await gotoSettled(page, url)
 }

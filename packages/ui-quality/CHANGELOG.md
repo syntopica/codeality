@@ -207,6 +207,9 @@
   of the same viewport and scheme without it, instead of 0. A button whose
   `aria-controls` is a generated id failed every accepted accessibility and
   overflow finding of its route when the id changed.
+- Fix: the `routes[].localStorage` entries of one route are removed before the
+  next route opens, and are not saved with the sign-in session. Later routes
+  were measured with them, so findings depended on the order of the routes.
 
 ## 0.12.0
 

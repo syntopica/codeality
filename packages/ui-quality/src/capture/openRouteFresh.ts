@@ -3,6 +3,7 @@ import type { Page } from 'playwright'
 import { assertArrived } from '@/capture/assertArrived.js'
 import { LAYOUT_SHIFT_TOTAL } from '@/capture/LAYOUT_SHIFT_TOTAL.js'
 import { openRoute } from '@/capture/openRoute.js'
+import { RESTORE_STORAGE_SCRIPT } from '@/capture/RESTORE_STORAGE_SCRIPT.js'
 import type { RouteRequest } from '@/capture/RouteRequest.js'
 import { storageInitScript } from '@/capture/storageInitScript.js'
 import type { RouteConfig } from '@/config/RouteConfig.js'
@@ -17,6 +18,8 @@ export const openRouteFresh = async (
   route: RouteConfig,
   request: RouteRequest,
 ): Promise<number> => {
+  // The context serves every route: undo what the previous one was seeded with.
+  await page.evaluate(RESTORE_STORAGE_SCRIPT)
   if (Object.keys(route.localStorage).length > 0)
     await page.addInitScript(
       storageInitScript(request.baseUrl + route.path, route.localStorage),
