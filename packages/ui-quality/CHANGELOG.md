@@ -27,6 +27,9 @@
   the key.
 - Playwright 1.57 or later is required. Earlier versions do not let the writes
   of a service worker be blocked.
+- Under a hash router (`auth.loginPath: "/#/login"`), the hash route counts too:
+  a route `/` that lands on `#/dashboard` passed before and now needs
+  `"redirectsTo": "/#/dashboard"`.
 - A route that ends on another path is now a `capture-failed` finding that names
   both addresses. A private route sent to a sign-in page used to be measured,
   and passed, under its own name. Set the new `routes[].redirectsTo` (a path or
