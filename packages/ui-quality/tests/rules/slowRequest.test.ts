@@ -32,6 +32,20 @@ describe('slowRequest', () => {
     )
     expect(findings[0]?.message).toContain('took 2480ms')
   })
+  it('leaves query values out of the identity and keeps them in the subject', () => {
+    const find = (path: string) =>
+      slowRequest(
+        snapshotOf([], {
+          requests: [requestTiming({ path, durationMs: 2000 })],
+        }),
+        ruleContext(),
+      )[0]
+    const first = find('/api/slow?to=1798116959414')
+    expect(find('/api/slow?to=1798203359414')?.identity).toBe(first?.identity)
+    expect(find('/api/slow?from=1')?.identity).not.toBe(first?.identity)
+    expect(find('/api/other?to=1')?.identity).not.toBe(first?.identity)
+    expect(first?.subject).toBe('GET /api/slow?to=1798116959414')
+  })
   it('accepts requests within the threshold', () => {
     expect(
       slowRequest(

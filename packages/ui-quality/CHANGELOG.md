@@ -4,6 +4,10 @@
 
 ### Action required
 
+- Dates and times in a `console-error` message, and query values in a
+  `slow-request` address, no longer count towards the fingerprint, so an
+  accepted finding stays accepted on the next run. If your baseline accepts one
+  with a date or a query, run `codeality-ui baseline update`.
 - A `console-error` for a failed request now names its address, so one accepted
   404 no longer hides the next. It has a new fingerprint: if your baseline
   accepts one, run `codeality-ui baseline update`. A `disable` entry that

@@ -1,4 +1,5 @@
 import type { Rule } from '@/rules/Rule.js'
+import { valuelessPath } from '@/rules/valuelessPath.js'
 
 // A screen that waits on a slow request shows an empty table or a spinner
 // first, and a capture taken then passes every other rule: on InteliFactu a
@@ -12,12 +13,15 @@ export const slowRequest: Rule = (snapshot, { options }) =>
         (request.retimedMs ?? Infinity) > options.slowRequest.maxMs,
     )
     .map((request) => {
-      const name = `${request.method} ${request.path}${request.action ? ` (server action ${request.action.slice(0, 12)})` : ''}`
+      const action = request.action
+        ? ` (server action ${request.action.slice(0, 12)})`
+        : ''
+      const name = `${request.method} ${request.path}${action}`
       return {
         rule: 'slow-request',
         severity: 'error',
         message: `${name} took ${String(request.durationMs)}ms while the page loaded${request.retimedMs === undefined ? '' : ` and ${String(request.retimedMs)}ms again`}, over ${String(options.slowRequest.maxMs)}ms; the screen waits on it to show its data`,
         subject: name,
-        identity: name,
+        identity: `${request.method} ${valuelessPath(request.path)}${action}`,
       }
     })

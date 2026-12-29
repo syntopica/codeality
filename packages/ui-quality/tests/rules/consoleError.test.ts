@@ -21,6 +21,23 @@ describe('consoleError', () => {
       'Encountered two children with the same key',
     ])
   })
+  it('gives one identity to a message that differs only in its time', () => {
+    const identities = (line: string) =>
+      consoleError(
+        snapshotOf([], { consoleErrors: [line] }),
+        ruleContext(),
+      ).map((finding) => finding.identity)
+    const first = identities('[2026-12-24T12:55:30.408Z] store: unreachable')
+    expect(identities('[2026-12-25T08:01:02.000Z] store: unreachable')).toEqual(
+      first,
+    )
+    expect(
+      identities('[2026-12-24T12:55:30.408Z] auth: unreachable'),
+    ).not.toEqual(first)
+    expect(identities('24/12/2026 9:05:01 sync 1798116959414 failed')).toEqual(
+      identities('25/12/2026 10:00:00 sync 1798203359414 failed'),
+    )
+  })
   it('stays quiet on a page that logs nothing', () => {
     expect(consoleError(snapshotOf([]), ruleContext())).toEqual([])
   })
