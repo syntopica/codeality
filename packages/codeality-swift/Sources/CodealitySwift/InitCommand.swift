@@ -27,7 +27,7 @@ struct InitCommand: AsyncParsableCommand {
           ? try renderPlanJson(planned, projectRoot: projectRoot)
           : renderPlannedFile(planned, projectRoot: projectRoot))
     }
-    if apply || force {
+    if (apply || force) && !check {
       let written = try applyInit(plan, force: force)
       if !json { print("wrote \(written.count) files") }
     }

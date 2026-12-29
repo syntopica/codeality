@@ -152,6 +152,16 @@ private let dartWorkflow = """
     #expect(result.status == 2)
   }
 
+  @Test(arguments: ["--apply", "--force"])
+  func checkWritesNothingBesideAWritingFlag(_ flag: String) throws {
+    let fixture = repo()
+    fixture.write(".swift-format", "{}\n")
+    let result = try runBinary(["init", "--project", fixture.root, "--check", flag])
+    #expect(result.status == 2)
+    #expect(read(fixture, ".swift-format") == "{}\n")
+    #expect(!FileManager.default.fileExists(atPath: fixture.root + "/" + configFileName))
+  }
+
   @Test func theJsonPlanIsRelativeToTheProject() throws {
     let fixture = repo()
     let result = try runBinary([

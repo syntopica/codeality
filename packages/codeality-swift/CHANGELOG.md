@@ -37,6 +37,7 @@
 - Fix: `init --ci --force` replaces only its own job. A quoted key, a trailing
   comment, a nested key of the same name or a comment before the next job no
   longer leaves the job in place or takes lines of a neighbour with it.
+- Fix: `init --check` writes nothing beside `--apply` or `--force`.
 
 ### Action required
 
