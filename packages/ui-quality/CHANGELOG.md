@@ -65,6 +65,8 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New rule `repeated-text`: a row or card that shows the same words twice, such
+  as a name printed again as the description. New findings may appear.
 - New rule `premature-empty-state`: each route is loaded once more with its data
   requests held back, and an empty message or a blank panel that content later
   replaces is reported. New findings may appear.
