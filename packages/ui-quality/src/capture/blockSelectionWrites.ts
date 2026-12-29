@@ -1,6 +1,7 @@
 import type { Page } from 'playwright'
 
 import { failWrites } from '@/capture/failWrites.js'
+import { holdSocketFrames } from '@/capture/holdSocketFrames.js'
 import type { InjectedFailure } from '@/capture/InjectedFailure.js'
 import { parkPage } from '@/capture/parkPage.js'
 import type { WriteBlock } from '@/capture/WriteBlock.js'
@@ -14,12 +15,7 @@ import type { WriteBlock } from '@/capture/WriteBlock.js'
  */
 export const blockSelectionWrites = async (page: Page): Promise<WriteBlock> => {
   let writes: InjectedFailure | null = null
-  await page.routeWebSocket(/.*/, (socket) => {
-    const server = socket.connectToServer()
-    socket.onMessage((message) => {
-      if (!writes) server.send(message)
-    })
-  })
+  await holdSocketFrames(page, () => writes !== null)
   return {
     start: async () => {
       writes ??= await failWrites(page.context())
