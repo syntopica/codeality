@@ -3,10 +3,12 @@ import { childrenIndexOf } from '@/rules/childrenIndexOf.js'
 import { clipsOverflow } from '@/rules/clipsOverflow.js'
 import { descendantsOf } from '@/rules/descendantsOf.js'
 import { truncatedBesideSlackFinding } from '@/rules/truncatedBesideSlackFinding.js'
+import { truncatedValueOf } from '@/rules/truncatedValueOf.js'
 
 /**
  * The px an ellipsis hides in a table cell, at most; 0 when nothing is cut.
- * A cut `text-clipped` already reports beside a wider neighbour is left to it.
+ * A cut `text-clipped` already reports beside a wider neighbour is left to it,
+ * and a cut date, amount or document number to `value-truncated`.
  */
 export const cutWidthOf = (cell: ElementBox, elements: ElementBox[]): number =>
   Math.max(
@@ -17,6 +19,7 @@ export const cutWidthOf = (cell: ElementBox, elements: ElementBox[]): number =>
           element.textOverflow === 'ellipsis' &&
           clipsOverflow(element) &&
           element.scrollWidth > element.clientWidth + 1 &&
+          truncatedValueOf(element, elements) === null &&
           !truncatedBesideSlackFinding(
             element,
             elements,

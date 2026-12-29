@@ -108,6 +108,8 @@
 - New rule `starved-column`: a table cuts one column while another has spare
   width that would have shown the text, `tfoot` and odd rows included. A table
   with a partial `colspan` is left out. New findings may appear.
+- Fix: a cut date, amount or document number in a table is reported by
+  `value-truncated` only, not by `starved-column` as well.
 - New rule `value-truncated`: a date, amount, percentage or document number cut
   with an ellipsis or a line clamp. New findings may appear.
 - A baseline that is not valid JSON, such as one with merge conflict markers, is
