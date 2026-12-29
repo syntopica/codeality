@@ -175,6 +175,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - The generated CI workflow uses setup-uv v10.4.2.
+- `affected` no longer runs the whole suite for a `codeality-py.toml` whose
+  `[roles]` lists are all that changed. Any other key still does.
 - `check` takes about half the time on a large project: each syntax tree is
   walked once, and only a file longer than its line cap is tokenized.
 

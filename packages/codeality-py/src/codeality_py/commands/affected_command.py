@@ -44,7 +44,7 @@ def affected_command(
     Everything after ``--`` goes to pytest. The whole suite runs when a change
     can reach every test without an import: conftest.py, pytest or project
     configuration, a lockfile, an .env file, a deleted module, or a configured
-    widen glob.
+    widen glob. A codeality-py.toml that changed only its [roles] does not.
     """
     try:
         config = load_config(project.resolve())
@@ -54,7 +54,7 @@ def affected_command(
         sys.exit(ExitCode.CONFIGURATION)
     root = config.project_root
     settings = read_pytest_config(root)
-    plan = plan_affected(changed, config.affected, root)
+    plan = plan_affected(changed, config.affected, root, base)
     if plan.kind != "full" and plan.ignored:
         names = ", ".join(printable_name(relative_posix(path, root)) for path in plan.ignored)
         click.echo(f"not traced by the import graph: {names}")

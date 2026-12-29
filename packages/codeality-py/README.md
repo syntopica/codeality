@@ -47,11 +47,12 @@ added, because a subset would fail the coverage threshold.
 
 The whole suite runs when a change can reach every test without an import: a
 `conftest.py`, `pytest.toml`, `pytest.ini`, `tox.ini`, `setup.cfg`,
-`pyproject.toml`, a lockfile, an `.env*` file, or a deleted module. When no test
-reaches the changed files, the command says they are untested and never reports
-a pass. Every run ends by saying the full gate has not run. Git runs without
-`GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`, so it works inside a hook of a
-linked worktree.
+`pyproject.toml`, `codeality-py.toml` (unless only its `[roles]` lists changed),
+a lockfile, an `.env*` file, or a deleted module. When no test reaches the
+changed files, the command says they are untested and never reports a pass.
+Every run ends by saying the full gate has not run. Git runs without `GIT_DIR`,
+`GIT_WORK_TREE` and `GIT_INDEX_FILE`, so it works inside a hook of a linked
+worktree.
 
 Dynamic imports are followed only for a literal name in
 `importlib.import_module("x")`, `__import__("x")` or `pytest.importorskip("x")`.

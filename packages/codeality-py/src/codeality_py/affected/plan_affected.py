@@ -10,10 +10,10 @@ from codeality_py.affected.widen_reason import widen_reason
 
 
 def plan_affected(
-    changed: tuple[ChangedFile, ...], config: AffectedConfig, root: Path
+    changed: tuple[ChangedFile, ...], config: AffectedConfig, root: Path, base: str
 ) -> AffectedPlan:
     """Return the plan for these changes."""
-    reason = widen_reason(changed, config, root)
+    reason = widen_reason(changed, config, root, base)
     if reason:
         return AffectedPlan(kind="full", reason=reason)
     present = tuple(file.path for file in changed if not file.deleted)
