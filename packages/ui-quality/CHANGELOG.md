@@ -80,6 +80,9 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New opt-in `action-feedback-place` and `action-feedback-vanishes`: the failure
+  messages of a run's first forms are compared, so a screen that reports
+  somewhere else, or drops the message within ten seconds, is named.
 - New `siblings` setting and rule `sibling-drift`: routes that show the same
   kind of screen are compared by toolbar, checkbox column, header height, tab
   style and primary button place.

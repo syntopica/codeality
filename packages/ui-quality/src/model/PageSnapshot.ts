@@ -1,5 +1,6 @@
 import type { AxeViolation } from '@/model/AxeViolation.js'
 import type { BehaviourFailure } from '@/model/BehaviourFailure.js'
+import type { FailurePlace } from '@/model/FailurePlace.js'
 import type { FocusStop } from '@/model/FocusStop.js'
 import type { InputIcon } from '@/model/InputIcon.js'
 import type { InteractionFailure } from '@/model/InteractionFailure.js'
@@ -42,6 +43,8 @@ export type PageSnapshot = ProbeResult & {
   stressed?: string | null
   /** The shared parts of a route in a `siblings` group, read at rest. */
   parts?: ScreenParts
+  /** Where a failed submit was told; absent when not compared. */
+  failurePlace?: FailurePlace
   /** Names of the buttons, links and checkboxes shown, menus opened; only when compared. */
   actions?: string[]
 }

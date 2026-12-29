@@ -45,8 +45,8 @@ export const captureScreen = async (
   load.stop()
   // After the recorders stop: the failures it injects are not the site's.
   const disrupted = exercise
-    ? await disruptiveChecksOf(page, route, request.baseUrl)
-    : []
+    ? await disruptiveChecksOf(page, route, request.baseUrl, asked.feedback)
+    : { behaviour: [] }
   const requests = await retimeSlowRequests(page, load.requests, slowRequestMs)
   const actions = await reachableActionsOf(asked)
   return {
@@ -59,7 +59,8 @@ export const captureScreen = async (
     consoleErrors: consoleLog.errors,
     interactionFailures,
     requests,
-    behaviour: [...behaviour, ...disrupted],
+    ...disrupted,
+    behaviour: [...behaviour, ...disrupted.behaviour],
     layoutShift,
     failedImages: imageLog.urls,
     selectableRows: rows,

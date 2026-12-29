@@ -10,10 +10,16 @@ export const requestOptionsOf = ({
   siblings = [],
 }: UiQualityConfig): Pick<
   ScreenRequest,
-  'stress' | 'collectActions' | 'siblingRoutes' | 'slowRequestMs' | 'axe'
+  | 'stress'
+  | 'collectActions'
+  | 'siblingRoutes'
+  | 'feedback'
+  | 'slowRequestMs'
+  | 'axe'
 > => ({
   stress,
   siblingRoutes: siblings.flat(),
+  feedback: enable.filter((id) => id.startsWith('action-feedback-')),
   collectActions: enable.includes('phone-action-missing'),
   slowRequestMs: rules.slowRequest.maxMs,
   axe,

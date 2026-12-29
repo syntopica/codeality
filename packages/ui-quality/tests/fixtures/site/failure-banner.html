@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      .toast {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+      }
+      .banner {
+        margin-bottom: 320px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Contact</h1>
+      <div class="banner" role="alert"></div>
+      <form>
+        <label>Name <input name="name" value="Alder" /></label>
+        <button type="submit">Save</button>
+      </form>
+    </main>
+    <script>
+      const form = document.querySelector('form')
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        const response = await fetch('/contact', { method: 'POST' })
+        if (response.ok) return
+        const status = document.querySelector('[role="alert"]')
+        status.textContent = 'Could not save the contact'
+      })
+    </script>
+  </body>
+</html>

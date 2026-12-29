@@ -7,6 +7,7 @@ export type BehaviourFailure = {
     | 'pagination-broken'
     | 'pagination-missing'
     | 'action-silent'
+    | 'action-feedback-vanishes'
     | 'selection-partial'
     | 'interaction-shift'
     | 'modal-dismiss'
