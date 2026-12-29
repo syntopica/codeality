@@ -11,8 +11,14 @@
 - Fix: the duplicates stage no longer passes with nothing compared in a checkout
   below a directory called `build`, `vendor` or `dist`. It names each file to
   jscpd, and fails to run when jscpd analysed none.
+- Fix: `check` reads `./Sources` and absolute paths, and exits 2 on a path that
+  matches no file instead of reporting nothing. An existing file that the
+  configuration leaves out is named on stderr and skipped.
 
 ### Action required
+
+- A script or hook that passes `check` a path matching no Swift file now gets
+  exit 2.
 
 - If `codeality.yml` has a `swift` job for a project in a subfolder and you add
   a Swift project at the git root, rename that job to `swift-<path>` first: the

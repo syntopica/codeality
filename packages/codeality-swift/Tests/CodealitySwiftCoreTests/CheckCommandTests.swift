@@ -80,4 +80,34 @@ import Testing
     let result = try runBinary(["check", "--project", fixture.root, "--fail-fast"])
     #expect(!result.stdout.contains("Sources/Z.swift"))
   }
+
+  @Test func aPathMayStartWithDotSlashOrBeAbsolute() throws {
+    let fixture = project()
+    for path in ["./Sources", fixture.root + "/Sources/A.swift", "."] {
+      let result = try runBinary(["check", "--project", fixture.root, path])
+      #expect(result.status == 1, "\(path): \(result.stderr)")
+    }
+  }
+
+  @Test func aPathThatMatchesNothingIsAConfigurationError() throws {
+    let fixture = project()
+    fixture.write("Docs/README.md", "")
+    for path in ["Source", "Docs", "Sources/Missing.swift"] {
+      let result = try runBinary(["check", "--project", fixture.root, "Sources", path])
+      #expect(result.status == 2, "\(path): \(result.stdout)")
+      #expect(result.stderr.contains(path))
+    }
+  }
+
+  @Test func anExistingExcludedFileIsSkippedWithAWarning() throws {
+    let fixture = project()
+    fixture.config("roots: [Sources]\nexclude: [Sources/A.swift]\n")
+    fixture.write("Other.swift", "struct C {}\nstruct D {}\n")
+    for path in ["Sources/A.swift", "Other.swift"] {
+      let result = try runBinary(["check", "--project", fixture.root, path])
+      #expect(result.status == 0, "\(path): \(result.stderr)")
+      #expect(result.stderr.contains("warning: \(path) not checked"))
+      #expect(result.stdout.contains("0 findings in 0 files"))
+    }
+  }
 }

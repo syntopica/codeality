@@ -1,5 +1,6 @@
 import ArgumentParser
 import CodealitySwiftCore
+import Foundation
 
 /// `codeality-swift check`: the structural rules, read-only.
 struct CheckCommand: AsyncParsableCommand {
@@ -20,7 +21,8 @@ struct CheckCommand: AsyncParsableCommand {
   func run() async throws {
     let root = options.root
     let result = try checkProject(
-      projectRoot: root, config: try loadConfig(projectRoot: root), only: paths, failFast: failFast)
+      projectRoot: root, config: try loadConfig(projectRoot: root), only: paths, failFast: failFast,
+      skipped: { FileHandle.standardError.write(Data("warning: \($0)\n".utf8)) })
     print(format == "json" ? renderJsonReport(result) : renderTextReport(result))
     try finish(with: result.findings.isEmpty ? .ok : .findings)
   }
