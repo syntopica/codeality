@@ -4,6 +4,7 @@ import { readProjectFile } from '../../config/readProjectFile.mjs'
 import { detectProjects } from '../../discovery/detectProjects.mjs'
 import { readManifest } from '../../scaffold/readManifest.mjs'
 import { workspaceRoots } from '../../scaffold/workspaceRoots.mjs'
+import { isBunFile } from './isBunFile.mjs'
 
 // `pnpm run x`, or `pnpm a:b`: a name with a colon is always a script, while
 // `pnpm vitest` may be a binary and `pnpm install` is the manager's own.
@@ -26,6 +27,7 @@ export const instructionCommandsCheck = {
   async inspect(ctx) {
     const root = ctx.repo.root
     const named = []
+    const bunTargets = new Set()
     for (const path of ['CLAUDE.md', 'AGENTS.md']) {
       const lines = ((await readProjectFile(root, path)) ?? '').split('\n')
       const elsewhere = new Set()
@@ -34,6 +36,9 @@ export const instructionCommandsCheck = {
         const other = /\bcd\s|--filter|\s-[CF]\s|--prefix|--cwd/.test(text)
         for (const match of text.matchAll(COMMAND)) {
           const script = match[1] ?? match[2]
+          if (match[0].startsWith('bun') && match[1]) {
+            bunTargets.add(script)
+          }
           if (other) elsewhere.add(script)
           else found.push({ path, line: index + 1, script })
         }
@@ -52,6 +57,9 @@ export const instructionCommandsCheck = {
           scripts.add(name)
         }
       }
+    }
+    for (const target of bunTargets) {
+      if (await isBunFile(root, target)) scripts.add(target)
     }
     const seen = new Set()
     return named

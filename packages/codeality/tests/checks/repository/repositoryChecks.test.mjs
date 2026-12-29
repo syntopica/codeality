@@ -112,3 +112,15 @@ Then \`pnpm run gone\` and \`pnpm old:gate\`, or \`pnpm old:gate\` again.
     ])
   })
 })
+
+describe('instructions:commands with bun run <file>', () => {
+  it('reports only a script that is really missing', async () => {
+    const findings = await run(instructionCommandsCheck, {
+      'package.json': '{ "scripts": {} }',
+      serve: '#!/usr/bin/env bun\n',
+      'CLAUDE.md':
+        '`bun run index.ts`, `bun run src/cli.ts`, `bun run serve`, `bun run gone`',
+    })
+    expect(findings.map(({ subject }) => subject)).toEqual(['gone'])
+  })
+})
