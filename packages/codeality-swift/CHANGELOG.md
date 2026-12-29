@@ -30,6 +30,9 @@
   operator.
 - Fix: a file called `main.swift` is an entrypoint without configuration: no
   BSW002, and BSW001 does not count its top-level variables.
+- Releases carry prebuilt binaries for Linux and macOS, and the generated CI job
+  downloads the one of its version instead of building it. Run
+  `codeality-swift init --ci --force` to replace an existing job.
 - The generated CI job uses setup-node v7.2.0.
 - The generated CI job names the exact release of each pinned action. `# v7` is
   a tag that moves, and zizmor reports the comment once it does.

@@ -1,0 +1,115 @@
+name: Publish (Swift)
+
+# Pushing `codeality-swift-v<version>` attaches the binaries to the GitHub
+# release of that tag, which the CI job `codeality-swift init --ci` writes
+# downloads.
+on:
+  push:
+    tags:
+      - 'codeality-swift-v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+            container: swift:6.4.1-noble@sha256:19cbe56bdaec1918f7cf5fdeba42b9bd55bdd8a6149c9990d0e0e3a89a127d63
+          - platform: linux-aarch64
+            runner: ubuntu-24.04-arm
+            container: swift:6.4.1-noble@sha256:19cbe56bdaec1918f7cf5fdeba42b9bd55bdd8a6149c9990d0e0e3a89a127d63
+          - platform: macos-arm64
+            runner: macos-26
+            container: ''
+    name: build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag matches the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          grep -qF "packageVersion = \"${TAG##*-v}\"" \
+            packages/codeality-swift/Sources/CodealitySwiftCore/PackageVersion.swift
+
+      # No cache in a release workflow: a poisoned cache would ship.
+      - name: Test and package
+        run: |
+          swift test --package-path packages/codeality-swift
+          packages/codeality-swift/scripts/package-binary.sh dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  # Each binary runs where nothing was built: the Linux ones in an image with no
+  # Swift at all.
+  install:
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+            container: ubuntu:24.04
+          - platform: linux-aarch64
+            runner: ubuntu-24.04-arm
+            container: ubuntu:24.04
+          - platform: macos-arm64
+            runner: macos-26
+            container: ''
+    name: install (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.platform }}
+
+      - name: Run the installed binary
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          tar -xzf codeality-swift-*.tar.gz
+          test "$(./codeality-swift --version)" = "codeality-swift ${TAG##*-v}"
+          mkdir -p demo/Sources/Demo
+          printf 'struct First {}\nstruct Second {}\n' > demo/Sources/Demo/utils.swift
+          printf 'schema-version: 1\nroots: [Sources]\n' > demo/codeality-swift.yaml
+          status=0
+          ./codeality-swift check --project demo > report.txt || status=$?
+          cat report.txt
+          test "$status" -eq 1
+          grep -q BSW001 report.txt
+          grep -q BSW003 report.txt
+
+  release:
+    needs: install
+    runs-on: ubuntu-24.04
+    permissions:
+      # Creates the release of the pushed tag.
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+
+      - name: Attach the binaries and their checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum codeality-swift-*.tar.gz > SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$TAG" \
+            --notes "See packages/codeality-swift/CHANGELOG.md at this tag." \
+            codeality-swift-*.tar.gz SHA256SUMS

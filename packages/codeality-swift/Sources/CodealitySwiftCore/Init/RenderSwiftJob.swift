@@ -1,7 +1,9 @@
-/// The gate job, as text indented to sit under `jobs:`. It builds
-/// codeality-swift from its release tag, caching `.build` per toolchain.
+/// The gate job, as text indented to sit under `jobs:`. It installs the Linux
+/// binary of its release, checked against that release's checksums, and keeps
+/// the toolchain image for `swift format`.
 func renderSwiftJob(jobId: String, workingDirectory: String) -> String {
-  let tool = ".codeality-swift/packages/codeality-swift"
+  let release =
+    "https://github.com/syntopica/codeality/releases/download/codeality-swift-v\(packageVersion)"
   return """
       \(jobId):
         name: codeality-swift (\(workingDirectory))
@@ -14,27 +16,21 @@ func renderSwiftJob(jobId: String, workingDirectory: String) -> String {
           - uses: \(ActionPins.checkout)
             with:
               persist-credentials: false
-          - uses: \(ActionPins.checkout)
-            with:
-              repository: syntopica/codeality
-              ref: codeality-swift-v\(packageVersion)
-              path: .codeality-swift
-              persist-credentials: false
           - uses: \(ActionPins.node)
             with:
               node-version: \(ActionPins.nodeVersion)
               package-manager-cache: false
-          - name: Hash the toolchain
-            id: toolchain
-            run: echo "hash=$(swift --version | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-          - uses: \(ActionPins.cache)
-            with:
-              path: \(tool)/.build
-              key: codeality-swift-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.hash }}-v\(packageVersion)
-          - name: Build codeality-swift
-            run: swift build -c release --package-path "$GITHUB_WORKSPACE/\(tool)"
+          - name: Install codeality-swift
+            run: |
+              apt-get update -qq
+              apt-get install -qq -y --no-install-recommends ca-certificates curl
+              cd "$RUNNER_TEMP"
+              file="codeality-swift-linux-$(uname -m).tar.gz"
+              curl -fsSL --retry 3 --remote-name-all "\(release)/$file" "\(release)/SHA256SUMS"
+              sha256sum --check --ignore-missing SHA256SUMS
+              tar -xzf "$file"
           - name: Run the gate
-            run: '"$GITHUB_WORKSPACE/\(tool)/.build/release/codeality-swift" gate'
+            run: '"$RUNNER_TEMP/codeality-swift" gate'
 
     """
 }

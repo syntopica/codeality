@@ -92,7 +92,7 @@ private let dartWorkflow = """
     fixture.write(
       workflow,
       read(fixture, workflow).replacingOccurrences(
-        of: "swift build -c release", with: "swift build"))
+        of: "--retry 3", with: "--retry 1"))
     #expect(try plan(fixture).first { $0.path.hasSuffix(workflow) }?.disposition == .conflict)
     _ = try applyInit(try plan(fixture), force: true)
     #expect(try plan(fixture).first { $0.path.hasSuffix(workflow) }?.disposition == .unchanged)
