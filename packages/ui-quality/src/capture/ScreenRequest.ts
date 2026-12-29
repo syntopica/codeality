@@ -19,6 +19,8 @@ export type ScreenRequest = RouteRequest & {
   stress?: boolean | undefined
   /** Whether to list the actions of each state, menus opened. */
   collectActions?: boolean | undefined
+  /** Routes whose shared parts are read for comparison. */
+  siblingRoutes?: string[] | undefined
   /** Data requests slower than this are timed a second time. */
   slowRequestMs: number
   /** What axe leaves out and how long it may take. */

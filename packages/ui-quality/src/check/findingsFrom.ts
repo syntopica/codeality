@@ -4,6 +4,7 @@ import { captureFailedFinding } from '@/check/captureFailedFinding.js'
 import { pageWidthDriftFinding } from '@/check/pageWidthDriftFinding.js'
 import { phoneActionFindings } from '@/check/phoneActionFindings.js'
 import { schemeDuplicateFinding } from '@/check/schemeDuplicateFinding.js'
+import { siblingDriftFindings } from '@/check/siblingDriftFindings.js'
 import { stressedFindings } from '@/check/stressedFindings.js'
 import { textScaleIgnoredFinding } from '@/check/textScaleIgnoredFinding.js'
 import { isDisabled } from '@/config/isDisabled.js'
@@ -32,6 +33,7 @@ export const findingsFrom = (
     ...failed.map(captureFailedFinding),
     ...siteFindings,
     ...phoneActionFindings(own),
+    ...siblingDriftFindings(own, config.siblings ?? []),
     ...[
       pageWidthDriftFinding(own, config.enable),
       schemeDuplicateFinding(own),

@@ -80,6 +80,9 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New `siblings` setting and rule `sibling-drift`: routes that show the same
+  kind of screen are compared by toolbar, checkbox column, header height, tab
+  style and primary button place.
 - New rule `selection-partial`: a selection action that sends only some of the
   ticked rows without saying which or how many it left out. It presses the
   buttons of the selection with every write answered in the browser.

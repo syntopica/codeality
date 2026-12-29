@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Invoices</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+      }
+      input,
+      button {
+        height: 36px;
+      }
+      .primary {
+        background: #1d4ed8;
+        color: #ffffff;
+        border: 0;
+      }
+      td {
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Invoices</h1>
+      <div class="toolbar">
+        <input type="search" placeholder="Search" aria-label="Search" />
+        <button type="button">Export</button>
+        <button type="button" class="primary">New invoice</button>
+      </div>
+      <table>
+        <tbody>
+          <tr>
+            <td><input type="checkbox" aria-label="Select 1" /></td>
+            <td>Alder 1</td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select 2" /></td>
+            <td>Alder 2</td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select 3" /></td>
+            <td>Alder 3</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

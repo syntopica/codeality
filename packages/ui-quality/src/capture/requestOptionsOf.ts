@@ -7,11 +7,13 @@ export const requestOptionsOf = ({
   enable,
   rules,
   axe,
+  siblings = [],
 }: UiQualityConfig): Pick<
   ScreenRequest,
-  'stress' | 'collectActions' | 'slowRequestMs' | 'axe'
+  'stress' | 'collectActions' | 'siblingRoutes' | 'slowRequestMs' | 'axe'
 > => ({
   stress,
+  siblingRoutes: siblings.flat(),
   collectActions: enable.includes('phone-action-missing'),
   slowRequestMs: rules.slowRequest.maxMs,
   axe,

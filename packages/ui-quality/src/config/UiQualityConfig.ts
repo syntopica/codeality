@@ -27,6 +27,8 @@ export type UiQualityConfig = {
    * root: a stub for a desktop shell's IPC bridge, a fixed clock.
    */
   initScripts: string[]
+  /** Groups of routes whose shared parts are compared; absent or empty when none. */
+  siblings?: string[][]
   /** Measure every screen again with extreme values in its rows; off unless asked. */
   stress?: boolean
 }

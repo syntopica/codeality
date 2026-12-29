@@ -11,6 +11,7 @@ import { paletteFrom } from '@/config/paletteFrom.js'
 import { registerFrom } from '@/config/registerFrom.js'
 import { routeFrom } from '@/config/routeFrom.js'
 import { ruleOptionsFrom } from '@/config/ruleOptionsFrom.js'
+import { siblingsFrom } from '@/config/siblingsFrom.js'
 import { stressFrom } from '@/config/stressFrom.js'
 import { stringField } from '@/config/stringField.js'
 import { stringList } from '@/config/stringList.js'
@@ -34,6 +35,7 @@ export const configFromDocument = (document: unknown): UiQualityConfig => {
     'axe',
     'initScripts',
     'stress',
+    'siblings',
   ])
   const baseUrl = stringField(document, 'baseUrl', '', 'config').replace(
     /\/$/,
@@ -62,5 +64,6 @@ export const configFromDocument = (document: unknown): UiQualityConfig => {
     axe: axeConfigFrom(document['axe']),
     initScripts: stringList(document['initScripts'], 'initScripts'),
     stress: stressFrom(document['stress']),
+    siblings: siblingsFrom(document['siblings'], routes),
   }
 }

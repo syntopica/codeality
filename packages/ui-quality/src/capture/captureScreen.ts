@@ -14,6 +14,7 @@ import { retimeSlowRequests } from '@/capture/retimeSlowRequests.js'
 import type { ScreenRequest } from '@/capture/ScreenRequest.js'
 import { screenshotScreen } from '@/capture/screenshotScreen.js'
 import { selectableRowsOf } from '@/capture/selectableRowsOf.js'
+import { sharedPartsOf } from '@/capture/sharedPartsOf.js'
 import type { PageSnapshot } from '@/model/PageSnapshot.js'
 import type { ProbeResult } from '@/model/ProbeResult.js'
 
@@ -35,6 +36,7 @@ export const captureScreen = async (
     `(${probe})(${JSON.stringify(route.main)})`,
   )
   imageLog.stop()
+  const parts = await sharedPartsOf(asked)
   const reading = await readProbedPage(page, probe, route.main)
   const rows = await selectableRowsOf(page, route.main, screen, request.hold)
   load.ignoreNew()
@@ -61,6 +63,7 @@ export const captureScreen = async (
     layoutShift,
     failedImages: imageLog.urls,
     selectableRows: rows,
+    ...parts,
     ...reading,
     ...actions,
   }

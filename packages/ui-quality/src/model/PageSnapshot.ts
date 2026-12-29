@@ -7,6 +7,7 @@ import type { MotionRecord } from '@/model/MotionRecord.js'
 import type { ProbeResult } from '@/model/ProbeResult.js'
 import type { RequestTiming } from '@/model/RequestTiming.js'
 import type { Screen } from '@/model/Screen.js'
+import type { ScreenParts } from '@/model/ScreenParts.js'
 
 /** Everything the rules read about one screen. */
 export type PageSnapshot = ProbeResult & {
@@ -39,6 +40,8 @@ export type PageSnapshot = ProbeResult & {
   selectionWrote?: boolean
   /** The value written into the rows of a stressed screen; null when no row could take it. */
   stressed?: string | null
+  /** The shared parts of a route in a `siblings` group, read at rest. */
+  parts?: ScreenParts
   /** Names of the buttons, links and checkboxes shown, menus opened; only when compared. */
   actions?: string[]
 }
