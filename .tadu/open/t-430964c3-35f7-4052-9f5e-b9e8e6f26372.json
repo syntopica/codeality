@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-430964c3-35f7-4052-9f5e-b9e8e6f26372",
+  "title": "Read a JSON file with a byte order mark in the install and create-baseline writers",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-29",
+  "created_by": "agent:claude",
+  "discovered_from": "t-a97961ec-c380-4b25-8bd4-4a517d34ce77",
+  "notes": [
+    "packages/codeality/src/install/applyEdit.mjs and src/scaffold/writeMissing.mjs call JSON.parse on the raw file text.",
+    "Evidence: seen by reading the source; not reproduced."
+  ],
+  "done_when": [
+    "install --write edits a package.json saved with a byte order mark, with a test"
+  ]
+}

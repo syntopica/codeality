@@ -1,0 +1,20 @@
+{
+  "tadu": 2,
+  "id": "t-00a5de1a-1528-47f0-b455-9be115470477",
+  "title": "Upgrade a quoted Dart activation version in install",
+  "state": "pending",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-29",
+  "created_by": "agent:claude",
+  "discovered_from": "t-e6abb87d-231a-4c12-aa3b-0f6463da11f9",
+  "notes": [
+    "packages/codeality/src/native/planToolUpgrade.mjs searches codeality_dart followed by the bare version, which does not match a quoted one, and applyEdit returns a conflict.",
+    "Evidence: seen by reading the source; not reproduced."
+  ],
+  "done_when": [
+    "install --write rewrites a quoted codeality_dart version in CI, with a test"
+  ]
+}
