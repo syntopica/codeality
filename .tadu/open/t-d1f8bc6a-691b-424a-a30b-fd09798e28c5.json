@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d1f8bc6a-691b-424a-a30b-fd09798e28c5",
   "title": "Do not count a sleep that a timeout or a cancel ends in codeality-py test-audit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -12,6 +12,9 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/test_audit/literal_sleeps.py",
     "Input: tests with await asyncio.wait_for(asyncio.sleep(3600), timeout=0.01), with asyncio.create_task(asyncio.sleep(60)) and a cancel, and with await asyncio.sleep(5) inside async with asyncio.timeout(0.01).",

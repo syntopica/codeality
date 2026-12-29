@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-70485e0a-4281-4105-bba1-d789ef06ffcf",
   "title": "Fail codeality-swift check when none of the configured roots exists",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/CollectSourceFiles.swift",
     "Input: `source-roots` that name folders that do not exist, for example after a rename.",

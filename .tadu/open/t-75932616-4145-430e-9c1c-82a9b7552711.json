@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-75932616-4145-430e-9c1c-82a9b7552711",
   "title": "Fail codeality-swift check when a path argument matches no file",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "high",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Engine/IsWithinAny.swift:2-8 and Engine/CheckProject.swift",
     "Input: `codeality-swift check ./Sources` or a typo such as `Source`, on a project with violations.",

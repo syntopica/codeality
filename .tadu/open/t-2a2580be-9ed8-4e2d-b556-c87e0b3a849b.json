@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2a2580be-9ed8-4e2d-b556-c87e0b3a849b",
   "title": "Read lefthook extends files and .lefthook.yml in codeality-test",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
@@ -12,6 +12,10 @@
   ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/test-quality/src/commands/hookReaches.ts:14, packages/test-quality/src/inventory/lefthookRuns.ts",
     "Input: `extends: [cfg/base.yml]` with the hook in cfg/base.yml, or the hook in `.lefthook.yml`.",

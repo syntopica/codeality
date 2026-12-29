@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-54039615-b80d-4259-921b-f14b479c6256",
   "title": "Say when the codeality-py gate cuts the output of a failing stage",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "normal",
@@ -12,6 +12,9 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/gate/run_stage.py (output[-2000:]), packages/codeality-py/src/codeality_py/gate/over_budget_detail.py, packages/codeality-py/src/codeality_py/report/stage_output_block.py",
     "Input: 60 modules with two functions each; codeality-py gate.",

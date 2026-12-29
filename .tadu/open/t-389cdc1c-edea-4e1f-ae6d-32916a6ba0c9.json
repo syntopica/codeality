@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-389cdc1c-edea-4e1f-ae6d-32916a6ba0c9",
   "title": "Type-check and lint Nuxt server middleware, plugins and tasks in the nuxt-app template",
-  "state": "pending",
+  "state": "in_progress",
   "category": "templates",
   "type": "bug",
   "priority": "high",
@@ -12,6 +12,9 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: templates/nuxt-app/tsconfig.json:4, templates/nuxt-app/package.json:21, templates/nuxt-app/eslint.config.ts:37",
     "Input: a project made from nuxt-app adds server/middleware/log.ts, server/plugins/db.ts or server/tasks/clean.ts.",

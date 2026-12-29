@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-cdb5cd8a-4e43-4933-9fc8-34a37a07d98a",
   "title": "See aliased sleeps and conftest.py in codeality-py test-audit",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
@@ -12,6 +12,9 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/test_audit/literal_sleeps.py, packages/codeality-py/src/codeality_py/test_audit/run_test_audit.py",
     "Input: import time as t with t.sleep(1), from time import sleep as z with z(1), and time.sleep(1) in an autouse fixture of tests/conftest.py.",

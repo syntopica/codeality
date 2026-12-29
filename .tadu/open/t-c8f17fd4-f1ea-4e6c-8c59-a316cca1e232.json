@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c8f17fd4-f1ea-4e6c-8c59-a316cca1e232",
   "title": "Walk only the project's own directories in codeality-swift, and report one that cannot be read",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/WalkRoot.swift:7-17, packages/codeality-swift/Sources/CodealitySwiftCore/Traversal/DefaultExcludes.swift:3-5, packages/codeality-swift/Sources/CodealitySwiftCore/Init/RenderSwiftJob.swift:4 and :21, packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:12",
     "Input: (a) `roots: [.]` at the repository root with the CI job of `init --ci`, which checks the tool out into .codeality-swift/; (b) Sources/Private without read permission, holding a violation; (c) a link `Sources/Loop -> ..`.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-cb619753-cb2a-4af4-aede-3eb4d7237723",
   "title": "Read the unit of a list from the title of its card",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "normal",
@@ -13,6 +13,9 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/namesUnit.ts:15",
     "Input: A card whose header holds `<h3>Fees (EUR)</h3>` and whose separate body div holds the list of amounts 4,20, 5,20, 6,20 and 7,20. Header and content as sibling boxes is the usual card structure in shadcn, Bootstrap and Material.",

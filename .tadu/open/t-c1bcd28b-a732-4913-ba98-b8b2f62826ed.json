@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c1bcd28b-a732-4913-ba98-b8b2f62826ed",
   "title": "Report a data request that is still open when the screen is measured",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
@@ -13,6 +13,9 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/recordRequests.ts:18 (with SETTLE_TIMEOUT_MS.ts and captureScreen.ts:55)",
     "Input: A page that shows \"Loading the report\" while its fetch takes 9 seconds, with the default slow-request limit of 1000 ms.",

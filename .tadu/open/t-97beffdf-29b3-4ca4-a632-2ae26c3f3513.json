@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-97beffdf-29b3-4ca4-a632-2ae26c3f3513",
   "title": "Run the secret scan on a push that only deletes, renames or moves files",
-  "state": "pending",
+  "state": "in_progress",
   "category": "hooks",
   "type": "bug",
   "priority": "high",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "lefthook 2.3.3 builds the pre-push file list with git diff --name-only HEAD @{push} and drops paths missing on disk. When every pushed change is a deletion or a rename, the list is empty and it skips every run command, with or without glob, exclude, files or use_stdin. A push that only closes a tadu task is one: the closed file is a rename and carries new text. The next scan leaves out the commits already on origin, so nothing local looks at them later.",
     "Seen on 2026-12-28 in brain: closing one task skipped 1-secrets, 2-private-patterns and 3-gate. Reproduced in a new repository. Upstream issue, open: https://github.com/evilmartians/lefthook/issues/1612",

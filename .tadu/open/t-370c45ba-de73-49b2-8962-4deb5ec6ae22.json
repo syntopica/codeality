@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-370c45ba-de73-49b2-8962-4deb5ec6ae22",
   "title": "Give each Swift project its own job in codeality.yml",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "high",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/SwiftJobId.swift:2, packages/codeality-swift/Sources/CodealitySwiftCore/Init/PlanCiWorkflow.swift:14-26",
     "Input: a repository with Swift projects apps/a and apps/b: `codeality-swift init --ci --apply` in a, then in b.",

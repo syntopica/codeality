@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-e20372df-5215-49e6-87bc-3ed62b2d7c51",
   "title": "Do not say test files passed in affected when every selected test was skipped",
-  "state": "pending",
+  "state": "in_progress",
   "category": "test-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,6 +13,9 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-db-quality",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/test-quality/src/tools/runVitestSelected.ts, src/affected/affectedOutcome.ts",
     "Input: the only test of a changed module is `test.skip`, or `affected -- -t zzz` matches no name.",

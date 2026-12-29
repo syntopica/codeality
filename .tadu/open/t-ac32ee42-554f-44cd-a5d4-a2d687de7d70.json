@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ac32ee42-554f-44cd-a5d4-a2d687de7d70",
   "title": "Stop the codeality-swift duplicates stage passing with nothing scanned under a directory called build, vendor or dist",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "high",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Gate/JscpdConfig.swift:10-11 with JscpdDefaults.swift:18-22",
     "Input: a checkout whose absolute path has a directory named like an ignore glob, such as `build`.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-9255cbf8-be06-47c3-9952-01503778bbb2",
   "title": "Report a long table whose sticky header cannot stick",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "high",
@@ -13,6 +13,9 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/isStickyHeader.ts:9 and packages/ui-quality/src/rules/stickyTableHeader.ts:20",
     "Input: A 60-row table about 2,250px tall on a 900px screen, in three forms: (a) every th is `position: sticky; top: 0` inside an `overflow: auto` wrapper, the markup of the shadcn Table and of Bootstrap's table-responsive; (b) only the first th is sticky with `left: 0`, a pinned first column; (c) only the first of two th has `top: 0`.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-be9a2e62-cfb1-4f46-8e92-d3d9ababcae5",
   "title": "Sign in and check arrival on apps that route by the URL hash",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "high",
@@ -13,6 +13,9 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/samePathname.ts:6 (used by openRoute.ts:32 and assertArrived.ts:21)",
     "Input: A single-page app with a hash router (Vue or Angular hash mode): baseUrl http://host, auth.loginPath \"/#/login\", routes [\"/#/orders\"]. Without a session the app sets location.hash to #/login.",
