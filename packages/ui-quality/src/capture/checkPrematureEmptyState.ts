@@ -5,6 +5,7 @@ import { askedBeforeIdle } from '@/capture/askedBeforeIdle.js'
 import { clickThrough } from '@/capture/clickThrough.js'
 import { EARLY_PAINT_WAIT_MS } from '@/capture/EARLY_PAINT_WAIT_MS.js'
 import { paintedStateOf } from '@/capture/paintedStateOf.js'
+import { parkPage } from '@/capture/parkPage.js'
 import { settlePage } from '@/capture/settlePage.js'
 import type { RouteConfig } from '@/config/RouteConfig.js'
 import type { BehaviourFailure } from '@/model/BehaviourFailure.js'
@@ -40,6 +41,8 @@ export const checkPrematureEmptyState = async (
     }
     await route.fallback()
   }
+  // Going to the hash address the page is already on loads nothing again.
+  await parkPage(page)
   await page.route('**/*', hold)
   try {
     await page.goto(baseUrl + path, { waitUntil: 'domcontentloaded' })

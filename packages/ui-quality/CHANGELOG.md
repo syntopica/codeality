@@ -63,6 +63,9 @@
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded.
+- `premature-empty-state` no longer reports a loader that sits outside an empty
+  or not yet mounted main region, and it now judges a hash route, which it did
+  not load again.
 - The pass that opens menus for `phone-action-missing` no longer lets a delayed
   write of a button reach the server, or leaves a window it opened.
 - Fix: `row-height-scale` no longer reports a header row that is taller only
