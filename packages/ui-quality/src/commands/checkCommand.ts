@@ -49,7 +49,9 @@ export const checkCommand = async (
       return result.findings.length > 0 ? ExitCode.FINDINGS : ExitCode.OK
     }
     const classified = classifyRun(result.findings, baseline)
-    if (values['json'] !== true) io.stdout(`${renderClassified(classified)}\n`)
+    if (values['json'] !== true)
+      io.stdout(`${renderClassified(classified, typeof routes === 'string')}
+`)
     return classified.new.length > 0 ? ExitCode.FINDINGS : ExitCode.OK
   } catch (error) {
     return reportCommandError(error, io.stderr)

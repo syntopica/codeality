@@ -421,4 +421,6 @@ stderr how many of the configured routes it selected. A full run with `auth`
 stops before the browser starts when the credentials or the session file are
 missing; a selected run does not, so the public pages can be checked on a
 machine without them, and a selected route that bounces to the login page still
-fails there. A glob that selects nothing is an exit 2.
+fails there. A glob that selects nothing is an exit 2. With a baseline, the
+counts line of a selected run leaves out `resolved`: the findings of the routes
+it did not measure are not fixed.

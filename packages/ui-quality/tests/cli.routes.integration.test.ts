@@ -32,14 +32,16 @@ const project = (): string => {
 
 const check = async (
   argv: string[],
-): Promise<{ code: number; err: string }> => {
+  root = project(),
+): Promise<{ code: number; err: string; out: string }> => {
   const err: string[] = []
+  const out: string[] = []
   const code = await runCli(['check', ...argv], {
-    root: project(),
-    stdout: () => undefined,
+    root,
+    stdout: (text: string) => out.push(text),
     stderr: (text: string) => err.push(text),
   })
-  return { code, err: err.join('') }
+  return { code, err: err.join(''), out: out.join('') }
 }
 
 describe('codeality-ui check --routes', () => {
@@ -57,6 +59,19 @@ describe('codeality-ui check --routes', () => {
     const { code, err } = await check(['--routes', '/gate.html'])
     expect(code).toBe(2)
     expect(err).toContain('UIQ_UNSET_USER is not set')
+  }, 120_000)
+  it('does not count the findings of routes it did not run as resolved', async () => {
+    const root = project()
+    writeFileSync(
+      join(root, '.codeality-ui-baseline.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        entries: ['blank-route|/gate.html|main'],
+      }),
+    )
+    const { out } = await check(['--routes', '/fixed*'], root)
+    expect(out).toContain('0 new, 0 known\n')
+    expect(out).not.toContain('resolved')
   }, 120_000)
   it('refuses a glob that selects nothing', async () => {
     const { code, err } = await check(['--routes', '/admin/**'])
