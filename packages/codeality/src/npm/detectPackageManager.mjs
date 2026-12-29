@@ -6,7 +6,7 @@ import { readManifest } from '../scaffold/readManifest.mjs'
 /**
  * The package manager a project uses: the `packageManager` field when set,
  * otherwise the lockfile present. `conflicting` lists the lockfiles of any
- * other manager found beside it.
+ * other manager found beside it, and `version` is the one the field declares.
  */
 export async function detectPackageManager(root) {
   const lockfiles = {
@@ -27,10 +27,12 @@ export async function detectPackageManager(root) {
     }
   }
   let declared = null
+  let version
   try {
-    declared = /^(pnpm|npm|yarn|bun)@/.exec(
-      (await readManifest(root)).packageManager ?? '',
-    )?.[1]
+    ;[, declared = null, version] =
+      /^(pnpm|npm|yarn|bun)@([^+]*)/.exec(
+        (await readManifest(root)).packageManager ?? '',
+      ) ?? []
   } catch {
     /* no readable manifest */
   }
@@ -38,6 +40,7 @@ export async function detectPackageManager(root) {
   return {
     name,
     source: declared ? 'packageManager' : 'lockfile',
+    ...(version && { version }),
     conflicting: present
       .filter((entry) => entry.manager !== name)
       .map((entry) => entry.file),

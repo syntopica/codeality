@@ -161,6 +161,7 @@ describe('detectPackageManager', () => {
     expect(await detectPackageManager(root)).toEqual({
       name: 'pnpm',
       source: 'packageManager',
+      version: '12.28.0',
       conflicting: ['yarn.lock'],
     })
   })

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `install` no longer creates a `pnpm-workspace.yaml` in a project that declares
+  a pnpm older than 10.26, which does not read `allowBuilds` and may fail on a
+  file without `packages`. On pnpm 10 it prints the line to add by hand.
 - `install` given several paths of one repository plans it once. The second pass
   used to refuse the changes the first one had made.
 - `install --only` with a name that is no check or ecosystem exits 2, as in
