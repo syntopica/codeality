@@ -8,6 +8,9 @@
 - Fix: `init --ci` gives each project its own job, `swift-<path>` below the git
   root, so a second project no longer conflicts with the first. A `swift` job
   that already runs in the project keeps its id.
+- Fix: the duplicates stage no longer passes with nothing compared in a checkout
+  below a directory called `build`, `vendor` or `dist`. It names each file to
+  jscpd, and fails to run when jscpd analysed none.
 
 ### Action required
 

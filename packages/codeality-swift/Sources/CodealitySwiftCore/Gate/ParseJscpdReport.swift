@@ -25,5 +25,6 @@ public func parseJscpdReport(_ json: String, projectRoot: String = "") throws ->
   }
   let total = (document["statistics"] as? [String: Any])?["total"] as? [String: Any]
   return JscpdReport(
-    clones: clones, percentage: (total?["percentage"] as? NSNumber)?.doubleValue ?? 0)
+    clones: clones, percentage: (total?["percentage"] as? NSNumber)?.doubleValue ?? 0,
+    analysedFiles: (total?["sources"] as? NSNumber)?.intValue ?? 0)
 }

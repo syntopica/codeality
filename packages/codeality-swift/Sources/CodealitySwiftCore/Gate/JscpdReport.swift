@@ -2,4 +2,5 @@
 public struct JscpdReport: Sendable {
   public let clones: [GateFinding]
   public let percentage: Double
+  public let analysedFiles: Int
 }

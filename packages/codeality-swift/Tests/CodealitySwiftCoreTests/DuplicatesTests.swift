@@ -72,4 +72,16 @@ private let block = """
       await duplicatesStage(projectRoot: fixture.root, config: config, baseline: baseline).status
         == .passed)
   }
+
+  @Test func aCheckoutUnderADirectoryCalledBuildStillFindsItsClone() async throws {
+    let fixture = Fixture()
+    fixture.write("build/app/codeality-swift.yaml", "roots: [Sources]\n")
+    fixture.write("build/app/Sources/A.swift", block)
+    fixture.write(
+      "build/app/Sources/B.swift", block.replacingOccurrences(of: "score", with: "rank"))
+    let root = fixture.root + "/build/app"
+    let result = await duplicatesStage(
+      projectRoot: root, config: try loadConfig(projectRoot: root), baseline: nil)
+    #expect(result.status == .findings)
+  }
 }

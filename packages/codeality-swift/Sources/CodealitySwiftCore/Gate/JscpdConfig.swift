@@ -1,14 +1,16 @@
-/// The jscpd configuration for a Swift project: the shared defaults, the
-/// project's overrides, and the generated globs.
-func jscpdConfig(_ config: SwiftConfig, outputDirectory: String) -> [String: Any] {
+/// The jscpd configuration for a Swift project. It names every file to compare
+/// and has no ignore globs: jscpd matches those against absolute paths, so a
+/// checkout below a directory called `build` would compare nothing.
+func jscpdConfig(_ config: SwiftConfig, files: [String], outputDirectory: String) -> [String: Any] {
   [
     "minTokens": config.duplicatesMinTokens ?? JscpdDefaults.minTokens,
     "format": ["swift"],
-    "gitignore": true,
+    "path": files,
+    // `check` reads gitignored files too.
+    "noGitignore": true,
     // Absolute names, made project-relative by parseJscpdReport: jscpd
-    // otherwise names files relative to the root it scanned.
+    // otherwise names files relative to the settings file.
     "absolute": true,
-    "ignore": JscpdDefaults.ignore + config.generated + config.exclude,
     "reporters": ["json"],
     "output": outputDirectory,
     "silent": true,
