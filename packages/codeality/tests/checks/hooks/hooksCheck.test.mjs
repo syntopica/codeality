@@ -461,7 +461,8 @@ describe('hooks', () => {
       execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim()
     git('update-ref', 'refs/remotes/origin/main', 'HEAD')
     const tree = git('write-tree')
-    const commit = git('commit-tree', tree, '-m', 'only tagged')
+    const identity = ['-c', 'user.name=t', '-c', 'user.email=t@example.com']
+    const commit = git(...identity, 'commit-tree', tree, '-m', 'only tagged')
     git('tag', 'v1', commit)
     const [, range] = /--log-opts="([^"]+)"/.exec(PRE_PUSH_SECRET_SCAN)
     expect(git('rev-list', ...range.split(' '))).toBe(commit)
