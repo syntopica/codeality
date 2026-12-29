@@ -10,7 +10,8 @@ struct NoInlineSql: Rule {
       return Finding(
         code: code,
         message: "inline SQL; move this query into a .sql resource and load it from there",
-        location: Location(file.path, location.line, location.column))
+        location: Location(file.path, location.line, location.column),
+        endLine: file.converter.location(for: literal.endPositionBeforeTrailingTrivia).line)
     }
   }
 }

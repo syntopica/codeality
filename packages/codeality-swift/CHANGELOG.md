@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: an inline ignore on the closing line of a multi-line SQL string covers
+  its BSW005; Swift allows no comment after the opening quotes.
 - Fix: a file called `main.swift` is an entrypoint without configuration: no
   BSW002, and BSW001 does not count its top-level variables.
 - The generated CI job uses setup-node v7.2.0.

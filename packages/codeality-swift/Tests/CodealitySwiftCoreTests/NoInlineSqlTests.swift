@@ -53,6 +53,22 @@ import Testing
     #expect(found.map(\.location.line) == [2])
   }
 
+  @Test func anIgnoreAfterTheClosingQuotesCoversAMultiLineQuery() throws {
+    let query = "let q = \"\"\"\n  SELECT id, name FROM users\n  \"\"\""
+    let ignore = " // codeality-swift: ignore[BSW005]\n"
+    #expect(try codes("Tests/QTests.swift", query + ignore).isEmpty)
+    let after = query + ignore + "let r = \"DELETE FROM songs\"\n"
+    #expect(try checkFile("Tests/QTests.swift", after).map(\.location.line) == [4])
+    let other = query + " // codeality-swift: ignore[BSW004]\n"
+    #expect(try codes("Tests/QTests.swift", other) == [.bsw005])
+  }
+
+  @Test func anIgnoreBetweenTheQuotesCoversNothing() throws {
+    let text =
+      "let q = \"\"\"\n  SELECT id, name FROM users\n  // codeality-swift: ignore[BSW005]\n  \"\"\"\n"
+    #expect(try codes("Tests/QTests.swift", text) == [.bsw005])
+  }
+
   @Test func aFileWideSuppressionNeedsAReason() throws {
     let with =
       "// codeality-swift: ignore-file[BSW005] reason: samples\nlet a = \"DELETE FROM users\"\n"
