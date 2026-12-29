@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parse } from 'yaml'
 
 import { applyEdit } from '../../src/install/applyEdit.mjs'
 import { contentHash } from '../../src/install/contentHash.mjs'
@@ -48,6 +49,14 @@ describe('applyEdit', () => {
     expect(allow(refused)).toBe(refused)
     const older = 'onlyBuiltDependencies:\n  - esbuild\n'
     expect(allow(older)).toBe(older)
+  })
+
+  it('indents the allowance as the entries already there', () => {
+    const { text } = applyEdit(
+      'allowBuilds:\n    # vetted\n    esbuild: true\n',
+      { type: 'allow-build', name: 'lefthook' },
+    )
+    expect(parse(text).allowBuilds).toEqual({ lefthook: true, esbuild: true })
   })
 
   it('adds a key without laying out its neighbours again', () => {

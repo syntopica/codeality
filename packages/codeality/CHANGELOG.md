@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `install` indents a new `allowBuilds` entry like the ones in the file. A
+  four-space block used to become invalid YAML and the install was rolled back.
 - `install` no longer creates a `pnpm-workspace.yaml` in a project that declares
   a pnpm older than 10.26, which does not read `allowBuilds` and may fail on a
   file without `packages`. On pnpm 10 it prints the line to add by hand.
