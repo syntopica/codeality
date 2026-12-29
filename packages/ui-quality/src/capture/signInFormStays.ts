@@ -1,8 +1,9 @@
 import type { Page } from 'playwright'
 
+import { hashRouteOf } from '@/capture/hashRouteOf.js'
 import { hasVisibleLoginForm } from '@/capture/hasVisibleLoginForm.js'
 import type { PostedDocument } from '@/capture/PostedDocument.js'
-import { samePathname } from '@/capture/samePathname.js'
+import { samePage } from '@/capture/samePage.js'
 import { SETTLE_TIMEOUT_MS } from '@/capture/SETTLE_TIMEOUT_MS.js'
 import type { AuthConfig } from '@/config/AuthConfig.js'
 
@@ -21,10 +22,14 @@ export const signInFormStays = async (
   const deadline = Date.now() + SETTLE_TIMEOUT_MS
   const isRefusal = async (): Promise<boolean> => {
     const address = page.url()
+    const loginUrl = new URL(auth.loginPath, address).href
+    const hashRouted = [formUrl, loginUrl].some(
+      (at) => hashRouteOf(at) !== null,
+    )
     const atSignIn =
       document.shown ||
-      samePathname(address, formUrl) ||
-      samePathname(address, new URL(auth.loginPath, address).href)
+      samePage(address, formUrl, hashRouted) ||
+      samePage(address, loginUrl, hashRouted)
     return atSignIn && (await hasVisibleLoginForm(page, auth))
   }
   while (await isRefusal()) {

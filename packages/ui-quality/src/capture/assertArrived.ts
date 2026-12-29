@@ -2,8 +2,9 @@ import { matchesGlob } from 'node:path'
 
 import type { Page } from 'playwright'
 
+import { hashRouteOf } from '@/capture/hashRouteOf.js'
 import type { RouteRequest } from '@/capture/RouteRequest.js'
-import { samePathname } from '@/capture/samePathname.js'
+import { samePage } from '@/capture/samePage.js'
 import type { RouteConfig } from '@/config/RouteConfig.js'
 
 /**
@@ -18,14 +19,23 @@ export const assertArrived = (
   { baseUrl, auth }: RouteRequest,
 ): void => {
   const asked = baseUrl + route.path
-  if (samePathname(asked, page.url())) return
-  if (auth && samePathname(asked, baseUrl + auth.loginPath)) return
-  const { pathname } = new URL(page.url())
+  const loginUrl = auth && baseUrl + auth.loginPath
+  const hashRouted = [asked, loginUrl].some(
+    (at) => at !== null && hashRouteOf(at) !== null,
+  )
+  if (samePage(asked, page.url(), hashRouted)) return
+  if (loginUrl && samePage(asked, loginUrl, hashRouted)) return
+  const { pathname, hash } = new URL(page.url())
+  const [hashPath = ''] = hash.split('?')
+  const arrived = hashRouted ? pathname + hashPath : pathname
   if (route.redirectsTo) {
     const base = new URL(baseUrl).pathname.replace(/\/$/, '')
-    if (matchesGlob(pathname, base + route.redirectsTo)) return
+    const target = route.redirectsTo.includes('#')
+      ? pathname + hashPath
+      : pathname
+    if (matchesGlob(target, base + route.redirectsTo)) return
   }
   throw new Error(
-    `${route.path} led to ${pathname}; set routes[].redirectsTo when that is intended`,
+    `${route.path} led to ${arrived}; set routes[].redirectsTo when that is intended`,
   )
 }

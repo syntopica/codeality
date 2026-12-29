@@ -4,10 +4,11 @@ import { dirname } from 'node:path'
 import type { Page } from 'playwright'
 
 import { gotoSettled } from '@/capture/gotoSettled.js'
+import { hashRouteOf } from '@/capture/hashRouteOf.js'
 import { hasVisibleLoginForm } from '@/capture/hasVisibleLoginForm.js'
 import { login } from '@/capture/login.js'
 import type { RouteRequest } from '@/capture/RouteRequest.js'
-import { samePathname } from '@/capture/samePathname.js'
+import { samePage } from '@/capture/samePage.js'
 import { submitLogin } from '@/capture/submitLogin.js'
 import { expectConfig } from '@/config/expectConfig.js'
 
@@ -30,8 +31,9 @@ export const openRoute = async (
   await gotoSettled(page, url)
   if (!auth) return
   const loginUrl = baseUrl + auth.loginPath
-  if (samePathname(url, loginUrl)) return
-  const bounced = samePathname(page.url(), loginUrl)
+  const hashRouted = [url, loginUrl].some((at) => hashRouteOf(at) !== null)
+  if (samePage(url, loginUrl, hashRouted)) return
+  const bounced = samePage(page.url(), loginUrl, hashRouted)
   const signedIn = !auth.storageState && existsSync(statePath)
   if (!bounced && (signedIn || !(await hasVisibleLoginForm(page, auth)))) return
   expectConfig(

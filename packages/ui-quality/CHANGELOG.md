@@ -189,6 +189,9 @@
   that never showed its data, while a 3-second one failed. New findings may
   appear; a long poll that never answers is kept with a `disable` entry naming
   its path.
+- Fix: apps that route by the URL hash (`/#/orders`,
+  `auth.loginPath: "/#/login"`) sign in and are checked for arrival. Only
+  pathnames were compared, so the sign-in form was measured as every route.
 
 ## 0.12.0
 

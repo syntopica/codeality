@@ -9,6 +9,10 @@ import { settleNavigation } from '@/capture/settleNavigation.js'
 export const gotoSettled = async (page: Page, url: string): Promise<void> => {
   const navigations = new PendingDocumentNavigations(page)
   try {
+    // A change of hash alone does not load the document again, so the page
+    // would keep the state of the route before it.
+    if (new URL(url).hash && page.url().split('#')[0] === url.split('#')[0])
+      await page.goto('about:blank')
     await page.goto(url, { waitUntil: 'domcontentloaded' })
     const deadline = Date.now() + SETTLE_TIMEOUT_MS
     await settleNavigation(page)

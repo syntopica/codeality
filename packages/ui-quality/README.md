@@ -76,6 +76,8 @@ Playwright 1.57 or later is needed.
   other path is a `capture-failed` finding that names both, so a private route
   sent to a sign-in page is never measured as itself. The query string and a
   slash at the end do not count, and `auth.loginPath` may be listed as a route.
+  A hash counts only under a hash router: when the route or `auth.loginPath` has
+  one that starts with `#/` or `#!/`, the hash route is compared too.
 - `routes[].main` is the main content region (`main` by default); `waitFor` is a
   selector to wait for before measuring.
 - `routes[].localStorage` is written before the route's own scripts run, for an
