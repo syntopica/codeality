@@ -5,6 +5,7 @@ import type { Page } from 'playwright'
 
 import { gotoSettled } from '@/capture/gotoSettled.js'
 import { hashRouteOf } from '@/capture/hashRouteOf.js'
+import { INDEXED_DB_RESTORABLE_SCRIPT } from '@/capture/INDEXED_DB_RESTORABLE_SCRIPT.js'
 import { login } from '@/capture/login.js'
 import { needsSignIn } from '@/capture/needsSignIn.js'
 import { RESTORE_STORAGE_SCRIPT } from '@/capture/RESTORE_STORAGE_SCRIPT.js'
@@ -54,6 +55,9 @@ export const openRoute = async (
   // The saved session must not carry this route's seeded entries to the others;
   // opening the route again writes them back.
   await page.evaluate(RESTORE_STORAGE_SCRIPT)
-  await page.context().storageState({ path: statePath, indexedDB: true })
+  // Left out whole when a value would come back corrupted: the contexts that
+  // follow then start without it and sign in again if the app needs it.
+  const indexedDB = await page.evaluate<boolean>(INDEXED_DB_RESTORABLE_SCRIPT)
+  await page.context().storageState({ path: statePath, indexedDB })
   await gotoSettled(page, url)
 }

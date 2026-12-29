@@ -66,6 +66,10 @@ Playwright 1.57 or later is needed.
   field with `autocomplete="new-password"` is never taken for a sign-in. The
   credentials come from the environment variables it names, never from the file;
   a missing one fails the run before the browser starts.
+- The session a form sign-in leaves is saved with its cookies, `localStorage`
+  and IndexedDB. IndexedDB is left out whole when a value in it cannot be
+  written to a file, such as a `CryptoKey` or a `Blob`; the later contexts then
+  start without it and sign in again if the app needs it.
 - `auth.storageState` is for a login no form can perform (a magic link, SSO):
   the path, absolute or from the project root, of a Playwright storageState file
   the project mints with its own setup. It is read as is, no credentials are
