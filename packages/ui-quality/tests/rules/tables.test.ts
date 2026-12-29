@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { idFirstColumn } from '@/rules/idFirstColumn.js'
 import { rowHeightScale } from '@/rules/rowHeightScale.js'
 import { stickyTableHeader } from '@/rules/stickyTableHeader.js'
+import { elementBox } from '@tests/elementBox.js'
 import { ruleContext } from '@tests/ruleContext.js'
 import { snapshotOf } from '@tests/snapshotOf.js'
 import { tableOf } from '@tests/tableOf.js'
@@ -43,6 +44,34 @@ describe('stickyTableHeader', () => {
     expect(
       stickyTableHeader(snapshotOf(tableOf({ rows: 40 })), ruleContext()),
     ).toHaveLength(1)
+  })
+  it('reports a header where only one of the cells sticks', () => {
+    const boxes = tableOf({ rows: 40, headerPosition: 'sticky' }).map((box) =>
+      box.tag === 'th' && box.text !== 'Id'
+        ? { ...box, position: 'static' }
+        : box,
+    )
+    expect(stickyTableHeader(snapshotOf(boxes), ruleContext())).toHaveLength(1)
+  })
+  it.each([
+    ['a wrapper that does not scroll vertically', 'auto', 900, 1],
+    ['a wrapper that scrolls vertically', 'auto', 2000, 0],
+    ['a clipping wrapper, which is no scroll container', 'clip', 900, 0],
+  ])('judges a header inside %s', (_name, overflow, scrollHeight, count) => {
+    const boxes = tableOf({ rows: 40, headerPosition: 'sticky' })
+    const wrapper = elementBox({
+      id: boxes.length,
+      overflowX: overflow,
+      overflowY: overflow,
+      scrollHeight,
+      clientHeight: 900,
+    })
+    const inside = boxes.map((box) =>
+      box.tag === 'table' ? { ...box, parent: wrapper.id } : box,
+    )
+    expect(
+      stickyTableHeader(snapshotOf([...inside, wrapper]), ruleContext()),
+    ).toHaveLength(count)
   })
   it('accepts a sticky header, and a table that fits the screen', () => {
     expect(

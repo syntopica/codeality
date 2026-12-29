@@ -175,8 +175,11 @@ Shipped on 2026-10-07 (third batch), as built. Nothing in this tier is open.
   (`^#?\d{3,}$`) in the candidate is dropped on purpose: its own FP note says
   invoice and order numbers are legitimate first columns.
 - `sticky-table-header`: a `table` taller than 1.5 viewport heights whose header
-  cells (`thead`'s `th`, else the first row's), their row, section or any
-  ancestor are not `position: sticky`.
+  cells (`thead`'s `th`, else the first row's) do not all stick: each needs
+  `position: sticky` on itself or an ancestor, and the nearest scroll container
+  around the sticky box (any overflow but `visible` or `clip`) must scroll
+  vertically or not exist. A sticky box with `top: auto` is not told apart from
+  `top: 0`.
 - `row-height-scale`: body rows of a `table` (3 or more, with the usual cell
   count, none with a two-line cell) differing by over 2px; a one-line header row
   more than 8px taller than the median body row.
