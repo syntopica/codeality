@@ -10,7 +10,11 @@ func declarationUnits(_ decl: DeclSyntax, line: Int) -> [Unit] {
     -> [Unit]
   {
     let kind: UnitKind = conformsTo(inheritance, "PreviewProvider") ? .preview : .declaration
-    return [Unit(name: name.text, kind: kind, line: line, isMain: hasAttribute(attributes, "main"))]
+    return [
+      Unit(
+        name: declaredName(name), kind: kind, line: line,
+        isMain: hasAttribute(attributes, "main"), isOperator: name.identifier == nil)
+    ]
   }
   if let d = decl.as(StructDeclSyntax.self) {
     return unit(d.name, d.attributes, d.inheritanceClause)
@@ -30,12 +34,18 @@ func declarationUnits(_ decl: DeclSyntax, line: Int) -> [Unit] {
     return d.bindings.compactMap { binding in
       binding.pattern.as(IdentifierPatternSyntax.self).map {
         Unit(
-          name: $0.identifier.text, kind: .declaration, line: line, isMain: false, isVariable: true)
+          name: declaredName($0.identifier), kind: .declaration, line: line, isMain: false,
+          isVariable: true)
       }
     }
   }
   if let d = decl.as(ExtensionDeclSyntax.self) {
-    return [Unit(name: extendedTypeName(d), kind: .extension, line: line, isMain: false)]
+    let components = extendedTypeComponents(d.extendedType)
+    return [
+      Unit(
+        name: components.last ?? "", kind: .extension, line: line, isMain: false,
+        outerName: components.first)
+    ]
   }
   if let d = decl.as(MacroExpansionDeclSyntax.self), d.macroName.text == "Preview" {
     return [Unit(name: "Preview", kind: .preview, line: line, isMain: false)]

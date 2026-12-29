@@ -1,5 +1,6 @@
 /// BSW001: one top-level type or function per file. Extensions of that
-/// unit and its previews belong to it; an entrypoint's `@main` type is free, as are
+/// unit, or of a type nested in it, and its
+/// previews belong to it; an entrypoint's `@main` type is free, as are
 /// the variables of `main.swift`.
 struct OnePrimaryUnit: Rule {
   let code = RuleCode.bsw001
@@ -13,7 +14,9 @@ struct OnePrimaryUnit: Rule {
         && !(script && $0.isVariable)
     }
     let primary = declarations.count == 1 ? declarations.first?.name : nil
-    let foreign = Set(file.units.filter { $0.kind == .extension && $0.name != primary }.map(\.name))
+    let foreign = Set(
+      file.units.filter { $0.kind == .extension && $0.name != primary && $0.outerName != primary }
+        .map(\.name))
     let names =
       declarations.map(\.name) + (primary == nil && foreign.count < 2 ? [] : foreign.sorted())
     guard names.count > 1 else { return [] }

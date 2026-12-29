@@ -78,6 +78,29 @@ import Testing
     #expect(try codes("Sources/main.swift", "struct A {}\nstruct B {}\n") == [.bsw001])
   }
 
+  @Test func anExtensionOfANestedTypeBelongsToThePrimary() throws {
+    let text = "struct Foo { enum Kind { case a(Int) } }\nextension Foo.Kind: Codable {}\n"
+    #expect(try codes("Sources/Foo.swift", text).isEmpty)
+    #expect(try codes("Sources/Foo.swift", "struct Foo {}\nextension MyModule.Foo {}\n").isEmpty)
+    #expect(try codes("Sources/Foo.swift", "struct Foo {}\nextension Bar {}\n") == [.bsw001])
+    let nested = "struct Foo {}\nextension Foo.Kind {}\nextension Bar.Kind {}\n"
+    #expect(try codes("Sources/Foo.swift", nested) == [.bsw001])
+    #expect(
+      try checkFile("Sources/Format.swift", "extension Foo.Bar {}\n").first?.message
+        == "the file holds Bar; name it Bar+Topic.swift")
+  }
+
+  @Test func escapedNamesDropTheirBackticks() throws {
+    #expect(try codes("Sources/Default.swift", "enum `Default` {}\n").isEmpty)
+    #expect(try codes("Sources/Type.swift", "struct `Type` {}\nextension `Type` {}\n").isEmpty)
+  }
+
+  @Test func anOperatorNamesNoFile() throws {
+    let text = "func / (a: V, b: V) -> V { a }\n"
+    #expect(try codes("Sources/V+Operators.swift", text).isEmpty)
+    #expect(try codes("Sources/V.swift", "struct V {}\n" + text) == [.bsw001])
+  }
+
   @Test func theFileIsNamedAfterItsUnit() throws {
     #expect(try codes("Sources/RemoteView.swift", "struct RemoteView {}\n").isEmpty)
     #expect(try codes("Sources/Remote.swift", "struct RemoteView {}\n") == [.bsw002])

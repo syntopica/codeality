@@ -5,5 +5,6 @@ func expectedFileStem(_ file: SourceFile) -> String? {
     return file.units.first { $0.kind == .extension }.map { $0.name + "+" }
   }
   let declarations = file.units.filter { $0.kind == .declaration }
-  return declarations.count == 1 ? declarations.first?.name : nil
+  guard declarations.count == 1, let only = declarations.first, !only.isOperator else { return nil }
+  return only.name
 }

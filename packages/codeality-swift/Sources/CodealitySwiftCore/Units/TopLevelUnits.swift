@@ -16,7 +16,9 @@ public func topLevelUnits(_ tree: SourceFileSyntax, _ converter: SourceLocationC
       guard let decl = item.item.as(DeclSyntax.self) else { continue }
       let line = converter.location(for: decl.positionAfterSkippingLeadingTrivia).line
       for unit in declarationUnits(decl, line: line)
-      where !units.contains(where: { $0.name == unit.name && $0.kind == unit.kind }) {
+      where !units.contains(where: {
+        $0.name == unit.name && $0.kind == unit.kind && $0.outerName == unit.outerName
+      }) {
         units.append(unit)
       }
     }
