@@ -1,9 +1,9 @@
 import type { Page, Route } from 'playwright'
 
 import { prematureEmptyStateFailureOf } from '@/behaviour/prematureEmptyStateFailureOf.js'
+import { askedBeforeIdle } from '@/capture/askedBeforeIdle.js'
 import { clickThrough } from '@/capture/clickThrough.js'
 import { EARLY_PAINT_WAIT_MS } from '@/capture/EARLY_PAINT_WAIT_MS.js'
-import { HELD_REQUEST_WAIT_MS } from '@/capture/HELD_REQUEST_WAIT_MS.js'
 import { paintedStateOf } from '@/capture/paintedStateOf.js'
 import { settlePage } from '@/capture/settlePage.js'
 import type { RouteConfig } from '@/config/RouteConfig.js'
@@ -44,10 +44,7 @@ export const checkPrematureEmptyState = async (
   try {
     await page.goto(baseUrl + path, { waitUntil: 'domcontentloaded' })
     await clickThrough(page, click)
-    const held = await Promise.race([
-      firstAsk,
-      page.waitForTimeout(HELD_REQUEST_WAIT_MS).then(() => false),
-    ])
+    const held = await askedBeforeIdle(page, firstAsk)
     if (!held) return []
     await page.waitForTimeout(EARLY_PAINT_WAIT_MS)
     const early = await paintedStateOf(page, main)
