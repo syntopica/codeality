@@ -3,6 +3,7 @@ import type { Locator, Page } from 'playwright'
 import { paginationFailureOf } from '@/behaviour/paginationFailureOf.js'
 import { unpagedFailureOf } from '@/behaviour/unpagedFailureOf.js'
 import { hasPageControl } from '@/capture/hasPageControl.js'
+import { isTablePager } from '@/capture/isTablePager.js'
 import { MAX_UNPAGED_ROWS } from '@/capture/MAX_UNPAGED_ROWS.js'
 import { NEXT_PAGE_NAME } from '@/capture/NEXT_PAGE_NAME.js'
 import { pageControlOf } from '@/capture/pageControlOf.js'
@@ -29,6 +30,7 @@ export const checkPagination = async (
     )
     return failure ? [failure] : []
   }
+  if (!(await isTablePager(page, main, next))) return []
   const first = await tableRowTexts(table)
   const second = await rowsAfterClick(page, next, table)
   const previous = await pageControlOf(page, main, PREVIOUS_PAGE_NAME, 'prev')
