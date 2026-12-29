@@ -48,6 +48,8 @@
 - Fix: version numbers such as `1.0.2` and names such as "Market 12" are no
   longer read as dates. Month names must be written whole or cut to three
   letters.
+- Fix: `redundant-total` leaves a subtotal alone when more amounts follow it
+  before the total.
 - New rule `nested-modal`: two or more modal dialogs open at once after the
   route's clicks. An alert dialog over another is accepted.
 - New rule `row-link-only`: 4 or more like rows that open only through a small

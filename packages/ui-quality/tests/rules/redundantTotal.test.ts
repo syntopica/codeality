@@ -37,6 +37,26 @@ describe('redundantTotal', () => {
       redundantTotal(snapshotOf([...body, ...footer]), ruleContext()),
     ).toEqual([])
   })
+  it('keeps a subtotal that other lines follow before the total', () => {
+    const summary = [
+      box(6, 0, 'dl'),
+      ...[
+        ['Subtotal', '20,00 €'],
+        ['Shipping', '5,00 €'],
+        ['Total', '25,00 €'],
+      ].flatMap(([name, amount], index) => [
+        box(7 + index * 3, 6, 'div'),
+        box(8 + index * 3, 7 + index * 3, 'dt', { text: name ?? '' }),
+        box(9 + index * 3, 7 + index * 3, 'dd', { text: amount ?? '' }),
+      ]),
+    ]
+    const item = body.map((entry) =>
+      entry.id === 5 ? { ...entry, text: '20,00 €' } : entry,
+    )
+    expect(
+      redundantTotal(snapshotOf([...item, ...summary]), ruleContext()),
+    ).toEqual([])
+  })
   it('still flags a total under a one-item list', () => {
     const total = [
       box(6, 0, 'div'),
