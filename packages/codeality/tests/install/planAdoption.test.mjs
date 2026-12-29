@@ -243,9 +243,13 @@ describe('planAdoption', () => {
   })
 
   it.each([
-    ['src/app', 'src/app/page.tsx', 'eslint src --max-warnings 0'],
-    ['app', 'app/page.tsx', 'eslint app --max-warnings 0'],
-    ['pages', 'pages/index.tsx', 'eslint . --max-warnings 0'],
+    [
+      'src/app',
+      'src/app/page.tsx',
+      'next typegen && eslint src --max-warnings 0',
+    ],
+    ['app', 'app/page.tsx', 'next typegen && eslint app --max-warnings 0'],
+    ['pages', 'pages/index.tsx', 'next typegen && eslint . --max-warnings 0'],
   ])(
     'lints the folders of a Next.js project with %s',
     async (_, page, lint) => {

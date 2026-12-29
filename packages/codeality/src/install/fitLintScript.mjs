@@ -4,10 +4,11 @@ import { resolve } from 'node:path'
 /**
  * A template's `eslint <folders> <flags>` script with only the folders the
  * project has, or `.` when it has none of them: ESLint fails on a folder
- * that does not exist.
+ * that does not exist. What runs before it, such as a type generator, stays.
  */
 export async function fitLintScript(script, directory) {
-  const [command, ...rest] = script.split(' ')
+  const steps = script.split(' && ')
+  const [command, ...rest] = steps.pop().split(' ')
   const flags = rest.findIndex((part) => part.startsWith('--'))
   const folders = flags === -1 ? rest : rest.slice(0, flags)
   const present = []
@@ -16,9 +17,10 @@ export async function fitLintScript(script, directory) {
     const found = await stat(resolve(directory, folder)).catch(() => null)
     if (found?.isDirectory()) present.push(folder)
   }
-  return [
+  const eslint = [
     command,
     ...(present.length ? present : ['.']),
     ...rest.slice(folders.length),
   ].join(' ')
+  return [...steps, eslint].join(' && ')
 }

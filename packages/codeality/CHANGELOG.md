@@ -85,6 +85,11 @@
   pytest and coverage settings from `tox.ini`.
 ### Action required
 
+- A Next.js or Astro project made from the templates checks types before they
+  exist on a clean checkout. Put `next typegen &&` in front of `type-check`,
+  `lint` and `type-coverage`, or `astro sync &&` in front of `lint` and
+  `type-coverage`. `next typegen` needs Next.js 15.5 or newer.
+
 - A Nuxt project made from `nuxt-app` never type-checks server middleware,
   plugins or tasks. Add `server/tsconfig.json` that extends
   `../.nuxt/tsconfig.server.json`, and end `type-check` with
