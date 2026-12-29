@@ -10,6 +10,8 @@ import prettier from 'eslint-config-prettier'
 // Layer order: base → framework → code-quality → accessibility → tailwind
 
 export default [
+  // Cargo and Tauri write JavaScript of their own below these.
+  { ignores: ['src-tauri/target/**', 'src-tauri/gen/**'] },
   ...createBaseConfig({ tsconfigRootDir: import.meta.dirname }),
   ...createViteReactConfig(),
   ...createCodeQualityConfig(),

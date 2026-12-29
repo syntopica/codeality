@@ -1,5 +1,5 @@
 {
-  "lint": "astro sync && eslint src --max-warnings 0",
+  "lint": "astro sync && eslint . --max-warnings 0",
   "type-check": "astro check && node node_modules/@typescript/native/bin/tsc --noEmit",
   "type-coverage": "astro sync && baseline-type-coverage",
   "format": "prettier --write . --list-different",

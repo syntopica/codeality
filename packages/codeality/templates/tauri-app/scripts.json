@@ -1,5 +1,5 @@
 {
-  "lint": "eslint src --max-warnings 0",
+  "lint": "eslint . --max-warnings 0",
   "type-check": "node node_modules/@typescript/native/bin/tsc --noEmit",
   "type-coverage": "baseline-type-coverage",
   "format": "prettier --write . --list-different",

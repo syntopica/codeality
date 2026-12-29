@@ -14,7 +14,7 @@ flag, `complexity`, `max-depth`, `max-params`, `max-lines-per-function`, and
 `sonarjs/no-duplicate-string` are advisory only and never fail a build.
 
 **Runs:** in every `lint` script, root and per package/template (for example
-`eslint src --max-warnings 0`), and in the `lefthook` pre-commit hook.
+`eslint . --max-warnings 0`), and in the `lefthook` pre-commit hook.
 
 **Threshold:** zero. There is no warning budget.
 
@@ -331,12 +331,12 @@ violation it names doesn't occur anymore).
 
 **Runs:** three separate scripts, each with a distinct role:
 
-- `lint` - `eslint src --max-warnings 0`. The gate. Checks new code against the
+- `lint` - `eslint . --max-warnings 0`. The gate. Checks new code against the
   rules and checks the committed `eslint-suppressions.json` for staleness.
-- `lint:suppress` - `eslint src --suppress-all`. Freezes every current violation
+- `lint:suppress` - `eslint . --suppress-all`. Freezes every current violation
   into `eslint-suppressions.json`. Run once, when adopting on an existing
   codebase with debt.
-- `lint:prune` - `eslint src --prune-suppressions`. The cleanup command a human
+- `lint:prune` - `eslint . --prune-suppressions`. The cleanup command a human
   runs after fixing real debt, to remove the now-stale suppression entries from
   the file.
 

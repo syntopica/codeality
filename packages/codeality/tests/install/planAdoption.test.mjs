@@ -109,7 +109,7 @@ describe('planAdoption', () => {
       'tsconfig.json',
     ])
     expect(plan.scripts).toMatchObject({
-      lint: 'eslint src --max-warnings 0',
+      lint: 'eslint . --max-warnings 0',
       'format:check': 'prettier --check .',
       test: 'vitest run --coverage',
       knip: 'knip',
@@ -251,7 +251,7 @@ describe('planAdoption', () => {
         })
       ).scripts
     const old = await scripts('^14.2.0')
-    expect(old.lint).toBe('eslint app --max-warnings 0')
+    expect(old.lint).toBe('eslint . --max-warnings 0')
     expect(old['type-check']).not.toContain('typegen')
     expect(old['type-coverage']).toBe('baseline-type-coverage')
     expect((await scripts('^16.0.0'))['type-coverage']).toBe(
@@ -259,24 +259,13 @@ describe('planAdoption', () => {
     )
   })
 
-  it.each([
-    [
-      'src/app',
-      'src/app/page.tsx',
-      'next typegen && eslint src --max-warnings 0',
-    ],
-    ['app', 'app/page.tsx', 'next typegen && eslint app --max-warnings 0'],
-    ['pages', 'pages/index.tsx', 'next typegen && eslint . --max-warnings 0'],
-  ])(
-    'lints the folders of a Next.js project with %s',
-    async (_, page, lint) => {
-      const plan = await adopt({
-        'package.json': json({ dependencies: { next: '16', react: '19' } }),
-        [page]: 'export default () => null\n',
-      })
-      expect(plan.scripts.lint).toBe(lint)
-    },
-  )
+  it('lints the whole of a Next.js project, as its pre-commit hook does', async () => {
+    const plan = await adopt({
+      'package.json': json({ dependencies: { next: '16', react: '19' } }),
+      'src/app/page.tsx': 'export default () => null\n',
+    })
+    expect(plan.scripts.lint).toBe('next typegen && eslint . --max-warnings 0')
+  })
 
   it.each([
     ['vite-react-app', { react: '19' }],

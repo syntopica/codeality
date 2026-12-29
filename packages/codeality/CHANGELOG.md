@@ -90,6 +90,11 @@
   the run was narrowed to a path the waiver reaches past.
 - `python:config` reads mypy, pytest and coverage settings from `setup.cfg`, and
   pytest and coverage settings from `tox.ini`.
+- The `lint` scripts of the templates cover the whole project (`eslint .`), as
+  the pre-commit hook does. They named `src`, or `app` and `src`, so an error in
+  another folder passed `check:ci` and appeared at commit time. `tauri-app`
+  leaves out what Cargo and Tauri generate under `src-tauri`.
+
 - The `tsconfig.json` of `ts-package` maps `@/*` to `./src/*`, as the other
   templates and the engineering guide do.
 
