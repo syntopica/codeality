@@ -1,4 +1,5 @@
 import type { ElementBox } from '@/model/ElementBox.js'
+import type { PageSnapshot } from '@/model/PageSnapshot.js'
 import { ancestorsOf } from '@/rules/ancestorsOf.js'
 import { hasVerticalScrollingContent } from '@/rules/hasVerticalScrollingContent.js'
 import { scrollContainerOf } from '@/rules/scrollContainerOf.js'
@@ -9,12 +10,12 @@ import { scrollContainerOf } from '@/rules/scrollContainerOf.js'
  */
 export const isStickyHeader = (
   cell: ElementBox,
-  elements: ElementBox[],
+  { elements, bodyTrapsSticky }: PageSnapshot,
 ): boolean => {
   const chain = [cell, ...ancestorsOf(cell, elements)]
   return chain.some((box, index) => {
     if (box.position !== 'sticky') return false
     const scroller = scrollContainerOf(chain.slice(index + 1))
-    return !scroller || hasVerticalScrollingContent(scroller)
+    return scroller ? hasVerticalScrollingContent(scroller) : !bodyTrapsSticky
   })
 }

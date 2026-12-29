@@ -911,6 +911,17 @@ export default (mainSelector) => {
     },
   )
 
+  // With overflow on <html> too, <body> keeps its own and is what a sticky box
+  // sticks to; with it on <body> alone, the window takes it over.
+  const setsOverflow = (root, ...allowed) => {
+    const { overflowX, overflowY } = getComputedStyle(root)
+    return [overflowX, overflowY].some((value) => !allowed.includes(value))
+  }
+  const bodyTrapsSticky =
+    setsOverflow(document.documentElement, 'visible') &&
+    setsOverflow(document.body, 'visible', 'clip') &&
+    document.body.scrollHeight <= document.body.clientHeight + 2
+
   // The animations running right now, CSS transitions aside: where they are,
   // what they change, and whether they loop for ever. document.getAnimations()
   // is a state read, so nothing waits on a timer.
@@ -960,6 +971,7 @@ export default (mainSelector) => {
     elements,
     variables,
     rootBackgrounds,
+    bodyTrapsSticky,
     viewportWidth: window.innerWidth,
     viewportHeight: window.innerHeight,
     documentWidth: document.documentElement.scrollWidth,

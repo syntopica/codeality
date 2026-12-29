@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { ElementBox } from '@/model/ElementBox.js'
 import { moneyWithoutUnit } from '@/rules/moneyWithoutUnit.js'
 import { elementBox } from '@tests/elementBox.js'
 import { rows } from '@tests/rows.js'
@@ -40,31 +41,64 @@ describe('moneyWithoutUnit', () => {
   ])('reports figures with %s', (_label, sign, x) => {
     expect(subjectsOf(moneyWithoutUnit, list(sign, x))).toEqual(['ul'])
   })
-  it.each([
-    ['Fees (EUR)', []],
-    ['Fees', ['ul']],
-  ])('reads the unit from the card title "%s"', (title, expected) => {
-    const [root, ...rest] = list('x', 100)
-    const offset = rest.length + 1
-    const card = elementBox({ id: offset, tag: 'div', borderRadius: 8 })
-    const body = elementBox({ id: offset + 1, parent: offset, tag: 'div' })
-    const head = elementBox({ id: offset + 2, parent: offset, tag: 'div' })
-    const heading = elementBox({
-      id: offset + 3,
-      parent: offset + 2,
-      tag: 'h3',
-      text: title,
-    })
-    const boxes = [
-      { ...(root ?? card), parent: body.id },
-      ...rest,
-      card,
-      body,
-      head,
-      heading,
+  /** The list after `before`, all inside `frame`, ids in document order. */
+  const inFrame = (
+    frame: Partial<ElementBox>,
+    before: Partial<ElementBox>[],
+  ) => {
+    const offset = before.length + 1
+    const [root, ...rest] = list('x', 100).map((box) => ({
+      ...box,
+      id: box.id + offset,
+      parent: box.parent === null ? 0 : box.parent + offset,
+    }))
+    return [
+      elementBox({ id: 0, tag: 'div', ...frame }),
+      ...before.map((box, index) =>
+        elementBox({ id: index + 1, parent: 0, ...box }),
+      ),
+      ...(root ? [root, ...rest] : []),
     ]
-    expect(subjectsOf(moneyWithoutUnit, boxes)).toEqual(expected)
-  })
+  }
+  const CARD = { borderRadius: 8 }
+  it.each([
+    ['the card title', CARD, [{ tag: 'h3', text: 'Fees (EUR)' }], []],
+    ['a card title without one', CARD, [{ tag: 'h3', text: 'Fees' }], ['ul']],
+    [
+      'the title of an earlier section',
+      CARD,
+      [
+        { tag: 'h2', text: 'Save 20%' },
+        { tag: 'h2', text: 'Fees' },
+      ],
+      ['ul'],
+    ],
+    [
+      'the page heading',
+      { tag: 'main', isMain: true },
+      [{ tag: 'h1', text: 'Plans from $9' }],
+      ['ul'],
+    ],
+  ])(
+    'reads the unit from %s only when it titles the card',
+    (_name, frame, before, expected) => {
+      // The titles sit in their own box, as a card header does.
+      const boxes = inFrame(frame, [
+        { tag: 'div' },
+        ...before.map((box) => ({ ...box, parent: 1 })),
+        { tag: 'div' },
+      ])
+      const body = before.length + 2
+      expect(
+        subjectsOf(
+          moneyWithoutUnit,
+          boxes.map((box) =>
+            box.tag === 'ul' ? { ...box, parent: body } : box,
+          ),
+        ),
+      ).toEqual(expected)
+    },
+  )
   it('reports a sign on another line of the row', () => {
     const stacked = list('€', 288).map((box) =>
       box.text === '€' ? { ...box, y: box.y + 20 } : box,

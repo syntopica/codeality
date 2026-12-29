@@ -16,7 +16,7 @@ export const stickyTableHeader: Rule = (snapshot) => {
     )
       return []
     const header = headerCellsOf(table, elements)
-    if (header.every((cell) => isStickyHeader(cell, elements))) return []
+    if (header.every((cell) => isStickyHeader(cell, snapshot))) return []
     return [
       {
         rule: 'sticky-table-header',

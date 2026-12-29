@@ -57,6 +57,27 @@ describe('redundantTotal', () => {
       redundantTotal(snapshotOf([...item, ...summary]), ruleContext()),
     ).toEqual([])
   })
+  it('flags a total that a payment or another section follows', () => {
+    const line = (id: number, name: string) => [
+      box(id, 0, 'div', { signature: name }),
+      box(id + 1, id, 'span', { text: name }),
+      box(id + 2, id, 'span', { text: '0,00 €' }),
+    ]
+    const count = (after: ElementBox[]) =>
+      redundantTotal(
+        snapshotOf([...body, ...line(6, 'Total'), ...after]),
+        ruleContext(),
+      ).length
+    expect(count(line(9, 'Paid'))).toBe(1)
+    const section = [
+      box(9, 0, 'h2', { text: 'Services' }),
+      box(10, 0, 'ul'),
+      box(11, 10, 'li'),
+      box(12, 11, 'span', { text: '0,00 €' }),
+      ...line(13, 'Total'),
+    ]
+    expect(count(section)).toBe(2)
+  })
   it('still flags a total under a one-item list', () => {
     const total = [
       box(6, 0, 'div'),

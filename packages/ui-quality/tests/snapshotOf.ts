@@ -9,6 +9,7 @@ export const snapshotOf = (
   disclosures: [],
   variables: {},
   rootBackgrounds: [],
+  bodyTrapsSticky: false,
   viewportWidth: 1440,
   viewportHeight: 900,
   documentWidth: 1440,

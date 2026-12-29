@@ -98,6 +98,15 @@ describe('stickyTableHeader', () => {
       stickyTableHeader(snapshotOf([...inside, wrapper]), ruleContext()),
     ).toHaveLength(count)
   })
+  it('reports a sticky header inside a body that keeps its own overflow', () => {
+    const boxes = tableOf({ rows: 40, headerPosition: 'sticky' })
+    expect(
+      stickyTableHeader(
+        snapshotOf(boxes, { bodyTrapsSticky: true }),
+        ruleContext(),
+      ),
+    ).toHaveLength(1)
+  })
   it('accepts a sticky header, and a table that fits the screen', () => {
     expect(
       stickyTableHeader(

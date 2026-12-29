@@ -6,7 +6,7 @@ import { UNIT_TEXT } from '@/rules/UNIT_TEXT.js'
 /**
  * Whether anything around a list, outside its rows, names a unit or heads a
  * column: a header cell, a text beside the list with a currency or percent, or
- * a title of the frame around it that has one.
+ * the title of the card around it that has one.
  * The rows' own amounts are bare by the time this is asked.
  */
 export const namesUnit = (
@@ -24,6 +24,6 @@ export const namesUnit = (
         box.tag === 'th' ||
         box.role === 'columnheader' ||
         (!inRows.has(box) && UNIT_TEXT.test(box.text)),
-    ) || titleNamesUnit(list, inRows, elements)
+    ) || titleNamesUnit(list, elements)
   )
 }

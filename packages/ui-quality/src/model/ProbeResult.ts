@@ -12,6 +12,8 @@ export type ProbeResult = {
   variables: Record<string, Rgba>
   /** The `<html>` then `<body>` backgrounds, outermost first. */
   rootBackgrounds: RootBackground[]
+  /** `<body>` is a scroll container that does not scroll down, so nothing in it sticks to the window. */
+  bodyTrapsSticky: boolean
   viewportWidth: number
   viewportHeight: number
   documentWidth: number

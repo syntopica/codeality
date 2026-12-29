@@ -6,6 +6,7 @@ const BROKEN = [
   '/sticky-wrapped.html',
   '/sticky-pinned-column.html',
   '/sticky-first-cell.html',
+  '/sticky-body-overflow.html',
 ]
 
 describe('codeality-ui sticky-table-header', () => {

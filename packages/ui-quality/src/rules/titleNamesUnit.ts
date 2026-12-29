@@ -6,22 +6,26 @@ import { TITLE_TAGS } from '@/rules/TITLE_TAGS.js'
 import { UNIT_TEXT } from '@/rules/UNIT_TEXT.js'
 
 /**
- * Whether a heading or caption of the nearest frame around a list, as the
- * title in a card's header, names a unit. The rows' own texts do not count.
+ * Whether the title of the card around a list names a unit: the last heading or
+ * caption before the list inside the nearest frame. The main region, or a frame
+ * that holds it, is the page and not a card.
  */
 export const titleNamesUnit = (
   list: ElementBox,
-  rows: Set<ElementBox>,
   elements: ElementBox[],
 ): boolean => {
   const frame = ancestorsOf(list, elements).find(isFrame)
   if (!frame) return false
-  return descendantsOf(frame, elements).some(
-    (box) =>
-      !rows.has(box) &&
-      UNIT_TEXT.test(box.text) &&
-      [box, ...ancestorsOf(box, elements)].some(
-        ({ tag, role }) => TITLE_TAGS.has(tag) || role === 'heading',
-      ),
+  const inside = descendantsOf(frame, elements)
+  if ([frame, ...inside].some(({ isMain }) => isMain)) return false
+  const title = inside.findLast(
+    ({ id, tag, role }) =>
+      id < list.id && (TITLE_TAGS.has(tag) || role === 'heading'),
+  )
+  return (
+    title !== undefined &&
+    [title, ...descendantsOf(title, elements)].some(({ text }) =>
+      UNIT_TEXT.test(text),
+    )
   )
 }

@@ -6,12 +6,15 @@
 
 - Dates and times in a `console-error` message, and query values in a
   `slow-request` address, no longer count towards the fingerprint, so an
-  accepted finding stays accepted on the next run. If your baseline accepts one
-  with a date or a query, run `codeality-ui baseline update`.
-- A `console-error` for a failed request now names its address, so one accepted
-  404 no longer hides the next. It has a new fingerprint: if your baseline
-  accepts one, run `codeality-ui baseline update`. A `disable` entry that
-  matches the whole message needs the address too.
+  accepted finding stays accepted on the next run. Only the name of an operation
+  (`action`, `method`, `op`, `operation`, `operationName`) is kept: two requests
+  to one path that differ in another value are now one finding. If your baseline
+  accepts one with a date or a query, run `codeality-ui baseline update`.
+- A `console-error` for a failed request now names its address, with the query
+  keys and `<id>` for an opaque id, so one accepted 404 no longer hides the
+  next. It has a new fingerprint: if your baseline accepts one, run
+  `codeality-ui baseline update`. A `disable` entry that matches the whole
+  message needs the address too.
 - A key `codeality-ui.json` does not know is now a configuration error (exit 2)
   that names it, in every section. It used to be ignored: a mistyped `selector`
   in a `disable` entry turned the rule off on every element. Correct or remove
@@ -44,12 +47,13 @@
   because a column name wraps, as on a phone.
 - Fix: `sticky-table-header` reports a header that scrolls away: only some cells
   sticky, or sticky inside an `overflow` wrapper that does not scroll
-  vertically. New findings may appear.
+  vertically, `<body>` included when `<html>` sets `overflow` too. New findings
+  may appear.
 - Fix: version numbers such as `1.0.2` and names such as "Market 12" are no
   longer read as dates. Month names must be written whole or cut to three
   letters.
-- Fix: `redundant-total` leaves a subtotal alone when more amounts follow it
-  before the total.
+- Fix: `redundant-total` leaves a subtotal alone when more amounts and a total
+  follow it.
 - Fix: `repeated-row-action` no longer asks for an icon where the button shows
   only a symbol, such as × or ⋯.
 - Fix: `money-without-unit` reads the unit from the title of the card around the

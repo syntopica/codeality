@@ -23,6 +23,11 @@ describe('vagueButton', () => {
     expect(reported([dialog, button(1, 'OK', 0)])).toEqual([])
     expect(reported([button(1, 'Yes'), button(2, 'No')])).toEqual([])
   })
+  it('counts a symbol button beside the vague one', () => {
+    expect(reported([dialog, button(1, '×', 0), button(2, 'OK', 0)])).toEqual([
+      'OK',
+    ])
+  })
   it('is off by default', () => {
     expect(
       subjectsOf(vagueButton, [button(1, 'Submit'), button(2, 'Cancel')]),

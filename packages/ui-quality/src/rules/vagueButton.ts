@@ -1,5 +1,5 @@
 import { ancestorsOf } from '@/rules/ancestorsOf.js'
-import { isLabelledButton } from '@/rules/isLabelledButton.js'
+import { isButton } from '@/rules/isButton.js'
 import { isUserContent } from '@/rules/isUserContent.js'
 import type { Rule } from '@/rules/Rule.js'
 import { VAGUE_CAPTION } from '@/rules/VAGUE_CAPTION.js'
@@ -12,7 +12,9 @@ import { YES_CAPTION } from '@/rules/YES_CAPTION.js'
 // beside it ("Is this page useful?").
 export const vagueButton: Rule = ({ elements }, context) => {
   if (!context.enabled.includes('vague-button')) return []
-  const buttons = elements.filter(isLabelledButton)
+  const buttons = elements.filter(
+    (element) => isButton(element) && element.text !== '',
+  )
   if (buttons.length < 2) return []
   return buttons
     .filter(
