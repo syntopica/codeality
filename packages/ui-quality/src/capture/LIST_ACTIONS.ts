@@ -21,7 +21,7 @@ export const LIST_ACTIONS = `() => {
       element.getAttribute('title') ||
       element.querySelector('img[alt]')?.getAttribute('alt') ||
       element.querySelector('svg title')?.textContent ||
-      element.value ||
+      (element.matches('input[type="button"], input[type="submit"]') ? element.value : '') ||
       ''
     ).replace(/\\s+/g, ' ').trim()
     const opens =
