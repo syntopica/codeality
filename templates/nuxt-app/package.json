@@ -18,7 +18,7 @@
     "fix": "pnpm lint:fix && pnpm format",
     "format": "prettier --write . --list-different",
     "format:check": "prettier --check .",
-    "type-check": "nuxt prepare && vue-tsc --noEmit",
+    "type-check": "nuxt prepare && vue-tsc --noEmit && vue-tsc --noEmit -p .nuxt/tsconfig.server.json",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "test:audit": "codeality-test check",

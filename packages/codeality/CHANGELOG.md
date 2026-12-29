@@ -85,6 +85,11 @@
   pytest and coverage settings from `tox.ini`.
 ### Action required
 
+- A Nuxt project made from `nuxt-app` never type-checks server middleware,
+  plugins or tasks. Add `server/tsconfig.json` that extends
+  `../.nuxt/tsconfig.server.json`, and end `type-check` with
+  `&& vue-tsc --noEmit -p .nuxt/tsconfig.server.json`.
+
 - A Next.js project whose `eslint.architecture.ts` came from `install` or the
   template has every shared import boundary switched off. Copy the new file of
   `nextjs-app` over it and fix what `boundaries/dependencies` then reports.
