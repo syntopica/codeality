@@ -56,9 +56,27 @@ describe('measured UI baseline', () => {
       UI_MEASUREMENT_POLICY,
     )
     expect(grown.worsened).toHaveLength(1)
-    expect(renderClassified(grown)).toMatch(
+    expect(renderClassified(grown, baseline)).toMatch(
       /^1 new \(1 worse than recorded\), 0 known, 0 resolved\n/u,
     )
+  })
+
+  it('names each screen that rose with the recorded and current value', () => {
+    const wide = (desktop: number): Finding => {
+      const [phone] = overflow(134).measurements ?? []
+      return {
+        ...overflow(134),
+        measurements: phone
+          ? [phone, { ...phone, screen: '1440x900 light', observed: desktop }]
+          : [],
+      }
+    }
+    const baseline = accepted(overflow(134))
+    const text = renderClassified(classifyRun([wide(1560)], baseline), baseline)
+    expect(text).toContain(
+      '    worse at 1440x900 light: 0 -> 1560 (overflow-excess-px/v1)',
+    )
+    expect(text).not.toContain('worse at 390x844')
   })
 
   it('compares a renamed disclosure with the screen without it', () => {

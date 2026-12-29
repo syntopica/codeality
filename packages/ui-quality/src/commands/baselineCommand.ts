@@ -62,7 +62,7 @@ export const baselineCommand = async (
       return ExitCode.OK
     }
     const classified = classifyRun(result.findings, baseline)
-    io.stdout(`${renderClassified(classified)}\n`)
+    io.stdout(`${renderClassified(classified, baseline)}\n`)
     const stale =
       values['check-stale'] === true && classified.resolved.length > 0
     return classified.new.length > 0 || stale ? ExitCode.FINDINGS : ExitCode.OK

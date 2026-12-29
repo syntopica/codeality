@@ -78,6 +78,8 @@
 - A baseline that is not valid JSON, such as one with merge conflict markers, is
   a configuration error (exit 2) that names the file, raised before the browser
   starts. It used to exit 3 after every screen was captured.
+- A finding worse than recorded now names each screen that rose, with the
+  recorded and the current value.
 - `check --routes` no longer counts the accepted findings of the routes it did
   not measure as `resolved`.
 - New rule `nested-modal`: two or more modal dialogs open at once after the

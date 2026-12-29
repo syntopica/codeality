@@ -400,7 +400,8 @@ baseline does not carry, or carries at a better value. Two rules are measured:
 `horizontal-overflow` (excess width in px, tolerance 1) and the `a11y/*` axe
 rules (affected elements, exact). `baseline create|update` records each value
 per screen under `measurements`, and a carried finding that rises past its
-tolerance on any screen is reported as new, `worse than recorded`. A screen the
+tolerance on any screen is reported as new, `worse than recorded`, with one
+`worse at <screen>: <recorded> -> <now>` line per screen that rose. A screen the
 record does not name, such as a viewport added later, is compared with 0, except
 an opened disclosure, which is compared with the value of the same viewport and
 scheme with it closed: its button's selector can carry a generated id. The

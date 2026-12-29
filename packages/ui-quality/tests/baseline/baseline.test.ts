@@ -39,11 +39,14 @@ describe('baseline', () => {
     const classified = classifyFindings([finding('a'), finding('c')], baseline)
     expect(classified.new.map((f) => f.fingerprint)).toEqual(['c'])
     expect(classified.resolved).toEqual(['b'])
-    expect(renderClassified(classified)).toMatch(
+    expect(renderClassified(classified, baseline)).toMatch(
       /^1 new, 1 known, 1 resolved\n/,
     )
     expect(
-      renderClassified({ new: [], known: [], worsened: [], resolved: [] }),
+      renderClassified(
+        { new: [], known: [], worsened: [], resolved: [] },
+        baseline,
+      ),
     ).toBe('0 new, 0 known, 0 resolved')
     writeFileSync(
       join(root, '.codeality-ui-baseline.json'),
