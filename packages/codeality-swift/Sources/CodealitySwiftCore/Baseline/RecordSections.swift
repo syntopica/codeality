@@ -4,6 +4,7 @@ public func recordSections(projectRoot: String, base: BaselineFile, sections: [S
   -> BaselineFile
 {
   let config = try loadConfig(projectRoot: projectRoot)
+  try requireSourceRoot(projectRoot: projectRoot, config: config)
   var result = base
   if sections.contains("structure") {
     let check = try checkProject(projectRoot: projectRoot, config: config)

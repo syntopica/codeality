@@ -81,6 +81,24 @@ import Testing
     #expect(!result.stdout.contains("Sources/Z.swift"))
   }
 
+  @Test func aRenamedSourceRootIsAConfigurationErrorAndKeepsTheBaseline() throws {
+    let fixture = project()
+    let write = ["--project", fixture.root, "--sections", "structure"]
+    #expect(try runBinary(["baseline", "create"] + write).status == 0)
+    let path = fixture.root + "/" + BaselineFile.fileName
+    let recorded = try String(contentsOfFile: path, encoding: .utf8)
+    fixture.write("Tests/ATests.swift", "")
+    fixture.config("roots: [Sources]\ntest-roots: [Tests]\n")
+    try FileManager.default.moveItem(
+      atPath: fixture.root + "/Sources", toPath: fixture.root + "/App")
+    for command in [["check"], ["gate"], ["baseline", "check"], ["baseline", "update"]] {
+      let result = try runBinary(command + ["--project", fixture.root])
+      #expect(result.status == 2, "\(command): \(result.stdout)")
+      #expect(result.stderr.contains("no source root exists (Sources)"))
+    }
+    #expect(try String(contentsOfFile: path, encoding: .utf8) == recorded)
+  }
+
   @Test func aPathMayStartWithDotSlashOrBeAbsolute() throws {
     let fixture = project()
     for path in ["./Sources", fixture.root + "/Sources/A.swift", "."] {

@@ -8,6 +8,7 @@ public func checkProject(
 )
   throws -> CheckResult
 {
+  try requireSourceRoot(projectRoot: projectRoot, config: config)
   var warnings: [String] = []
   let paths = try selectFiles(
     projectRoot: projectRoot, config: config,

@@ -13,6 +13,7 @@ struct GateCommand: AsyncParsableCommand {
   func run() async throws {
     let root = options.root
     let config = try loadConfig(projectRoot: root)
+    try requireSourceRoot(projectRoot: root, config: config)
     let result = await runGate(
       defaultGateStages(
         projectRoot: root, config: config, baseline: try readBaseline(projectRoot: root)),
