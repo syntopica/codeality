@@ -35,9 +35,14 @@ export const baselineCommand = async (
       )
     }
     const config = readConfig(io.root)
+    // Read before the capture: a broken baseline must not cost a browser run.
+    const baseline =
+      action === 'check'
+        ? readBaseline(io.root, BASELINE_FILENAME, 'codeality-ui')
+        : null
     const result = await runCheck(io.root, config, io.stderr)
     writeReport(io.root, result)
-    if (action !== 'check') {
+    if (!baseline) {
       const failed = result.findings.filter(isUnmeasured)
       if (failed.length > 0) {
         io.stderr(
@@ -56,10 +61,7 @@ export const baselineCommand = async (
       )
       return ExitCode.OK
     }
-    const classified = classifyRun(
-      result.findings,
-      readBaseline(io.root, BASELINE_FILENAME, 'codeality-ui'),
-    )
+    const classified = classifyRun(result.findings, baseline)
     io.stdout(`${renderClassified(classified)}\n`)
     const stale =
       values['check-stale'] === true && classified.resolved.length > 0

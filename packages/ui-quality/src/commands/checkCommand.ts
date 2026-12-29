@@ -28,6 +28,10 @@ export const checkCommand = async (
     assertSingleRoutesOption(argv)
     const config = readConfig(io.root)
     const routes = values['routes']
+    // Read before the capture: a broken baseline must not cost a browser run.
+    const baseline = existsSync(join(io.root, BASELINE_FILENAME))
+      ? readBaseline(io.root, BASELINE_FILENAME, 'codeality-ui')
+      : null
     const result = await runCheck(
       io.root,
       config,
@@ -38,16 +42,13 @@ export const checkCommand = async (
     io.stderr(`report: ${report}\n`)
     if (values['json'] === true) {
       io.stdout(`${renderFindingsJson(result.findings)}\n`)
-    } else if (!existsSync(join(io.root, BASELINE_FILENAME))) {
+    } else if (!baseline) {
       io.stdout(`${renderFindings(result.findings)}\n`)
     }
-    if (!existsSync(join(io.root, BASELINE_FILENAME))) {
+    if (!baseline) {
       return result.findings.length > 0 ? ExitCode.FINDINGS : ExitCode.OK
     }
-    const classified = classifyRun(
-      result.findings,
-      readBaseline(io.root, BASELINE_FILENAME, 'codeality-ui'),
-    )
+    const classified = classifyRun(result.findings, baseline)
     if (values['json'] !== true) io.stdout(`${renderClassified(classified)}\n`)
     return classified.new.length > 0 ? ExitCode.FINDINGS : ExitCode.OK
   } catch (error) {

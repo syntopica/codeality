@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A `.codeality-db-baseline.json` that is not valid JSON is a configuration
+  error (exit 2) that names the file.
 - Tested against `prisma-lint` 0.14.1, which moves to zod 4 and needs Node
   22.17. 0.13 brings the zod 3 of GHSA-mrhx-c7xc-m3w5: upgrade it in your
   project to leave that advisory behind.

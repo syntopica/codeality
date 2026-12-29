@@ -75,6 +75,9 @@
   width that would have shown the text. New findings may appear.
 - New rule `value-truncated`: a date, amount, percentage or document number cut
   with an ellipsis or a line clamp. New findings may appear.
+- A baseline that is not valid JSON, such as one with merge conflict markers, is
+  a configuration error (exit 2) that names the file, raised before the browser
+  starts. It used to exit 3 after every screen was captured.
 - New rule `nested-modal`: two or more modal dialogs open at once after the
   route's clicks. An alert dialog over another is accepted.
 - New rule `row-link-only`: 4 or more like rows that open only through a small
