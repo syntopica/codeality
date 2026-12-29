@@ -43,6 +43,8 @@
   `lefthook.yml`. A pre-push hook of your own is left as it is: move every scan
   of the pushed commits to `scripts:` by hand.
 
+- `python:config` reads mypy, pytest and coverage settings from `setup.cfg`, and
+  pytest and coverage settings from `tox.ini`.
 - `doctor` and `install` find a tadu backlog in `.tadu/` as well as `todo/`.
   `backlog:formatters` asks for the folder in use in `.prettierignore`, and the
   generated hooks and CI workflow treat both as backlog.

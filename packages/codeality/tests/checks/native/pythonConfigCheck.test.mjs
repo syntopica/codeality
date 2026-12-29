@@ -86,4 +86,33 @@ describe('python:config', () => {
       'a coverage floor error',
     ])
   })
+
+  it.each(['setup.cfg', 'tox.ini'])(
+    'reads pytest and coverage settings from %s',
+    async (name) => {
+      const pytest = name === 'setup.cfg' ? 'tool:pytest' : 'pytest'
+      expect(
+        await run({
+          'codeality-py.toml': 'schema-version = 1\n',
+          'pyproject.toml': '[tool.deptry]\n',
+          [name]: `[${pytest}]\naddopts = -ra\n\n[coverage:report]\nfail_under = 90\n`,
+        }),
+      ).toEqual([])
+    },
+  )
+
+  it('reads mypy from setup.cfg when nothing before it configures it', async () => {
+    const files = Object.fromEntries(
+      Object.entries(wired).filter(([name]) => name !== 'mypy.ini'),
+    )
+    const inspect = async (setup) =>
+      briefFindings(
+        await pythonConfigCheck.inspect(
+          await projectCtx({ ...files, 'setup.cfg': setup }),
+        ),
+      )
+    expect(await inspect('[mypy]\nstrict = True\n')).toEqual([])
+    expect(await inspect('[mypy]\nstrict = False\n')).toEqual(['mypy error'])
+    expect(await inspect('[metadata]\nname = x\n')).toEqual(['mypy error'])
+  })
 })

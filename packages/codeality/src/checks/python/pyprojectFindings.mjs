@@ -1,6 +1,8 @@
 import { parse } from 'smol-toml'
 
 import { readProjectFile } from '../../config/readProjectFile.mjs'
+import { coverageFloorInIni } from './coverageFloorInIni.mjs'
+import { pytestConfigured } from './pytestConfigured.mjs'
 
 /**
  * The tables the gate reads from pyproject.toml are there: deptry, pytest
@@ -15,14 +17,11 @@ export async function pyprojectFindings(root) {
     'codeality-py.toml': gate !== null,
     '[tool.deptry]': tool.deptry !== undefined,
     '[tool.pytest.ini_options]':
-      tool.pytest !== undefined ||
-      (await readProjectFile(root, 'pytest.ini')) !== null,
+      tool.pytest !== undefined || (await pytestConfigured(root)),
     'a coverage floor':
       tool.coverage?.report?.fail_under > 0 ||
       gate?.['coverage-threshold'] > 0 ||
-      /^\s*fail_under\s*=\s*[1-9]/m.test(
-        (await readProjectFile(root, '.coveragerc')) ?? '',
-      ),
+      (await coverageFloorInIni(root)),
   }
   return Object.entries(present)
     .filter(([, there]) => !there)
