@@ -46,4 +46,18 @@ import Testing
     #expect(try runBinary(["--help"]).status == 0)
     #expect(try runBinary(["help", "check"]).status == 0)
   }
+
+  @Test(arguments: ["create", "update"])
+  func anUnknownBaselineSectionExitsTwoAndWritesNothing(_ command: String) throws {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\n")
+    fixture.write("Sources/A.swift", "struct A {}\n")
+    let result = try runBinary([
+      "baseline", command, "--project", fixture.root, "--sections", "structure", "structre",
+    ])
+    #expect(result.status == 2)
+    #expect(result.stderr.contains("structre"))
+    #expect(
+      !FileManager.default.fileExists(atPath: fixture.root + "/.codeality-swift-baseline.json"))
+  }
 }

@@ -40,6 +40,8 @@
 - Fix: `init --check` writes nothing beside `--apply` or `--force`.
 - Fix: a write that fails is an infrastructure error that names the file, exit
   3, instead of exit 1, which means findings.
+- Fix: `baseline create` and `update` exit 2 on an unknown `--sections` name
+  instead of recording it as empty.
 
 ### Action required
 

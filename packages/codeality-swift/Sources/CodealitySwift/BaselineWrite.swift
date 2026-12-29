@@ -3,6 +3,11 @@ import CodealitySwiftCore
 /// Record the sections and say what was recorded; `create` refuses an
 /// existing baseline.
 func baselineWrite(root: String, sections: [String], overwrite: Bool) async throws {
+  if let unknown = sections.first(where: { !baselineSections.contains($0) }) {
+    throw ConfigError(
+      "unknown section \"\(unknown)\"; --sections takes \(baselineSections.joined(separator: ", "))"
+    )
+  }
   let existing = try readBaseline(projectRoot: root)
   if existing != nil && !overwrite {
     throw ConfigError("\(BaselineFile.fileName) already exists; use `baseline update`")
