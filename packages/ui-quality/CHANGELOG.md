@@ -32,6 +32,8 @@
 
 ### Changes
 
+- Fix: `row-height-scale` no longer reports a header row that is taller only
+  because a column name wraps, as on a phone.
 - New rule `nested-modal`: two or more modal dialogs open at once after the
   route's clicks. An alert dialog over another is accepted.
 - New rule `row-link-only`: 4 or more like rows that open only through a small

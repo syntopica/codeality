@@ -94,6 +94,13 @@ describe('rowHeightScale', () => {
     )
     expect(findings[0]?.message).toContain('header row is 64px')
   })
+  it('leaves a header alone that is taller because a column name wraps', () => {
+    const boxes = tableOf({ rows: 5, headerHeight: 57, rowHeight: () => 37 })
+    const wrapped = boxes.map((box) =>
+      box.tag === 'th' && box.text === 'Account' ? { ...box, lines: 2 } : box,
+    )
+    expect(rowHeightScale(snapshotOf(wrapped), ruleContext())).toEqual([])
+  })
   it('leaves rows that wrap by design, a 2px spread and a 5px header difference alone', () => {
     expect(
       rowHeightScale(

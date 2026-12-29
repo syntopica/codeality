@@ -178,8 +178,8 @@ Shipped on 2026-10-07 (third batch), as built. Nothing in this tier is open.
   cells (`thead`'s `th`, else the first row's), their row, section or any
   ancestor are not `position: sticky`.
 - `row-height-scale`: body rows of a `table` (3 or more, with the usual cell
-  count, none with a two-line cell) differing by over 2px; a header row more
-  than 8px off the median body row.
+  count, none with a two-line cell) differing by over 2px; a one-line header row
+  more than 8px taller than the median body row.
 - `clipped-popover`: static only. An absolutely positioned `role=menu`,
   `listbox` or `tooltip` that reaches past an ancestor with `overflow: hidden`
   or `clip`, looking only at the ancestors between it and its containing block.
