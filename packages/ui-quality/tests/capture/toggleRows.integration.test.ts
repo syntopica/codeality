@@ -1,3 +1,4 @@
+import { blockSelectionWrites } from '@/capture/blockSelectionWrites.js'
 import { markRowCheckboxes } from '@/capture/markRowCheckboxes.js'
 import { toggleRows } from '@/capture/toggleRows.js'
 import { chromium } from 'playwright'
@@ -29,7 +30,9 @@ describe('row checkboxes', () => {
       })
     })
     await page.goto(URL)
-    expect(await toggleRows(page, 'main', 1)).toBe(true)
+    expect(await toggleRows(page, 'main', 1, blockSelectionWrites(page))).toBe(
+      true,
+    )
     expect(writes).toBe(0)
     await page.close()
   })

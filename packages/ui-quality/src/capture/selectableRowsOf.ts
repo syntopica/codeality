@@ -2,6 +2,8 @@ import type { Page } from 'playwright'
 
 import { markRowCheckboxes } from '@/capture/markRowCheckboxes.js'
 import { toggleRows } from '@/capture/toggleRows.js'
+import type { WriteBlock } from '@/capture/WriteBlock.js'
+import type { Screen } from '@/model/Screen.js'
 
 /**
  * Unticks the rows of a screen measured with some ticked, and says how many
@@ -11,10 +13,11 @@ import { toggleRows } from '@/capture/toggleRows.js'
 export const selectableRowsOf = async (
   page: Page,
   main: string,
-  ticked: number | undefined,
+  { selection: ticked }: Screen,
+  hold: WriteBlock | undefined,
 ): Promise<number> => {
-  if (ticked) {
-    await toggleRows(page, main, ticked)
+  if (ticked && hold) {
+    await toggleRows(page, main, ticked, hold)
     return 0
   }
   const boxes = await markRowCheckboxes(page, main).catch(() => null)

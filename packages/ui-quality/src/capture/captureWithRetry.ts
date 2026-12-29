@@ -1,3 +1,4 @@
+import { blockSelectionWrites } from '@/capture/blockSelectionWrites.js'
 import { captureScreen } from '@/capture/captureScreen.js'
 import { isFatalCaptureError } from '@/capture/isFatalCaptureError.js'
 import { parkPage } from '@/capture/parkPage.js'
@@ -17,13 +18,20 @@ export const captureWithRetry = async (
   request: ScreenRequest,
 ): Promise<PageSnapshot | string> => {
   let message = ''
+  const hold = request.screen.selection
+    ? blockSelectionWrites(request.page)
+    : undefined
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      return await captureScreen(request)
+      const snapshot = await captureScreen({ ...request, hold })
+      // A write sent late, while the screen was measured, counts as well.
+      return hold?.wrote() ? { ...snapshot, selectionWrote: true } : snapshot
     } catch (error) {
       if (isFatalCaptureError(request.page, error)) throw error
       message = error instanceof Error ? error.message : String(error)
       await parkPage(request.page)
+    } finally {
+      await hold?.release()
     }
   }
   return message

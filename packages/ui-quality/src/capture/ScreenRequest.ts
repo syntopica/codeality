@@ -1,6 +1,7 @@
 import type { Page } from 'playwright'
 
 import type { RouteRequest } from '@/capture/RouteRequest.js'
+import type { WriteBlock } from '@/capture/WriteBlock.js'
 import type { AxeConfig } from '@/config/AxeConfig.js'
 import type { RouteConfig } from '@/config/RouteConfig.js'
 import type { Screen } from '@/model/Screen.js'
@@ -22,4 +23,6 @@ export type ScreenRequest = RouteRequest & {
   slowRequestMs: number
   /** What axe leaves out and how long it may take. */
   axe: AxeConfig
+  /** Set for a screen with rows ticked. */
+  hold?: WriteBlock | undefined
 }

@@ -28,7 +28,7 @@ export const captureScreen = async (
   const imageLog = recordFailedImages(page)
   const layoutShift = await openRouteFresh(page, route, request)
   const interactionFailures = await interactWithRoute(page, route, screen)
-  const arranged = await arrangeScreen(page, route.main, screen)
+  const arranged = await arrangeScreen(page, route.main, screen, request.hold)
   const screenshot = await screenshotScreen(page, screensDir, route, screen)
   const axe = await auditWithoutConsoleNoise(page, axeConfig, consoleLog)
   const probed: ProbeResult = await page.evaluate(
@@ -36,7 +36,7 @@ export const captureScreen = async (
   )
   imageLog.stop()
   const reading = await readProbedPage(page, probe, route.main)
-  const rows = await selectableRowsOf(page, route.main, screen.selection)
+  const rows = await selectableRowsOf(page, route.main, screen, request.hold)
   load.ignoreNew()
   const behaviour = exercise ? await exerciseScreen(page, route) : []
   consoleLog.stop()
