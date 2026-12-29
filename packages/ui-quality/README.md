@@ -97,7 +97,8 @@ Playwright 1.57 or later is needed.
   labels its screenshot and findings separately. A button that removes or hides
   itself once pressed counts as open when what it controls shows. Submit
   buttons, links, popup controls and disclosures mounted inside another
-  disclosure are skipped.
+  disclosure are skipped. A button whose selector changes with each load, as
+  with a random `aria-controls` id, is named by its position (`nth=0`).
 - When a list in the main region has a checkbox on two or more rows, all of them
   unticked, the screen is measured again with one row ticked and with three, so
   a selection bar that pushes the page wide is found without `routes[].click`.

@@ -4,6 +4,7 @@ import { captureStressed } from '@/capture/captureStressed.js'
 import { captureWithRetry } from '@/capture/captureWithRetry.js'
 import { recordCapture } from '@/capture/recordCapture.js'
 import type { ScreenRequest } from '@/capture/ScreenRequest.js'
+import { stableDisclosures } from '@/capture/stableDisclosures.js'
 
 /**
  * The route at rest, then each disclosure replayed from it, without exploring
@@ -17,7 +18,7 @@ export const captureRouteStates = async (
   const base = await captureWithRetry(request)
   recordCapture(run, request.route, request.screen, base)
   if (typeof base === 'string' || base.interactionFailures.length) return
-  for (const disclosure of base.disclosures) {
+  for (const disclosure of await stableDisclosures(request, base.disclosures)) {
     const screen = { ...request.screen, disclosure }
     const expanded = await captureWithRetry({
       ...request,

@@ -2,7 +2,7 @@ import type { Page } from 'playwright'
 
 import { CLICK_TIMEOUT_MS } from '@/capture/CLICK_TIMEOUT_MS.js'
 import { controlledElementsCss } from '@/capture/controlledElementsCss.js'
-import { DISCLOSURE_BUTTONS } from '@/capture/DISCLOSURE_BUTTONS.js'
+import { disclosureTrigger } from '@/capture/disclosureTrigger.js'
 import { parkPointer } from '@/capture/parkPointer.js'
 import { settlePage } from '@/capture/settlePage.js'
 
@@ -12,11 +12,7 @@ export const openDisclosure = async (
   main: string,
   selector: string,
 ): Promise<void> => {
-  const trigger = page
-    .locator(main)
-    .first()
-    .locator(selector)
-    .and(page.locator(DISCLOSURE_BUTTONS))
+  const trigger = await disclosureTrigger(page, main, selector)
   const controls = await trigger.getAttribute('aria-controls', {
     timeout: CLICK_TIMEOUT_MS,
   })

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <title>Informes</title>
+  <main>
+    <h1>Informes</h1>
+    <button type="button" aria-expanded="false">Abrir informe</button>
+  </main>
+  <script>
+    const button = document.querySelector('button')
+    const id = 'panel-' + Math.random().toString(36).slice(2)
+    button.setAttribute('aria-controls', id)
+    button.onclick = () => {
+      button.setAttribute('aria-expanded', 'true')
+      const panel = document.createElement('p')
+      panel.id = id
+      panel.innerHTML = '<time id="opened">2026-09-30</time>'
+      button.after(panel)
+    }
+  </script>
+</html>

@@ -8,6 +8,8 @@ import { STATE_DIR } from '@/config/STATE_DIR.js'
 
 import { fixtureFindings } from './fixtureFindings.js'
 
+const CAPTURE_FAILED = 'capture-failed'
+
 describe('codeality-ui disclosure states', () => {
   it('captures independently mounted tray rows, up to four enabled disclosures', async () => {
     const project = mkdtempSync(join(tmpdir(), 'uiq-disclosures-'))
@@ -18,7 +20,7 @@ describe('codeality-ui disclosure states', () => {
       )
       expect(readdirSync(join(project, STATE_DIR, 'screens'))).toHaveLength(5)
       expect(
-        findings.filter((finding) => finding.rule === 'capture-failed'),
+        findings.filter((finding) => finding.rule === CAPTURE_FAILED),
       ).toEqual([])
       const dates = findings.filter((finding) => finding.rule === 'date-locale')
       expect(dates.map((finding) => finding.subject).toSorted()).toEqual([
@@ -39,7 +41,7 @@ describe('codeality-ui disclosure states', () => {
   it('captures a button that is removed once it has opened', async () => {
     const findings = await fixtureFindings({ routes: ['/show-more.html'] })
     expect(
-      findings.filter((finding) => finding.rule === 'capture-failed'),
+      findings.filter((finding) => finding.rule === CAPTURE_FAILED),
     ).toEqual([])
     const date = findings.find((finding) => finding.rule === 'date-locale')
     expect(date?.screens[0]).toContain('disclosure')
@@ -49,6 +51,28 @@ describe('codeality-ui disclosure states', () => {
     const findings = await fixtureFindings({
       routes: ['/dead-disclosure.html'],
     })
-    expect(findings.map((finding) => finding.rule)).toContain('capture-failed')
+    expect(findings.map((finding) => finding.rule)).toContain(CAPTURE_FAILED)
+  }, 120_000)
+
+  it('finds a button again when its controlled id changes on each load', async () => {
+    const runs = []
+    for (let run = 0; run < 2; run += 1) {
+      const project = mkdtempSync(join(tmpdir(), 'uiq-disclosures-'))
+      try {
+        const findings = await fixtureFindings(
+          { routes: ['/random-disclosure.html'] },
+          project,
+        )
+        expect(
+          findings.filter((finding) => finding.rule === CAPTURE_FAILED),
+        ).toEqual([])
+        expect(findings.map((finding) => finding.rule)).toContain('date-locale')
+        runs.push(readdirSync(join(project, STATE_DIR, 'screens')).toSorted())
+      } finally {
+        rmSync(project, { recursive: true, force: true })
+      }
+    }
+    expect(runs[0]).toHaveLength(2)
+    expect(runs[1]).toEqual(runs[0])
   }, 120_000)
 })

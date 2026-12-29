@@ -78,6 +78,8 @@
 - A baseline that is not valid JSON, such as one with merge conflict markers, is
   a configuration error (exit 2) that names the file, raised before the browser
   starts. It used to exit 3 after every screen was captured.
+- A disclosure button with an `aria-controls` id generated on each load is found
+  again by its position, instead of failing with `capture-failed`.
 - A web font that never arrives no longer hangs the run: after 5 seconds the
   screen is a `capture-failed` finding that names the font, and the next route
   is measured.
