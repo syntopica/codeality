@@ -153,7 +153,8 @@ Playwright 1.57 or later is needed.
   convention every design system shares. `label-punctuation` reports a label
   with a trailing colon or an asterisk for a required field. `badge-every-row`
   keeps badges for the exceptions, and `helper-text-every-field` keeps help for
-  the fields that need it. `vague-button`, `stock-phrase`, `sparkle-icon`,
+  the fields that need it. `table-without-controls` asks every long table for
+  sorting and filtering. `vague-button`, `stock-phrase`, `sparkle-icon`,
   `rainbow-icons` and `page-width-drift` report choices that many products make
   on purpose. Set `"enable": ["searchable-dropdown"]` to require a custom
   dropdown with search. An unknown id is a configuration error.
@@ -161,6 +162,8 @@ Playwright 1.57 or later is needed.
   distinct positive `z-index` values a screen may use, and the value from which
   one is reported by itself. A project whose own scale starts in the thousands
   raises `ceiling`.
+- `rules.table-without-controls` takes `maxRows` (20): the longest table that
+  may do without sorting and filtering.
 - `rules.control-row-ragged` takes `tolerance` (2) and `maxGap` (48): how many
   px the heights, centres or tops of controls on one line may differ by, and the
   widest space between two controls still compared as one line.
@@ -303,6 +306,7 @@ finding kept on purpose goes under `disable`.
 | `tab-strip-overflow`      | a tab list or navigation strip that scrolls sideways and leaves a tab or link out of sight, naming them; a strip that wraps or moves the rest into a menu is clean                                                                                                                                                                                                                                                                                                   |
 | `premature-empty-state`   | with the data requests held back, a screen or dialog that says it has nothing (English or Spanish) or paints nothing, and then fills once they answer; a skeleton, a spinner or a truly empty list is clean                                                                                                                                                                                                                                                          |
 | `repeated-text`           | the same text of two words or more in two neighbouring elements of a record: two cells of a table row, or a name and a description under it that looks different; repeated figures, buttons and separate list items are left out                                                                                                                                                                                                                                     |
+| `table-without-controls`  | a table of the main region with more than `maxRows` (20) rows and no pressable header, or no search or filter field or button outside its rows; tables inside a form or dialog are left out; opt-in through `"enable": ["table-without-controls"]`                                                                                                                                                                                                                   |
 
 For `searchable-dropdown`, Codeality measures the rendered route state. Use
 `routes[].click` to expand a custom picker and render its controlled listbox for

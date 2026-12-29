@@ -31,6 +31,10 @@ export const ruleOptionsFrom = (value: unknown): RuleOptions => {
     contentWidth: read('content-width', RULE_DEFAULTS.contentWidth),
     palette: read('palette', RULE_DEFAULTS.palette),
     slowRequest: read('slow-request', RULE_DEFAULTS.slowRequest),
+    tableWithoutControls: read(
+      'table-without-controls',
+      RULE_DEFAULTS.tableWithoutControls,
+    ),
     zIndexSprawl: read('z-index-sprawl', RULE_DEFAULTS.zIndexSprawl),
   }
 }

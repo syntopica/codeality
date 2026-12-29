@@ -6,5 +6,6 @@ export type RuleOptions = {
   contentWidth: { minRatio: number; minViewport: number }
   palette: { maxDeltaE: number }
   slowRequest: { maxMs: number }
+  tableWithoutControls: { maxRows: number }
   zIndexSprawl: { maxLayers: number; ceiling: number }
 }

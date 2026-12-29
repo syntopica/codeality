@@ -8,5 +8,6 @@ export const OPT_IN_RULES = [
   'searchable-dropdown',
   'sparkle-icon',
   'stock-phrase',
+  'table-without-controls',
   'vague-button',
 ]

@@ -65,6 +65,9 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New opt-in rule `table-without-controls`: a table of more than
+  `rules.table-without-controls.maxRows` (20) rows with no sortable header, or
+  no search or filter.
 - New rule `repeated-text`: a row or card that shows the same words twice, such
   as a name printed again as the description. New findings may appear.
 - New rule `premature-empty-state`: each route is loaded once more with its data
