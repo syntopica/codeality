@@ -80,6 +80,9 @@
   list, also when header and body are separate boxes.
 - Fix: `id-first-column` accepts long readable names such as
   `billing-notification-service`.
+- New `codeality-ui pdf <file|url>...` command for generated documents:
+  overlapping text, text off the page or inside the margin, left edges off their
+  column and fonts that are not embedded. It adds the `unpdf` dependency.
 - New opt-in `action-feedback-place` and `action-feedback-vanishes`: the failure
   messages of a run's first forms are compared, so a screen that reports
   somewhere else, or drops the message within ten seconds, is named.

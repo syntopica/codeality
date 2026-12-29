@@ -432,6 +432,7 @@ belong to the whole run, so their fingerprint leaves the route out.
 codeality-ui [--project <dir>] init
 codeality-ui [--project <dir>] check [--json] [--routes <glob>]
 codeality-ui [--project <dir>] baseline create|update|check [--check-stale]
+codeality-ui [--project <dir>] pdf [--json] [--margin <pt>] <file|url>...
 ```
 
 `check --json` prints `{ findings, schemaVersion, diagnostics }`. `findings` is
@@ -470,3 +471,22 @@ machine without them, and a selected route that bounces to the login page still
 fails there. A glob that selects nothing is an exit 2. With a baseline, the
 counts line of a selected run leaves out `resolved`: the findings of the routes
 it did not measure are not fixed.
+
+## PDF documents
+
+`codeality-ui pdf` reads the text of generated documents, such as invoices, from
+files under the project or `http` and `https` addresses. It needs no
+configuration, and its findings carry the input as `route` and the page in
+`screens`. It exits 1 with findings and 2 when a file cannot be read. These
+findings are not part of the baseline.
+
+| Rule                    | Reports                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pdf-text-overlap`      | two runs of text printed over each other                                                                           |
+| `pdf-text-off-page`     | text that passes the page edge                                                                                     |
+| `pdf-text-margin`       | text closer to an edge than `--margin` points (24)                                                                 |
+| `pdf-left-drift`        | a run starting up to 4pt off a left edge three others share, unless its right edge or centre lines up with another |
+| `pdf-font-not-embedded` | a font the file names and does not carry                                                                           |
+
+Images, drawn shapes and rotated text are not measured, and text that a browser
+left out of the file because it was wholly off the page cannot be seen.

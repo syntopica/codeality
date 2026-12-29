@@ -44,7 +44,8 @@
     "build:probe": "tsup --config tsup.probe.config.ts"
   },
   "dependencies": {
-    "@axe-core/playwright": "^4.14.1"
+    "@axe-core/playwright": "^4.14.1",
+    "unpdf": "^3.1.0"
   },
   "peerDependencies": {
     "playwright": ">=1.57.0"
