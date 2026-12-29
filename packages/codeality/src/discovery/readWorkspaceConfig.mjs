@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { posix, resolve } from 'node:path'
 
+import { stripBom } from '../config/stripBom.mjs'
+
 /**
  * `<root>/codeality-workspace.json`: the repositories under a workspace root
  * that must not adopt the baseline (third-party clones), each with a reason.
@@ -19,7 +21,7 @@ export async function readWorkspaceConfig(root) {
   }
   let parsed
   try {
-    parsed = JSON.parse(raw)
+    parsed = JSON.parse(stripBom(raw))
   } catch (error) {
     throw new Error(`${file} is not valid JSON: ${error.message}`, {
       cause: error,

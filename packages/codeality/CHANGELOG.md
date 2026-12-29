@@ -48,6 +48,8 @@
   missing script.
 - The Dart, Go and Swift checks find a job in `codeality.yml` whatever its
   indentation or trailing comment.
+- `doctor` reads JSON and config files saved with a UTF-8 byte order mark, so a
+  repository with such a `package.json` is no longer reported as not adopted.
 
 ## 0.6.0
 

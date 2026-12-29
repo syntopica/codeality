@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { stripBom } from '../config/stripBom.mjs'
 
 import { applyEdit } from '../install/applyEdit.mjs'
 import { writeCiWorkflow } from '../scaffold/writeCiWorkflow.mjs'
@@ -19,7 +20,7 @@ export async function applyFixes(root, findings) {
   const applied = []
   const manifestPath = resolve(root, 'package.json')
   // eslint-disable-next-line security/detect-non-literal-fs-filename
-  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+  const manifest = JSON.parse(stripBom(await readFile(manifestPath, 'utf8')))
   let manifestDirty = false
 
   for (const finding of findings) {

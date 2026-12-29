@@ -3,6 +3,7 @@ import { relative, resolve, sep } from 'node:path'
 
 import { parse } from 'jsonc-parser'
 
+import { stripBom } from '../config/stripBom.mjs'
 import { repositoryRoot } from '../python/repositoryRoot.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
@@ -128,7 +129,7 @@ async function readRunners(root, scripts) {
 async function parseTsconfig(path) {
   try {
     // eslint-disable-next-line security/detect-non-literal-fs-filename
-    const raw = await readFile(path, 'utf8')
+    const raw = stripBom(await readFile(path, 'utf8'))
     const errors = []
     const parsed = parse(raw, errors, { allowTrailingComma: true })
     return errors.length ? null : parsed

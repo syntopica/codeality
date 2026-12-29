@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 
 import { parse } from 'yaml'
 
+import { stripBom } from '../config/stripBom.mjs'
 /**
  * The workspace patterns a repository declares, as written: `workspaces` of
  * package.json, or `packages` of pnpm-workspace.yaml. A file that is missing
@@ -13,7 +14,7 @@ export async function workspacePatterns(root) {
     try {
       // A path under the project this CLI was invoked against.
       // eslint-disable-next-line security/detect-non-literal-fs-filename
-      return parser(await readFile(resolve(root, name), 'utf8'))
+      return parser(stripBom(await readFile(resolve(root, name), 'utf8')))
     } catch {
       return null
     }

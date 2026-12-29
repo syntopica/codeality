@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { stripBom } from '../config/stripBom.mjs'
+
 /**
  * The parsed `package.json` of a project directory.
  *
@@ -13,5 +15,5 @@ export async function readManifest(root) {
   // it - reading its manifest is the tool's job, not untrusted input.
   // eslint-disable-next-line security/detect-non-literal-fs-filename
   const raw = await readFile(resolve(root, 'package.json'), 'utf8')
-  return JSON.parse(raw)
+  return JSON.parse(stripBom(raw))
 }

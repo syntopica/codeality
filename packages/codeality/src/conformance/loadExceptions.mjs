@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { stripBom } from '../config/stripBom.mjs'
+
 import { isIsoDate } from './isIsoDate.mjs'
 
 const FILE = 'baseline.exceptions.json'
@@ -36,7 +38,7 @@ export async function loadExceptions(root, today) {
 
   let parsed
   try {
-    parsed = JSON.parse(raw)
+    parsed = JSON.parse(stripBom(raw))
   } catch (error) {
     return {
       waived: new Map(),
