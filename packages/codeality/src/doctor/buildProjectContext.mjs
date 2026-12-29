@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { parseWorkflow } from '../ci/parseWorkflow.mjs'
 import { traceWorkflows } from '../ci/traceWorkflows.mjs'
 import { loadContext } from '../conformance/loadContext.mjs'
+import { readLocalActions } from '../conformance/readLocalActions.mjs'
 import { readWorkflows } from '../conformance/readWorkflows.mjs'
 import { findPackageManager } from '../install/findPackageManager.mjs'
 
@@ -44,10 +45,11 @@ export async function buildProjectContext({
     // CI belongs to the repository: its workflows live at the git root,
     // whatever directory the project is in.
     try {
+      const workflows = await readWorkflows(repo.root)
+      const actions = await readLocalActions(repo.root, workflows)
       ctx.ci = traceWorkflows(
-        (await readWorkflows(repo.root)).map((workflow) =>
-          parseWorkflow(workflow),
-        ),
+        workflows.map((workflow) => parseWorkflow(workflow)),
+        actions.map((action) => parseWorkflow(action)),
       )
     } catch (error) {
       ctx.ciError = error

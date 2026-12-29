@@ -153,8 +153,9 @@ Projects are found by manifest (`package.json`, `pyproject.toml`,
   need), `ci:trigger` and `ci:gates` (each gate reached by an automatic,
   enforcing CI step, traced through package scripts and the tasks `turbo`, `nx`,
   `npm --workspaces`, `yarn workspaces`, `run-s`, `run-p`, `npm-run-all` and
-  `concurrently` name), `eslint:presets` and `eslint:overrides` (read statically
-  from `eslint.config.*`), `npm:config` (the Prettier, knip, dependency-cruiser,
+  `concurrently` name, and the steps of local composite actions),
+  `eslint:presets` and `eslint:overrides` (read statically from
+  `eslint.config.*`), `npm:config` (the Prettier, knip, dependency-cruiser,
   oxlint and commitlint configs build on the baseline's; jscpd is not looser;
   advisory waivers have not expired), `tsconfig:strictness` and `migration`.
 - **python, dart, go, swift**: the `baseline-estate` checks, plus

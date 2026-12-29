@@ -1,4 +1,5 @@
 import { automaticTriggers } from './automaticTriggers.mjs'
+import { jobSteps } from './jobSteps.mjs'
 import { neverRuns } from './neverRuns.mjs'
 import { resolveStepDirectory } from './resolveStepDirectory.mjs'
 import { runnableShell } from './runnableShell.mjs'
@@ -11,9 +12,10 @@ import { splitEnforcing } from './splitEnforcing.mjs'
  * (`continue-on-error` on the step or job, or a line ending in `|| true` /
  * `|| exit 0`, makes it not enforcing: a step with both kinds of line gives
  * two commands). Jobs and steps with `if: false`, comments and printed text
- * are left out. Also returns which workflows are automatic.
+ * are left out. The steps of a local composite action (`actions`) count as
+ * steps of the job. Also returns which workflows are automatic.
  */
-export function traceWorkflows(workflows) {
+export function traceWorkflows(workflows, actions = []) {
   const automatic = new Set(
     workflows
       .filter((workflow) => automaticTriggers(workflow.on).length)
@@ -44,17 +46,25 @@ export function traceWorkflows(workflows) {
         (step) =>
           step?.uses?.startsWith('actions/checkout@') && !step.with?.repository,
       )?.with?.path
-      for (const [index, step] of (job?.steps ?? []).entries()) {
-        if (typeof step?.run !== 'string' || neverRuns(step)) continue
+      for (const run of jobSteps({
+        steps: job?.steps,
+        actions,
+        checkout,
+      })) {
+        const { step, index } = run
+        if (typeof step?.run !== 'string') continue
+        // A composite action does not take the defaults of the job.
+        const fallback = run.composite
+          ? undefined
+          : (job.defaults?.run?.['working-directory'] ??
+            workflow.defaults?.run?.['working-directory'])
         const { text, workingDirectory } = resolveStepDirectory({
           text: runnableShell(step.run),
-          directory:
-            step['working-directory'] ??
-            job.defaults?.run?.['working-directory'] ??
-            workflow.defaults?.run?.['working-directory'],
+          directory: step['working-directory'] ?? fallback,
           checkout,
         })
         const canFail =
+          !run.continueOnError &&
           step['continue-on-error'] !== true &&
           job['continue-on-error'] !== true
         for (const part of splitEnforcing(text)) {
@@ -63,7 +73,13 @@ export function traceWorkflows(workflows) {
             workflow: workflow.name,
             job: jobId,
             step: index,
-            line: workflow.lineOf(['jobs', jobId, 'steps', index, 'run']),
+            line: workflow.lineOf([
+              'jobs',
+              jobId,
+              'steps',
+              index,
+              run.composite ? 'uses' : 'run',
+            ]),
             workingDirectory,
             automatic: automatic.has(workflow.name),
             enforcing: canFail && part.enforcing,

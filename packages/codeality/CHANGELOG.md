@@ -35,6 +35,7 @@
   with flags, `nx run-many`, `npm --workspaces`, `yarn workspaces`, `run-s`,
   `run-p`, `npm-run-all` and `concurrently`. A task run straight from CI reaches
   the scripts of the workspace members that define it.
+- `ci:gates` counts the `run:` steps of the local composite actions a job uses.
 
 ## 0.6.0
 

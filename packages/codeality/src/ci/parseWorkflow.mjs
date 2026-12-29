@@ -16,6 +16,8 @@ export function parseWorkflow({ name, text }) {
     name,
     on: data.on ?? null,
     jobs: data.jobs ?? {},
+    // Set for an `action.yml`, which has steps and no jobs.
+    runs: data.runs ?? null,
     defaults: data.defaults ?? null,
     env: data.env ?? null,
     permissions: data.permissions ?? null,
