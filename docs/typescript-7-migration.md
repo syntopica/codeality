@@ -42,10 +42,13 @@ changes**.
        // API consumers (eslint, organize-imports, next/nest build) keep 6.x:
        "typescript": "npm:@typescript/typescript6@^6.0.2",
        // Native compiler, used only for type-checking:
-       "@typescript/native": "npm:typescript@^7.0.2",
+       "@typescript/native": "npm:typescript@^7.1.2",
      },
    }
    ```
+
+   Do not go below `^7.1.2`: 7.0 reuses `tsconfig.tsbuildinfo` results after
+   `lib` or `strict` change.
 
    Note: the `@typescript/typescript6` compatibility alias tops out at **6.0.2**
    on npm — do not request `^6.0.3` even if regular `typescript` published it.

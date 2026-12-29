@@ -5,6 +5,7 @@ import tseslint from 'typescript-eslint'
 
 import { SCRIPT_FILES } from './script-files'
 import { createScriptRulesConfig } from './script-rules'
+import { tsconfigOptions } from './tsconfig-options'
 import { TYPESCRIPT_FILES } from './typescript-files'
 import { TYPESCRIPT_RULES } from './typescript-rules'
 
@@ -61,6 +62,7 @@ export const createBaseConfig = (options: SharedConfigOptions = {}) => {
     })),
     {
       files: TYPESCRIPT_FILES,
+      settings: { tsconfigOptions: tsconfigOptions(tsconfigRootDir) },
       languageOptions: {
         parser: tseslint.parser,
         ecmaVersion: 2024,

@@ -7,6 +7,8 @@ Vite + React, Vite + Vue, Node, NestJS).
 
 - Node.js 20+
 - TypeScript 5.4+ (align with your project)
+- With the TypeScript 7 native compiler, 7.1.2 or later: 7.0 reuses the
+  incremental results of the previous options after a tsconfig change
 
 ## Install
 

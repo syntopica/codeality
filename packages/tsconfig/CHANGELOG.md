@@ -3,6 +3,15 @@
 > Reconstructed from this repository's git history, which starts at the monorepo
 > migration. Each entry names the commit that introduced the version.
 
+## Unreleased
+
+### Action required
+
+- With the TypeScript 7 native compiler, require 7.1.2 or later:
+  `"@typescript/native": "npm:typescript@^7.1.2"`. The base preset sets
+  `incremental`, and 7.0 keeps `tsconfig.tsbuildinfo` results after `lib` or
+  `strict` change, so `tsc` answers for the previous options.
+
 ## 0.3.2
 
 - The published package now includes `CHANGELOG.md`, so an installed copy

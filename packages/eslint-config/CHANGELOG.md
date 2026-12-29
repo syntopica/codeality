@@ -40,6 +40,13 @@
 - fix: `/nestjs` no longer reports a plain object passed or spread as a DTO.
 - fix: `code-policy/view-logic-separation` is off in test files.
 
+### Fixed
+
+- A cached `eslint --cache` run no longer repeats typed results after a
+  `tsconfig*.json` of the project root, or a file it extends, changes. `/base`
+  puts the effective compiler options in the ESLint settings, which are part of
+  the cache key.
+
 ## 0.10.2
 
 - The published package now includes `CHANGELOG.md`, so an installed copy

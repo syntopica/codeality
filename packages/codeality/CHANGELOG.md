@@ -108,6 +108,9 @@
 
 ### Action required
 
+- A project made from the templates with the native compiler moves
+  `@typescript/native` to `npm:typescript@^7.1.2`. 7.0 reuses the incremental
+  results of the previous options after a tsconfig change.
 - A Next.js or Astro project made from the templates checks types before they
   exist on a clean checkout. Put `next typegen &&` in front of `type-check`,
   `lint` and `type-coverage`, or `astro sync &&` in front of `lint` and
