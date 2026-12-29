@@ -54,9 +54,10 @@ then cruise separately with `scope: 'workspace'`.
 
 `baseline-env-init` takes no arguments and always exits 0. It copies
 `.env.example` to `.env` in the current working directory, does nothing when
-`.env` already exists, and does nothing when there is no `.env.example`. Wire it
-into `prepare` so a freshly cloned project boots with the documented example
-values instead of failing its startup env validation.
+`CI` is set or `NODE_ENV` is `production`, when `.env` already exists, and when
+there is no `.env.example`. Wire it into `prepare` so a freshly cloned project
+boots with the documented example values instead of failing its startup env
+validation.
 
 `baseline-hooks-install` forwards its arguments to `lefthook install` and exits
 with its status. It exits 0 without installing when the current directory is not

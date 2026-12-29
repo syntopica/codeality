@@ -73,6 +73,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    # The Vite templates refuse to build without it, and `baseline-env-init`
+    # writes no `.env` in CI.
+    env:
+      VITE_API_BASE_URL: https://api.example.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -115,9 +119,8 @@ jobs:
       # schema at module load and throw when a required variable is missing;
       # Vite inlines those values at build time, so a build with no `.env`
       # produced a bundle that threw before mounting and reported NO_FCP.
-      # `baseline-env-init` (from @syntopica/quality-config, wired into each
-      # template's `prepare` and `perf:check`) seeds `.env` from the committed
-      # `.env.example`, which is what makes this step measurable at all.
+      # The job's `env` gives the build that value; `baseline-env-init` writes
+      # no `.env` here.
       - name: Performance budget
         run: pnpm run perf:check
 

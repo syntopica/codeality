@@ -20,6 +20,9 @@
   files. A project that generates `lefthook.yml` from it needs
   `.lefthook/pre-push/secrets.sh`; copy it from a template or run
   `codeality install --write`.
+- `baseline-env-init` writes no `.env` when `CI` is set or `NODE_ENV` is
+  `production`. A CI job or a deploy that builds an application has to set the
+  variables of `.env.example` in its environment.
 - An `expires` in `.baseline-advisories.json` or `.baseline-licenses.json` must
   be a real date written `YYYY-MM-DD`. `baseline-audit` and `baseline-licenses`
   stop with exit 2 on anything else: a value such as `never` sorted after every

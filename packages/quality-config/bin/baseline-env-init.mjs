@@ -8,11 +8,14 @@
 // an obvious error. Copying the documented example values on install gives the
 // project a working default without ever committing a `.env`.
 //
+// A deploy or CI install gets no `.env`: there the example values would hide a
+// missing variable and ship a bundle that calls the example addresses.
+//
 // Idempotent: an existing `.env` is never overwritten, and a project without an
 // `.env.example` is a no-op.
 import { access, copyFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { cwd } from 'node:process'
+import { cwd, env } from 'node:process'
 
 // Both paths are derived from the invoking project's own working directory,
 // which is the whole point of this tool - not untrusted input.
@@ -28,7 +31,13 @@ const hasExample = await access(examplePath).then(
   () => false,
 )
 
-if (hasTarget) {
+const isDeploy =
+  env.NODE_ENV === 'production' ||
+  !['', '0', 'false', undefined].includes(env.CI)
+
+if (isDeploy) {
+  console.log('baseline-env-init: CI or production, .env not created.')
+} else if (hasTarget) {
   console.log('baseline-env-init: .env already exists, left untouched.')
 } else if (!hasExample) {
   console.log('baseline-env-init: no .env.example found, nothing to do.')

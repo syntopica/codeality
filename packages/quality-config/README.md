@@ -80,6 +80,9 @@ renders and reports a blank page rather than a useful error.
 }
 ```
 
+It writes nothing when `CI` is set or `NODE_ENV` is `production`, so a deploy
+that lacks a variable fails instead of building with the example value.
+
 Idempotent: an existing `.env` is never overwritten, and a project with no
 `.env.example` is a no-op. It never writes a value into version control - `.env`
 stays gitignored, `.env.example` stays the only committed copy.
