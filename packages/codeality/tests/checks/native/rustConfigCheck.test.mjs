@@ -72,4 +72,23 @@ describe('rust:config', () => {
     const ctx = await projectCtx(files, { project: 'apps/one' })
     expect(await rustConfigCheck.inspect(ctx)).toEqual([])
   })
+
+  it.each(['crates/*', 'crates/foo-*', 'crates/**', 'crates/foo-[ab]'])(
+    'finds the members of %s',
+    async (glob) => {
+      const bare = '[package]\nname = "m"\n'
+      const findings = await run({
+        'Cargo.toml': wired['Cargo.toml'].replace(
+          '["crates/*"]',
+          `["${glob}"]\nexclude = ["crates/foo-x"]`,
+        ),
+        'crates/foo-a/Cargo.toml': bare,
+        'crates/foo-b/Cargo.toml': bare,
+        'crates/foo-x/Cargo.toml': bare,
+      })
+      expect(
+        briefFindings(findings).filter((line) => line.startsWith('member:')),
+      ).toEqual(['member:crates/foo-a error', 'member:crates/foo-b error'])
+    },
+  )
 })

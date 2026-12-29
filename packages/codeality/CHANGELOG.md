@@ -54,6 +54,9 @@
   `.golangci.json`, then `.toml`, `.yaml` and `.yml`.
 - `rust:config` no longer reports a missing file that cargo reads from a parent
   folder of the repository or from `.config/deny.toml`.
+- `rust:config` expands every Cargo member glob, such as `crates/foo-*` and
+  `crates/**`, so members that skip the lint table are reported. `exclude`
+  covers what is below a path. A repository may get a new finding.
 
 ## 0.6.0
 
