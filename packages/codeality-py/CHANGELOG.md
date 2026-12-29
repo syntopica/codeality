@@ -92,6 +92,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `test-audit` no longer counts an `asyncio.sleep` that a timeout or a cancel
+  ends: only one awaited directly, outside `asyncio.timeout` and `timeout_at`.
+- A file nested too deeply to parse no longer stops `test-audit` or `affected`.
 - `gate` says when it shows only the end of a failing stage's output: the block
   starts with a note naming how much was left out and the command that prints
   all of it, then a whole line. It keeps up to 8000 characters instead of 2000.
