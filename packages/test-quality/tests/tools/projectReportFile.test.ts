@@ -34,6 +34,17 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
+describe('a run whose only test is skipped', () => {
+  it('counts no test file', async () => {
+    writeFileSync(
+      join(root, 'sum.test.mjs'),
+      "import { it } from 'vitest'\nit.skip('adds', () => {})\nit.todo('subtracts')\n",
+    )
+    const run = await runVitestSelected(root, ['run'])
+    expect(run).toEqual({ exitCode: 0, testFiles: 0 })
+  })
+})
+
 describe.each([
   ['a string', "'junit.xml'"],
   ['one entry per reporter', "{ junit: 'junit.xml' }"],

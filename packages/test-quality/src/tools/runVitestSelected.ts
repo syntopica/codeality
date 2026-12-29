@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { env, execPath } from 'node:process'
 
 import type { SelectedRun } from '@/model/SelectedRun.js'
+import { countRanTestFiles } from '@/tools/countRanTestFiles.js'
 import { readJsonReport } from '@/tools/readJsonReport.js'
 import { repositoryDiscoveryEnv } from '@/tools/repositoryDiscoveryEnv.js'
 import { resolveVitestBin } from '@/tools/resolveVitestBin.js'
@@ -13,7 +14,7 @@ import { waitForExit } from '@/tools/waitForExit.js'
 
 /**
  * Runs the project's own vitest with its output on the terminal and a JSON
- * report on the side, so the caller learns how many test files actually ran.
+ * report on the side, so the caller learns how many test files ran a test.
  * The run ends by naming its slow tests.
  */
 export const runVitestSelected = async (
@@ -43,5 +44,5 @@ export const runVitestSelected = async (
   const exitCode = await waitForExit(child)
   const report = readJsonReport(reportPath)
   rmSync(dir, { recursive: true, force: true })
-  return { exitCode, testFiles: report?.testResults.length ?? null }
+  return { exitCode, testFiles: report && countRanTestFiles(report) }
 }

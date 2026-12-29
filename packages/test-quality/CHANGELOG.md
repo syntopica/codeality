@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `affected` counts a test file only when one of its tests passed or failed. A
+  run whose tests were all skipped now ends saying the changes are untested.
 - `affected` and `measure` no longer write their JSON report over the project's
   own report file when its Vitest config sets `outputFile` to a string, and both
   say so when Vitest writes no report.
