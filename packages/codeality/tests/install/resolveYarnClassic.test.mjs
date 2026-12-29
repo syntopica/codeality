@@ -44,4 +44,23 @@ describe('resolveCommands on Yarn', () => {
     const files = { 'yarn.lock': '__metadata:\n', 'package.json': '{}' }
     expect(await resolved(files)).toEqual(['yarn add -D a@^1.0.0', 'yarn up a'])
   })
+
+  it.each(['^1.22.0', 'v1.22.22', '1', '0.28.4', 'stable'])(
+    'runs v1 commands for yarn@%s with a v1 lockfile',
+    async (version) => {
+      const manifest = JSON.stringify({ packageManager: `yarn@${version}` })
+      const files = { 'yarn.lock': v1, 'package.json': manifest }
+      expect((await resolved(files))[1]).toBe('yarn upgrade --ignore-scripts a')
+    },
+  )
+
+  it('runs v1 commands when nothing says which Yarn it is', async () => {
+    const files = { 'yarn.lock': '', 'package.json': '{}' }
+    expect((await resolved(files))[1]).toBe('yarn upgrade --ignore-scripts a')
+  })
+
+  it.each(['4.9.1', '^4.9.1'])('runs Berry commands for yarn@%s', async (v) => {
+    const manifest = JSON.stringify({ packageManager: `yarn@${v}` })
+    expect((await resolved({ 'package.json': manifest }))[1]).toBe('yarn up a')
+  })
 })
