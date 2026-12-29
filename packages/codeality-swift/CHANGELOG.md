@@ -47,6 +47,9 @@
 - Fix: `init --ci` finds the repository root without running git, so a missing
   git or a checkout owned by another user no longer writes the workflows below
   the project, where GitHub never runs them.
+- Fix: a gate stage whose tool fails or cannot start says why and exits 3. An
+  invalid `.swift-format` was reported as findings without any, and a
+  `swiftlint` that could not start as not installed.
 
 ### Action required
 
@@ -69,6 +72,9 @@
   not a mapping, when a line limit or `duplicates.min-tokens` is below 1, or
   when `duplicates.threshold` is not between 0 and 100. Correct the value or
   remove the key.
+
+- A gate that passed over a `swiftlint` on the `PATH` that cannot start now
+  exits 3. Fix or remove that binary.
 
 ## 0.2.0
 

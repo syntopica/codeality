@@ -104,6 +104,29 @@ private func stage(_ name: String, _ status: StageStatus, _ kind: StageKind = .r
     #expect(await runGate([{ result }], failFast: false).exitCode == .ok)
   }
 
+  @Test func anUnreadableFormatConfigurationIsAFailureThatSaysWhy() throws {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\n")
+    fixture.write("Sources/A.swift", "struct A {}\n")
+    fixture.write(".swift-format", "{")
+    let result = try runBinary(["gate", "--project", fixture.root])
+    #expect(result.status == 3)
+    #expect(result.stdout.contains("Unable to read configuration"))
+  }
+
+  @Test func aSwiftlintThatCannotStartFailsToRun() async throws {
+    let fixture = Fixture()
+    fixture.config("roots: [Sources]\n")
+    fixture.write("bin/swiftlint", "#!/nonexistent/interpreter\n")
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755], ofItemAtPath: fixture.root + "/bin/swiftlint")
+    let result = await swiftlintStage(
+      projectRoot: fixture.root, config: try loadConfig(projectRoot: fixture.root), baseline: nil,
+      environment: ["PATH": fixture.root + "/bin"])
+    #expect(result.status == .failedToRun)
+    #expect(result.detail.contains("cannot start swiftlint"))
+  }
+
   @Test func twoIdenticalSwiftlintFindingsAgainstARecordOfOneIsOneNew() throws {
     let fixture = Fixture()
     fixture.write("Sources/A.swift", "let x = 1\nlet x = 1\n")

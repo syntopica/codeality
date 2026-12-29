@@ -11,6 +11,7 @@ public func formatStage(
   if probe.missing {
     return infrastructureFailure(name, .required, probe, detail: "swift not found on PATH")
   }
+  if probe.exitCode == -1 { return infrastructureFailure(name, .required, probe) }
   if probe.exitCode != 0 {
     let version = runTool(
       "swift", ["--version"], workingDirectory: projectRoot, environment: environment)
@@ -39,8 +40,13 @@ public func formatStage(
       code: "format", message: String(match.message),
       location: Location(String(match.path), Int(match.line) ?? 1, Int(match.column) ?? 1))
   }
+  // Exit 1 without a diagnostic is a failure of the tool, such as a
+  // configuration it cannot read.
+  if run.exitCode == 1 && findings.isEmpty && dropped == 0 {
+    return infrastructureFailure(name, .required, run)
+  }
   return StageResult(
     name: name, kind: .required, command: run.command,
-    status: run.exitCode == 0 || (findings.isEmpty && dropped > 0) ? .passed : .findings,
+    status: run.exitCode == 0 || findings.isEmpty ? .passed : .findings,
     exitCode: run.exitCode, findings: findings, newCount: findings.count)
 }

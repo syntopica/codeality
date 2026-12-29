@@ -1,7 +1,8 @@
 import Foundation
 
 /// Run [executable] from [workingDirectory] and capture its output. A tool
-/// that is not on the PATH is reported as missing, never thrown. Output
+/// that is not on the PATH is reported as missing, one that cannot start as
+/// exit -1; neither is thrown. Output
 /// goes through files so a chatty tool cannot fill a pipe and hang.
 func runTool(
   _ executable: String, _ arguments: [String], workingDirectory: String,
@@ -31,7 +32,8 @@ func runTool(
     process.standardError = try FileHandle(forWritingTo: errURL)
     try process.run()
   } catch {
-    return ToolRun(command: command, exitCode: -1, stdout: "", stderr: "\(error)", missing: true)
+    return ToolRun(
+      command: command, exitCode: -1, stdout: "", stderr: "cannot start \(executable): \(error)")
   }
   process.waitUntilExit()
   return ToolRun(
