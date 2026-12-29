@@ -813,7 +813,7 @@ does not depend on the others a `gate:` script and let pnpm run them together:
 {
   "check:all": "pnpm lint:fast && pnpm type-check && pnpm run --no-bail --aggregate-output \"/^gate:/\"",
   "gate:quality": "pnpm check:quality",
-  "gate:rust": "cd src-tauri && cargo clippy --workspace --all-targets -- -D warnings && cargo baseline test",
+  "gate:rust": "cd src-tauri && cargo clippy --workspace --all-targets -- -D warnings --force-warn unused_crate_dependencies && cargo baseline test",
   "gate:static": "pnpm lint && pnpm format:check",
   "gate:unit": "pnpm test"
 }
