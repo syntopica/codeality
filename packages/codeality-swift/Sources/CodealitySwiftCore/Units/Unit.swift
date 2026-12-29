@@ -5,4 +5,6 @@ public struct Unit: Equatable, Sendable {
   public let line: Int
   /// Marked `@main`.
   public let isMain: Bool
+  /// A top-level `let` or `var`.
+  public var isVariable = false
 }

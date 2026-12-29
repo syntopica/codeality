@@ -29,7 +29,8 @@ func declarationUnits(_ decl: DeclSyntax, line: Int) -> [Unit] {
   if let d = decl.as(VariableDeclSyntax.self) {
     return d.bindings.compactMap { binding in
       binding.pattern.as(IdentifierPatternSyntax.self).map {
-        Unit(name: $0.identifier.text, kind: .declaration, line: line, isMain: false)
+        Unit(
+          name: $0.identifier.text, kind: .declaration, line: line, isMain: false, isVariable: true)
       }
     }
   }

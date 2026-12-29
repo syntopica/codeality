@@ -71,6 +71,13 @@ import Testing
     #expect(try codes("Sources/DemoWatchApp.swift", text, yaml: yaml).isEmpty)
   }
 
+  @Test func mainSwiftIsAnEntrypointWithoutConfiguration() throws {
+    #expect(try codes("Sources/main.swift", "func run() {}\nrun()\n").isEmpty)
+    let script = "let app = 1\nlet window = 1\nprint(app)\n"
+    #expect(try codes("Sources/Tool/main.swift", script).isEmpty)
+    #expect(try codes("Sources/main.swift", "struct A {}\nstruct B {}\n") == [.bsw001])
+  }
+
   @Test func theFileIsNamedAfterItsUnit() throws {
     #expect(try codes("Sources/RemoteView.swift", "struct RemoteView {}\n").isEmpty)
     #expect(try codes("Sources/Remote.swift", "struct RemoteView {}\n") == [.bsw002])
