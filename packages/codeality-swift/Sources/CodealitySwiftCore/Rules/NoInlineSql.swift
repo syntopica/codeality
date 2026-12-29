@@ -3,7 +3,7 @@ struct NoInlineSql: Rule {
   let code = RuleCode.bsw005
 
   func check(_ file: SourceFile, _ config: SwiftConfig) -> [Finding] {
-    let visitor = OutermostStringLiterals()
+    let visitor = StringLiterals()
     visitor.walk(file.tree)
     return visitor.found.filter { looksLikeSql(stringLiteralText($0)) }.map { literal in
       let location = file.converter.location(for: literal.positionAfterSkippingLeadingTrivia)

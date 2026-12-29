@@ -37,6 +37,21 @@ import Testing
         == [.bsw005])
   }
 
+  @Test(arguments: [
+    #""SELECT id, name\nFROM users""#,
+    ##"#"SELECT id, name\#nFROM users"#"##,
+    #""DELETE\tFROM users""#,
+    #""\(db.count("SELECT id, name FROM users")) rows""#,
+  ])
+  func escapesAreDecodedAndNestedLiteralsRead(_ literal: String) throws {
+    #expect(try codes("Sources/q.swift", "let q = \(literal)\n") == [.bsw005])
+  }
+
+  @Test func aRawStringKeepsWhatIsNotAnEscape() throws {
+    let source = try parseLiteral(##"#"DELETE\tFROM users"#"##)
+    #expect(stringLiteralText(source) == #"DELETE\tFROM users"#)
+  }
+
   @Test func testsAreHeldToTheSameRule() throws {
     #expect(try codes("Tests/QTests.swift", "let q = \"DELETE FROM users\"\n") == [.bsw005])
   }

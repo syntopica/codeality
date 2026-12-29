@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Action required
+
+- BSW005 reads more: strings are judged with their escapes resolved
+  (`"SELECT id\nFROM t"`), and so are the literals inside another one's
+  interpolation. A green project can turn red.
+
 - Fix: an inline ignore on the closing line of a multi-line SQL string covers
   its BSW005; Swift allows no comment after the opening quotes.
 - Fix: a file called `main.swift` is an entrypoint without configuration: no
