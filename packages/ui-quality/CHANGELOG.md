@@ -237,6 +237,9 @@
   the size its scale happens to give it when read.
 - Fix: `dark-scheme-incomplete` accepts a `<meta name="color-scheme">` tag in
   place of the CSS `color-scheme`.
+- Fix: `icon-contrast` measures the fill and stroke an svg is painted with, not
+  its `color`, so a white logo on a dark footer passes and a pale fixed fill
+  under a dark `color` is reported.
 
 ## 0.12.0
 

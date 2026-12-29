@@ -7,6 +7,7 @@ import type { ProbeResult } from '@/model/ProbeResult.js'
 import { bareUrl } from '@/rules/bareUrl.js'
 import { grayOnColor } from '@/rules/grayOnColor.js'
 import { headingRhythm } from '@/rules/headingRhythm.js'
+import { iconContrast } from '@/rules/iconContrast.js'
 import { labelWrap } from '@/rules/labelWrap.js'
 import { lineLength } from '@/rules/lineLength.js'
 import { mixedIconFamily } from '@/rules/mixedIconFamily.js'
@@ -122,6 +123,23 @@ CASES.push(
     labelWrap,
     labelRows('Ready'),
     progressTable,
+  ],
+)
+
+const footerLink = (fill: string) =>
+  `<footer style="background:#111"><a href="#" style="color:#222" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24"><defs><path d="M0 0" fill="#fff"/></defs><path d="M2 2h20v20H2z" fill="${fill}"/></svg></a></footer>`
+CASES.push(
+  [
+    'icon-contrast of a fixed fill on a dark footer',
+    iconContrast,
+    footerLink('currentColor'),
+    footerLink('#fff'),
+  ],
+  [
+    'icon-contrast of a pale fixed fill under a dark color',
+    iconContrast,
+    footerLink('#181818'),
+    footerLink('url(#brand)'),
   ],
 )
 

@@ -1,8 +1,8 @@
-import { blendOver } from '@/color/blendOver.js'
-import { contrastRatio } from '@/color/contrastRatio.js'
 import type { RawFinding } from '@/model/RawFinding.js'
 import { backdropOf } from '@/rules/backdropOf.js'
+import { bestContrastOf } from '@/rules/bestContrastOf.js'
 import { iconOnlyControlOf } from '@/rules/iconOnlyControlOf.js'
+import { iconPaintsOf } from '@/rules/iconPaintsOf.js'
 import { imageBehind } from '@/rules/imageBehind.js'
 import { NON_TEXT_MIN_RATIO } from '@/rules/NON_TEXT_MIN_RATIO.js'
 import { pageBackdropOf } from '@/rules/pageBackdropOf.js'
@@ -12,20 +12,21 @@ import type { Rule } from '@/rules/Rule.js'
 // An icon that is the whole control (a bell, a close cross) is non-text
 // content, so WCAG 1.4.11 asks 3:1 against what is behind it. axe checks text
 // only; a pale gray-400 bell on white passes every text rule at 2.5:1. The
-// icon's colour is its `color`, which outline sets draw with `currentColor`.
+// icon's colours are the fill and stroke its shapes are painted with.
 // An inactive control is exempt, as WCAG 1.4.11 says.
 export const iconContrast: Rule = (snapshot) => {
   const findings: RawFinding[] = []
   const canvas = pageBackdropOf(snapshot.rootBackgrounds)
   const canvasHasImage = pageImageBehind(snapshot.rootBackgrounds)
   for (const icon of snapshot.elements) {
-    if (icon.tag !== 'svg' || !icon.color) continue
+    const paints = iconPaintsOf(icon)
+    if (!paints) continue
     const control = iconOnlyControlOf(icon, snapshot.elements)
     if (!control || control.disabled) continue
     // A gradient button has no single colour to measure against.
     if (imageBehind(icon, snapshot.elements, canvasHasImage)) continue
     const backdrop = backdropOf(icon, snapshot.elements, canvas)
-    const ratio = contrastRatio(blendOver(icon.color, backdrop), backdrop)
+    const ratio = bestContrastOf(paints, backdrop)
     if (ratio >= NON_TEXT_MIN_RATIO) continue
     findings.push({
       rule: 'icon-contrast',

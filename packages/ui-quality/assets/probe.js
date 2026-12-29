@@ -10,6 +10,7 @@ import { namesSearch } from './probe/namesSearch.js'
 import { pseudoTapBox } from './probe/pseudoTapBox.js'
 import { rootColorSchemeOf } from './probe/rootColorSchemeOf.js'
 import { stickyTapCover } from './probe/stickyTapCover.js'
+import { svgColorsOf } from './probe/svgColorsOf.js'
 import { svgNameOf } from './probe/svgNameOf.js'
 
 // Serialises the measurements used by the UI-quality rules. The browser
@@ -650,6 +651,7 @@ export default (mainSelector) => {
         style.transitionDuration.split(',').some((d) => parseFloat(d) > 0),
       svgDigest: svgDigestOf(element),
       svgPaint: svgPaintOf(element),
+      svgColors: svgColorsOf(element, toRgba),
       svgName: svgNameOf(element),
       shadowBlur: shadowBlurOf(style),
       isControl: isControl(element),
