@@ -18,6 +18,14 @@ export default defineConfig({
       },
     },
   ],
+  server: {
+    // The window opens `devUrl` of src-tauri/tauri.conf.json, so another port
+    // would show whatever else is listening there.
+    port: 5173,
+    strictPort: true,
+    // Cargo writes thousands of files under src-tauri/target.
+    watch: { ignored: ['**/src-tauri/**'] },
+  },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
