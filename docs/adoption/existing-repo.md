@@ -113,8 +113,8 @@ Two notes that follow:
 
 ## 6. CI
 
-Do not hand-roll it. `create-baseline --write` writes
-`.github/workflows/ci.yml`: four jobs, three commands (`check:ci`,
+Do not hand-roll it. `pnpm dlx @syntopica/codeality install --write` writes
+`.github/workflows/ci.yml`: three jobs, three commands (`check:ci`,
 `check:quality`, `check:security`), every action pinned to a commit SHA. It
 writes nothing if a workflow already runs `pnpm run check:ci`, and it refuses to
 add a second pipeline beside unrelated workflows - it reports those instead, so
@@ -129,8 +129,8 @@ automatic trigger anywhere.
 Then make drift a failing build rather than a discovery:
 
 ```bash
-pnpm exec create-baseline --check   # in CI
-pnpm exec create-baseline --fix     # locally, to repair the mechanical half
+pnpm dlx @syntopica/create-baseline --check   # in CI
+pnpm dlx @syntopica/create-baseline --fix     # locally, to repair the mechanical half
 ```
 
 `--check` asserts the gates are **wired**, not merely installed: the
@@ -147,10 +147,11 @@ pnpm or npm.
 
 ## 8. Quality gates (knip, dependency-cruiser, lefthook, gitleaks)
 
-Add these after ESLint/Prettier/TypeScript are stable. `create-baseline --write`
-generates the wiring - `knip.config.ts`, `.dependency-cruiser.cjs`,
-`lefthook.yml`, `.oxlintrc.json`, the CI workflow, and the `check:*` scripts.
-Each gate, its threshold, and how to handle a false positive are documented in
+Add these after ESLint/Prettier/TypeScript are stable.
+`pnpm dlx @syntopica/codeality install --write` generates the wiring -
+`knip.config.ts`, `.dependency-cruiser.cjs`, `lefthook.yml`, `.oxlintrc.json`,
+the CI workflow, and the `check:*` scripts. Each gate, its threshold, and how to
+handle a false positive are documented in
 [quality-gates.md](../standards/quality-gates.md) - read that before tuning any
 of them.
 
@@ -176,12 +177,14 @@ one adoption change, in this order:
    makes a missing key visible at the call site.
 2. **Tool directories under Prettier and ESLint.** Agent and editor state
    (`.serena/`, `.claude/`, `.codegraph/`) is not source: add it to
-   `.prettierignore` and to the ESLint `ignores` rather than formatting it.
+   `.prettierignore` and to the ESLint `ignores` rather than formatting it. Add
+   `pnpm-lock.yaml` to `.prettierignore` too.
 3. **Lint debt** - freeze it with the suppressions ratchet below instead of
    fixing it inside the adoption change.
 4. **knip.** `gitleaks` is ignored by default (it is a system binary). An unused
    `@commitlint/cli` means the `commit-msg` hook is not wired: run
-   `create-baseline --fix` to add it rather than deleting the dependency.
+   `pnpm dlx @syntopica/create-baseline --fix` to add it rather than deleting
+   the dependency.
 
 ## Adopting on a codebase with existing violations
 

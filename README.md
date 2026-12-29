@@ -19,13 +19,13 @@ You decide the rules once; the agent does the fixing.
 
 ```bash
 pnpm dlx @syntopica/codeality doctor          # what is missing, check by check, with the fix
-pnpm dlx @syntopica/create-baseline --write   # add the missing gate config and scripts
-pnpm dlx @syntopica/create-baseline --soft    # print the install line for what is missing
+pnpm dlx @syntopica/codeality install         # plan the fixes (dry run)
+pnpm dlx @syntopica/codeality install --write # add packages, configs and scripts
 pnpm check:ci && pnpm check:quality           # then hand these two to your agent
 ```
 
-Existing config files and script values are kept: `--write` adds the files that
-are missing and adds missing scripts to `package.json`.
+Existing config files and script values are kept: `install` adds what is missing
+and reports a value it would have to replace as a conflict.
 
 ---
 
@@ -236,7 +236,7 @@ agent-specific integration.
 
 ## What gets checked
 
-**Core** - wired by `create-baseline --write`:
+**Core** - wired by `codeality install --write`:
 
 | Package                      | Reports                                                                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -261,20 +261,22 @@ agent-specific integration.
 **Existing repo:**
 
 ```bash
-pnpm dlx @syntopica/create-baseline --write
-pnpm dlx @syntopica/create-baseline --soft    # run the install line it prints
+pnpm dlx @syntopica/codeality install          # read the plan
+pnpm dlx @syntopica/codeality install --write  # needs a clean git tree
 pnpm check:ci
 pnpm check:quality
 ```
 
-Review what `--write` generated before committing: `deps:graph` is scoped to
-`src`, and e2e specs or hand-run scripts need declaring as knip entry points.
-Already have lint debt? Follow the
-[existing-repo guide](./docs/adoption/existing-repo.md).
+Add `pnpm-lock.yaml` to `.prettierignore`, or `format:check` fails on it. Review
+what `--write` generated before committing: `deps:graph` is scoped to `src`, and
+e2e specs or hand-run scripts need declaring as knip entry points. Already have
+lint debt? Follow the [existing-repo guide](./docs/adoption/existing-repo.md).
 
 **New repo:** copy a template from [`templates/`](./templates) - Next.js, Astro,
-Vite + React, Vue, Nuxt 4, NestJS, Tauri, TS package, Python package - then
-`pnpm install && pnpm check:ci`.
+Vite + React, Vue, Nuxt 4, NestJS, Tauri, TS package, Python package. A copy
+needs published versions in place of `workspace:*` and its own
+`pnpm-workspace.yaml`: follow [`templates/README.md`](./templates/README.md),
+then `pnpm install && pnpm check:ci`.
 
 **Python:**
 
@@ -295,9 +297,10 @@ you are missing.
 
 ## FAQ
 
-**Will it rewrite my code?** No. `--write` adds missing config files and adds
-missing scripts to `package.json`; it does not create your ESLint, TypeScript or
-Prettier setup. The fixing is done by you or your agent, one finding at a time.
+**Will it rewrite my code?** No. `install --write` installs packages, adds
+missing config files and adds missing scripts to `package.json`; it never
+replaces a value the project wrote. The fixing is done by you or your agent, one
+finding at a time.
 
 **Are the token savings measured?** Yes, and the honest answer is "no savings".
 Over 300 agent runs on three codebases, including hard tasks and a chain of
