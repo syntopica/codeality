@@ -38,6 +38,8 @@
   comment, a nested key of the same name or a comment before the next job no
   longer leaves the job in place or takes lines of a neighbour with it.
 - Fix: `init --check` writes nothing beside `--apply` or `--force`.
+- Fix: a write that fails is an infrastructure error that names the file, exit
+  3, instead of exit 1, which means findings.
 
 ### Action required
 

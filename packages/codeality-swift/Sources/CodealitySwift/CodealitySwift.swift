@@ -33,6 +33,13 @@ struct CodealitySwift: AsyncParsableCommand {
         print(fullMessage(for: error))
         Foundation.exit(0)
       }
+      // A failed write and the like. Exit 1 is for findings, which arrive as
+      // an ArgumentParser.ExitCode.
+      if code != .validationFailure && !(error is ArgumentParser.ExitCode) {
+        FileHandle.standardError.write(
+          Data("infrastructure error: \(infrastructureMessage(error))\n".utf8))
+        Foundation.exit(CodealitySwiftCore.ExitCode.infrastructure.rawValue)
+      }
       FileHandle.standardError.write(Data((fullMessage(for: error) + "\n").utf8))
       Foundation.exit(
         code == .validationFailure
