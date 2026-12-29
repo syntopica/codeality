@@ -1,4 +1,4 @@
-import { env } from '../env'
+import { env } from '../siteEnv'
 
 export const site = {
   title: 'Engineering Baseline Astro Site',
