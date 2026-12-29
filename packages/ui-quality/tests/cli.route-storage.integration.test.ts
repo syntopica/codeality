@@ -30,4 +30,26 @@ describe('codeality-ui routes with their own localStorage', () => {
     })
     expect(findings.filter(({ rule }) => rule === 'broken-image')).toEqual([])
   }, 120_000)
+
+  it('restores the storage of a route that failed to load before the next', async () => {
+    const site = mkdtempSync(join(tmpdir(), 'uiq-site-'))
+    writeFileSync(
+      join(site, 'app.html'),
+      `<!doctype html><title>App</title><script>if (localStorage.getItem('view')) location.replace('other.html')</script>`,
+    )
+    writeFileSync(join(site, 'other.html'), page('false'))
+    writeFileSync(
+      join(site, 'settings.html'),
+      page("localStorage.getItem('view') !== null"),
+    )
+    const findings = await fixtureFindings({
+      baseUrl: `file://${site}`,
+      routes: [
+        { path: '/app.html', localStorage: { view: 'sales' } },
+        '/settings.html',
+      ],
+    })
+    expect(findings.map(({ rule }) => rule)).toContain('capture-failed')
+    expect(findings.filter(({ rule }) => rule === 'broken-image')).toEqual([])
+  }, 120_000)
 })
