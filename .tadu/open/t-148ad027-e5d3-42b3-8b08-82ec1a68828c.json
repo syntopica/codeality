@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-148ad027-e5d3-42b3-8b08-82ec1a68828c",
   "title": "Do not take a picker inside the rows for a value the page already shows, or for an action",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-rules",
   "type": "bug",
   "priority": "low",
@@ -13,6 +13,9 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/rules/pageValuesOf.ts (used by redundantColumn.ts) and packages/ui-quality/src/rules/isLabelledButton.ts",
     "Input: A members table of five rows whose Role cell is an editable picker, `<button role=\"combobox\">Member<svg/></button>` (the shadcn Combobox markup), with every member on the same role.",

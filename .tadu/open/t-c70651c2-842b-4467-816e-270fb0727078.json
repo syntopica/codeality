@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c70651c2-842b-4467-816e-270fb0727078",
   "title": "Update the stale numbers and settings in quality-gates.md",
-  "state": "pending",
+  "state": "in_progress",
   "category": "docs",
   "type": "bug",
   "priority": "low",
@@ -11,6 +11,10 @@
     "quality-gate"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: docs/standards/quality-gates.md:106,426,495,597,617,641",
     "Input: a reader who uses the standard to understand a gate.",

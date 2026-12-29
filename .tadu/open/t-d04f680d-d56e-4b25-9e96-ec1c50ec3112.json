@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-d04f680d-d56e-4b25-9e96-ec1c50ec3112",
   "title": "Report an empty state shown before the data has arrived",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Found by eye in a consumer invoicing app, December 2026: a preview opened as a blank window and lists said there was nothing while the request was still running. The final capture is right, so it is never seen.",
     "Delay the data responses, capture the first painted state, and report an empty-state message or a blank panel that is later replaced by content. Related to the open task about one skeleton staying until the data arrives."

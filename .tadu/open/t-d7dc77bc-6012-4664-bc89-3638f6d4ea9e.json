@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-d7dc77bc-6012-4664-bc89-3638f6d4ea9e",
   "title": "Honour norecursedirs paths and ignore options in codeality-py test-audit and affected",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
@@ -12,6 +12,9 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/pytest_config/pytest_descends.py, packages/codeality-py/src/codeality_py/test_audit/walked_directories.py",
     "Input: 120 empty folders in data/raw with norecursedirs = data/raw, or addopts = --ignore=data, --ignore data or --ignore-glob=data/*; no testpaths.",

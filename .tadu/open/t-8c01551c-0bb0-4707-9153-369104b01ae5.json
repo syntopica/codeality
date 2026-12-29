@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8c01551c-0bb0-4707-9153-369104b01ae5",
   "title": "Distribute codeality-swift as a prebuilt binary",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "feature",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "codeality-swift 0.2.0 has no published binary, so a Swift project cannot adopt the baseline without building it. Trials on 2026-12-23: consumer-af 22 structural findings in 507 files, clawd-pet/desktop 66 in 86 files. Both waive swift:adoption until 2027-06-30.",
     "Install the released Swift binary on a clean supported host and compare its version and diagnostics with the source build."

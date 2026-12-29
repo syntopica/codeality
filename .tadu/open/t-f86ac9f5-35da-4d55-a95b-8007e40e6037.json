@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-f86ac9f5-35da-4d55-a95b-8007e40e6037",
   "title": "Derive the Dart job id in doctor the way codeality-dart init now does",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "dart"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality/src/dart/dartJobId.mjs:8",
     "Input: a Dart project in a folder with a dot or a space, such as `apps/example.app`.",

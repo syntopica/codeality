@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2c74ef4f-c27b-4897-a7f0-8dad0c702431",
   "title": "Accept a \"Show more\" button that disappears once it is pressed",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "low",
@@ -13,6 +13,9 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/capture/openDisclosure.ts:22",
     "Input: A \"Show more\" button with aria-expanded=\"false\" and aria-controls that reveals the rest of a text and is then removed or hidden.",

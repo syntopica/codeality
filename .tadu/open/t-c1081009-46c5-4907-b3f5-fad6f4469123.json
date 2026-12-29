@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c1081009-46c5-4907-b3f5-fad6f4469123",
   "title": "Do not count the findings of routes that were not run as resolved with --routes",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "bug",
   "priority": "low",
@@ -13,6 +13,9 @@
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/ui-quality/src/commands/checkCommand.ts:47",
     "Input: A baseline that covers /a and /b, both still broken, and check --routes /a.",

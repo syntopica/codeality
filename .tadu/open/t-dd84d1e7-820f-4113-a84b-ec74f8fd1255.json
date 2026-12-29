@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-dd84d1e7-820f-4113-a84b-ec74f8fd1255",
   "title": "Reject wrong value types and out of range numbers in codeality-swift.yaml",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Config/RejectUnknownKeys.swift:9, packages/codeality-swift/Sources/CodealitySwiftCore/Config/ConfigReader.swift:9, packages/codeality-swift/Sources/CodealitySwiftCore/Config/LoadConfig.swift:17-26",
     "Input: (a) `limits: 50`, `limits: []`, `duplicates: 3` or `roles: [Sources/App.swift]`; (b) `duplicates: {min-tokens: 0}`; (c) `limits: {max-file-lines: -5}`.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-faf595ac-3e64-4a91-b93e-8d91a3a694cd",
   "title": "Judge the golangci configuration file that golangci-lint really reads",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "go"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality/src/checks/go/goConfigCheck.mjs:7",
     "Input: a module with a complete `.golangci.yml` and a weak `.golangci.json`.",

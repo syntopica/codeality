@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ee0b47ae-961c-4b4a-96da-2d9da20559e3",
   "title": "Correct the examples of the standards that the shipped rules reject or ignore",
-  "state": "pending",
+  "state": "in_progress",
   "category": "docs",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "quality-gate"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: docs/standards/code-quality.md:68-71,210,316, docs/standards/typescript-frontend-architecture.md:64,70,74,122-123",
     "Input: files written as the documents show: src/utils/format-date.ts, or an import from @/features/billing/utils/format-date.",

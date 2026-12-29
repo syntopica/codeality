@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-0068cc1c-4a63-4e4b-854b-7a66c5603a5f",
   "title": "Check generated PDF documents as well as screens",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Found by eye in a consumer invoicing app, December 2026: we found by opening the files that a euro sign overlapped its amount, a logo was off the margin, a title started outside it and words were cut. No package looks at a generated document.",
     "Accept a list of PDF files or URLs. Read the text boxes of each page and report overlapping text, text outside the page margins or the page, left edges that drift by a few points, and fonts that are not embedded. Decide first whether this belongs in ui-quality or in a package of its own."

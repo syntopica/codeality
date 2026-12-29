@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-16a9ada4-258d-4bca-9fdd-3423a60a0b16",
   "title": "Bring codeality-swift suppressions, baseline and generated marker in line with codeality-dart",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/ParseSuppressions.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Suppression/IsSuppressed.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Baseline/RecordSections.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Baseline/FingerprintContext.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Roles/GeneratedMarkerPattern.swift:5-7",
     "Input: (a) a string holding `// codeality-swift: ignore-file[BSW001] reason: doc`; (b) `// codeality-swift: ignore[BSW001]` on line 1; (c) `baseline create` with a file that does not parse; (d) a recorded multi-line SQL string whose body changes; (e) a hand-written file under `// DO NOT EDIT without asking the platform team.`",

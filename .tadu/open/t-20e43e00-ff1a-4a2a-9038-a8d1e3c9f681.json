@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-20e43e00-ff1a-4a2a-9038-a8d1e3c9f681",
   "title": "Read escape sequences and nested literals in the codeality-swift inline SQL rule",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Rules/StringLiteralText.swift:6, packages/codeality-swift/Sources/CodealitySwiftCore/Rules/OutermostStringLiterals.swift:10-13",
     "Input: (a) `let q = \"SELECT id, name\\nFROM users\"`, the same in a raw string `#\"SELECT id, name\\#nFROM users\"#`, and `\"DELETE\\tFROM users\"`; (b) `let s = \"\\(db.count(\"SELECT id, name FROM users\")) rows\"`.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-c534c062-b9a8-4dac-ab17-b78da637ed89",
   "title": "Keep the other jobs, and refuse a workflow it cannot edit safely, in codeality-swift init --ci",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/InsertJob.swift:4-10, packages/codeality-swift/Sources/CodealitySwiftCore/Init/JobsBlockEnd.swift, packages/codeality-swift/Sources/CodealitySwiftCore/Init/WorkflowJob.swift:5, packages/codeality-swift/Sources/CodealitySwiftCore/Init/PlanCiWorkflow.swift:10-20, packages/codeality-swift/Sources/CodealitySwiftCore/Init/PlanManagedFile.swift:6",
     "Input: `init --ci --apply` on a codeality.yml (a) with CRLF line ends; (b) with jobs indented by four spaces; (c) without `jobs:`, or with `jobs: {a: {runs-on: x}}`; (d) that is not valid YAML; (e) with one byte that is not UTF-8 in a comment.",

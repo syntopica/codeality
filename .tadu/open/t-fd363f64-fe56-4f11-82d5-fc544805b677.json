@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-fd363f64-fe56-4f11-82d5-fc544805b677",
   "title": "Report addopts or testpaths that cannot be split as a configuration error in codeality-py",
-  "state": "pending",
+  "state": "in_progress",
   "category": "python-baseline",
   "type": "bug",
   "priority": "low",
@@ -12,6 +12,9 @@
   ],
   "created": "2026-12-24",
   "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-py/src/codeality_py/pytest_config/option_words.py:16, packages/codeality-py/src/codeality_py/pytest_config/read_pytest_config.py, packages/codeality-py/src/codeality_py/gate/gate_stages.py (collected_tests)",
     "Input: addopts = -m don't in pytest.ini, or testpaths = \"te'sts\" in pyproject.toml.",

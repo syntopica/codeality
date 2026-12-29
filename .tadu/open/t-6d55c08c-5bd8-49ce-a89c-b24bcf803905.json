@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-6d55c08c-5bd8-49ce-a89c-b24bcf803905",
   "title": "Keep a .baseline-versions.json that baseline-changes cannot parse",
-  "state": "pending",
+  "state": "in_progress",
   "category": "quality-config",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "quality-gate"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/quality-config/bin/readVersionStamp.mjs and packages/quality-config/bin/baseline-changes.mjs",
     "Input: a `.baseline-versions.json` with merge conflict markers, or empty.",

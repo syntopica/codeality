@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-1a688540-c3a1-4332-932f-8ff210e6c5f3",
   "title": "Write nothing when codeality-swift init gets --check together with --apply or --force",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwift/InitCommand.swift:30 (`if apply || force`)",
     "Input: `codeality-swift init --check --apply`, or `init --check --force` where .swift-format was edited.",

@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-7087cdb0-7657-4c43-98b0-a7e777e04237",
   "title": "Find the repository root without running git in codeality-swift init --ci",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "low",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/RepositoryRoot.swift:4-8",
     "Input: `init --ci --apply` in apps/a of a repository, (a) without git on the PATH, or (b) as another user than the owner, where git answers \"detected dubious ownership\" (common in a container).",

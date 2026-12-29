@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-0d2ca210-aa37-4335-8cee-c24e4c65d64f",
   "title": "Report a baseline that is not valid JSON as a configuration error that names the file",
-  "state": "pending",
+  "state": "in_progress",
   "category": "gate-kit-ui-quality",
   "type": "bug",
   "priority": "low",
@@ -12,6 +12,10 @@
   ],
   "created": "2026-12-24",
   "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/gate-kit/src/readBaseline.ts:20",
     "Input: A .codeality-ui-baseline.json left with a merge conflict marker, which is common for a generated file that two branches update.",

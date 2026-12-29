@@ -2,12 +2,16 @@
   "tadu": 2,
   "id": "t-6db99fa5-4ab4-4b0d-9552-f7762147483a",
   "title": "Compare the shared parts of sibling screens",
-  "state": "pending",
+  "state": "in_progress",
   "category": "ui-quality",
   "type": "feature",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Found by eye in a consumer invoicing app, December 2026: invoices, estimates and delivery notes are the same kind of list, yet they differed in toolbar order, in row selection and in the header of the record. page-width-drift compares only the width of the content.",
     "Let the configuration name a group of sibling routes. Compare their toolbar controls and order, checkbox column, header height, tab style and primary button place, and report the screen that differs from the rest."

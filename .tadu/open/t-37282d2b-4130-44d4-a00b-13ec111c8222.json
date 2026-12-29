@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-37282d2b-4130-44d4-a00b-13ec111c8222",
   "title": "Give codeality-swift the shared inline SQL detector",
-  "state": "pending",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "bug",
   "priority": "normal",
@@ -11,6 +11,10 @@
     "swift"
   ],
   "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Rules/SqlPatterns.swift and IsColumnList.swift",
     "Input: `INSERT OR IGNORE INTO t`, `REPLACE INTO t` or `CREATE UNIQUE INDEX i ON t (a)`, and on the other side ordinary English such as `Delete from favorites`.",
