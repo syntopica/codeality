@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-b404472f-3568-4915-8850-1eef43e0db8a",
   "title": "Report a page that hangs after it has loaded instead of stopping the run",
-  "state": "pending",
+  "state": "done",
   "category": "ui-quality",
   "type": "bug",
   "priority": "normal",
@@ -13,5 +13,10 @@
   ],
   "done_when": [
     "A test with a page that hangs after its load gets capture-failed for that route and the next route is measured"
+  ],
+  "closed": "2026-12-30",
+  "result": "Report a page that hangs after it has loaded instead of stopping the run",
+  "evidence": [
+    "6cdf01b6 on main: a page that answers nothing for axe.timeoutMs plus 5 s is tried twice, reported as capture-failed, and the next route is captured (tests/cli.late-hang.integration.test.ts, tests/capture/failWhenHung.integration.test.ts). CI run 52686496397 green."
   ]
 }

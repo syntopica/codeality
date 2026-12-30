@@ -1,0 +1,19 @@
+{
+  "tadu": 2,
+  "id": "t-a106f088-4919-4a12-94f0-d3e3ac778601",
+  "title": "Decide whether codeality-swift ships its binaries as 0.3.1 or on a moved 0.3.0 tag",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "feature",
+  "priority": "high",
+  "kind": "decision",
+  "created": "2026-12-30",
+  "notes": [
+    "The tag codeality-swift-v0.3.0 is on GitHub, its release run failed and there is no release. The workflow fixes came after the tag, so running that tag again fails the same way. No product code of the package changed since, only its README and tests.",
+    "The rehearsal on 6cdf01b6 (run 52686520354) builds, tests, packages and installs on linux-x86_64, linux-aarch64 and macos-arm64. The release and attestation job has never run: a rehearsal skips it.",
+    "Recommended: 0.3.1. It moves no published tag, and it needs a version bump, a CHANGELOG entry and the tag. Moving 0.3.0 needs a forced tag push."
+  ],
+  "done_when": [
+    "The owner has chosen, and the choice is recorded here"
+  ]
+}

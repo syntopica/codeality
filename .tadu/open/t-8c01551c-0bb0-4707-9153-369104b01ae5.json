@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8c01551c-0bb0-4707-9153-369104b01ae5",
   "title": "Distribute codeality-swift as a prebuilt binary",
-  "state": "in_progress",
+  "state": "blocked",
   "category": "dart-and-swift-baseline",
   "type": "feature",
   "priority": "normal",
@@ -14,6 +14,9 @@
   "started": "2026-12-29",
   "assignees": [
     "agent:claude"
+  ],
+  "blocked_by": [
+    "t-a106f088-4919-4a12-94f0-d3e3ac778601"
   ],
   "notes": [
     "Install the released Swift binary on a clean supported host and compare its version and diagnostics with the source build.",
