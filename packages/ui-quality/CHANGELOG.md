@@ -67,7 +67,7 @@
   (`aria-selected="true"`, `aria-current`) alone.
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
-  next route is loaded.
+  next route is loaded, also when the page was still redirecting.
 - `phone-action-missing` no longer puts record data in a finding: links and
   checkboxes that differ from one row or card to the next are left out, as are
   buttons labelled with their record's text, and an address or phone number in a
