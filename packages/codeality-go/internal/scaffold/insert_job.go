@@ -10,6 +10,16 @@ func insertJob(workflow, job string) string {
 		job = reindent(job, keys[0].Column-1)
 	}
 
+	// Git on Windows checks a workflow out with CRLF: end the added lines, and a
+	// last line that has no end, the same way.
+	if strings.Contains(workflow, "\r") {
+		job = strings.ReplaceAll(job, "\n", "\r\n")
+
+		if !strings.HasSuffix(workflow, "\n") {
+			workflow = strings.TrimSuffix(workflow, "\r") + "\r\n"
+		}
+	}
+
 	lines := strings.Split(strings.TrimSuffix(workflow, "\n"), "\n")
 
 	end := jobsBlockEnd(lines)

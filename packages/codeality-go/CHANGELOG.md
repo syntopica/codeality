@@ -140,6 +140,9 @@
 
 ### Fixed
 
+- `init --ci` adds its job to a CRLF workflow with CRLF line ends. The job came
+  out with LF ones, which left the file mixed.
+
 - `BGO` inline SQL detection reads a long string literal several times faster.
   Quoted `[...]` and `{...}` names, and the arguments inside a query, no longer
   span a second opening bracket.

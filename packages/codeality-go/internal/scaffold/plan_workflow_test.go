@@ -107,12 +107,42 @@ func TestPlanWorkflowFollowsTheIndentation(t *testing.T) {
 
 	apply(t, plan(t, module, true), false)
 
-	if after := read(t, workflow); !strings.HasPrefix(after, existing) || !strings.Contains(after, "\n    go:\n      name:") {
+	if after := read(t, workflow); !strings.HasPrefix(after, existing) || !strings.Contains(after, "\r\n    go:\r\n      name:") {
 		t.Errorf("workflow:\n%s", after)
 	}
 
 	if got := dispositions(plan(t, module, true)); !strings.Contains(got, "codeality.yml=unchanged") {
 		t.Errorf("the job that was added is not current: %s", got)
+	}
+}
+
+// A CRLF workflow stays CRLF, when the job is added and when it is replaced,
+// with or without an end on its last line.
+func TestPlanWorkflowKeepsCRLF(t *testing.T) {
+	t.Parallel()
+
+	const existing = "on: push\r\njobs:\r\n  build:\r\n    runs-on: ubuntu-latest"
+
+	for name, workflow := range map[string]string{"ended": existing + "\r\n", "open": existing} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			root, module := repository(t, ".")
+			path := filepath.Join(root, ".github", "workflows", "codeality.yml")
+			write(t, path, workflow)
+			apply(t, plan(t, module, true), false)
+
+			added := read(t, path)
+			write(t, path, strings.TrimSuffix(strings.Replace(added, "codeality-go gate", "true", 1), "\r\n"))
+			apply(t, plan(t, module, true), true)
+
+			for _, after := range []string{added, read(t, path)} {
+				if !strings.Contains(after, "\r\n  go:\r\n") || strings.Count(after, "\n") != strings.Count(after, "\r\n") ||
+					strings.Contains(after, "\r\r") {
+					t.Errorf("line ends = %q", after)
+				}
+			}
+		})
 	}
 }
 
