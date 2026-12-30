@@ -26,4 +26,13 @@ describe('screenPartsOf', () => {
     )
     expect(new Set(heights).size).toBe(1)
   }, 60_000)
+
+  it('reads a white oklch button as white, not as the primary one', async () => {
+    const parts = await partsOf(`
+      <div style="display:flex;justify-content:space-between;width:900px">
+        <button style="background:oklch(1 0 0)">Export</button>
+        <button style="background:lab(35% 20 -60);color:white">New</button>
+      </div>`)
+    expect(parts.primaryPlace).toBe('right outside the header')
+  }, 60_000)
 })

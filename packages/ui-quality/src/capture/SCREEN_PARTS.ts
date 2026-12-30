@@ -49,10 +49,18 @@ export const SCREEN_PARTS = `(main) => {
     if (filled) tabStyle = parseFloat(style.borderTopLeftRadius) >= place(tab).height / 2 ? 'pill' : 'filled'
     else tabStyle = parseFloat(style.borderBottomWidth) > 0 || style.boxShadow !== 'none' ? 'underline' : 'plain'
   }
+  // A canvas pixel reads any CSS colour, oklch() and lab() included, as sRGB bytes.
+  const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  const pixelOf = (colour) => {
+    canvas.clearRect(0, 0, 1, 1)
+    canvas.fillStyle = colour
+    canvas.fillRect(0, 0, 1, 1)
+    return canvas.getImageData(0, 0, 1, 1).data
+  }
   const primary = all(region, 'button, a[href], input[type="submit"], [role="button"]').find((element) => {
     if (list?.contains(element)) return false
-    const [r, g, b, alpha = 1] = (getComputedStyle(element).backgroundColor.match(/[\\d.]+/g) || []).map(Number)
-    return alpha > 0.5 && (Math.max(r, g, b) - Math.min(r, g, b) > 60 || 0.299 * r + 0.587 * g + 0.114 * b < 70)
+    const [r, g, b, alpha] = pixelOf(getComputedStyle(element).backgroundColor)
+    return alpha > 127 && (Math.max(r, g, b) - Math.min(r, g, b) > 60 || 0.299 * r + 0.587 * g + 0.114 * b < 70)
   })
   let primaryPlace = null
   if (primary) {
