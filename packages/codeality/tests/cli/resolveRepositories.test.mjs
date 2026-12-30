@@ -22,4 +22,13 @@ describe('resolveRepositories', () => {
     expect(error).toBeUndefined()
     expect(repos).toMatchObject([{ root, focus: [join(root, 'web')] }])
   })
+
+  it('says a path that is not there does not exist', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'codeality-resolve-'))
+    const { error } = await resolveRepositories({
+      cwd: directory,
+      paths: ['no-such-folder'],
+    })
+    expect(error).toBe(`${join(directory, 'no-such-folder')} does not exist`)
+  })
 })

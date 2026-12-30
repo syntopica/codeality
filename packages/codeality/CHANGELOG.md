@@ -17,6 +17,8 @@
 - `install` allows the `lefthook` install script of a pnpm workspace member in
   the `pnpm-workspace.yaml` of the workspace. It wrote one in the member, which
   made the member a workspace of its own.
+- `doctor` and `install` given a missing path say it does not exist, not that it
+  is outside a git repository.
 - `doctor` reads a `.cts` module that an ESLint config spreads.
 - `lint-flag` treats a `lint` script that delegates with `npm --workspaces` or
   `yarn workspaces` as delegated, not as missing `--max-warnings 0`.

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { realpath } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 
@@ -46,7 +47,10 @@ export async function resolveRepositories({
   const repos = []
   for (const path of paths) {
     // A file stands for the folder that holds it.
-    const target = await folderOf(await real(resolve(cwd, path)))
+    const given = resolve(cwd, path)
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the path the person passed
+    if (!existsSync(given)) return { error: `${given} does not exist` }
+    const target = await folderOf(await real(given))
     const found = await findGitRoot(target)
     if (!found) return { error: `${target} is not inside a git repository` }
     const same = repos.find((repo) => repo.root === found.root)
