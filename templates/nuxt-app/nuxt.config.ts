@@ -27,6 +27,13 @@ export default defineNuxtConfig({
       standalone: false,
     },
   },
+  nitro: {
+    // Nuxt puts only test/nuxt in a program: the other tests belong to the
+    // server one, or `type-check` never reads them. Paths start at `.nuxt/`.
+    typescript: {
+      tsConfig: { include: ['../test/*.ts', '../test/server/**/*.ts'] },
+    },
+  },
   runtimeConfig: {
     public: {
       // The server does not start without it (server/plugins).

@@ -19,3 +19,11 @@ test('the nuxt-app template type-checks and lints every server file', () => {
     '../.nuxt/tsconfig.server.json',
   )
 })
+
+// Nuxt puts only test/nuxt in a program, so an unread test passes with any type.
+test('the nuxt-app template type-checks its other tests with the server', () => {
+  assert.match(
+    readFileSync(new URL('nuxt.config.ts', template), 'utf8'),
+    /tsConfig: \{ include: \['\.\.\/test\/\*\.ts', '\.\.\/test\/server\/\*\*\/\*\.ts'\] \}/,
+  )
+})
