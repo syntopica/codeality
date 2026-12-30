@@ -11,7 +11,7 @@
     "type-check": "turbo run type-check",
     "format": "prettier --write . --list-different",
     "format:check": "prettier --check .",
-    "test:scripts": "node --test scripts/*.test.mjs",
+    "test:scripts": "turbo run build --filter=eslint-plugin-code-policy && node --test scripts/*.test.mjs",
     "release:check": "node scripts/check-migrations.mjs && node scripts/check-action-pins.mjs && node scripts/release-check.mjs",
     "ship": "node packages/codeality/bin/codeality.mjs ship",
     "type-coverage": "baseline-type-coverage packages templates",

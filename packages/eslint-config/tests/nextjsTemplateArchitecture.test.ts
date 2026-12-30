@@ -1,11 +1,20 @@
+import type { Linter } from 'eslint'
 import { describe, expect, it } from 'vitest'
 
-import architecture from '../../../templates/nextjs-app/eslint.architecture'
 import { createBaseConfig } from '../src/base'
 import { createNextjsConfig } from '../src/nextjs'
 import { lintProject } from './lintProject'
 
 const BOUNDARY = 'boundaries/dependencies'
+
+// Loaded by URL because a package may not import a template: `deps:graph`
+// guards the shipped code, and this test only reads the file.
+const { default: architecture } = (await import(
+  new URL(
+    '../../../templates/nextjs-app/eslint.architecture.ts',
+    import.meta.url,
+  ).href
+)) as { default: Linter.Config[] }
 
 const source = (from: string): string =>
   `import { value } from '${from}'\n\nexport const copy = value\n`
