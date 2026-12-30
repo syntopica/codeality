@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-c160aea4-06c8-4637-9d48-ef3888b984c5",
+  "title": "Report a headline figure that is zero or empty on most records",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: record pages opened with large panels whose main figure was 0 for most real customers. One screen with a zero is right; the fault shows only across many records.",
+    "For a route with several sample paths, read the largest figures of the main region and report one that is 0, a dash or empty in most samples. Needs a way to list or discover sample records of a route."
+  ],
+  "done_when": [
+    "Three sample records with the same zero panel are reported once; a panel that is zero in only one of them is not."
+  ],
+  "closed": "2026-12-30",
+  "result": "Report a headline figure that is zero or empty on most records",
+  "evidence": [
+    "e8497849: New routes[].samples and headline-figure-blank (needs three records, blank on more than half). vitest run tests/cli.headline tests/cli.phone: 3 passed."
+  ]
+}

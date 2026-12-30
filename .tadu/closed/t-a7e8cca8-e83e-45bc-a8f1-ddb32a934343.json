@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-a7e8cca8-e83e-45bc-a8f1-ddb32a934343",
+  "title": "Report the same text shown twice inside one row or record",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: an article with no description of its own printed its name twice, as name and as description, on the screen and in the issued document. redundant-column compares a column with the page, not two values of one row.",
+    "Report a row, card or label/value group that shows the same text of several words in two neighbouring elements. Leave out repeated numbers, avatars with their name, and visually hidden text."
+  ],
+  "done_when": [
+    "A row whose name and description are identical is reported; a row with equal quantity and price figures stays clean."
+  ],
+  "closed": "2026-12-30",
+  "result": "Report the same text shown twice inside one row or record",
+  "evidence": [
+    "f1571a0d: New rule repeated-text; positive fixture reported, equal figures, list items and button labels clean. vitest tests/cli.repeated-text: passed."
+  ]
+}

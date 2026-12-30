@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-0eecf24b-821f-4649-8974-831b1e97d925",
+  "title": "Reject unknown section names in codeality-swift baseline --sections",
+  "state": "done",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "swift"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwift/BaselineWrite.swift:5-14",
+    "Input: `codeality-swift baseline create --sections structre`.",
+    "Result: \"recorded structre 0\", exit 0, and a baseline file with nothing useful in it.",
+    "Evidence: ran it with the 0.2.0 binary; the code at HEAD is the same. codeality-dart validates the names. A later gate reports the debt as new, so nothing passes silently.",
+    "Smallest next step: validate against the known sections before recording.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwift/BaselineWrite.swift` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "The typo exits 2 and writes no file"
+  ],
+  "closed": "2026-12-30",
+  "result": "Reject unknown section names in codeality-swift baseline --sections",
+  "evidence": [
+    "45a265c2: Unknown --sections names exit 2 before anything is written, for create and update. CLITests covers both; swift test passes."
+  ]
+}

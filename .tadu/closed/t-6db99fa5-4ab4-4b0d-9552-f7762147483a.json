@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-6db99fa5-4ab4-4b0d-9552-f7762147483a",
+  "title": "Compare the shared parts of sibling screens",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: invoices, estimates and delivery notes are the same kind of list, yet they differed in toolbar order, in row selection and in the header of the record. page-width-drift compares only the width of the content.",
+    "Let the configuration name a group of sibling routes. Compare their toolbar controls and order, checkbox column, header height, tab style and primary button place, and report the screen that differs from the rest."
+  ],
+  "done_when": [
+    "A group in which one list has no checkboxes and another has its toolbar in a different order gives one finding per difference; identical siblings stay clean."
+  ],
+  "closed": "2026-12-30",
+  "result": "Compare the shared parts of sibling screens",
+  "evidence": [
+    "f98d9250: New siblings setting and sibling-drift rule comparing toolbar, checkboxes, header height, tab style, primary button place. vitest run tests/cli.sibling-drift: 1 passed."
+  ]
+}

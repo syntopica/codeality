@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-ce98b18b-0b1b-4325-aaa2-3653aff28b50",
+  "title": "Remove fitLintScript from the codeality installer",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "refactor",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "started": "2026-12-30",
+  "queue": "backlog",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Every template lint script now names only the project root, so packages/codeality/src/install/fitLintScript.mjs, called from planAdoption.mjs, changes nothing."
+  ],
+  "done_when": [
+    "The helper, its call and its tests are gone and the adoption tests pass."
+  ],
+  "closed": "2026-12-30",
+  "result": "Remove fitLintScript from the codeality installer",
+  "evidence": [
+    "dd9aacdc: Helper, call and test removed. vitest tests/install: 145 passed."
+  ]
+}

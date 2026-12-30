@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-ee784652-f4e6-43e8-bf8a-8cb681ddde75",
+  "title": "Plan allowBuilds in the workspace root, not in a workspace member",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-29",
+  "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
+  "discovered_from": "t-fc0d5181-7779-485d-9a1b-d334158a35c4",
+  "notes": [
+    "packages/codeality/src/install/planAllowedBuild.mjs builds the path from the project folder, so a member could get a pnpm-workspace.yaml of its own and become a separate root.",
+    "Evidence: seen by reading the source; not reproduced."
+  ],
+  "done_when": [
+    "A member of a pnpm workspace gets the allowBuilds entry in the root pnpm-workspace.yaml, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Plan allowBuilds in the workspace root, not in a workspace member",
+  "evidence": [
+    "16ecebf3: allowBuilds now goes to the nearest pnpm-workspace.yaml up to the repository root. vitest run tests/install/planAllowedBuild.test.mjs: 3 passed."
+  ]
+}

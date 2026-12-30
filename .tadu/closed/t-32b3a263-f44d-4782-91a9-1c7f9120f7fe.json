@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-32b3a263-f44d-4782-91a9-1c7f9120f7fe",
+  "title": "Stop two install --write runs in one clone from undoing each other",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/install/applyPlan.mjs:28,69,96, packages/codeality/src/install/restoreJournal.mjs:13-30",
+    "Input: two sessions run `codeality install --write` in the same clone and the second starts while the first runs its package manager.",
+    "Result: the second takes the journal of the first for the rest of a killed run and restores it: the files and the package.json entries of the first disappear, and both report \"applied\".",
+    "Evidence: reproduced with applyPlan on a fixture: run A reported status applied with a.yml written, and afterwards a.yml and its devDependency did not exist.",
+    "Smallest next step: hold a lock during applyPlan, as ship does with acquireLock, and restore a journal only when no other run holds it. Related: the task about restoring a leftover journal over newer edits.",
+    "Compare the reported case at `packages/codeality/src/install/applyPlan.mjs` with `git show f0c98bb9 -- packages/codeality/src/install/applyPlan.mjs` before changing it again."
+  ],
+  "done_when": [
+    "The second run waits or refuses, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Stop two install --write runs in one clone from undoing each other",
+  "evidence": [
+    "50775ee5: install --write now takes a per-worktree kernel lock; a second concurrent run is refused. Tested only on temporary repositories. vitest tests/install/applyPlan, tests/cli/install, tests/ship: 37/37 passed."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-0523ef30-3716-4360-996c-ad1876958c99",
+  "title": "Do not call an override redundant when it caps the major version",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/checks/npm/overridesCheck.mjs:44-57",
+    "Input: the override `h3: ^1.15.11` and a package that asks for h3 `>=1.0.0`.",
+    "Result: the note says the override is redundant and to remove it. Without it the range admits 2.x, which is what the override prevents.",
+    "Evidence: reproduced with a fixture repository.",
+    "Smallest next step: an override is redundant only when every range asked for is a subset of it, not only when the resolved version satisfies both.",
+    "Recheck the reported input against `packages/codeality/src/checks/npm/overridesCheck.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "The case gives no note, and a real duplicate still does"
+  ],
+  "closed": "2026-12-30",
+  "result": "Do not call an override redundant when it caps the major version",
+  "evidence": [
+    "63223be8: An override without a version in its selector is redundant only if no asked range passes its ceiling. vitest tests/checks/npm/overridesCheck.test.mjs: 10 passed."
+  ]
+}

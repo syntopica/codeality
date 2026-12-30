@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-3b1b9196-410d-4e04-8855-1a3f63ec373d",
+  "title": "Leave the lock file out of the format check that install adds",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "install --write creates no .prettierignore, so check:ci fails at `prettier --check` on pnpm-lock.yaml.",
+    "Evidence: reproduced on a scratch project never adopted before."
+  ],
+  "done_when": [
+    "format:check passes after install --write on that project, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Leave the lock file out of the format check that install adds",
+  "evidence": [
+    "c5746b4f: Install plans .prettierignore. On a scratch project, prettier --check passed with it and warned on pnpm-lock.yaml without it. vitest tests/install: 146 passed. Also fixed a stale lint-script expectation."
+  ]
+}

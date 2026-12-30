@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-077d1b4a-cfde-44b7-bca8-02b50c458bfe",
+  "title": "Check the actions used inside local composite actions in workflow:pins",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/conformance/listActionRefs.mjs:27, packages/codeality/src/conformance/readWorkflows.mjs:10-28",
+    "Input: a workflow with `uses: ./.github/actions/setup` whose action.yml has `uses: foo/bar@main`.",
+    "Result: the check ends with 0 findings, so a third-party action on a moving branch runs in CI without a warning.",
+    "Evidence: reproduced with doctor --only workflow:pins on a fixture repository.",
+    "Smallest next step: read .github/actions/**/action.yml and action.yaml with the workflows.",
+    "Recheck the reported input against `packages/codeality/src/conformance/listActionRefs.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "The unpinned action is reported with its file, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Check the actions used inside local composite actions in workflow:pins",
+  "evidence": [
+    "49892a85: workflow:pins reads actions under .github/actions and local ones in use, reporting their file. New tests/checks/workflows/localActionPins.test.mjs; 30 related files: 233 passed."
+  ]
+}

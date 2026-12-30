@@ -1,0 +1,35 @@
+{
+  "tadu": 2,
+  "id": "t-548a84d2-8b35-4120-abd9-3bfb61641d72",
+  "title": "Follow the other task-runner forms when looking for gates in CI",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/conformance/expandScripts.mjs:5,38, packages/codeality/src/conformance/ciEntrypoints.mjs:7, packages/codeality/src/conformance/memberScripts.mjs:5",
+    "Input: a monorepo whose root has no lint or test script and whose CI runs `pnpm turbo run lint type-check test knip`. Also a root script with `turbo lint test`, `turbo run --filter=web lint test`, `nx run-many -t lint test`, `npm run lint --workspaces` or `yarn workspaces foreach -A run lint`.",
+    "Result: lint and test are reported as never invoked. `turbo run lint test` and `pnpm -r lint` are followed.",
+    "Evidence: reproduced with a fixture for the first case and by calling expandScripts for the others. Line 38 drops targets that are not root scripts, although the comment says turbo targets count.",
+    "Smallest next step: keep turbo targets that a member defines, and add the listed forms.",
+    "Also: scripts that run others with run-s, run-p, npm-run-all or concurrently (`run-s lint:fast type-check lint test`) are not followed, so doctor reports five false gate errors (reproduced on a fixture repository).",
+    "Recheck the reported input against `packages/codeality/src/conformance/expandScripts.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "Each form reaches the scripts of the members, with tests"
+  ],
+  "closed": "2026-12-30",
+  "result": "Follow the other task-runner forms when looking for gates in CI",
+  "evidence": [
+    "cf1a9b0e: One parser now reads turbo, nx run-many, npm --workspaces, yarn workspaces, run-s/run-p/npm-run-all and concurrently; member scripts followed. New tests/conformance/taskCalls.test.mjs; vitest on 45 related files: 396 passed."
+  ]
+}

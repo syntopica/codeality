@@ -1,0 +1,32 @@
+{
+  "tadu": 2,
+  "id": "t-a92662d9-15a4-47e6-b1d7-1476f894084a",
+  "title": "Stop templates/nextjs-app from changing tracked files when next dev runs",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "templates"
+  ],
+  "created": "2026-12-24",
+  "created_by": "agent:builder",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Seen on 2026-12-24 with Next 16.5.1: next dev writes an AGENTS.md of its own unless next.config.ts sets agentRules: false, and rewrites the tracked next-env.d.ts.",
+    "Smallest next step: set agentRules: false and ignore next-env.d.ts, after checking that type-check still passes on a clone without it.",
+    "Recheck the reported input against `templates/nextjs-app/next.config.ts` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "Reproduce the reported input and add a regression check that fails before the fix, passes afterwards and preserves the adjacent valid case."
+  ],
+  "closed": "2026-12-30",
+  "result": "Stop templates/nextjs-app from changing tracked files when next dev runs",
+  "evidence": [
+    "d30ffa94: Next.js template disables agentRules and agentUpgrade and ignores next-env.d.ts. next dev leaves the tree clean; type-check, lint and scripts/templateNextDevFiles.test.mjs pass."
+  ]
+}

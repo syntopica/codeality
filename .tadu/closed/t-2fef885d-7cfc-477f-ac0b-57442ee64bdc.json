@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-2fef885d-7cfc-477f-ac0b-57442ee64bdc",
+  "title": "Use the default branch of the repository in the generated CI workflow",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/scaffold/ciWorkflow.mjs:135,137, packages/codeality/src/install/planAdoption.mjs:159",
+    "Input: `codeality install --write` in a repository whose default branch is master (or develop).",
+    "Result: the new ci.yml has `branches: [main]` for push and pull_request, so GitHub never runs it. Every gate looks installed and none runs.",
+    "Evidence: reproduced with a fixture on master whose origin/HEAD is origin/master: the generated workflow names main, and `codeality doctor` afterwards has no finding about the branch. `codeality ship` already reads the default branch from origin/HEAD (src/ship/publishBranch.mjs).",
+    "Smallest next step: read origin/HEAD, or the checked-out branch when origin has none, and pass it to ciWorkflow. Report a workflow whose branch filter does not include the default branch.",
+    "Recheck the reported input against `packages/codeality/src/scaffold/ciWorkflow.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "The generated workflow of a master repository names master, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Use the default branch of the repository in the generated CI workflow",
+  "evidence": [
+    "3eda2c61: Generated workflow names origin's default branch; CI checks ignore workflows whose filters leave it out. vitest ci, ship, scaffold, install, checks, doctor: 471 passed. New test not run against reverted source."
+  ]
+}

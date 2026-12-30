@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-fa116853-329f-45e4-8872-87570aa16ed3",
+  "title": "Add the lint and coverage flags to the right command of a chained script",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/conformance/checkLintFlag.mjs:89, packages/codeality/src/conformance/checkCoverageThresholds.mjs:79, packages/codeality/src/install/operationsFromLegacyFix.mjs:29, packages/codeality/src/conformance/applyFixes.mjs:28",
+    "Input: `\"lint\": \"eslint . && prettier --check .\"` and `\"test\": \"vitest run && playwright test\"`.",
+    "Result: the fix writes `prettier --check . --max-warnings 0` and `playwright test --coverage`. The lint check then passes while ESLint still tolerates warnings.",
+    "Evidence: reproduced by calling the checks with these scripts. The fix only appends to the end of the script.",
+    "Smallest next step: insert the flag after the command it belongs to, or leave a chained script to a person.",
+    "Recheck the reported input against `packages/codeality/src/conformance/checkLintFlag.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "Both scripts are fixed in the right place or reported as manual, with tests"
+  ],
+  "closed": "2026-12-30",
+  "result": "Add the lint and coverage flags to the right command of a chained script",
+  "evidence": [
+    "753b2600: Lint and coverage flags go on the command running the tool, not the end of a chain; ambiguous scripts become manual. Regression tests added. vitest lint, coverage, fixes, doctor, integration, estate set: 170/170."
+  ]
+}

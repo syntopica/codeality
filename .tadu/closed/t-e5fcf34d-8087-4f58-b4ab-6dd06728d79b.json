@@ -1,0 +1,35 @@
+{
+  "tadu": 2,
+  "id": "t-e5fcf34d-8087-4f58-b4ab-6dd06728d79b",
+  "title": "Keep the project's own report file when its Vitest config sets outputFile as a string",
+  "state": "done",
+  "category": "test-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-db-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/test-quality/src/tools/runVitestSelected.ts, src/tools/runVitestMeasured.ts",
+    "Input: `reporters: ['default','junit'], outputFile: 'junit.xml'`, then `codeality-test affected` or `measure`.",
+    "Result: the added json reporter writes over junit.xml, because the string wins over `--outputFile.json`. affected then says the changes are untested, and measure drops slowest-files and slowest-tests without a message.",
+    "Evidence: ran both on Vitest 5.1.2; junit.xml held JSON afterwards.",
+    "Smallest next step: write the report with a private reporter module, as assets/vitest-retries.mjs does, and say so when it is missing.",
+    "Recheck the reported input against `packages/test-quality/src/tools/runVitestSelected.ts` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "After affected and measure the project's report file is unchanged and both read their own JSON report"
+  ],
+  "closed": "2026-12-30",
+  "result": "Keep the project's own report file when its Vitest config sets outputFile as a string",
+  "evidence": [
+    "84d01e61: Report path passed as --outputFile=path, which beats a string outputFile; a missing report is now stated. New test failed before the fix. tsc, oxlint, eslint clean; vitest: 64 passed."
+  ]
+}

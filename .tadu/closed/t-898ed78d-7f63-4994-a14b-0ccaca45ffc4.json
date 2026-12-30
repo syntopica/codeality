@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-898ed78d-7f63-4994-a14b-0ccaca45ffc4",
+  "title": "Keep other jobs intact when codeality-swift init --ci --force replaces its job",
+  "state": "done",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "swift"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Init/RemoveJob.swift",
+    "Input: a workflow whose jobs use another indentation, or have comments between them, and `init --ci --force`.",
+    "Result: lines of a neighbouring job can be removed with the replaced one.",
+    "Evidence: codeality-go had the same code and is fixed (internal/scaffold, TestPlanWorkflowReplacesOnlyItsJob).",
+    "Smallest next step: port the Go fix and its fixtures.",
+    "Recheck the reported input against `packages/codeality-swift/Sources/CodealitySwiftCore/Init/RemoveJob.swift` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "The Go fixtures end with one swift job and the other jobs byte-identical"
+  ],
+  "closed": "2026-12-30",
+  "result": "Keep other jobs intact when codeality-swift init --ci --force replaces its job",
+  "evidence": [
+    "3ae4e519: removeJob takes job key lines from the YAML parser and stops at the next job. Go fixtures ported plus a CRLF four-space case (ForceJobTests), bytes compared exactly. swift test passes."
+  ]
+}

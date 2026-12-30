@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-3cb63724-4006-4623-8eb6-77283d97f03b",
+  "title": "Mask secret query values in slow-request findings",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/capture/requestTimingOf.ts:15, packages/ui-quality/src/rules/slowRequest.ts:16",
+    "Input: a slow request whose query holds a token or a signed-URL signature.",
+    "Result: the value is printed in the message, so it reaches the CI log and report.json.",
+    "Evidence: by reading: the finding text carries pathname plus search without any filter.",
+    "Smallest next step: print the parameter names and replace the values. This changes the fingerprints of slow-request, so say it in the CHANGELOG.",
+    "Compare the reported case at `packages/ui-quality/src/capture/requestTimingOf.ts` with `git show c9923f26 -- packages/ui-quality/src/capture/requestTimingOf.ts` before changing it again."
+  ],
+  "done_when": [
+    "The finding shows the parameter names and no values"
+  ],
+  "closed": "2026-12-30",
+  "result": "Mask secret query values in slow-request findings",
+  "evidence": [
+    "515dd1a4: Query values are masked in slow-request findings. vitest tests/rules/slowRequest.test.ts 5/5, cli.slow-search and cli.unanswered-request 2/2; tsc and eslint clean on the amended commit."
+  ]
+}

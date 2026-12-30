@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-f86ac9f5-35da-4d55-a95b-8007e40e6037",
+  "title": "Derive the Dart job id in doctor the way codeality-dart init now does",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "dart"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/dart/dartJobId.mjs:8",
+    "Input: a Dart project in a folder with a dot or a space, such as `apps/example.app`.",
+    "Result: init now turns every character outside ASCII letters, digits and `-` into `-` (packages/codeality-dart/lib/src/init/project_job_id.dart), while doctor replaces only `/` and `_`, so it would report the job as missing.",
+    "Evidence: by reading both functions; the two agree for ordinary folder names.",
+    "Smallest next step: use the same replacement in dartJobId.mjs and share the test cases of project_job_id_test.dart.",
+    "Recheck the reported input against `packages/codeality/src/dart/dartJobId.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "A test compares the ids of both sides for a folder with a dot"
+  ],
+  "closed": "2026-12-30",
+  "result": "Derive the Dart job id in doctor the way codeality-dart init now does",
+  "evidence": [
+    "b1549238: Same character replacement as project_job_id.dart, with its test cases. vitest dartEstate.test.mjs: 18 passed."
+  ]
+}

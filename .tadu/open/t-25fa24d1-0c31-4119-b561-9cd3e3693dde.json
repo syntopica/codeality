@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-25fa24d1-0c31-4119-b561-9cd3e3693dde",
+  "title": "Restore seeded storage when a failed route ends on another origin or never settles",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "notes": [
+    "parkPage puts the seeded localStorage back before the next route, with three tries inside five seconds. When the failed route has redirected to another origin, or its page hangs, the restore cannot reach the storage of the app, so the next route may read what the seed of the failed one left."
+  ],
+  "done_when": [
+    "A test with a cross-origin redirect and one with a hanging page show that the next route reads its own storage only"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-6519fce5-cf50-4646-ad77-71346289527a",
+  "title": "Read the color-scheme meta tag in dark-scheme-incomplete",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/darkSchemeIncomplete.ts:19; assets/probe.js:957",
+    "Input: a dark page with `<meta name=\"color-scheme\" content=\"dark\">` and no CSS color-scheme.",
+    "Result: \"sets no color-scheme: dark, so scrollbars and native controls stay light\", which is false.",
+    "Evidence: real probe in headless Chromium on a small page, then the real rule. The computed color-scheme of html is normal, yet a native input was painted rgb(59, 59, 59).",
+    "Smallest next step: have the probe fall back to the content of the meta tag when the computed value is normal.",
+    "Recheck the reported input against `packages/ui-quality/src/rules/darkSchemeIncomplete.ts` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "A dark page with only the meta tag gives no color-scheme finding"
+  ],
+  "closed": "2026-12-30",
+  "result": "Read the color-scheme meta tag in dark-scheme-incomplete",
+  "evidence": [
+    "880504a8: Probe falls back to the color-scheme meta tag when the computed value is normal. New probeFacts case failed before the fix; probeFacts and theming tests: 12 passed."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "tadu": 2,
+  "id": "t-61d878cc-18b6-4af4-a0e7-3c0f60b69b3d",
+  "title": "Make the documented --routes glob for everything except admin match nested pages",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "labels": [
+    "routing"
+  ],
+  "created": "2026-12-24",
+  "created_by": "agent:cloud-ui-quality",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/README.md:368 and packages/ui-quality/src/config/routesMatching.ts:22",
+    "Input: --routes '/!(admin)**', which the README and the comment in routesMatching give for 'everything else', with routes such as /, /admin, /users and /users/list.",
+    "Result: It selects / , /users and /admin itself, and leaves out /users/list and every other nested route. Those pages are never opened, nothing says so, and the run can exit 0. In the same way /admin/** does not select /admin.",
+    "Evidence: Ran node:path matchesGlob on Node 22.24, the only matcher routesMatching uses: ('/users/list','/!(admin)**') false, ('/users/a/b','/!(admin)**') false, ('/admin','/!(admin)**') true, ('/admin','/admin/**') false, ('/admin/a','/admin/**') true. The full CLI was not run with this glob.",
+    "Smallest next step: Find a pattern that works at any depth and document it, or accept a leading ! as 'not matching' (for example --routes '!/admin/**') and let /x/** include /x. Print to stderr how many of the configured routes were selected.",
+    "Second check: Reproduced with the full CLI on Node 22.24. Routes /, /admin, /admin/users, /users, /users/list (the last with a 3000px overflow) and --routes '/!(admin)**': only /, /admin and /users were captured, '0 findings', exit 0. So the nested broken page is skipped and /admin is included, against README line 370 ('everything else'). The capture lines on stderr do list the opened routes, but nothing says that others were left out. The '/admin/**' half was not rerun.",
+    "Recheck the reported input against `packages/ui-quality/README.md` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "A test with /, /admin, /admin/users, /users and /users/list shows that the documented glob selects exactly the pages outside admin"
+  ],
+  "closed": "2026-12-30",
+  "result": "Make the documented --routes glob for everything except admin match nested pages",
+  "evidence": [
+    "cd17cf52: Negated route globs exclude subtrees, '/x/**' includes '/x', and selected count goes to stderr. vitest tests/config and route CLI tests: 55 passed; new test: 2 failed on parent src."
+  ]
+}

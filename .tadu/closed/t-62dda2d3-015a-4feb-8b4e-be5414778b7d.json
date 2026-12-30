@@ -1,0 +1,35 @@
+{
+  "tadu": 2,
+  "id": "t-62dda2d3-015a-4feb-8b4e-be5414778b7d",
+  "title": "Use NEXT_PUBLIC_SITE_URL in the robots and sitemap files of nextjs-app",
+  "state": "done",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "sitemap"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: templates/nextjs-app/app/robots.ts:9, templates/nextjs-app/app/sitemap.ts:6",
+    "Input: NEXT_PUBLIC_SITE_URL=https://shop.example.org.",
+    "Result: canonical and Open Graph tags use that address, but robots.txt and sitemap.xml still point to https://example.com.",
+    "Evidence: by reading. src/seo/siteMetadata.ts already reads the variable, and no README asks the user to edit these two files.",
+    "Smallest next step: import env in both files.",
+    "Also: templates/astro-site/public/robots.txt:3 names https://example.com/sitemap-index.xml, but the template has no sitemap integration, so the address is fixed and the file never exists.",
+    "Recheck the reported input against `templates/nextjs-app/app/robots.ts` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "Both files use the configured address, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Use NEXT_PUBLIC_SITE_URL in the robots and sitemap files of nextjs-app",
+  "evidence": [
+    "82ee23bf: robots.ts and sitemap.ts read env.NEXT_PUBLIC_SITE_URL; crawlerFiles.test.ts added; nextjs-app test, type-check, lint, deps:graph, knip, format pass. Removed the Sitemap line from the Astro robots.txt."
+  ]
+}

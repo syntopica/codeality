@@ -1,0 +1,26 @@
+{
+  "tadu": 2,
+  "id": "t-564893cb-1f04-4cfe-8e16-2bf683b1f7ba",
+  "title": "Hold the WebSocket messages of a worker while ui-quality blocks writes",
+  "state": "done",
+  "category": "gate-kit-ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "packages/ui-quality/src/capture/blockSelectionWrites.ts holds page sockets through routeWebSocket; a socket opened by a dedicated or shared worker still reaches the server. Documented in the CHANGELOG as a limit."
+  ],
+  "done_when": [
+    "A fixture whose worker opens a socket and mirrors the selection sends nothing to the server, or the README says why it cannot be held."
+  ],
+  "closed": "2026-12-30",
+  "result": "Hold the WebSocket messages of a worker while ui-quality blocks writes",
+  "evidence": [
+    "3e647d03: Dedicated workers' WebSocket send is muted while writes are held. vitest tests/cli.selection-writes.integration.test.ts: passed; without the fix, worker tick and print reached the server."
+  ]
+}

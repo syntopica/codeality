@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-be2b159a-7055-4706-b23c-171a1ffb5c42",
+  "title": "Read the accessible name of a close button in the empty-dialog rule",
+  "state": "done",
+  "category": "ui-rules",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/src/rules/CLOSE_CONTROL_NAME.ts:2-3, src/rules/isCloseControl.ts:5-7, assets/probe.js:103-110,734",
+    "Input: an empty dialog whose only button is an icon with `<span class=\"sr-only\">Close</span>`, or one labelled in a language that is not in the list, such as Schließen.",
+    "Result: the close button counts as an action, so the empty dialog is not reported.",
+    "Evidence: reproduced with the rule on the measurements the probe gives. The probe takes the label only from aria-label and skips the hidden one pixel text, so the name arrives empty.",
+    "Smallest next step: record the accessible name (aria-labelledby and text content too) and treat an icon button without a known name in the top corner of the dialog as its close button.",
+    "Recheck the reported input against `packages/ui-quality/src/rules/CLOSE_CONTROL_NAME.ts` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "An empty dialog with an sr-only close button and one with a German label are reported, with tests"
+  ],
+  "closed": "2026-12-30",
+  "result": "Read the accessible name of a close button in the empty-dialog rule",
+  "evidence": [
+    "53dd952d: Probe records accessibleName for tappables; a picture-only button in a top corner of a dialog counts as close. sr-only and German cases failed before the fix; ruleNearMisses and emptyDialog: 23 passed."
+  ]
+}

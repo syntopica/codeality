@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-39fa7777-4657-461c-b3fe-b22417204832",
+  "title": "Make the templates' lint script cover the files their pre-commit hook lints",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "templates"
+  ],
+  "created": "2026-12-24",
+  "created_by": "agent:builder",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Seen on 2026-12-24 in a project from templates/nextjs-app: pnpm lint checks only app and src, while pre-commit lints every staged file, so errors in scripts/ stay hidden from check:ci and appear at commit.",
+    "Smallest next step: lint . in the templates and confirm that each still passes."
+  ],
+  "done_when": [
+    "Reproduce the reported input and add a regression check that fails before the fix, passes afterwards and preserves the adjacent valid case."
+  ],
+  "closed": "2026-12-30",
+  "result": "Make the templates' lint script cover the files their pre-commit hook lints",
+  "evidence": [
+    "557a8614: Template lint scripts run eslint on the whole project; tauri ignores generated src-tauri folders. eslint clean in the changed templates; codeality tests/install: 124 passed."
+  ]
+}

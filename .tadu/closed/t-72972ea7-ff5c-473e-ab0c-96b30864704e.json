@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-72972ea7-ff5c-473e-ab0c-96b30864704e",
+  "title": "Look up a .cts module that an ESLint config spreads",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "packages/codeality/src/eslint/localModuleCandidates.mjs tries .ts, .mts, .js, .mjs and .cjs, not .cts.",
+    "Evidence: seen by reading the source; not reproduced."
+  ],
+  "done_when": [
+    "a config that spreads a .cts module is read, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Look up a .cts module that an ESLint config spreads",
+  "evidence": [
+    "01c5eb52: .cts added to module candidates. New test; vitest tests/eslint/readEslintConfig: 10 passed."
+  ]
+}

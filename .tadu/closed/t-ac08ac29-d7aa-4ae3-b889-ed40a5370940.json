@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-ac08ac29-d7aa-4ae3-b889-ed40a5370940",
+  "title": "Update the flutter-app template for the deprecations of Flutter 3.50",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "started": "2026-12-30",
+  "queue": "backlog",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "On Flutter 3.50.1 the analyzer reports 4 issues in lib/main.dart, lib/counter_page.dart and test/counter_app_test.dart of templates/flutter-app, one of them deprecated_member_use of package:flutter/material.dart. CI pins 3.47.6 and stays green, but the gate runs with --fatal-infos, so a newcomer on the current Flutter gets a red gate."
+  ],
+  "done_when": [
+    "The gate of a fresh flutter-app passes on the current stable Flutter and on the version CI pins."
+  ],
+  "closed": "2026-12-30",
+  "result": "Update the flutter-app template for the deprecations of Flutter 3.50",
+  "evidence": [
+    "53de9d51: Flutter 3.50.1 reported four deprecated_member_use infos. Moved to material_ui ^1.14.0; codeality-dart gate on a copy: passed (exit 0). templateFlutterImports.test.mjs passed."
+  ]
+}

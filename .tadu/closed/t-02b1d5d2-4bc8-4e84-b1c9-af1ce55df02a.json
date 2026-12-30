@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-02b1d5d2-4bc8-4e84-b1c9-af1ce55df02a",
+  "title": "Keep codeality-py affected narrow when codeality-py.toml changes only its role lists",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-26",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "2026-12-26, measured in atrium: 6 of 74 commits in 3 days changed codeality-py.toml, each time only the data role list, and affected ran the whole suite (250 s in series, 42 s with xdist). widen_file_names.py lists the file, so widen_reason.py widens on any change of it.",
+    "Smallest next step: compare the parsed file with the base and widen only when a key that reaches the tests changes."
+  ],
+  "done_when": [
+    "A commit that only adds a path to a role list runs the affected selection, and a change of any other key still runs the whole suite."
+  ],
+  "closed": "2026-12-30",
+  "result": "Keep codeality-py affected narrow when codeality-py.toml changes only its role lists",
+  "evidence": [
+    "4a371f1f: affected compares codeality-py.toml with the base and ignores [roles] changes. New tests/commands/test_affected_configuration.py; uv run pytest tests/commands/test_affected*.py: 27 passed, 5 skipped."
+  ]
+}

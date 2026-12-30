@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-c860546b-6e20-49d7-b5ae-a107268a0d58",
+  "title": "Report an action of the desktop screen that a phone cannot reach",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: on phones the sales lists turn into cards with no checkboxes, so the whole selection bar (print, e-mail, remittance) did not exist there. Nothing on the phone screen is wrong by itself, so every rule passed.",
+    "Compare the accessible names of the buttons, links and checkboxes of one route across its viewports, menus included. Report an action present on desktop and absent on the phone, opt-in or as a warning, with a disable entry for deliberate cases."
+  ],
+  "done_when": [
+    "A fixture whose phone layout drops an action is reported with its name; one that moves the same action into a menu stays clean."
+  ],
+  "closed": "2026-12-30",
+  "result": "Report an action of the desktop screen that a phone cannot reach",
+  "evidence": [
+    "4966f72e: New opt-in rule phone-action-missing; dropped action named, menu variant clean. vitest tests/cli.phone-action passed; non-integration suite 683/683."
+  ]
+}

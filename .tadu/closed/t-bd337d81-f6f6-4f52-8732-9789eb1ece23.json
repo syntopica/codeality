@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-bd337d81-f6f6-4f52-8732-9789eb1ece23",
+  "title": "Keep src/env.d.ts usable beside src/env.ts in the Astro template",
+  "state": "done",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "typescript"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: templates/astro-site/src/env.ts:6, templates/astro-site/src/seo/site.ts",
+    "Input: a project made from astro-site adds src/env.d.ts with its App.Locals or ImportMetaEnv types, the file Astro documents for that.",
+    "Result: TypeScript leaves env.d.ts out of the program because env.ts is in the same folder, so the types never apply, and ESLint fails with \"src/env.d.ts was not found by the project service\".",
+    "Evidence: reproduced: the parsed tsconfig lists env.ts and env.test.ts only, and lists env.d.ts once env.ts has another name. The ESLint error was reproduced with the template configuration.",
+    "Smallest next step: rename the template module (for example src/siteEnv.ts) with its test and its importers.",
+    "Recheck the reported input against `templates/astro-site/src/env.ts` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "An src/env.d.ts added to the template takes part in the type check and passes the lint"
+  ],
+  "closed": "2026-12-30",
+  "result": "Keep src/env.d.ts usable beside src/env.ts in the Astro template",
+  "evidence": [
+    "fb33e150: src/env.ts renamed to src/siteEnv.ts. With a temporary src/env.d.ts, tsc listed it and type-check and lint passed. astro-site tests 5/5, build and templateAstroEnvDts.test.mjs pass."
+  ]
+}

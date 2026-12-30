@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-f9b4b33d-a7ea-486e-814b-c1335f050b1c",
+  "title": "Find a workflow job whatever its indentation or trailing comment",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/estate/hasJob.mjs:2-4",
+    "Input: codeality.yml indented with four spaces, or a job line such as `  dart: # the gate`.",
+    "Result: doctor reports dart-gate-job-missing, \"codeality.yml has no job dart\", for a workflow that has it. The Go and Swift checks use the same function.",
+    "Evidence: reproduced: hasJob gives false for both texts and true for the two-space form without a comment.",
+    "Smallest next step: read the keys of jobs with the workflow YAML parser the package already uses.",
+    "Recheck the reported input against `packages/codeality/src/estate/hasJob.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "Both texts give true, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Find a workflow job whatever its indentation or trailing comment",
+  "evidence": [
+    "8713e1cc: hasJob parses the YAML. New tests/estate/hasJob.test.mjs; estate and native check tests: 67 passed."
+  ]
+}

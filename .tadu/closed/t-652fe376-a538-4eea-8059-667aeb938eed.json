@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-652fe376-a538-4eea-8059-667aeb938eed",
+  "title": "Resolve light-dark() palette tokens in the colour scheme of the capture",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "palette"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/ui-quality/assets/probe.js:41-61,880-888",
+    "Input: palette.variablePrefixes with a token such as `--brand-bg: light-dark(#fff, #111)`, on the dark capture.",
+    "Result: the token is read as a grey that is neither value, so palette reports the correct dark colour as outside the palette.",
+    "Evidence: reproduced in headless Chromium with the dark scheme: --brand-bg came back as [133, 133, 133, 1]. A custom property keeps the light-dark() text, and the detached canvas has no colour scheme to resolve it with.",
+    "Smallest next step: read each token through the computed color of a hidden element in the page before the canvas.",
+    "Recheck the reported input against `packages/ui-quality/assets/probe.js` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "The token gives #111 on the dark capture and #fff on the light one, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Resolve light-dark() palette tokens in the colour scheme of the capture",
+  "evidence": [
+    "d47ab8b1: light-dark() colour tokens are resolved through a hidden element in the page. New probeFacts case gives #111 dark and #fff light, failed before; probeFacts and palette tests: 11 passed."
+  ]
+}

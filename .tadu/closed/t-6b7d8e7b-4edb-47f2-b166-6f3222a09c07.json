@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-6b7d8e7b-4edb-47f2-b166-6f3222a09c07",
+  "title": "Check the runtime configuration when the Nuxt server starts",
+  "state": "done",
+  "category": "templates",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "nuxt"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: templates/nuxt-app/app/plugins/validateEnv.ts:3-9, templates/nuxt-app/nuxt.config.ts:35, templates/nuxt-app/.env.example:1-2",
+    "Input: a deployment of the nuxt-app template without NUXT_PUBLIC_API_BASE_URL.",
+    "Result: the server starts, prints Listening and answers /api/greeting, and each page request fails with a 500. The comments promise a check at startup that stops the app.",
+    "Evidence: validateEnv.ts is an app plugin, and Nuxt runs app plugins for each rendered request (applyPlugins in nuxt/dist/app/entry.js:30), not when the server process starts. Found by reading, not run.",
+    "Smallest next step: validate in a server plugin (server/plugins) and keep the app plugin for the browser, or correct the comments.",
+    "Recheck the reported input against `templates/nuxt-app/app/plugins/validateEnv.ts` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "The built server exits with the name of the missing variable when it is started without it"
+  ],
+  "closed": "2026-12-30",
+  "result": "Check the runtime configuration when the Nuxt server starts",
+  "evidence": [
+    "d3b408e7: Nitro plugin validates runtime config. Built server without the variable exits naming NUXT_PUBLIC_API_BASE_URL; with it, page returns 200. nuxt-app tests 5/5, type-check, lint, knip, format, test:audit pass; install templates synced."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-d41300c2-ae5a-415b-a4bf-d94f06397098",
+  "title": "Report a table that cuts a column while another column has spare width",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: at 1440px a sales invoice list left a wide empty band in one column while the customer name and due date beside it ended in an ellipsis. ragged-column leaves tables out, text-clipped leaves ellipsis out, and crowded-meta-line judges flex rows only, so the check was clean.",
+    "For each table or grid compare, per column, the width of the widest visible cell text with the width of the column. Report a column with cut cells when the unused width of its sibling columns would have shown the text; name both columns and the pixels."
+  ],
+  "done_when": [
+    "A table fixture with one cut column and one column with enough spare width is reported with both names; the same table with no spare width, and one with nothing cut, stay clean."
+  ],
+  "closed": "2026-12-30",
+  "result": "Report a table that cuts a column while another column has spare width",
+  "evidence": [
+    "d9c379ce: Added starved-column rule for a table cutting one column beside spare width. vitest run tests/cli.starved-column.integration.test.ts: 1 passed."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-38b408d0-26ac-46f9-8eeb-afcc32608bfb",
+  "title": "Say so when doctor finds no supported project in a repository",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/cli/runDoctor.mjs:80,104-110",
+    "Input: a repository with no npm, Python, Rust, Go, Dart or Swift project, or one whose projects are all in skipped directories.",
+    "Result: \"0 findings\" and exit 0, the same as a repository that passes. The unsupported state only appears in the workspace table.",
+    "Evidence: reproduced with a fixture repository.",
+    "Smallest next step: print a line that no supported project was found, and include it in the JSON output.",
+    "Recheck the reported input against `packages/codeality/src/cli/runDoctor.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "The output of an unsupported repository differs from a clean one"
+  ],
+  "closed": "2026-12-30",
+  "result": "Say so when doctor finds no supported project in a repository",
+  "evidence": [
+    "08fb4aec: An info finding projects:none appears in text and JSON output, exit 0. vitest tests/doctor, tests/cli, tests/integration.test.mjs: 86 passed."
+  ]
+}

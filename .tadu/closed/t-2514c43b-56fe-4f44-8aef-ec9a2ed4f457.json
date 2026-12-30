@@ -1,0 +1,30 @@
+{
+  "tadu": 2,
+  "id": "t-2514c43b-56fe-4f44-8aef-ec9a2ed4f457",
+  "title": "Retry the ship push once when a long pre-push gate drops the connection",
+  "state": "done",
+  "category": "codeality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-22",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "InteliFactu, 2026-12-22: 'pnpm ship' ran the pre-push database suites for 581 s, all passed, then 'git push origin <sha>:refs/heads/main failed (SIGPIPE)' and ship exited 1 without publishing. The remote had not moved. A second 'pnpm ship' of the same commit pushed at once, because the repository's hook skips suites already passed for the same code. Smallest next step: when the push dies by SIGPIPE, read the remote ref; if it has not moved, push once more, with a test that simulates it.",
+    "consumer-ao, 2026-12-23: a plain git push over SSH ran a 401 s gate, all passed, then died with \"Connection to github.com closed by remote host\" (exit 141) and main did not move. This repository has no skip for suites already passed, so a plain retry repeats the whole gate and drops again. A second SSH push dropped the same way. A push over HTTPS with the gh credential helper then ran the same gate and published. The global insteadOf rule rewrites https://github.com/ to SSH, so the command needs a longer insteadOf for the owner."
+  ],
+  "done_when": [
+    "Reproduce the reported input and add a regression check that fails before the fix, passes afterwards and preserves the adjacent valid case."
+  ],
+  "closed": "2026-12-30",
+  "result": "Retry the ship push once when a long pre-push gate drops the connection",
+  "evidence": [
+    "f1e51c39: ship reads origin and pushes once more when git push dies by SIGPIPE or 141. vitest tests/ship: 23 passed, with tests simulating one and two dropped pushes."
+  ]
+}

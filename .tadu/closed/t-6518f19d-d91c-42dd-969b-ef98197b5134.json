@@ -1,0 +1,28 @@
+{
+  "tadu": 2,
+  "id": "t-6518f19d-d91c-42dd-969b-ef98197b5134",
+  "title": "Give the db-quality baseline integration tests a timeout that holds on a busy machine",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "test",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "packages/db-quality/tests/baseline/withoutQueryDatabase.integration.test.ts: 2 of 14 tests passed the 5 s limit.",
+    "Evidence: rerun alone at a load average in the hundreds, 12 passed and 2 timed out."
+  ],
+  "done_when": [
+    "the file passes on a machine at that load"
+  ],
+  "closed": "2026-12-30",
+  "result": "Give the db-quality baseline integration tests a timeout that holds on a busy machine",
+  "evidence": [
+    "c53484f9: describe timeout set to 60 s. vitest tests/baseline/withoutQueryDatabase.integration.test.ts: 4 passed at load average 35 to 106."
+  ]
+}

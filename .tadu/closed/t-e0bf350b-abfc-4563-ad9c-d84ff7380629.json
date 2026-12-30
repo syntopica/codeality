@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-e0bf350b-abfc-4563-ad9c-d84ff7380629",
+  "title": "Follow local composite actions when looking for gates in CI",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/ci/traceWorkflows.mjs:41-42",
+    "Input: a CI job whose steps are `uses: ./.github/actions/check`, where action.yml runs `pnpm check:ci`.",
+    "Result: the eleven gates are reported as never invoked.",
+    "Evidence: reproduced with doctor on a fixture repository.",
+    "Smallest next step: when uses starts with ./, read the run steps of its action.yml as steps of the job.",
+    "Compare the reported case at `packages/codeality/src/ci/traceWorkflows.mjs` with `git show 35987220 -- packages/codeality/src/ci/traceWorkflows.mjs` before changing it again."
+  ],
+  "done_when": [
+    "Gates that run inside a local action count, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Follow local composite actions when looking for gates in CI",
+  "evidence": [
+    "181dddbd: Run steps of local composite actions, nested and under a checkout path, count as job steps. New tests/ci/localActions.test.mjs; tests/ci, checks, doctor: 240 passed."
+  ]
+}

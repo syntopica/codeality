@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-f4e903d3-3e1c-49eb-b62b-4a8cb54d65dc",
+  "title": "Make the quick start and the adoption guides run as written",
+  "state": "done",
+  "category": "docs",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: README.md:263-277, docs/adoption/existing-repo.md:131-134 and section 8, docs/migration.md:45",
+    "Input: a reader follows the steps in a repository without lint, type-check or format:check scripts, or copies a template out.",
+    "Result: (1) `create-baseline --write` adds check:ci, which calls those three scripts, but does not add them, and the line of --soft installs no eslint, prettier or typescript: check:ci stops at a missing script. (2) `pnpm exec create-baseline --check` is not found, because no step installs that package. (3) the new-repo step runs `pnpm install` in a copy whose dependencies still say workspace:*, so the install fails; only templates/README.md explains the replacement.",
+    "Evidence: (1) was read from the scripts after a --write in a fixture. (2) and (3) by reading the steps and the template manifests.",
+    "Smallest next step: point the existing-repo path at `codeality install --write`, use `pnpm dlx` for the check, and link templates/README.md from the new-repo step.",
+    "Recheck the reported input against `docs/adoption/existing-repo.md` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "Each documented sequence works in a fixture that has only what the text asks for"
+  ],
+  "closed": "2026-12-30",
+  "result": "Make the quick start and the adoption guides run as written",
+  "evidence": [
+    "1d9f2108: Quick start and adoption steps use codeality install --write. Checked on scratch fixtures; the ts-package template copy with published versions ran check:ci through to knip with no failure shown."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-86b172da-a621-4b18-bbed-0edd6d91e6bb",
+  "title": "Check that failed actions of an app all report in the same place",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: failures appeared in a toast on one screen, under the button on another and in a banner on a third, and some vanished before they could be read. action-silent only checks that something appears after the first form is submitted.",
+    "Record where the failure message of each action probe appears (live region, beside the control, banner) and whether it is still there after 10 seconds. Report once per run the screens that differ from the majority. Field validation messages stay beside their field and are not compared."
+  ],
+  "done_when": [
+    "A run over fixtures with one odd screen names that screen and both places; a message that disappears by itself is reported; a run with one shared place stays clean."
+  ],
+  "closed": "2026-12-30",
+  "result": "Check that failed actions of an app all report in the same place",
+  "evidence": [
+    "f3128b61: Opt-in action-feedback-place and action-feedback-vanishes read the failed first-form submit. vitest run tests/cli.action-feedback tests/cli.table-silent: 4 passed."
+  ]
+}

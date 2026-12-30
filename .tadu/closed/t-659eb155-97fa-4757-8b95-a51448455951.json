@@ -1,0 +1,36 @@
+{
+  "tadu": 2,
+  "id": "t-659eb155-97fa-4757-8b95-a51448455951",
+  "title": "Run the Rust checks of the tauri-app template in its CI",
+  "state": "done",
+  "category": "templates",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "rust"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: templates/tauri-app/package.json (check:ci), templates/tauri-app/.github/workflows/ci.yml, templates/tauri-app/lefthook.yml",
+    "Input: a project made from the template with an unwrap() or broken Rust in src-tauri.",
+    "Result: CI, hooks and check:ci are green: none of them runs cargo. The template ships baseline.toml, clippy.toml, deny.toml and strict lints that nothing applies.",
+    "Evidence: by reading. The templates README says nothing about it, docs/guides/rust-baseline-adoption.md describes a manual step for other projects, and the CI of this repository does not build the crate either.",
+    "Smallest next step: add a rust job with cargo fmt, clippy with -D warnings and cargo baseline check, with src-tauri as its working directory.",
+    "Also: the crate has to compile first; see the task about the icons and the Tauri CLI of this template.",
+    "Also: Cargo.toml sets unused_crate_dependencies to warn, and serde and serde_json are used by no file of the crate, while src/main.rs uses only the library. By reading, clippy with -D warnings would fail on an untouched template; not run.",
+    "Recheck the reported input against `templates/tauri-app/package.json` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "An unwrap() in src-tauri fails the template CI"
+  ],
+  "closed": "2026-12-30",
+  "result": "Run the Rust checks of the tauri-app template in its CI",
+  "evidence": [
+    "a6945371: Added a rust CI job (fmt, clippy, cargo baseline check) and two missing semicolons. On a copy all three passed; an added unwrap failed clippy. actionlint clean; node tests passed."
+  ]
+}

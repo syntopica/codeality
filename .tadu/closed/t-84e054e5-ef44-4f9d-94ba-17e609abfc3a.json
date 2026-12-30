@@ -1,0 +1,31 @@
+{
+  "tadu": 2,
+  "id": "t-84e054e5-ef44-4f9d-94ba-17e609abfc3a",
+  "title": "Stop a changed tsconfig from reusing a stale incremental cache on TypeScript 7",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "quality-gate"
+  ],
+  "created": "2026-12-23",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "The shared tsconfig base sets incremental. With typescript 7.0.2, changing lib in tsconfig.json keeps the old tsconfig.tsbuildinfo, so tsc reports results for the previous options until the file is deleted. typescript6 invalidates it. Seen on 2026-12-23 while adopting the baseline in a repository.",
+    "Reproduction: one file that uses window, incremental true, lib es2024: tsc fails. Add dom to lib and run again: 7.0.2 still fails, and passes after deleting tsconfig.tsbuildinfo. Only the false failure was tested; a false pass after removing a lib is likely and untested. The ESLint content cache also survives a tsconfig change.",
+    "Reproduce the reported input and add a regression check that fails before the fix, passes afterwards and preserves the adjacent valid case."
+  ],
+  "done_when": [
+    "A tsconfig change cannot reuse old results in a repository on the shared preset, proven by the reproduction, or an upstream fix is adopted."
+  ],
+  "closed": "2026-12-30",
+  "result": "Stop a changed tsconfig from reusing a stale incremental cache on TypeScript 7",
+  "evidence": [
+    "50cd2d39: Native compiler raised to ^7.1.2; eslint-config base puts compiler options in settings so ESLint cache invalidates. New compiler test fails on 7.0.2; scripts 33, eslint-config 33, codeality install/doctor 152 passed."
+  ]
+}

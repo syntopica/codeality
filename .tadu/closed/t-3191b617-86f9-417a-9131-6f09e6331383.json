@@ -1,0 +1,29 @@
+{
+  "tadu": 2,
+  "id": "t-3191b617-86f9-417a-9131-6f09e6331383",
+  "title": "Stop create-baseline from writing pnpm scripts into an npm, Yarn or Bun project",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-29",
+  "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
+  "discovered_from": "t-ead9a6b0-af5c-41f3-8ef7-65455970f9ee",
+  "notes": [
+    "packages/codeality/src/scaffold/writeMissing.mjs and src/conformance/applyFixes.mjs do not detect the package manager; only codeality install does.",
+    "Evidence: seen by reading the source; not reproduced."
+  ],
+  "done_when": [
+    "create-baseline refuses or adapts in a project that does not use pnpm, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Stop create-baseline from writing pnpm scripts into an npm, Yarn or Bun project",
+  "evidence": [
+    "487a01ea: Reproduced on an npm project. create-baseline --write and --fix now exit 2 and write nothing under npm, Yarn or Bun. vitest tests/legacy and related: 27 passed."
+  ]
+}

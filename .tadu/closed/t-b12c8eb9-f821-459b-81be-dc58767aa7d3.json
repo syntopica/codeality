@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-b12c8eb9-f821-459b-81be-dc58767aa7d3",
+  "title": "Read the codeality-swift ref when it comes before the repository key",
+  "state": "done",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "swift"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/swift/swiftToolPin.mjs:6-12",
+    "Input: a checkout step whose with: lists `ref: codeality-swift-v0.1.0` before `repository: syntopica/codeality`.",
+    "Result: the pin is null, so doctor reports swift-pin-not-released instead of the outdated version. If a later step has its own ref, that one is read instead.",
+    "Evidence: reproduced: swiftToolPin gives null for that order and 0.1.0 for the other. The search for ref starts at the repository line.",
+    "Smallest next step: take repository and ref from the same parsed with: map.",
+    "Recheck the reported input against `packages/codeality/src/swift/swiftToolPin.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "Both orders give 0.1.0, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Read the codeality-swift ref when it comes before the repository key",
+  "evidence": [
+    "ce65b06d: repository and ref taken from the same parsed checkout step. vitest swiftEstate and toolFreshnessCheck: 14 passed. Final run of checks, discovery, estate and doctor tests: 320 passed."
+  ]
+}

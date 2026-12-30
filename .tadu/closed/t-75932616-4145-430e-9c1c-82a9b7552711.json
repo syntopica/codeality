@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-75932616-4145-430e-9c1c-82a9b7552711",
+  "title": "Fail codeality-swift check when a path argument matches no file",
+  "state": "done",
+  "category": "dart-and-swift-baseline",
+  "type": "bug",
+  "priority": "high",
+  "kind": "task",
+  "labels": [
+    "swift"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality-swift/Sources/CodealitySwiftCore/Engine/IsWithinAny.swift:2-8 and Engine/CheckProject.swift",
+    "Input: `codeality-swift check ./Sources` or a typo such as `Source`, on a project with violations.",
+    "Result: no file matches the plain prefix and the check exits 0 with 0 findings.",
+    "Evidence: the Go and Dart halves of the earlier task are fixed; Swift needs macOS or a Swift toolchain and was left out.",
+    "Smallest next step: normalise the argument as codeality-dart does in lib/src/traversal/target_path.dart and select_files.dart: a missing path, or a directory without a collected file, exits 2; an existing file the configuration leaves out is named on stderr and skipped, so a hook can pass every staged file.",
+    "The no-match change f0b4ef23 targets Dart. Exercise the Swift command separately with an unmatched path and an existing path."
+  ],
+  "done_when": [
+    "Tests pass `./Sources` and an absolute path and get the findings, a path that matches nothing exits 2, an existing excluded file is skipped with a warning"
+  ],
+  "closed": "2026-12-30",
+  "result": "Fail codeality-swift check when a path argument matches no file",
+  "evidence": [
+    "7d8b88ca: Reproduced: ./Sources, Source and absolute path gave 0 findings, exit 0. Paths now normalised; unmatched exits 2, left-out file warns on stderr. CheckCommandTests passed (10)."
+  ]
+}

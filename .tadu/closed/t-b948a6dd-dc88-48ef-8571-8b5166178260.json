@@ -1,0 +1,36 @@
+{
+  "tadu": 2,
+  "id": "t-b948a6dd-dc88-48ef-8571-8b5166178260",
+  "title": "Do not say that a codeality-py doctest project has no test file",
+  "state": "done",
+  "category": "python-baseline",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "labels": [
+    "python"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-24",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality-py/src/codeality_py/gate/gate_stages.py (failure_hint), packages/codeality-py/src/codeality_py/gate/run_stage.py:67",
+    "Input: addopts = --doctest-modules, no test_*.py, and a doctest that fails; codeality-py gate.",
+    "Result: the pytest stage starts with \"the project has no test file; add one, as in tests/test_example.py\", though pytest ran a test and that test failed.",
+    "Evidence: reproduced with gate --json.",
+    "Smallest next step: add the hint only when pytest's output says that no tests ran, or that a path does not exist.",
+    "Risk: do not test for exit code 5 alone. With --cov-fail-under=80, which init sets, pytest exits 1 when it collects nothing, and the hint would be lost in the usual case.",
+    "Compare the reported case at `packages/codeality-py/src/codeality_py/gate/gate_stages.py` with `git show b8890cfd -- packages/codeality-py/src/codeality_py/gate/gate_stages.py` before changing it again."
+  ],
+  "done_when": [
+    "The failing doctest shows no hint, with a test",
+    "A project without tests shows the hint with and without a coverage threshold, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Do not say that a codeality-py doctest project has no test file",
+  "evidence": [
+    "fd041d65: The hint is added only when output says no tests ran or a path is missing. New tests/gate/test_no_test_hint.py covers no tests with and without threshold, and a failing doctest; gate tests: 53 passed."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tadu": 2,
+  "id": "t-e5beb9f5-d042-4f28-b9d9-033790a8d00c",
+  "title": "Report a date, amount or document number cut with an ellipsis",
+  "state": "done",
+  "category": "ui-quality",
+  "type": "feature",
+  "priority": "high",
+  "kind": "task",
+  "created": "2026-12-28",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Found by eye in a consumer invoicing app, December 2026: the due date column showed a cut date at 1440px, large amounts were cut in the same list, and invoice numbers were cut on phones. A cut name can be guessed; a cut date, amount or number is wrong data. No rule covers it because the text ends in a deliberate ellipsis.",
+    "Report any element with an active horizontal ellipsis or line clamp whose whole text is a date, an amount, a percentage or a document number, in tables, cards and drawer headers. Read the full text from the DOM; a title attribute does not excuse it."
+  ],
+  "done_when": [
+    "Fixtures with a cut date, a cut amount and a cut invoice number are reported at desktop and phone width; a cut long name and the uncut values stay clean."
+  ],
+  "closed": "2026-12-30",
+  "result": "Report a date, amount or document number cut with an ellipsis",
+  "evidence": [
+    "d37ae283: Added value-truncated rule for dates, amounts and numbers cut with an ellipsis. vitest run tests/rules/valueTruncated.test.ts: 22 passed; tests/cli.value-truncated.integration.test.ts: 1 passed."
+  ]
+}

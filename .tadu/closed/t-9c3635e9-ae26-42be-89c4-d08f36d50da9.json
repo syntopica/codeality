@@ -1,0 +1,34 @@
+{
+  "tadu": 2,
+  "id": "t-9c3635e9-ae26-42be-89c4-d08f36d50da9",
+  "title": "Accept the clippy and deny configuration that cargo reads from a parent folder or another name",
+  "state": "done",
+  "category": "adoption-findings",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "rust"
+  ],
+  "created": "2026-12-24",
+  "started": "2026-12-29",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "Where: packages/codeality/src/checks/rust/rustConfigCheck.mjs:6-11",
+    "Input: a crate governed by the `clippy.toml` of a parent directory, or a project with `.config/deny.toml`.",
+    "Result: doctor reports a missing file that `cargo baseline init` now rightly declines to write, so the finding cannot be solved.",
+    "Evidence: by reading; init behaviour covered by init_does_not_hide_the_config_of_a_parent_directory in cargo-baseline.",
+    "Smallest next step: use the same lookup as packages/cargo-baseline/src/commands/init/plan_asset.rs.",
+    "Recheck the reported input against `packages/codeality/src/checks/rust/rustConfigCheck.mjs` at 563d1c20. Use the original failure as the regression case."
+  ],
+  "done_when": [
+    "A crate below a parent clippy.toml and a project with .config/deny.toml give no missing-file finding"
+  ],
+  "closed": "2026-12-30",
+  "result": "Accept the clippy and deny configuration that cargo reads from a parent folder or another name",
+  "evidence": [
+    "fa1d62de: rust:config looks up parent folders to the repository root and accepts .config/deny.toml. vitest rustConfigCheck.test.mjs: 5 passed."
+  ]
+}
