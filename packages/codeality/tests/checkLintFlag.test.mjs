@@ -70,6 +70,29 @@ describe('checkLintFlag', () => {
     expect(finding.level).toBe('info')
   })
 
+  it('judges the flag on the eslint command of a chain', () => {
+    const [finding] = checkLintFlag({
+      scripts: { lint: 'eslint . && stylelint "**/*.css" --max-warnings 0' },
+    })
+    expect(finding.message).toContain('missing')
+    expect(finding.fix.value).toBe(
+      'eslint . --max-warnings 0 && stylelint "**/*.css" --max-warnings 0',
+    )
+    expect(
+      checkLintFlag({
+        scripts: { lint: 'eslint . --max-warnings 0 && x --max-warnings 9' },
+      }),
+    ).toEqual([])
+    expect(
+      checkLintFlag({
+        scripts: { lint: 'turbo run lint && eslint scripts' },
+      })[0].level,
+    ).toBe('error')
+    expect(
+      checkLintFlag({ scripts: { lint: 'turbo run lint eslint' } })[0].level,
+    ).toBe('info')
+  })
+
   it('reports a project with no lint script at all', () => {
     const [finding] = checkLintFlag({ scripts: {} })
     expect(finding.id).toBe('lint-script')

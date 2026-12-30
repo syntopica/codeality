@@ -1,4 +1,5 @@
 import { dropsFlags } from './dropsFlags.mjs'
+import { shellSegments } from './shellSegments.mjs'
 
 /**
  * `script` with `flag` added to the command that runs `tool`, or null when
@@ -9,21 +10,14 @@ import { dropsFlags } from './dropsFlags.mjs'
  */
 export function appendScriptFlag(script, tool, flag) {
   const text = script.trim()
-  // Quoted text is matched first, so an operator inside it splits nothing.
-  const operators = [
-    ...text.matchAll(
-      /"(?:\\.|[^"\\])*"|'[^']*'|(&&|\|\||[;|\n]|(?<!>)&(?!>))/g,
-    ),
-  ].filter((match) => match[1])
-  if (!operators.length) return dropsFlags(text) ? null : `${text} ${flag}`
-  const starts = [0, ...operators.map((op) => op.index + op[0].length)]
-  const ends = [...operators.map((op) => op.index), text.length]
-  const found = starts
-    .map((start, index) => text.slice(start, ends[index]).trimEnd())
-    .map((command, index) => ({ command, end: starts[index] + command.length }))
-    .filter(({ command }) => tool.test(command))
+  const segments = shellSegments(text)
+  if (segments.length === 1) {
+    return dropsFlags(text) ? null : `${text} ${flag}`
+  }
+  const found = segments.filter(({ command }) => tool.test(command))
   if (found.length !== 1) return null
-  const [{ command, end }] = found
+  const [{ command, start }] = found
+  const end = start + command.length
   if (/[)}]$/.test(command) || dropsFlags(command)) return null
   return `${text.slice(0, end)} ${flag}${text.slice(end)}`
 }

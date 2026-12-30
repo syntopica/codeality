@@ -1,8 +1,12 @@
 import { appendScriptFlag } from './appendScriptFlag.mjs'
 import { memberScripts } from './memberScripts.mjs'
+import { shellSegments } from './shellSegments.mjs'
 
 const NUMERIC_BUDGET = /--max-warnings[=\s]+([1-9]\d*)/
 const ZERO_BUDGET = /--max-warnings[=\s]+0(?!\d)/
+// ESLint itself, not a config file or a script that carries its name.
+const ESLINT_COMMAND = /(?:^|[\s/])eslint(?=[\s)]|$)|\bnext\s+lint\b/
+const DELEGATES = /\b(?:turbo|nx|lerna)\b|--recursive|\s-r\b/
 const DELEGATED = {
   id: 'lint-flag',
   level: 'info',
@@ -49,12 +53,19 @@ export function checkLintFlag({ scripts, members }) {
   // A delegating script (`turbo run lint`, `pnpm -r lint`) carries the flag in
   // the packages it fans out to, not here. Reporting it against the root would
   // be a false positive on every monorepo.
-  if (/\b(?:turbo|nx|lerna)\b|--recursive|\s-r\b/.test(lint)) {
-    return [DELEGATED]
-  }
+  const direct = shellSegments(lint)
+    .map(({ command }) => command)
+    .filter(
+      (command) => ESLINT_COMMAND.test(command) && !DELEGATES.test(command),
+    )
+  if (!direct.length && DELEGATES.test(lint)) return [DELEGATED]
+  // Each ESLint command carries its own flag: another tool's does not count.
+  // A script that names none is judged whole.
+  const judged = direct.length ? direct : [lint]
 
-  const budget = NUMERIC_BUDGET.exec(lint)
-  if (budget) {
+  const over = judged.find((command) => NUMERIC_BUDGET.test(command))
+  if (over) {
+    const budget = NUMERIC_BUDGET.exec(over)
     return [
       {
         id: 'lint-flag',
@@ -68,17 +79,22 @@ export function checkLintFlag({ scripts, members }) {
         fix: {
           kind: 'set-script',
           name: 'lint',
-          value: lint.replace(NUMERIC_BUDGET, '--max-warnings 0'),
+          value: lint.replace(
+            over,
+            over.replace(NUMERIC_BUDGET, '--max-warnings 0'),
+          ),
         },
       },
     ]
   }
 
-  if (ZERO_BUDGET.test(lint)) return []
+  if (judged.every((command) => ZERO_BUDGET.test(command))) {
+    return DELEGATES.test(lint) ? [DELEGATED] : []
+  }
 
   const value = appendScriptFlag(
     lint,
-    /\beslint\b|\bnext\s+lint\b/,
+    direct.length ? ESLINT_COMMAND : /\beslint\b|\bnext\s+lint\b/,
     '--max-warnings 0',
   )
   return [
