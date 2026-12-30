@@ -9,7 +9,12 @@ from codeality_py.test_audit.audit_report import AuditReport
 
 
 def phase_report(phases: list[tuple[str, str, float]]) -> AuditReport:
-    """Compare setup with call time and rank node IDs by total measured time."""
+    """Compare setup with call time and rank node IDs by total measured time.
+
+    Setup under 50 ms in the whole run is noise, not a finding: the times are
+    totals, so many small setups still count once they add up.
+    """
+    minimum_setup = 0.05
     totals: defaultdict[str, float] = defaultdict(float)
     tests: defaultdict[str, float] = defaultdict(float)
     for node, phase, seconds in phases:
@@ -20,7 +25,7 @@ def phase_report(phases: list[tuple[str, str, float]]) -> AuditReport:
     evidence = tuple(f"{phase}: {totals[phase]:.6f}s" for phase in ("setup", "call", "teardown"))
     finding = AuditFinding("setup-dominates", "Fixture setup exceeded test call time.", evidence)
     return AuditReport(
-        findings=(finding,) if totals["setup"] > totals["call"] else (),
+        findings=(finding,) if totals["setup"] > max(totals["call"], minimum_setup) else (),
         observations=(
             AuditObservation("phase-times", f"Setup used {share:.1%} of measured time.", evidence),
             AuditObservation(

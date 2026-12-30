@@ -72,8 +72,8 @@ to = ["src/app/db"]              # ...counts as a change to these paths
 once, with the project's configuration. It reports setup, call and teardown time
 and ranks the ten slowest tests by their combined phase time. In parallel suites
 these are accumulated worker seconds. The command exits with pytest's status on
-failure or 1 when fixture setup exceeds call time. Pytest diagnostics go to
-stderr so callers can parse the JSON on stdout.
+failure or 1 when fixture setup exceeds both call time and 50 ms in the whole
+run. Pytest diagnostics go to stderr so callers can parse the JSON on stdout.
 
 ## Suite audit: `test-audit`
 

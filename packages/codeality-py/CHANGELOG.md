@@ -96,6 +96,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `test-measure` no longer reports `setup-dominates` when fixture setup takes 50
+  ms or less in the whole run.
 - `test-audit` no longer counts an `asyncio.sleep` that a timeout or a cancel
   ends: only one awaited directly, or given to `asyncio.run` or
   `run_until_complete`, outside `asyncio.timeout` and `timeout_at`.
