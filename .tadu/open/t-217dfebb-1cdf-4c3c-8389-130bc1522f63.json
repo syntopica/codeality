@@ -1,0 +1,22 @@
+{
+  "tadu": 2,
+  "id": "t-217dfebb-1cdf-4c3c-8389-130bc1522f63",
+  "title": "Let codeality-swift gate accept existing format findings",
+  "state": "pending",
+  "category": "dart-and-swift-baseline",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "labels": [
+    "swift"
+  ],
+  "created": "2026-12-30",
+  "discovered_from": "t-8c01551c-0bb0-4707-9153-369104b01ae5",
+  "notes": [
+    "2026-12-30: the format stage takes no debt baseline (FormatStage.swift counts every finding as new), so gate exits 1 on an existing codebase although the README promises adoption without a rewrite. callrec and clawd-pet have no new structure or duplicate findings and still fail on format, with .swift-format already set to their 4 spaces. A one-time reformat would touch 280 files in callrec and leaves a few findings that need hand edits.",
+    "Both consumers run baseline check instead, which covers structure only, so format and duplicates are not enforced there. Decide between a baseline section for format and an opt-in to the stage."
+  ],
+  "done_when": [
+    "gate exits 0 on a codebase whose format findings are recorded, exits 1 on a new one, and callrec and clawd-pet run gate instead of baseline check"
+  ]
+}

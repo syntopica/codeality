@@ -7,12 +7,12 @@ export const NATIVE_TOOLS = {
   python: { name: 'syntopica-codeality-py' },
   dart: { name: 'codeality_dart' },
   go: { name: 'github.com/syntopica/codeality/packages/codeality-go' },
-  // Neither has a registry with binaries, and building one takes minutes, so
-  // these two have to be installed.
+  // Neither can run from a registry the way the ones above do, so these two
+  // have to be installed.
   swift: {
     name: 'codeality-swift',
     setup:
-      'build codeality-swift from https://github.com/syntopica/codeality and put it on PATH',
+      'download codeality-swift from https://github.com/syntopica/codeality/releases (tags codeality-swift-v<version>) and put it on PATH',
   },
   rust: {
     name: 'cargo-baseline',

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `install` points to the release binaries of codeality-swift when it is missing
+  or too old. It said to build it from source.
 - `install` gives a Nuxt project with a `server/` folder the
   `server/tsconfig.json` of the template, so ESLint reads the server files.
 - `install` writes a `vitest.config.ts` with ratcheting coverage thresholds in a
