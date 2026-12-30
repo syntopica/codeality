@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'executable_for.dart';
 import 'tool_run.dart';
 
 /// Run [executable] and capture its output. A tool that is not installed is
@@ -13,7 +14,7 @@ Future<ToolRun> runTool(
   final command = [executable, ...arguments].join(' ');
   try {
     final result = await Process.run(
-      executable,
+      executableFor(executable, environment),
       arguments,
       workingDirectory: workingDirectory,
       environment: environment,

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../baseline/infrastructure_error.dart';
+import '../gate/executable_for.dart';
 import 'git_location_variables.dart';
 import 'is_in_git_work_tree.dart';
 
@@ -21,7 +22,7 @@ Set<String>? gitVisibleFiles(
   final ProcessResult result;
   try {
     result = Process.runSync(
-      'git',
+      executableFor('git', environment),
       ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
       workingDirectory: directory,
       environment: {...environment ?? Platform.environment}

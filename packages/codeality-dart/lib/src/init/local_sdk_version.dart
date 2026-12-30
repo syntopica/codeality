@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../baseline/infrastructure_error.dart';
+import '../gate/executable_for.dart';
 import '../gate/is_flutter_project.dart';
 import 'flutter_framework_version.dart';
 
@@ -15,7 +16,7 @@ String localSdkVersion(String projectRoot, {Map<String, String>? environment}) {
   ]) {
     try {
       final result = Process.runSync(
-        command.first,
+        executableFor(command.first, environment),
         [...command.skip(1), '--version', '--machine'],
         workingDirectory: projectRoot,
         environment: environment,
