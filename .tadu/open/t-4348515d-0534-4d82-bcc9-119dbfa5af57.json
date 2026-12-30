@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-4348515d-0534-4d82-bcc9-119dbfa5af57",
   "title": "Give install adopters of the Nuxt template server/tsconfig.json",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-30",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "packages/codeality/templates/nuxt-app ships no server/tsconfig.json, so the server files of an adopter may stay out of the ESLint project service.",
     "Evidence: seen by reading the source; not reproduced."

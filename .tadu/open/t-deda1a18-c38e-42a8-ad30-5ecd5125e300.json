@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-deda1a18-c38e-42a8-ad30-5ecd5125e300",
   "title": "Recognise a search box named only by aria-label in the ui-quality probe",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-30",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "packages/ui-quality/src/capture/searchBoxOf.ts matches type=search, role=searchbox and placeholder words; placeholder-as-label also reads aria-label.",
     "Evidence: seen by reading the source; not reproduced."

@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-3f556733-e835-46b3-8a49-83bb6ff9f5cb",
   "title": "Recognise a Nuxt 4 solution tsconfig as generated",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-30",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "packages/codeality/src/legacy/extendsGeneratedTsConfig.mjs reads only `extends`; a tsconfig whose `references` point into .nuxt/ would be asked to extend the shared preset.",
     "Evidence: seen by reading the source; not reproduced."

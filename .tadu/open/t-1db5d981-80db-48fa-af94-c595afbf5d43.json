@@ -1,0 +1,21 @@
+{
+  "tadu": 2,
+  "id": "t-1db5d981-80db-48fa-af94-c595afbf5d43",
+  "title": "Keep the other IndexedDB records when one value cannot be saved in the session",
+  "state": "in_progress",
+  "category": "gate-kit-ui-quality",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-30",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
+  "notes": [
+    "One CryptoKey or Blob makes ui-quality leave the whole IndexedDB of the origin out of the saved session, and only the current origin is looked at. A sign-in kept beside it is made again on each run."
+  ],
+  "done_when": [
+    "A session with one unrestorable value in one database keeps the records of the other databases."
+  ]
+}

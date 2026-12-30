@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-35f0d438-3594-4c42-b3dc-5c81b754897b",
   "title": "Treat an npm --workspaces lint script as delegated in the lint flag check",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-29",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "discovered_from": "t-fa116853-329f-45e4-8872-87570aa16ed3",
   "notes": [
     "packages/codeality/src/conformance/checkLintFlag.mjs knows turbo, nx, lerna, --recursive and -r only, so npm run lint --workspaces is told it lacks --max-warnings 0.",

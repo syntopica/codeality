@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-72972ea7-ff5c-473e-ab0c-96b30864704e",
   "title": "Look up a .cts module that an ESLint config spreads",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-30",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "packages/codeality/src/eslint/localModuleCandidates.mjs tries .ts, .mts, .js, .mjs and .cjs, not .cts.",
     "Evidence: seen by reading the source; not reproduced."

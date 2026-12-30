@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-00a5de1a-1528-47f0-b455-9be115470477",
   "title": "Upgrade a quoted Dart activation version in install",
-  "state": "pending",
+  "state": "done",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
@@ -16,5 +16,10 @@
   ],
   "done_when": [
     "install --write rewrites a quoted codeality_dart version in CI, with a test"
+  ],
+  "closed": "2026-12-30",
+  "result": "Upgrade a quoted Dart activation version in install",
+  "evidence": [
+    "Install upgrades a quoted Dart activation version; 2ecdef72 with its regression test."
   ]
 }

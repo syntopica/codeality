@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-66816a9a-fdea-468d-8b76-4f9e678c8027",
   "title": "Run the Rust checks of the tauri-app template in the CI of this repository",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "testing",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-30",
+  "started": "2026-12-30",
   "queue": "backlog",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "The rust job of templates/tauri-app/.github/workflows/ci.yml runs only in copied projects. A template or cargo-baseline change that breaks clippy or cargo baseline check there leaves this repository green."
   ],

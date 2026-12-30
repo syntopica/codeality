@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-ae879142-12f1-4302-a9d9-8a989b134bf1",
   "title": "Check the codeality-swift ref of every checkout, not only the first",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-29",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "discovered_from": "t-2978369b-31ad-4018-9ecb-651bafbc4a94",
   "notes": [
     "packages/codeality/src/swift/codealityCheckout.mjs returns the first step that checks out the repository, so an old ref in a second job is not reported.",

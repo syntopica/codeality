@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-191d9f87-f310-4a6a-993b-681d2c05cbf2",
   "title": "Run cargo test and cargo deny in the CI of the tauri-app template",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-30",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "The template ships src-tauri/deny.toml; its rust job runs only fmt, clippy and cargo baseline check, less than the cargo-baseline init workflow.",
     "Evidence: both workflows read on 2026-12-29."

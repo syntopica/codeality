@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-e37c5163-b0ac-4b86-928a-2d1f9d881e3c",
   "title": "Classify the formatters, validators, mappers and selectors folders in the frontend boundaries",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "normal",
   "kind": "task",
   "created": "2026-12-30",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "packages/eslint-config/src/frontend-boundaries.ts lists utils but none of the folders that file-kind-placement requires, so those files are outside every element.",
     "Evidence: seen by reading the source; not reproduced."

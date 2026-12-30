@@ -2,13 +2,17 @@
   "tadu": 2,
   "id": "t-93c1e1e3-9f7d-46bc-b73d-1703ef3a248a",
   "title": "Type the Vitest globals in the templates that enable them",
-  "state": "pending",
+  "state": "in_progress",
   "category": "adoption-findings",
   "type": "bug",
   "priority": "low",
   "kind": "task",
   "created": "2026-12-30",
   "created_by": "agent:claude",
+  "started": "2026-12-30",
+  "assignees": [
+    "agent:claude"
+  ],
   "notes": [
     "ts-package, nestjs-app and astro-site set `globals`, and tsc does not know test and expect.",
     "Evidence: a probe test passed in vitest while tsc --noEmit reported TS2593 and TS2304 in the three."
