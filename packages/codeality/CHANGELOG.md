@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `install` adds `pnpm-lock.yaml` to `.prettierignore` along with the
+  `format:check` script, which failed on the lockfile.
 - `create-baseline --write` and `--fix` exit 2 and change nothing in an npm,
   Yarn or Bun project. They wrote scripts and a CI workflow that call pnpm.
 - `install` allows the `lefthook` install script of a pnpm workspace member in

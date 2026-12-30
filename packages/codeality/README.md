@@ -66,7 +66,9 @@ key that does not exist), `run` (a package manager command), `conflict` and
   the CI workflow. Hooks and commitlint are set up at the repository root only.
   A framework without a template of its own asks for `--profile <template>`. The
   scripts, hooks and workflow are written for pnpm, so a project of npm, Yarn or
-  Bun gets a `manual` line.
+  Bun gets a `manual` line. With the `format:check` script comes a
+  `.prettierignore` naming the lockfile, the build and coverage folders and the
+  tadu backlog; an existing one only gets the lockfile.
 - **Workflows that exist**, in any repository: each action pinned to a tag moves
   to the commit that tag points at now, so the same code keeps running and the
   updater offers later releases, a workflow that only reads gets

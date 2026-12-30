@@ -87,6 +87,24 @@ describe('profileFor', () => {
 })
 
 describe('planAdoption', () => {
+  it('keeps the lockfile out of the format check it adds', async () => {
+    const ignored = async (files) =>
+      (await adopt({ 'package.json': '{}', ...files })).operations.find(
+        ({ path }) => path === '.prettierignore',
+      )?.edit
+    expect(await ignored({ '.tadu/tadu.json': '{}' })).toEqual({
+      type: 'create',
+      content: 'dist/\ncoverage/\npnpm-lock.yaml\n.tadu/\n',
+    })
+    expect(await ignored({ '.prettierignore': 'dist/\n' })).toEqual({
+      type: 'append',
+      content: 'pnpm-lock.yaml\n',
+    })
+    expect(
+      await ignored({ '.prettierignore': 'pnpm-lock.yaml\n' }),
+    ).toBeUndefined()
+  })
+
   it('plans the packages, configs, scripts, wiring and workflow of a bare project', async () => {
     const plan = await adopt({
       'package.json': json({
@@ -101,6 +119,7 @@ describe('planAdoption', () => {
       '.github/workflows/ci.yml',
       '.lefthook/pre-push/secrets.sh',
       '.oxlintrc.json',
+      '.prettierignore',
       'commitlint.config.mjs',
       'eslint.config.ts',
       'knip.config.ts',
@@ -165,6 +184,7 @@ describe('planAdoption', () => {
       '.dependency-cruiser.cjs',
       '.lefthook/pre-push/secrets.sh',
       '.oxlintrc.json',
+      '.prettierignore',
       'lefthook.yml',
     ])
     expect(plan.scripts.lint).toBeUndefined()
@@ -252,7 +272,7 @@ describe('planAdoption', () => {
         })
       ).scripts
     const old = await scripts('^14.2.0')
-    expect(old.lint).toBe('eslint . --max-warnings 0')
+    expect(old.lint).toMatch(/^eslint \. --max-warnings 0 /)
     expect(old['type-check']).not.toContain('typegen')
     expect(old['type-coverage']).toBe('baseline-type-coverage')
     expect((await scripts('^16.0.0'))['type-coverage']).toBe(

@@ -22,6 +22,7 @@ import { fitNextScripts } from './fitNextScripts.mjs'
 import { inProject } from './inProject.mjs'
 import { planActionUpdater } from './planActionUpdater.mjs'
 import { planAllowedBuild } from './planAllowedBuild.mjs'
+import { planPrettierIgnore } from './planPrettierIgnore.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
 import { readConfigTemplate } from './readConfigTemplate.mjs'
@@ -128,6 +129,11 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
         owned: false,
       },
     })
+  }
+
+  // The lockfile lies at the repository root.
+  if (!nested && created.includes('format:check')) {
+    operations.push(...(await planPrettierIgnore(root, base)))
   }
 
   const generated = await extendsGeneratedTsConfig(directory)
