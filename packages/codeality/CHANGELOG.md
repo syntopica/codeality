@@ -21,6 +21,9 @@
   made the member a workspace of its own.
 - `doctor` checks the codeality-swift ref of every checkout in the CI workflow,
   not only the first.
+- `doctor` reads the codeality-swift version of a CI job that downloads the
+  release binary, as `codeality-swift init --ci` writes it from 0.3.0. An old
+  one went unnoticed.
 - A Nuxt 4 solution `tsconfig.json`, whose references all point into `.nuxt/`,
   counts as generated: no `@syntopica/tsconfig` is asked for, and its projects
   are not asked to extend a preset. A commented tsconfig is read, and a `../`

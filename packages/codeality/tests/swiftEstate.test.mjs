@@ -126,6 +126,22 @@ describe('checkSwiftPin', () => {
     ).toEqual(['swift-pin-not-released'])
   })
 
+  it('names a stale release whose binary the job downloads', () => {
+    const release =
+      'https://github.com/syntopica/codeality/releases/download/codeality-swift-v0.0.9'
+    const codealityWorkflow = `jobs:
+  swift:
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install codeality-swift
+        run: |
+          curl -O "${release}/$file" -O "${release}/SHA256SUMS"
+`
+    const findings = checkSwiftPin({ codealityWorkflow, versions: VERSIONS })
+    expect(findings.map((f) => f.id)).toEqual(['swift-pin-outdated'])
+    expect(findings[0].message).toContain('0.0.9')
+  })
+
   it('reports an old ref in a second job', () => {
     const codealityWorkflow = `jobs:
   build:
