@@ -114,5 +114,18 @@
       ]
     },
     "manual": "Run `codeality-test check` and `codeality-test affected` once after upgrading. Put `await` before each `fc.assert` they name, add `--cache` to the hook commands, remove obsolete snapshots with `vitest run -u`, and correct any unknown key in `codeality-test.json`."
+  },
+  {
+    "id": "codeality-swift-0.3.0-run-gate",
+    "package": "codeality-swift",
+    "version": "0.3.0",
+    "summary": "the project passes `codeality-swift gate` on 0.3.0 and its CI job verifies the attestation of the binary (0.3.0 can fail a project that passed 0.2.0)",
+    "applies": {
+      "fileExists": "codeality-swift.yaml"
+    },
+    "verify": {
+      "manualReceipt": "codeality-swift-0.3.0-run-gate"
+    },
+    "manual": "Run `codeality-swift init --ci --force` to replace the CI job, then `codeality-swift gate`, and work through the Action required list of 0.3.0 in the CHANGELOG."
   }
 ]
