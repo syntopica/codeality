@@ -6,7 +6,8 @@ import boundaries from 'eslint-plugin-boundaries'
  *
  * Intent:
  * - `components/**` stays UI-oriented: may import shared code, not service internals directly.
- * - `hooks`, `composables`, `types`, `utils`, `const`, `lib`, `store` are shared ownership layers.
+ * - `hooks`, `composables`, `types`, `utils`, `const`, `lib`, `store`, `formatters`,
+ *   `validators`, `mappers`, `selectors` are shared ownership layers.
  * - `services/**` holds integrations; may import shared utilities/types, not `components`.
  * - Root/shared code may call into `services` so hooks can orchestrate providers without
  *   leaking SDK details into TSX.
@@ -38,7 +39,8 @@ export const createFrontendBoundariesConfig = () => [
           pattern: ['components', 'src/components'],
           partialMatch: false,
         },
-        // shared layer: hooks, composables, types, lib, utils, const, constants, store, stores
+        // shared layer: hooks, composables, types, lib, utils, const, constants, store,
+        // stores, and the folders that `code-policy/file-kind-placement` asks for
         {
           type: 'shared',
           pattern: [
@@ -60,6 +62,14 @@ export const createFrontendBoundariesConfig = () => [
             'src/store',
             'stores',
             'src/stores',
+            'formatters',
+            'src/formatters',
+            'validators',
+            'src/validators',
+            'mappers',
+            'src/mappers',
+            'selectors',
+            'src/selectors',
           ],
           partialMatch: false,
         },

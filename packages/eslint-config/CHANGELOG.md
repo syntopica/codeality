@@ -7,6 +7,9 @@
 
 ### Action required
 
+- Expect `boundaries/dependencies` findings where a file under `formatters/`,
+  `validators/`, `mappers/` or `selectors/` (at the root or under `src/`)
+  imports from `components/` or `app/`. Move the shared part out of the view.
 - Expect new findings in files the presets did not reach before: the scripts of
   Vue components, `.mts` and `.cts` files, JavaScript test files, and everything
   under `tests/`. Fix them, or record the existing ones with
@@ -21,6 +24,9 @@
 
 ### Changes
 
+- fix: `/frontend-boundaries` treats `formatters/`, `validators/`, `mappers/`
+  and `selectors/` as shared code. They belonged to no element, so their imports
+  were never judged.
 - feat: `/vite-vue` applies the base rules to the script of a component, and
   `/code-quality` applies its size, complexity and SonarJS rules to it.
 - feat: `/base`, `/node`, `/nextjs`, `/vite-react` and `/code-quality` cover
