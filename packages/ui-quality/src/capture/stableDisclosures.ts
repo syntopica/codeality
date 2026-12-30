@@ -1,4 +1,6 @@
 import { DISCLOSURE_BUTTONS } from '@/capture/DISCLOSURE_BUTTONS.js'
+import { failWhenHung } from '@/capture/failWhenHung.js'
+import { hangLimitOf } from '@/capture/hangLimitOf.js'
 import { interactWithRoute } from '@/capture/interactWithRoute.js'
 import { isFatalCaptureError } from '@/capture/isFatalCaptureError.js'
 import { openRouteFresh } from '@/capture/openRouteFresh.js'
@@ -18,10 +20,14 @@ export const stableDisclosures = async (
 ): Promise<string[]> => {
   if (disclosures.length === 0) return disclosures
   try {
-    await openRouteFresh(page, route, request)
-    await interactWithRoute(page, route, screen)
-    const reloaded: ProbeResult = await page.evaluate(
-      `(${probe})(${JSON.stringify(route.main)})`,
+    const reloaded = await failWhenHung(
+      page,
+      hangLimitOf(request.axe),
+      async (): Promise<ProbeResult> => {
+        await openRouteFresh(page, route, request)
+        await interactWithRoute(page, route, screen)
+        return page.evaluate(`(${probe})(${JSON.stringify(route.main)})`)
+      },
     )
     const buttons = page.locator(route.main).first().locator(DISCLOSURE_BUTTONS)
     const named: string[] = []

@@ -1,8 +1,13 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import type { Page } from 'playwright'
 import { expect, it } from 'vitest'
 
 import { openRouteFresh } from '@/capture/openRouteFresh.js'
 import { parkPage } from '@/capture/parkPage.js'
+import { REPLACED_STORAGE_KEY } from '@/capture/REPLACED_STORAGE_KEY.js'
 import { withPage } from '@tests/withPage.js'
 
 const request = {
@@ -55,7 +60,9 @@ const storageAfter = async (firstBody: string): Promise<unknown> =>
       localStorage: { tab: 'open' },
     }
     await openRouteFresh(page, second, request)
-    return page.evaluate(`({ ...localStorage })`)
+    return page.evaluate(
+      `(({ '${REPLACED_STORAGE_KEY}': note, ...own }) => own)(localStorage)`,
+    )
   })
 
 it.each([
@@ -68,3 +75,24 @@ it.each([
   },
   30_000,
 )
+
+it('restores the storage of a site opened from files once its page was left', async () => {
+  const site = mkdtempSync(join(tmpdir(), 'uiq-site-'))
+  writeFileSync(join(site, 'first.html'), '<p>Ok</p>')
+  writeFileSync(join(site, 'second.html'), '<p>Ok</p>')
+  const files = { ...request, baseUrl: `file://${site}` }
+  const stored = await withPage(async (page) => {
+    const first = {
+      ...plainRoute,
+      path: '/first.html',
+      localStorage: { view: 'sales' },
+    }
+    await openRouteFresh(page, first, files)
+    // Where a route that failed leaves its page when the restore did not run.
+    await page.goto('about:blank')
+    const second = { ...plainRoute, path: '/second.html', localStorage: {} }
+    await openRouteFresh(page, second, files)
+    return page.evaluate(`({ ...localStorage })`)
+  })
+  expect(stored).toEqual({})
+})

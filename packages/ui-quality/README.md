@@ -201,7 +201,8 @@ Playwright 1.57 or later is needed.
   `allow-scripts` (an email client's message body) is always left out, since axe
   cannot run inside it and used to wait on it forever. An audit that outlives
   `axe.timeoutMs` (60 s by default) is reported as `a11y/axe-timeout` and the
-  run carries on.
+  run carries on. A page that answers nothing for 5 s longer than that, after it
+  loaded, is tried twice, then reported as `capture-failed`.
 - `initScripts` are files, from the project root, run in every page before the
   app's own scripts: the stub of a desktop shell's IPC bridge (Tauri, Electron)
   for a frontend that renders nothing without it, or a fixed clock.

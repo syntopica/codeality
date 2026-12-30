@@ -7,10 +7,10 @@ import { REPLACED_STORAGE_KEY } from '@/capture/REPLACED_STORAGE_KEY.js'
  */
 export const RESTORE_STORAGE_SCRIPT = `(() => {
   try {
-    const kept = JSON.parse(sessionStorage.getItem('${REPLACED_STORAGE_KEY}') ?? '{}')
+    const kept = JSON.parse(localStorage.getItem('${REPLACED_STORAGE_KEY}') ?? '{}')
     for (const [key, value] of Object.entries(kept))
       if (value === null) localStorage.removeItem(key)
       else localStorage.setItem(key, value)
-    sessionStorage.removeItem('${REPLACED_STORAGE_KEY}')
+    localStorage.removeItem('${REPLACED_STORAGE_KEY}')
   } catch {}
 })()`

@@ -68,8 +68,12 @@
 - Fix: `stress: true` no longer stalls on a cell holding a long run of spaces.
 - Fix: the `localStorage` of a route whose capture failed is restored before the
   next route is loaded, also when the page was still redirecting, had ended on
-  another origin or was hung. A route that hangs while it loads no longer stops
-  the routes after it.
+  another origin or was hung, on a site opened from files, and when the page
+  redirected at once. A route that hangs while it loads no longer stops the
+  routes after it.
+- A page that stops responding after it loaded no longer hangs the run. When it
+  answers nothing for `axe.timeoutMs` plus 5 s (65 s by default) it is tried
+  again, then reported as `capture-failed`, and the next route is captured.
 - `phone-action-missing` no longer puts record data in a finding: links and
   checkboxes that differ from one row or card to the next are left out, as are
   buttons labelled with their record's text, and an address or phone number in a
