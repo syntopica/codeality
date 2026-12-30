@@ -55,7 +55,7 @@ describe('the submit check', () => {
       const { port } = server.address() as AddressInfo
       await page.goto(`http://127.0.0.1:${String(port)}${path}`)
       if (path === '/worker') await page.evaluate(CONTROLLED)
-      expect(await checkAction(page, 'main')).toEqual([])
+      expect(await checkAction(page, 'main')).toEqual({ behaviour: [] })
       expect(page.url()).toBe('about:blank')
       expect(context.pages()).toEqual([page])
       await page.waitForTimeout(1_000)

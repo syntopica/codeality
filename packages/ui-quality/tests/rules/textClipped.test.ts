@@ -92,6 +92,11 @@ describe('textClipped', () => {
     expect(
       textClipped(snapshotOf([row, label, neighbour(590)]), ruleContext()),
     ).toEqual([])
+    const date = { ...label, text: '28/12/2026, 14:30' }
+    // The date is a finding of value-truncated.
+    expect(
+      textClipped(snapshotOf([row, date, neighbour(180)]), ruleContext()),
+    ).toEqual([])
   })
   it('reads a long list of truncated rows within the test timeout', () => {
     const rows = Array.from({ length: 2000 }, (_, index) => {
