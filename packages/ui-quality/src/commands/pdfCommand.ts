@@ -1,9 +1,6 @@
 import type { CommandIo } from '@/commands/CommandIo.js'
-import type { Finding } from '@/model/Finding.js'
 import { DEFAULT_PDF_MARGIN } from '@/pdf/DEFAULT_PDF_MARGIN.js'
-import { pdfBytesOf } from '@/pdf/pdfBytesOf.js'
-import { pdfFindings } from '@/pdf/pdfFindings.js'
-import { readPdfPages } from '@/pdf/readPdfPages.js'
+import { pdfInputsOf } from '@/pdf/pdfInputsOf.js'
 import { renderFindings } from '@/report/renderFindings.js'
 import { renderFindingsJson } from '@/report/renderFindingsJson.js'
 import { ConfigError } from '@syntopica/gate-kit/ConfigError'
@@ -25,20 +22,18 @@ export const pdfCommand = async (
       throw new ConfigError(
         'usage: codeality-ui pdf [--json] [--margin <points>] <file or URL>...',
       )
-    const findings: Finding[] = []
-    for (const input of positionals) {
-      const pages = await pdfBytesOf(io.root, input)
-        .then(readPdfPages)
-        .catch((error: unknown) => {
-          throw new ConfigError(`cannot read ${input}: ${String(error)}`)
-        })
-      for (const { number, texts } of pages)
-        if (texts.length === 0)
-          io.stderr(`${input} page ${String(number)}: no text to measure\n`)
-      findings.push(...pdfFindings(input, pages, margin))
-    }
+    const { findings, unreadable } = await pdfInputsOf(
+      io.root,
+      positionals,
+      margin,
+      io.stderr,
+    )
     const render = values['json'] ? renderFindingsJson : renderFindings
-    io.stdout(`${render(findings)}\n`)
+    // No report when nothing was read: an empty one would look like a pass.
+    if (unreadable.length < positionals.length)
+      io.stdout(`${render(findings)}\n`)
+    // After the findings: one bad input does not discard the other documents.
+    if (unreadable.length > 0) throw new ConfigError(unreadable.join('\n'))
     return findings.length > 0 ? ExitCode.FINDINGS : ExitCode.OK
   } catch (error) {
     return reportCommandError(error, io.stderr)

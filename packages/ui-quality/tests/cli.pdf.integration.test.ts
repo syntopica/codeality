@@ -102,6 +102,17 @@ endobj
 trailer<</Root 1 0 R>>
 %%EOF`,
   )
+  // Encrypted with a password nobody gives: the hashes match nothing.
+  writeFileSync(
+    join(root, 'locked.pdf'),
+    `%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 300]>>endobj
+4 0 obj<</Filter/Standard/V 1/R 2/P -4/O<${'1a'.repeat(32)}>/U<${'2b'.repeat(32)}>>>endobj
+trailer<</Root 1 0 R/Encrypt 4 0 R/ID[<${'3c'.repeat(16)}><${'3c'.repeat(16)}>]>>
+%%EOF`,
+  )
 }, 120_000)
 
 afterAll(() => {
@@ -171,6 +182,14 @@ describe('codeality-ui pdf', () => {
     const { out } = await run('long')
     expect(out).toContain('"subject": "Payment is due within thirty da…"')
     expect(out).not.toContain('order number')
+  })
+
+  it('keeps the findings of the other inputs, and names each unreadable one', async () => {
+    const { code, out } = await run('locked', 'drift', 'missing')
+    expect(code).toBe(2)
+    expect(out).toContain('Bank transfer details')
+    expect(out).toMatch(/cannot read locked\.pdf: PasswordException/)
+    expect(out).toContain('cannot read missing.pdf')
   })
 
   it('refuses a file it cannot read', async () => {
