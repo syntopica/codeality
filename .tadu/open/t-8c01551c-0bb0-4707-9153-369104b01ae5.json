@@ -20,7 +20,8 @@
   ],
   "notes": [
     "Install the released Swift binary on a clean supported host and compare its version and diagnostics with the source build.",
-    "codeality-swift 0.2.0 has no published binary, so a Swift project cannot adopt the baseline without building it. Trials on 2026-12-23 in two consumer projects: 22 structural findings in 507 files and 66 in 86 files. Both waive swift:adoption until 2027-06-30."
+    "codeality-swift 0.2.0 has no published binary, so a Swift project cannot adopt the baseline without building it. Trials on 2026-12-23 in two consumer projects: 22 structural findings in 507 files and 66 in 86 files. Both waive swift:adoption until 2027-06-30.",
+    "2026-12-30: codeality-swift 0.3.1 is published with binaries for linux-x86_64, linux-aarch64 and macos-arm64 (run 52729349432). The three checksums and attestations verify, and the macos-arm64 binary gives the same check output as a source build on copies of both consumers: callrec 22 findings in 543 files, clawd-pet desktop 95 in 120 with the widget and test roots. The first attempt failed because GitHub had no macOS arm64 runner; `gh run rerun <id> --failed` was enough. Left: adopt 0.3.1 in callrec and clawd-pet with a debt baseline, and remove their swift:adoption waivers."
   ],
   "done_when": [
     "A Swift repository installs a pinned codeality-swift without building it, and the two waivers are removed"
