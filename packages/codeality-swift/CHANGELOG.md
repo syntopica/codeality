@@ -4,6 +4,10 @@
 
 ### Action required
 
+- `check`, `baseline` and `gate` exit 2 when any of the `roots` is missing or is
+  not a directory, and name it. Before, one existing root was enough and the
+  rest only warned. Remove or correct the entry. A missing test root still only
+  warns.
 - BSW005 uses the inline SQL detector of the other codeality tools. It now
   reports `INSERT OR IGNORE INTO`, `REPLACE INTO`, `CREATE UNIQUE INDEX` and
   other forms it missed, and no longer reports English such as

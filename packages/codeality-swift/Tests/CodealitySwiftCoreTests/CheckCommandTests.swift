@@ -81,6 +81,14 @@ import Testing
     #expect(!result.stdout.contains("Sources/Z.swift"))
   }
 
+  @Test func oneMissingSourceRootAmongSeveralIsAConfigurationError() throws {
+    let fixture = project()
+    fixture.config("roots: [Sources, Renamed]\n")
+    let result = try runBinary(["check", "--project", fixture.root])
+    #expect(result.status == 2, "\(result.stdout)")
+    #expect(result.stderr.contains("is not a directory: Renamed;"))
+  }
+
   @Test func aRenamedSourceRootIsAConfigurationErrorAndKeepsTheBaseline() throws {
     let fixture = project()
     let write = ["--project", fixture.root, "--sections", "structure"]
@@ -94,7 +102,7 @@ import Testing
     for command in [["check"], ["gate"], ["baseline", "check"], ["baseline", "update"]] {
       let result = try runBinary(command + ["--project", fixture.root])
       #expect(result.status == 2, "\(command): \(result.stdout)")
-      #expect(result.stderr.contains("no source root exists (Sources)"))
+      #expect(result.stderr.contains("is not a directory: Sources;"))
     }
     #expect(try String(contentsOfFile: path, encoding: .utf8) == recorded)
   }

@@ -6,6 +6,9 @@ duplicate detection, with a debt baseline so an existing codebase can adopt it
 without a rewrite. Works on plain directories of `.swift` files; no
 `Package.swift` is needed in the project it checks. Runs on macOS and Linux.
 
+Every directory listed under `roots` in `codeality-swift.yaml` must exist, or
+the check exits 2 and names it. A missing `test-roots` entry is only a warning.
+
 ## Install
 
 Each release tagged `codeality-swift-v<version>` carries binaries for Linux
