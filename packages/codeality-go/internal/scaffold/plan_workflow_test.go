@@ -1,6 +1,7 @@
 package scaffold_test
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -48,6 +49,33 @@ func TestPlanWorkflowMergesBesideOtherJobs(t *testing.T) {
 
 	if restored := read(t, workflow); restored != after {
 		t.Errorf("forcing did not restore the workflow:\n%s", restored)
+	}
+}
+
+// Two modules whose paths differ only in punctuation keep a job each, and a
+// second plan finds both current.
+func TestPlanWorkflowNumbersJobsOfOneID(t *testing.T) {
+	t.Parallel()
+
+	root, first := repository(t, "apps/a-b")
+
+	second := filepath.Join(root, "apps", "a", "b")
+	if err := os.MkdirAll(second, 0o750); err != nil {
+		t.Fatal(err)
+	}
+
+	apply(t, plan(t, first, true), false)
+	apply(t, plan(t, second, true), false)
+
+	workflow := read(t, filepath.Join(root, ".github", "workflows", "codeality.yml"))
+	if !strings.Contains(workflow, "\n  go-apps-a-b:\n") || !strings.Contains(workflow, "\n  go-apps-a-b-2:\n") {
+		t.Fatalf("workflow = %s", workflow)
+	}
+
+	for _, module := range []string{first, second} {
+		if got := dispositions(plan(t, module, true)); !strings.Contains(got, "codeality.yml=unchanged") {
+			t.Errorf("second plan of %s = %s", module, got)
+		}
 	}
 }
 

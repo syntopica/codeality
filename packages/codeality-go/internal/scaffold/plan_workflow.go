@@ -9,9 +9,10 @@ import (
 // planWorkflow plans the module's job in the repository's codeality.yml,
 // leaving every other job byte-identical.
 func planWorkflow(root *os.Root, workingDirectory string) PlannedFile {
-	id, job := jobID(workingDirectory), renderJob(workingDirectory)
-
 	text, found := readText(root, workflowName)
+	id := workflowJobID(text, workingDirectory)
+	job := renderJob(id, workingDirectory)
+
 	if !found {
 		return created(workflowName, workflowHeader+job)
 	}

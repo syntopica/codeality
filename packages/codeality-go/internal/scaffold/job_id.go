@@ -2,8 +2,7 @@ package scaffold
 
 import "strings"
 
-// jobID returns the id of the job init owns for the module in
-// workingDirectory: "go" at the repository root, "go-<path>" below it, so
+// jobID returns the job id the module in workingDirectory asks for: "go" at the repository root, "go-<path>" below it, so
 // that a repository with several modules gets a job for each.
 func jobID(workingDirectory string) string {
 	if workingDirectory == "." {

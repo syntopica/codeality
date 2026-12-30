@@ -80,6 +80,9 @@
 - The `format`, `lint` and `duplicates` stages leave out the files under
   `exclude` and the `generated` globs, as `check` does. `duplicates` also leaves
   out files with a "Code generated" header and nested modules.
+- `init --ci` gives the second of two modules whose paths ask for one job id,
+  such as `apps/a-b` and `apps/a/b`, the id with `-2`. It reported a conflict,
+  and `--force` replaced the job of the first.
 - `init --ci --force` replaces only the module's own job. It took the first key
   of that name, also one inside another job such as `matrix: go:`, and missed a
   key with a comment or quotes, which left two jobs of the same name.

@@ -51,10 +51,10 @@ const jobTemplate = `  {id}:
 `
 
 // renderJob returns the gate job for the module in workingDirectory,
-// which is relative to the repository root.
-func renderJob(workingDirectory string) string {
+// which is relative to the repository root, under the key id.
+func renderJob(id, workingDirectory string) string {
 	return strings.NewReplacer(
-		"{id}", jobID(workingDirectory),
+		"{id}", id,
 		"{dir}", workingDirectory,
 		"{checkout}", checkoutAction,
 		"{setup-go}", setupGoAction,
