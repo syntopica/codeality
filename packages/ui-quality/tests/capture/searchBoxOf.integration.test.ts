@@ -26,4 +26,41 @@ describe('searchBoxOf', () => {
       await browser.close()
     }
   })
+
+  it('finds a text input named only by its aria-label', async () => {
+    const browser = await chromium.launch({ headless: true })
+    try {
+      const page = await browser.newPage()
+      await page.setContent(`
+        <main>
+          <input type="checkbox" aria-label="Filter archived" />
+          <input aria-label="Customer name" />
+          <input type="text" aria-label="Filtrar clientes" />
+          <table aria-label="Customers"></table>
+        </main>
+      `)
+      const search = await searchBoxOf(page, 'main')
+      expect(await search?.getAttribute('aria-label')).toBe('Filtrar clientes')
+    } finally {
+      await browser.close()
+    }
+  })
+
+  it('prefers a marked search box to an earlier labelled field', async () => {
+    const browser = await chromium.launch({ headless: true })
+    try {
+      const page = await browser.newPage()
+      await page.setContent(`
+        <main>
+          <input aria-label="Search address" />
+          <input placeholder="Search customers" />
+          <table aria-label="Customers"></table>
+        </main>
+      `)
+      const search = await searchBoxOf(page, 'main')
+      expect(await search?.getAttribute('placeholder')).toBe('Search customers')
+    } finally {
+      await browser.close()
+    }
+  })
 })

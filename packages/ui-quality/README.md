@@ -349,8 +349,9 @@ not optically measured.
 
 The behaviour rules come from using the screen once per route, after it is
 measured. On the first table of the main region: the search box is found by
-type, role or a "search"/"buscar" placeholder; a header sorts when it holds a
-button or declares `aria-sort`; the pager is a button or link named
+type, role or a "search"/"buscar"/"filter"/"filtrar" placeholder, else by a text
+input whose `aria-label` opens with one of those words; a header sorts when it
+holds a button or declares `aria-sort`; the pager is a button or link named
 "Next"/"Siguiente" (or `›`, `»`) and "Previous"/"Anterior", or a link with
 `rel="next"`/`rel="prev"`. Sorting and paging may persist in the app, as they
 would for a person.

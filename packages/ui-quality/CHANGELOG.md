@@ -55,6 +55,9 @@
 
 ### Changes
 
+- Fix: the sort and search pass finds a table search field named only by its
+  `aria-label`.
+
 - Fix: the saved session leaves IndexedDB out when it holds a value a state file
   cannot carry, such as a `CryptoKey` or a `Blob`, instead of restoring an empty
   object in its place. A sign-in kept there is made again.
