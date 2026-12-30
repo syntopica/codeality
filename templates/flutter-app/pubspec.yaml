@@ -4,11 +4,13 @@ publish_to: none
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
 
 dev_dependencies:
   # Outside this repository: codeality_lints: ^0.1.0

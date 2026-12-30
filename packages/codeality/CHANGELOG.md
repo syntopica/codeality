@@ -30,6 +30,10 @@
   `yarn workspaces` as delegated, not as missing `--max-warnings 0`.
 - `lint-flag` reads `--max-warnings` on each ESLint command of a chained `lint`
   script; the flag of another tool no longer counts for ESLint.
+- The Flutter template imports `package:material_ui` instead of
+  `package:flutter/material.dart`, which Flutter 3.50 deprecates and the gate
+  reported. It now asks for Flutter 3.47 or newer. In an existing app, add
+  `material_ui` and change the imports.
 - The Tauri template runs `cargo test` and `cargo deny` in CI. Its `deny.toml`
   allows MPL-2.0 for the five crates Tauri pulls in under it, and its crate is
   `publish = false`: `cargo deny check` failed on a fresh copy without both.
