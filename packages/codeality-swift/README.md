@@ -15,6 +15,10 @@ Each release tagged `codeality-swift-v<version>` carries binaries for Linux
 (x86_64 and aarch64, no Swift runtime needed) and macOS (arm64), with a
 `SHA256SUMS` file. Releases before 0.3.0 are source only.
 
+The Linux binaries need glibc 2.38 or later and the libstdc++ of GCC 13 or
+later: Ubuntu 24.04 and Debian 13 run them, Ubuntu 22.04 and Debian 12 do not.
+On an older system, build from source.
+
 ```sh
 version=0.3.0
 file="codeality-swift-linux-$(uname -m).tar.gz" # macos-arm64 on a Mac
