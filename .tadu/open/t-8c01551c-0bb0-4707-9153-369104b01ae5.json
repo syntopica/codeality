@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8c01551c-0bb0-4707-9153-369104b01ae5",
   "title": "Distribute codeality-swift as a prebuilt binary",
-  "state": "blocked",
+  "state": "in_progress",
   "category": "dart-and-swift-baseline",
   "type": "feature",
   "priority": "normal",
