@@ -2,6 +2,8 @@
 name = "tauri-app"
 version = "0.1.0"
 edition = "2024"
+# An app, not a crate: cargo-deny then asks it for no license field.
+publish = false
 
 [lib]
 name = "tauri_app_lib"

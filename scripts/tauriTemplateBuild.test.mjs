@@ -34,6 +34,11 @@ test('the tauri-app template CI lints the Rust crate with the current linter', (
   assert.match(workflow, /working-directory: src-tauri\n/)
   assert.match(workflow, /cargo fmt --all --check\n/)
   assert.match(workflow, /cargo clippy .*-D warnings/)
+  assert.match(workflow, /cargo test --workspace\n/)
+  assert.match(
+    workflow,
+    /cargo-deny-action@[\s\S]*?manifest-path: src-tauri\/Cargo\.toml\n/,
+  )
   assert.ok(workflow.includes(`--tag cargo-baseline-v${version} `))
   assert.match(workflow, /cargo baseline check\n/)
 })
