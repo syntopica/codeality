@@ -119,6 +119,21 @@ private let dartWorkflow = """
     #expect(try planCi(fixture, "apps/a")?.disposition == .unchanged)
   }
 
+  @Test func pathsThatDifferOnlyInPunctuationGetTwoJobs() throws {
+    let fixture = repo()
+    let projects = ["apps/a-b", "apps/a/b"]
+    for project in projects {
+      fixture.write(project + "/Sources/A.swift", "")
+      _ = try applyInit([try #require(try planCi(fixture, project))], force: true)
+    }
+    let merged = read(fixture, workflow)
+    #expect(merged.contains("\n  swift-apps-a-b:\n"))
+    #expect(merged.contains("\n  swift-apps-a-b-2:\n"))
+    for project in projects {
+      #expect(try planCi(fixture, project)?.disposition == .unchanged, "\(project)")
+    }
+  }
+
   @Test func aProjectKeepsTheSwiftJobAnEarlierReleaseWroteForIt() throws {
     let fixture = repo()
     fixture.write("apps/a/Sources/A.swift", "")

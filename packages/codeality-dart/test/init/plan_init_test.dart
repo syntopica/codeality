@@ -1,5 +1,7 @@
 import 'package:codeality_dart/src/init/apply_init.dart';
+import 'package:codeality_dart/src/init/plan_disposition.dart';
 import 'package:codeality_dart/src/init/plan_init.dart';
+import 'package:codeality_dart/src/init/planned_file.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
@@ -72,5 +74,24 @@ void main() {
     );
     apply();
     expect(devDependencies(), isNot(contains('flutter_lints')));
+  });
+
+  test('paths that differ only in punctuation get two CI jobs', () {
+    final projects = [repo.flutterApp('apps/a-b'), repo.flutterApp('apps/a/b')];
+    List<PlannedFile> plan(String project) =>
+        planInit(project, profile: 'app', ciSdkVersion: '3.44.6', force: true);
+    for (final project in projects) {
+      applyInit(plan(project), force: true);
+    }
+    final jobs =
+        (loadYaml(repo.read('.github/workflows/codeality.yml'))
+                as YamlMap)['jobs']
+            as YamlMap;
+    expect(jobs.keys, containsAll(['dart-apps-a-b', 'dart-apps-a-b-2']));
+    for (final project in projects) {
+      final workflow = plan(project)
+          .singleWhere((f) => f.path.endsWith('codeality.yml'));
+      expect(workflow.disposition, PlanDisposition.unchanged);
+    }
   });
 }

@@ -168,6 +168,10 @@
   `{...}` names, and the arguments inside a query, no longer span a second
   opening bracket.
 
+- Fix: `init --ci` gives two project paths that differ only in punctuation, such
+  as `apps/a-b` and `apps/a/b`, two jobs: the second gets `-2`. It offered to
+  replace the first.
+
 ## 0.2.0
 
 - `init --json` prints one JSON object per planned file: its path relative to

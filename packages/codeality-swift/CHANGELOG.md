@@ -29,6 +29,9 @@
 
 - Fix: an inline ignore on the closing line of a multi-line SQL string covers
   its BSW005; Swift allows no comment after the opening quotes.
+- Fix: `init --ci` gives two project paths that differ only in punctuation, such
+  as `apps/a-b` and `apps/a/b`, two jobs: the second gets `-2`. It offered to
+  replace the first.
 - Fix: BSW001 keeps `extension Foo.Kind` with `Foo`, BSW001 and BSW002 read an
   escaped name without its backticks, and BSW002 asks no file name for an
   operator.

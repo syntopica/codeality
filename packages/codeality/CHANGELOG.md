@@ -44,6 +44,8 @@
   uses `test` or `expect` without an import passes `tsc`. In an existing copy,
   add `vitest-globals.d.ts` with `/// <reference types="vitest/globals" />` to
   `src/` (Nuxt: `app/` and `server/`).
+- `doctor` looks for the `-2` job that `codeality-dart init` writes when two
+  project paths ask for one job id. It accepted the other project's job.
 - `eslint:overrides` reads a preset passed through `.map()` whose callback
   returns an object literal, the form of the Next.js template.
 - The peer report lists `eslint-plugin-regexp` for the `base` ESLint subpath.

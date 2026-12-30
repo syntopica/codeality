@@ -10,10 +10,10 @@ import 'plan_ci_workflow.dart';
 import 'plan_dart_config.dart';
 import 'plan_pubspec.dart';
 import 'planned_file.dart';
-import 'project_job_id.dart';
 import 'render_dart_job.dart';
 import 'repository_root.dart';
 import 'resulting_text.dart';
+import 'workflow_job_id.dart';
 
 /// Everything init would do. It reads; it never writes. [ciSdkVersion] is
 /// the Flutter version (Flutter projects) or Dart SDK version the CI job pins;
@@ -38,8 +38,14 @@ List<PlannedFile> planInit(
   // Resolved, so that a project reached through a symlink finds its repository.
   final resolved = Directory(projectRoot).resolveSymbolicLinksSync();
   final repoRoot = repositoryRoot(resolved);
-  final jobId = projectJobId(repoRoot, resolved);
   final relative = p.relative(resolved, from: repoRoot);
+  final workflow = File(
+    p.join(repoRoot, '.github', 'workflows', 'codeality.yml'),
+  );
+  final jobId = workflowJobId(
+    workflow.existsSync() ? workflow.readAsStringSync() : '',
+    relative,
+  );
   final jobText = renderDartJob(
     jobId: jobId,
     workingDirectory: relative,
