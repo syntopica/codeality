@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-8c01551c-0bb0-4707-9153-369104b01ae5",
   "title": "Distribute codeality-swift as a prebuilt binary",
-  "state": "in_progress",
+  "state": "done",
   "category": "dart-and-swift-baseline",
   "type": "feature",
   "priority": "normal",
@@ -25,5 +25,10 @@
   ],
   "done_when": [
     "A Swift repository installs a pinned codeality-swift without building it, and the two waivers are removed"
+  ],
+  "closed": "2026-12-30",
+  "result": "Distribute codeality-swift as a prebuilt binary",
+  "evidence": [
+    "codeality-swift 0.3.1 is installed from its release binary, without building it, by callrec (pre-push, b758280) and by the CI of clawd-pet (f142c46, job Swift structure green in run 52737475222). Both swift:adoption waivers are removed. They run baseline check with 22 and 95 recorded findings; a new violation made it exit 1 in copies of both."
   ]
 }
