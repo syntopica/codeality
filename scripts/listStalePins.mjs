@@ -17,7 +17,8 @@ export async function listStalePins(files, { tags, skip = [] }) {
     [
       ...text.matchAll(
         // The version is noted in a comment, or in the `tag` of actionPins.mjs.
-        /([\w.-]+\/[\w.-]+)(?:\/[\w./-]+)?@([0-9a-f]{40})\b(?:['"]?(?:\s*#\s*|,\s*tag: ')(v?\d[\w.-]*))?/g,
+        // Text inside a URL, such as a `git+https://` requirement, is no action.
+        /(?<![\w./-])([\w.-]+\/[\w.-]+)(?:\/[\w./-]+)?@([0-9a-f]{40})\b(?:['"]?(?:\s*#\s*|,\s*tag: ')(v?\d[\w.-]*))?/g,
       ),
     ].map(([, name, commit, noted]) => ({ name, commit, noted, path })),
   )

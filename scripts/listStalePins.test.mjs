@@ -80,3 +80,16 @@ test('a release it cannot read is an error, not a current pin', async () => {
   )
   assert.deepEqual(await listStalePins(files, { skip: ['o/one', 'o/two'] }), [])
 })
+
+test('a git requirement pinned to a commit is no action', async () => {
+  const stale = await listStalePins(
+    [
+      {
+        path: 'ci.yml',
+        text: `run: pipx run --spec git+https://github.com/owner/tool@${'a'.repeat(40)} tool`,
+      },
+    ],
+    { tags: () => assert.fail('looked up a repository that is no action') },
+  )
+  assert.deepEqual(stale, [])
+})
