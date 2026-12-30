@@ -1,12 +1,18 @@
+import { isRunningText } from '@/pdf/isRunningText.js'
 import type { PdfPage } from '@/pdf/PdfPage.js'
 import type { PdfProblem } from '@/pdf/PdfProblem.js'
 
-/** Text cut by the page edge, or else closer to it than the margin. */
+/**
+ * Text cut by the page edge, or else closer to it than the margin, running
+ * headers and footers apart.
+ */
 export const marginProblems = (
-  { box: [left, bottom, right, top], texts }: PdfPage,
+  page: PdfPage,
   margin: number,
-): PdfProblem[] =>
-  texts.flatMap((run) => {
+  pages: PdfPage[],
+): PdfProblem[] => {
+  const [left, bottom, right, top] = page.box
+  return page.texts.flatMap((run) => {
     // The least room left on any side; negative when the text leaves the page.
     const room = Math.min(
       run.left - left,
@@ -15,6 +21,7 @@ export const marginProblems = (
       top - run.baseline - run.size * 0.7,
     )
     if (room >= margin - 0.5) return []
+    if (room >= -0.5 && isRunningText(run, page, pages, margin)) return []
     return [
       room < -0.5
         ? {
@@ -29,3 +36,4 @@ export const marginProblems = (
           },
     ]
   })
+}

@@ -15,7 +15,7 @@ export const pdfFindings = (
   pages.flatMap((page) =>
     [
       ...overlapProblems(page),
-      ...marginProblems(page, margin),
+      ...marginProblems(page, margin, pages),
       ...leftDriftProblems(page),
       ...fontProblems(page),
     ].map((problem) => ({

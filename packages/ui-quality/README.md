@@ -490,13 +490,13 @@ findings are not part of the baseline. Only printed text counts: invisible text,
 such as the OCR layer of a scan, is left out, and a page with none is named on
 stderr.
 
-| Rule                    | Reports                                                                                                                                        |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pdf-text-overlap`      | two runs of text printed over each other                                                                                                       |
-| `pdf-text-off-page`     | text that passes the page edge                                                                                                                 |
-| `pdf-text-margin`       | text closer to an edge than `--margin` points (24)                                                                                             |
-| `pdf-left-drift`        | a run starting up to 4pt off a left edge three others share, unless another run starts where it does or lines up with its right edge or centre |
-| `pdf-font-not-embedded` | a font the file names and does not carry                                                                                                       |
+| Rule                    | Reports                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pdf-text-overlap`      | two runs of text printed over each other                                                                                                                  |
+| `pdf-text-off-page`     | text that passes the page edge                                                                                                                            |
+| `pdf-text-margin`       | text closer to an edge than `--margin` points (24); a header or footer that another page repeats is left out, and in a document of one page a page number |
+| `pdf-left-drift`        | a run starting up to 4pt off a left edge three others share, unless another run starts where it does or lines up with its right edge or centre            |
+| `pdf-font-not-embedded` | a font the file names and does not carry                                                                                                                  |
 
 Images, drawn shapes and rotated text are not measured, and text that a browser
 left out of the file because it was wholly off the page cannot be seen.

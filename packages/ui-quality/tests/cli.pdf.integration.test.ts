@@ -46,6 +46,25 @@ beforeAll(async () => {
       height: '800px',
     })
   }
+  // A running footer of the browser's own, on one page and on two.
+  for (const [name, pageCount] of [
+    ['footer', 1],
+    ['footers', 2],
+  ] as const) {
+    await page.setContent(
+      `<body style="margin:0;font:14px sans-serif">${Array.from({ length: pageCount }, () => '<div style="padding:40px;break-after:page">Terms of the order</div>').join('')}</body>`,
+    )
+    await page.pdf({
+      path: join(root, `${name}.pdf`),
+      width: '600px',
+      height: '800px',
+      margin: { top: '40px', bottom: '40px' },
+      displayHeaderFooter: true,
+      headerTemplate: `<div style="font-size:8px;padding-left:40px">${pageCount > 1 ? 'Alder Workshop' : ''}</div>`,
+      footerTemplate:
+        '<div style="font-size:8px;width:100%;text-align:center">Page <span class="pageNumber"></span></div>',
+    })
+  }
   await browser.close()
   // A font named and not carried, which a browser never writes.
   writeFileSync(
@@ -135,6 +154,12 @@ describe('codeality-ui pdf', () => {
     const { code, out } = await run('scan')
     expect(code).toBe(0)
     expect(out).toContain('scan.pdf page 1: no text to measure')
+  })
+
+  it('leaves a running header and a page number in the margin alone', async () => {
+    const { code, out } = await run('footer', 'footers')
+    expect(out).toContain('"findings": []')
+    expect(code).toBe(0)
   })
 
   it('refuses a file it cannot read', async () => {
