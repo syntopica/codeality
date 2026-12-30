@@ -17,7 +17,6 @@ import { hasTaduBacklog } from '../scaffold/hasTaduBacklog.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
 import { assertPnpm } from './assertPnpm.mjs'
 import { configTools } from './configTools.mjs'
-import { fitLintScript } from './fitLintScript.mjs'
 import { fitNextScripts } from './fitNextScripts.mjs'
 import { inProject } from './inProject.mjs'
 import { planActionUpdater } from './planActionUpdater.mjs'
@@ -112,7 +111,6 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
     ...JSON.parse(await readFile(resolve(templates, 'scripts.json'), 'utf8')),
   }
   const scripts = fitNextScripts(shipped, deps.next)
-  scripts.lint = await fitLintScript(scripts.lint, directory)
   for (const [name, value] of Object.entries(scripts)) {
     // A script the project already defines is its own, whatever it runs.
     if (manifest.scripts?.[name] != null) continue
