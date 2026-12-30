@@ -93,6 +93,15 @@ describe('checkLintFlag', () => {
     ).toBe('info')
   })
 
+  it.each([
+    'npm run lint --workspaces',
+    'npm run lint -ws --if-present',
+    'yarn workspaces foreach -A run lint',
+  ])('does not judge %s', (lint) => {
+    const [finding] = checkLintFlag({ scripts: { lint } })
+    expect(finding.level).toBe('info')
+  })
+
   it('reports a project with no lint script at all', () => {
     const [finding] = checkLintFlag({ scripts: {} })
     expect(finding.id).toBe('lint-script')

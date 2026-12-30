@@ -6,7 +6,8 @@ const NUMERIC_BUDGET = /--max-warnings[=\s]+([1-9]\d*)/
 const ZERO_BUDGET = /--max-warnings[=\s]+0(?!\d)/
 // ESLint itself, not a config file or a script that carries its name.
 const ESLINT_COMMAND = /(?:^|[\s/])eslint(?=[\s)]|$)|\bnext\s+lint\b/
-const DELEGATES = /\b(?:turbo|nx|lerna)\b|--recursive|\s-r\b/
+const DELEGATES =
+  /\b(?:turbo|nx|lerna)\b|--recursive|\s-r\b|\s(?:--workspaces|--ws|-ws)(?![\w-]|=false)|\byarn\s+workspaces\s+(?:foreach|run)\b/
 const DELEGATED = {
   id: 'lint-flag',
   level: 'info',
@@ -50,7 +51,8 @@ export function checkLintFlag({ scripts, members }) {
     ]
   }
 
-  // A delegating script (`turbo run lint`, `pnpm -r lint`) carries the flag in
+  // A delegating script (`turbo run lint`, `pnpm -r lint`,
+  // `npm run lint --workspaces`) carries the flag in
   // the packages it fans out to, not here. Reporting it against the root would
   // be a false positive on every monorepo.
   const direct = shellSegments(lint)
