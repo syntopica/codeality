@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Customer</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #111827;
+        background: #ffffff;
+      }
+      .figure {
+        display: block;
+        min-width: 40px;
+        min-height: 48px;
+        font-size: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Customer</h1>
+      <section>
+        <h2>Balance</h2>
+        <span class="figure" id="balance"></span>
+      </section>
+      <button type="button" id="orders">Orders</button>
+      <section id="open" hidden>
+        <h2>Open orders</h2>
+        <span class="figure">0</span>
+      </section>
+    </main>
+    <script>
+      document.querySelector('#orders').addEventListener('click', () => {
+        document.querySelector('#open').hidden = false
+      })
+      setTimeout(() => {
+        const balance = document.querySelector('#balance')
+        balance.textContent = '€1,200.00'
+        balance.dataset.ready = ''
+      }, 1500)
+    </script>
+  </body>
+</html>

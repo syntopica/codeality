@@ -126,7 +126,9 @@ Playwright 1.57 or later is needed.
   again while it is measured puts its own data back.
 - `routes[].samples` lists the paths of other records of the same screen. With
   the route's own path they make the sample: once a run, each is opened and its
-  large figures read for `headline-figure-blank`, which needs three of them.
+  large figures read for `headline-figure-blank`, which needs three of them. The
+  route's `waitFor` and `click` apply to every record; one where either finds
+  nothing is left out of the sample.
 - `routes[].scroll`, `hover` and `focus` measure a state the page only shows
   after an interaction, applied in that order after the clicks. `scroll` is
   `"bottom"` for the end of the page, or a Playwright selector scrolled into
