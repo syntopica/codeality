@@ -1,7 +1,7 @@
 /**
  * Runs in the page: the parts of the main region that screens of one kind
- * share. Names keep their first word only, so "New invoice" and "New estimate"
- * read the same.
+ * share. Controls are told apart by kind only: their words differ between
+ * identical screens, and inflect ("Nueva factura", "Nuevo presupuesto").
  */
 export const SCREEN_PARTS = `(main) => {
   const none = { toolbar: null, checkboxes: null, headerHeight: null, tabStyle: null, primaryPlace: null }
@@ -13,15 +13,12 @@ export const SCREEN_PARTS = `(main) => {
   const list = lists.find(
     (found) => found.querySelectorAll('tbody tr, [role="row"], li').length > 1,
   )
-  const nameOf = (element) =>
-    (element.getAttribute('aria-label') || element.innerText || element.getAttribute('placeholder') || element.value || '')
-      .replace(/\\d+/g, '').trim().toLowerCase().split(/\\s+/)[0] || ''
   const kindOf = (element) => {
     if (element.matches('input[type="search"], [role="searchbox"]') || /search|buscar/i.test(element.getAttribute('placeholder') || '')) return 'search'
     if (element.matches('select, [role="combobox"]')) return 'select'
     if (element.matches('input[type="checkbox"]')) return 'checkbox'
     if (element.matches('input:not([type="button"]):not([type="submit"])')) return 'field'
-    return (element.matches('a[href]') ? 'link ' : 'button ') + nameOf(element)
+    return element.matches('a[href]') ? 'link' : 'button'
   }
   const controls = list
     ? all(region, 'button, a[href], input:not([type="hidden"]), select, [role="button"], [role="combobox"], [role="searchbox"]').filter(

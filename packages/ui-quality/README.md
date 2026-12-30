@@ -151,11 +151,11 @@ Playwright 1.57 or later is needed.
   that does not respond. Reports name such a screen `390x844 text-2x`.
 - `siblings` names groups of configured routes that show the same kind of
   screen: `[["/invoices", "/estimates", "/delivery-notes"]]`. Their toolbar
-  controls and order (above the main list, by kind and first word), checkbox
-  column, header height, tab style and primary button place are read at rest on
-  the first viewport and scheme, and `sibling-drift` reports each route that
-  differs from most of its group (from the first listed one on a tie). A part a
-  screen does not have is not compared.
+  controls and order (above the main list, by kind), checkbox column, header
+  height, tab style and primary button place are read at rest on the first
+  viewport and scheme, and `sibling-drift` reports each route that differs from
+  most of its group (from the first listed one on a tie). A part a screen does
+  not have is not compared.
 - `palette` is the set of colours a page may show: custom properties on the root
   or the main region whose names start with one of `variablePrefixes`, plus
   literal hex values. Without it the `palette` rule is off. `palette.accent`

@@ -35,4 +35,16 @@ describe('screenPartsOf', () => {
       </div>`)
     expect(parts.primaryPlace).toBe('right outside the header')
   }, 60_000)
+
+  it('reads the same toolbar whatever the words of its buttons', async () => {
+    const toolbarOf = async (word: string) => {
+      const parts = await partsOf(
+        `<h1>Sales</h1><a href="#x">${word}</a><button>${word}</button>${table(3)}`,
+      )
+      return parts.toolbar
+    }
+    expect(await toolbarOf('Nuevo presupuesto')).toBe(
+      await toolbarOf('Nueva factura'),
+    )
+  }, 60_000)
 })

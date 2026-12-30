@@ -1,6 +1,6 @@
 /** The parts sibling screens share, as one screen lays them out at rest; null where it has none. */
 export type ScreenParts = {
-  /** The controls above the main list, left to right, named by kind and first word. */
+  /** The controls above the main list, left to right, named by kind. */
   toolbar: string | null
   /** Whether rows of the main list carry a checkbox. */
   checkboxes: 'present' | 'absent' | null
