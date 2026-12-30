@@ -20,6 +20,10 @@ const PAGES: Record<string, string> = {
   '/socket': page(
     `const socket = new WebSocket('ws://' + location.host); socket.onopen = () => socket.send('hello'); main.addEventListener('change', () => { history.replaceState(null, '', '?ticked=1'); document.querySelector('.bar').hidden = false; socket.send('tick') }); document.querySelector('.bar button').onclick = () => socket.send('print')`,
   ),
+  // The same socket, held by a dedicated worker.
+  '/worker': page(
+    `const source = "let socket; onmessage = ({ data }) => { if (socket) socket.send(data); else { socket = new WebSocket(data); socket.onopen = () => socket.send('worker hello') } }"; const worker = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))); worker.postMessage('ws://' + location.host); main.addEventListener('change', () => { document.querySelector('.bar').hidden = false; worker.postMessage('worker tick') }); document.querySelector('.bar button').onclick = () => worker.postMessage('worker print')`,
+  ),
 }
 
 describe('codeality-ui ticking rows', () => {
@@ -65,7 +69,7 @@ describe('codeality-ui ticking rows', () => {
         enable: ['selection-partial'],
       })
       expect(writes).toEqual([])
-      expect([...new Set(frames)]).toEqual(['hello'])
+      expect([...new Set(frames)].sort()).toEqual(['hello', 'worker hello'])
       const overflow = findings.find(
         ({ rule, route }) =>
           rule === 'horizontal-overflow' && route === '/socket',

@@ -110,10 +110,11 @@ Playwright 1.57 or later is needed.
   and `ticked 3 rows`, and the rows are unticked afterwards. Only the checkboxes
   are clicked, never the bar's actions. Writes are kept off the server from the
   first tick until the page is left, so a debounced autosave is stopped too.
-  What the page sends over a WebSocket meanwhile is dropped (not the sockets of
-  a worker), and a checkbox that sends one, or leaves the page (a change of the
-  query alone does not), is a setting, not a selection: its state is not
-  reported.
+  What the page or one of its dedicated workers sends over a WebSocket meanwhile
+  is dropped (not the sockets of a shared worker, which the browser automation
+  gives no handle on), and a checkbox that sends one, or leaves the page (a
+  change of the query alone does not), is a setting, not a selection: its state
+  is not reported.
 - `stress: true` measures every screen again with extreme values in its data: a
   very long name, an unbroken word, an emoji, an empty value, and a maximum,
   negative and zero amount. Each is written into the first row of every table or
@@ -425,12 +426,12 @@ through `"enable"`; the second adds ten seconds to every route with a form.
 load each, up to five buttons that ticking brought up or enabled (cancel and
 clear aside), accepting the dialog one opens. Every write is answered with HTTP
 200 and `{}` in the browser and WebSocket messages are dropped, so neither
-reaches the server. A GET with side effects and the socket of a worker still do,
-so the rule is opt-in through `"enable": ["selection-partial"]`: use it only
-against a disposable environment. A row is known by its checkbox value, a
-`data-id`, `data-row-id`, `data-row-key` or `data-key` attribute, its `id`, its
-link or a one-word cell with a digit. When the request names no row that way,
-nothing is reported.
+reaches the server. A GET with side effects and the socket of a shared worker
+still do, so the rule is opt-in through `"enable": ["selection-partial"]`: use
+it only against a disposable environment. A row is known by its checkbox value,
+a `data-id`, `data-row-id`, `data-row-key` or `data-key` attribute, its `id`,
+its link or a one-word cell with a digit. When the request names no row that
+way, nothing is reported.
 
 Findings are fingerprinted on rule, route, element and, for colour rules only,
 colour scheme; viewports and pixel values are left out, so a defect seen at
