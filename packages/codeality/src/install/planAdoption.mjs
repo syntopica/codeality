@@ -22,6 +22,7 @@ import { inProject } from './inProject.mjs'
 import { planActionUpdater } from './planActionUpdater.mjs'
 import { planAllowedBuild } from './planAllowedBuild.mjs'
 import { planPrettierIgnore } from './planPrettierIgnore.mjs'
+import { planServerTsConfig } from './planServerTsConfig.mjs'
 import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
 import { readConfigTemplate } from './readConfigTemplate.mjs'
@@ -101,6 +102,12 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
         edit: { type: 'create', content },
       })
     }
+  }
+
+  if (created.includes('eslint.config.ts')) {
+    operations.push(
+      ...(await planServerTsConfig(chosen.template, directory, base)),
+    )
   }
 
   const testAudit =

@@ -31,6 +31,8 @@ const FILES = [
   'eslint.architecture.ts',
   'prettier.config.mjs',
   'tsconfig.json',
+  // Puts the server files of a Nuxt project in a program ESLint can read.
+  'server/tsconfig.json',
   'commitlint.config.mjs',
 ]
 const SCRIPTS = [

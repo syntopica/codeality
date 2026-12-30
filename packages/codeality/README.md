@@ -61,10 +61,11 @@ key that does not exist), `run` (a package manager command), `conflict` and
   `packageManager` is `manual`.
 - **A project that never adopted the baseline** gets the catalog packages, the
   ESLint, Prettier, TypeScript and commitlint configs of its framework's
-  template, the scripts it lacks, the devDependencies those configs and scripts
-  need, the gate wiring files and, at the repository root with no workflow yet,
-  the CI workflow. Hooks and commitlint are set up at the repository root only.
-  A framework without a template of its own asks for `--profile <template>`. The
+  template (with `server/tsconfig.json` for a Nuxt project that has `server/`),
+  the scripts it lacks, the devDependencies those configs and scripts need, the
+  gate wiring files and, at the repository root with no workflow yet, the CI
+  workflow. Hooks and commitlint are set up at the repository root only. A
+  framework without a template of its own asks for `--profile <template>`. The
   scripts, hooks and workflow are written for pnpm, so a project of npm, Yarn or
   Bun gets a `manual` line. With the `format:check` script comes a
   `.prettierignore` naming the lockfile, the build and coverage folders and the

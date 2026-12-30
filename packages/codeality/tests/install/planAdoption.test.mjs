@@ -87,6 +87,24 @@ describe('profileFor', () => {
 })
 
 describe('planAdoption', () => {
+  it('puts the server files of a Nuxt project in a program', async () => {
+    const server = async (files) =>
+      (
+        await adopt({
+          'package.json': json({ dependencies: { nuxt: '4' } }),
+          ...files,
+        })
+      ).operations.find(({ path }) => path === 'server/tsconfig.json')?.edit
+    const route = { 'server/api/a.get.ts': 'export default 1\n' }
+    expect(JSON.parse((await server(route)).content)).toEqual({
+      extends: '../.nuxt/tsconfig.server.json',
+    })
+    expect(
+      await server({ ...route, 'server/tsconfig.json': '{}' }),
+    ).toBeUndefined()
+    expect(await server({})).toBeUndefined()
+  })
+
   it('writes a Vitest config only when Vitest has none to read', async () => {
     const config = async (files, scripts) =>
       (

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `install` gives a Nuxt project with a `server/` folder the
+  `server/tsconfig.json` of the template, so ESLint reads the server files.
 - `install` writes a `vitest.config.ts` with ratcheting coverage thresholds in a
   Vitest project that has no test-runner config, where it printed a manual line.
 - An `install` dry run beside a running `install --write` says so. It reported
