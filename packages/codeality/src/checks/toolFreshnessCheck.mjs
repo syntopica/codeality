@@ -8,7 +8,7 @@ import { planToolUpgrade } from '../native/planToolUpgrade.mjs'
 import { loadPythonContext } from '../python/loadPythonContext.mjs'
 import { pythonToolPin } from '../python/pythonToolPin.mjs'
 import { loadSwiftContext } from '../swift/loadSwiftContext.mjs'
-import { swiftToolPin } from '../swift/swiftToolPin.mjs'
+import { swiftToolPins } from '../swift/swiftToolPins.mjs'
 import { compareSemver } from '../versions/compareSemver.mjs'
 
 /**
@@ -43,13 +43,12 @@ export function toolFreshnessCheck(ecosystem) {
         pinned,
         path: '.github/workflows/codeality.yml',
       })),
-    swift: async (root) => [
-      {
+    swift: async (root) =>
+      swiftToolPins(await loadSwiftContext(root, {})).map((pinned) => ({
         tool: 'codeality-swift',
-        pinned: swiftToolPin(await loadSwiftContext(root, {})) ?? null,
+        pinned,
         path: '.github/workflows/codeality.yml',
-      },
-    ],
+      })),
   }
   const finding = (fields) => ({ id: 'tool:freshness', ...fields })
   const compare = async (ctx, { tool, pinned, written, path, line = null }) => {

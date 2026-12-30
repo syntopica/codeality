@@ -90,6 +90,26 @@ describe('checkSwiftPin', () => {
       checkSwiftPin({ codealityWorkflow, versions: VERSIONS }).map((f) => f.id),
     ).toEqual(['swift-pin-not-released'])
   })
+
+  it('reports an old ref in a second job', () => {
+    const codealityWorkflow = `jobs:
+  build:
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: syntopica/codeality
+          ref: codeality-swift-v${VERSIONS['codeality-swift']}
+  lint:
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: syntopica/codeality
+          ref: codeality-swift-v0.0.1
+`
+    const findings = checkSwiftPin({ codealityWorkflow, versions: VERSIONS })
+    expect(findings).toHaveLength(1)
+    expect(JSON.stringify(findings)).toContain('0.0.1')
+  })
 })
 
 describe('runSwiftConformance', () => {
