@@ -30,6 +30,10 @@
   `yarn workspaces` as delegated, not as missing `--max-warnings 0`.
 - `lint-flag` reads `--max-warnings` on each ESLint command of a chained `lint`
   script; the flag of another tool no longer counts for ESLint.
+- The templates with `globals: true` type the Vitest globals, so a test that
+  uses `test` or `expect` without an import passes `tsc`. In an existing copy,
+  add `vitest-globals.d.ts` with `/// <reference types="vitest/globals" />` to
+  `src/` (Nuxt: `app/` and `server/`).
 - `eslint:overrides` reads a preset passed through `.map()` whose callback
   returns an object literal, the form of the Next.js template.
 - The peer report lists `eslint-plugin-regexp` for the `base` ESLint subpath.
