@@ -33,10 +33,11 @@ export const selectionPartialFailureOf = (
       texts.some((text) => !common.has(text) && isSentIn(news, text)),
     )
   if (told) return null
-  const names = missing.map(({ texts }) => `"${texts[0] ?? '?'}"`).join(', ')
+  // Positions only: a row's text is record data, such as a customer's name.
+  const positions = missing.map((row) => String(rows.indexOf(row) + 1))
   return {
     rule: 'selection-partial',
     subject: `selection action "${action}"`,
-    message: `sends ${String(sent.length)} of ${String(rows.length)} ticked rows and nothing on screen says which or how many were left out: ${names}`,
+    message: `sends ${String(sent.length)} of ${String(rows.length)} ticked rows and nothing on screen says which or how many were left out: ticked ${positions.length === 1 ? 'row' : 'rows'} ${positions.join(', ')}`,
   }
 }

@@ -29,6 +29,11 @@ const DOCUMENTS = {
   overlap: `${INVOICE}${line(100, 173, 'Paid in full')}`,
   margin: `${INVOICE}${line(4, 400, 'Terms apply')}${line(-4, 500, 'Reference 77812')}`,
   drift: `${INVOICE}${line(83, 230, 'Bank transfer details')}`,
+  long: line(
+    4,
+    40,
+    'Payment is due within thirty days of the order number shown',
+  ),
   // A table prints its cells a padding in from the text around it.
   padded: `<div style="padding:80px"><h1 style="margin:0">Invoice</h1><p>Alder Workshop</p><p>Oak shelf order</p><p>Due in ten days</p><table cellpadding="3" cellspacing="0"><tr><td>Oak shelf</td></tr><tr><td>Ash stool with a leather seat</td></tr></table></div>`,
 }
@@ -160,6 +165,12 @@ describe('codeality-ui pdf', () => {
     const { code, out } = await run('footer', 'footers')
     expect(out).toContain('"findings": []')
     expect(code).toBe(0)
+  })
+
+  it('quotes only the start of a long run', async () => {
+    const { out } = await run('long')
+    expect(out).toContain('"subject": "Payment is due within thirty da…"')
+    expect(out).not.toContain('order number')
   })
 
   it('refuses a file it cannot read', async () => {

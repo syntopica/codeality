@@ -1,6 +1,7 @@
 import { isRunningText } from '@/pdf/isRunningText.js'
 import type { PdfPage } from '@/pdf/PdfPage.js'
 import type { PdfProblem } from '@/pdf/PdfProblem.js'
+import { quotedTextOf } from '@/pdf/quotedTextOf.js'
 
 /**
  * Text cut by the page edge, or else closer to it than the margin, running
@@ -22,17 +23,18 @@ export const marginProblems = (
     )
     if (room >= margin - 0.5) return []
     if (room >= -0.5 && isRunningText(run, page, pages, margin)) return []
+    const text = quotedTextOf(run.text)
     return [
       room < -0.5
         ? {
             rule: 'pdf-text-off-page',
-            message: `"${run.text}" runs off the page`,
-            subject: run.text,
+            message: `"${text}" runs off the page`,
+            subject: text,
           }
         : {
             rule: 'pdf-text-margin',
-            message: `"${run.text}" is inside the ${String(margin)}pt margin`,
-            subject: run.text,
+            message: `"${text}" is inside the ${String(margin)}pt margin`,
+            subject: text,
           },
     ]
   })

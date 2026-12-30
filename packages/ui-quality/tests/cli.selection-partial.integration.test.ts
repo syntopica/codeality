@@ -38,7 +38,7 @@ describe('codeality-ui selection-partial', () => {
       '/selection-action-silent.html',
     ])
     expect(partial[0]?.message).toContain('2 of 3')
-    expect(partial[0]?.message).toContain('"CRN-102"')
+    expect(partial[0]?.message).toContain('ticked row 2')
     expect(writes).toEqual([])
   }, 120_000)
 })
