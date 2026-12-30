@@ -16,6 +16,8 @@ permissions:
 jobs:
   build:
     strategy:
+      # One run shows what every platform has to say.
+      fail-fast: false
       matrix:
         include:
           - platform: linux-x86_64
@@ -49,6 +51,14 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+
+      # The first npx of a machine once failed inside a test, where nothing
+      # showed why.
+      - name: Install jscpd
+        shell: bash
+        run: |
+          defaults=packages/codeality-swift/Sources/CodealitySwiftCore/Assets/JscpdDefaults.swift
+          npx --yes "jscpd@$(sed -n 's/.*version = "\(.*\)"/\1/p' "$defaults")" --version
 
       # No cache in a release workflow: a poisoned cache would ship.
       - name: Test and package

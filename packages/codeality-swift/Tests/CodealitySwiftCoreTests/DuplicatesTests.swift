@@ -65,14 +65,14 @@ private let block = """
     fixture.write("Sources/B.swift", block.replacingOccurrences(of: "score", with: "rank"))
     let config = try loadConfig(projectRoot: fixture.root)
     let first = await duplicatesStage(projectRoot: fixture.root, config: config, baseline: nil)
-    #expect(first.status == .findings)
+    #expect(first.status == .findings, "\(first.detail)")
     #expect(first.findings.map(\.location.path).allSatisfy { $0.hasPrefix("Sources/") })
     let baseline = BaselineFile(sections: [
       "duplicates": fingerprintCounts(first.findings.map(\.fingerprint))
     ])
-    #expect(
-      await duplicatesStage(projectRoot: fixture.root, config: config, baseline: baseline).status
-        == .passed)
+    let second = await duplicatesStage(
+      projectRoot: fixture.root, config: config, baseline: baseline)
+    #expect(second.status == .passed, "\(second.detail)")
   }
 
   @Test func filesGeneratedByTheirHeaderAreNotCompared() async throws {
@@ -83,7 +83,7 @@ private let block = """
     fixture.write("Sources/B.swift", generated)
     let config = try loadConfig(projectRoot: fixture.root)
     let result = await duplicatesStage(projectRoot: fixture.root, config: config, baseline: nil)
-    #expect(result.status == .passed)
+    #expect(result.status == .passed, "\(result.detail)")
     #expect(result.findings.isEmpty)
   }
 
@@ -94,7 +94,7 @@ private let block = """
     fixture.write("Sources/Sub/Two.swift", block.replacingOccurrences(of: "score", with: "rank"))
     let config = try loadConfig(projectRoot: fixture.root)
     let result = await duplicatesStage(projectRoot: fixture.root, config: config, baseline: nil)
-    #expect(result.status == .findings)
+    #expect(result.status == .findings, "\(result.detail)")
   }
 
   @Test func aHiddenDirectoryIsNotCompared() async throws {
@@ -104,7 +104,7 @@ private let block = """
     fixture.write(".codeality-swift/B.swift", block.replacingOccurrences(of: "score", with: "rank"))
     let config = try loadConfig(projectRoot: fixture.root)
     let result = await duplicatesStage(projectRoot: fixture.root, config: config, baseline: nil)
-    #expect(result.status == .passed)
+    #expect(result.status == .passed, "\(result.detail)")
     #expect(result.findings.isEmpty)
   }
 
@@ -117,6 +117,6 @@ private let block = """
     let root = fixture.root + "/build/app"
     let result = await duplicatesStage(
       projectRoot: root, config: try loadConfig(projectRoot: root), baseline: nil)
-    #expect(result.status == .findings)
+    #expect(result.status == .findings, "\(result.detail)")
   }
 }
