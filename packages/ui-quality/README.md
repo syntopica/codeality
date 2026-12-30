@@ -486,7 +486,9 @@ it did not measure are not fixed.
 files under the project or `http` and `https` addresses. It needs no
 configuration, and its findings carry the input as `route` and the page in
 `screens`. It exits 1 with findings and 2 when a file cannot be read. These
-findings are not part of the baseline.
+findings are not part of the baseline. Only printed text counts: invisible text,
+such as the OCR layer of a scan, is left out, and a page with none is named on
+stderr.
 
 | Rule                    | Reports                                                                                                                                        |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |

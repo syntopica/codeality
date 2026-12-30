@@ -32,6 +32,9 @@ export const pdfCommand = async (
         .catch((error: unknown) => {
           throw new ConfigError(`cannot read ${input}: ${String(error)}`)
         })
+      for (const { number, texts } of pages)
+        if (texts.length === 0)
+          io.stderr(`${input} page ${String(number)}: no text to measure\n`)
       findings.push(...pdfFindings(input, pages, margin))
     }
     const render = values['json'] ? renderFindingsJson : renderFindings

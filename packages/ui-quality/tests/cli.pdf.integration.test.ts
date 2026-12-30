@@ -62,6 +62,22 @@ endobj
 trailer<</Root 1 0 R>>
 %%EOF`,
   )
+  // A scanned page: its OCR text is in the file and never printed.
+  writeFileSync(
+    join(root, 'scan.pdf'),
+    `%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 300]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+4 0 obj<</Length 96>>stream
+BT 3 Tr /F1 12 Tf 2 150 Td (Scanned words) Tj ET
+q BT 3 Tr /F1 12 Tf 4 151 Td (More words) Tj ET Q
+endstream
+endobj
+5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+trailer<</Root 1 0 R>>
+%%EOF`,
+  )
 }, 120_000)
 
 afterAll(() => {
@@ -113,6 +129,12 @@ describe('codeality-ui pdf', () => {
 
   it('takes a left edge that two runs share for a column of its own', async () => {
     expect((await run('padded')).code).toBe(0)
+  })
+
+  it('does not measure invisible text, and says a page has none', async () => {
+    const { code, out } = await run('scan')
+    expect(code).toBe(0)
+    expect(out).toContain('scan.pdf page 1: no text to measure')
   })
 
   it('refuses a file it cannot read', async () => {

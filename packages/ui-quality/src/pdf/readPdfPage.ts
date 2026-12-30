@@ -1,8 +1,11 @@
-import type { getDocumentProxy } from 'unpdf'
+import { getResolvedPDFJS, type getDocumentProxy } from 'unpdf'
 
 import { joinedTexts } from '@/pdf/joinedTexts.js'
+import { paintedCharactersOf } from '@/pdf/paintedCharactersOf.js'
 import type { PdfPage } from '@/pdf/PdfPage.js'
 import { pdfTextFrom } from '@/pdf/pdfTextFrom.js'
+import { printedRunsOf } from '@/pdf/printedRunsOf.js'
+import { shownTextsOf } from '@/pdf/shownTextsOf.js'
 import { unembeddedFontsOf } from '@/pdf/unembeddedFontsOf.js'
 
 export const readPdfPage = async (
@@ -11,9 +14,13 @@ export const readPdfPage = async (
 ): Promise<PdfPage> => {
   const page = await document.getPage(number)
   const { items } = await page.getTextContent()
-  const runs = items.flatMap((item) => ('str' in item ? [item] : []))
   // Fonts reach commonObjs only once the page's drawing list is built.
-  await page.getOperatorList()
+  const operators = await page.getOperatorList()
+  const { OPS } = await getResolvedPDFJS()
+  const runs = printedRunsOf(
+    items.flatMap((item) => ('str' in item ? [item] : [])),
+    paintedCharactersOf(shownTextsOf(operators, OPS)),
+  )
   const fonts = new Set(
     runs.filter(({ str }) => str.trim()).map(({ fontName }) => fontName),
   )
