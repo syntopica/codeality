@@ -39,4 +39,8 @@ describe('codeality-ui action-feedback', () => {
   it('leaves one shared place clean', async () => {
     expect(await feedbackFindings('toast', 'toast-again')).toEqual([])
   }, 120_000)
+
+  it('takes the alert for the message where no word says it failed', async () => {
+    expect(await feedbackFindings('toast', 'foreign')).toEqual([])
+  }, 120_000)
 })

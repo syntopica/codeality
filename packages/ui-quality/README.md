@@ -415,8 +415,10 @@ is injected.
 
 `action-feedback-place` and `action-feedback-vanishes` read the same failed
 submit, so they cover the first form of each route and, like the other behaviour
-checks, only the first viewport and colour scheme. They are opt-in through
-`"enable"`; the second adds ten seconds to every route with a form.
+checks, only the first viewport and colour scheme. The message is the new line
+that says something failed, in English; in another language it is the text of an
+alert or live region, and only without one the first new line. They are opt-in
+through `"enable"`; the second adds ten seconds to every route with a form.
 
 `selection-partial` ticks up to ten rows of the main list, then presses, one
 load each, up to five buttons that ticking brought up or enabled (cancel and
