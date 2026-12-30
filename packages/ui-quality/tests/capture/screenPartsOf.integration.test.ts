@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+
+import { screenPartsOf } from '@/capture/screenPartsOf.js'
+import type { ScreenParts } from '@/model/ScreenParts.js'
+
+import { withPage } from '../withPage.js'
+
+const partsOf = async (body: string): Promise<ScreenParts> =>
+  withPage(async (page) => {
+    await page.setContent(`<main>${body}</main>`)
+    return screenPartsOf(page, 'main')
+  })
+
+const table = (rows: number): string =>
+  `<table><tbody>${'<tr><td>Alder</td></tr>'.repeat(rows)}</tbody></table>`
+
+describe('screenPartsOf', () => {
+  it('does not take the wrapper of the list for the page header', async () => {
+    const heights = await Promise.all(
+      [1, 3, 20].map(async (rows) => {
+        const parts = await partsOf(
+          `<div><h1>Orders</h1><button>New</button>${table(rows)}</div>`,
+        )
+        return parts.headerHeight
+      }),
+    )
+    expect(new Set(heights).size).toBe(1)
+  }, 60_000)
+})

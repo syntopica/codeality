@@ -9,7 +9,8 @@ export const SCREEN_PARTS = `(main) => {
   if (!region) return none
   const shown = (element) => element.checkVisibility({ visibilityProperty: true }) && element.getClientRects().length > 0
   const all = (scope, selector) => [...scope.querySelectorAll(selector)].filter(shown)
-  const list = all(region, 'table, [role="grid"], [role="treegrid"], [role="table"], ul:not(nav ul), ol:not(nav ol)').find(
+  const lists = all(region, 'table, [role="grid"], [role="treegrid"], [role="table"], ul:not(nav ul), ol:not(nav ol)')
+  const list = lists.find(
     (found) => found.querySelectorAll('tbody tr, [role="row"], li').length > 1,
   )
   const nameOf = (element) =>
@@ -37,7 +38,9 @@ export const SCREEN_PARTS = `(main) => {
       : place(a).left - place(b).left,
   )
   const heading = all(region, 'h1')[0]
-  const header = heading && (heading.closest('header') || (heading.parentElement === region ? heading : heading.parentElement))
+  const wrapper = heading && (heading.closest('header') || heading.parentElement)
+  // A block that also holds a list is the page, however few rows the list has.
+  const header = wrapper && (wrapper === region || lists.some((found) => wrapper.contains(found)) ? heading : wrapper)
   const tab = all(region, '[role="tablist"] [role="tab"][aria-selected="true"]')[0]
   let tabStyle = null
   if (tab) {
