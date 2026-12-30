@@ -16,7 +16,7 @@ export const TOGGLE_FRAME_HEIGHT = `(main, index) => {
   const region = document.querySelector(main)
   const group = region ? region.querySelectorAll(${JSON.stringify(TOGGLE_GROUP)})[index] : null
   if (!group || !group.parentElement) return 0
-  const painted = (colour) => !/^rgba\\(.*,\\s*0\\)$|^transparent$/.test(colour)
+  const painted = (colour) => !/^rgba\\(.*,\\s*0\\)$|\\/\\s*0%?\\)$|^transparent$/.test(colour)
   const surface = (style) =>
     style.position === 'sticky' ||
     style.boxShadow !== 'none' ||

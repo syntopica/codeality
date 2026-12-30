@@ -36,8 +36,11 @@ export const SCREEN_PARTS = `(main) => {
   )
   const heading = all(region, 'h1')[0]
   const wrapper = heading && (heading.closest('header') || heading.parentElement)
-  // A block that also holds a list is the page, however few rows the list has.
-  const header = wrapper && (wrapper === region || lists.some((found) => wrapper.contains(found)) ? heading : wrapper)
+  // A block that also holds a list under its heading is the page, however few
+  // rows the list has. A breadcrumb trail comes before the heading.
+  const isPage = (block) => block === region || lists.some((found) =>
+    block.contains(found) && heading.compareDocumentPosition(found) & Node.DOCUMENT_POSITION_FOLLOWING)
+  const header = wrapper && (isPage(wrapper) ? heading : wrapper)
   const tab = all(region, '[role="tablist"] [role="tab"][aria-selected="true"]')[0]
   let tabStyle = null
   if (tab) {

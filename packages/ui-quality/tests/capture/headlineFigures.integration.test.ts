@@ -23,7 +23,10 @@ const panel = (inside: string): string =>
 describe('HEADLINE_FIGURES', () => {
   it('takes an empty box for a figure only when nothing else fills it', async () => {
     const blank = [{ label: 'Revenue', blank: true }]
-    expect(await figuresOf(panel('<span class="big"></span>'))).toEqual(blank)
+    for (const caption of ['', '<p>vs. last 30 days</p>', '<p>+5%</p>'])
+      expect(
+        await figuresOf(panel(`<span class="big"></span>${caption}`)),
+      ).toEqual(blank)
     for (const beside of [
       '<span class="big"></span><p>1,200</p>',
       '<span class="big before"></span>',

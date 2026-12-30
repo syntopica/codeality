@@ -2,7 +2,8 @@
  * Runs in the page: the figures of the main region set larger than its text,
  * largest first, each named by the text of its panel. An empty box in that
  * size counts as a figure that did not fill in, unless it draws something (an
- * icon, a spinner, a chart) or its panel shows a figure elsewhere.
+ * icon, a spinner, a chart) or its panel shows a figure elsewhere: a line that
+ * is one, so neither a caption ("last 30 days") nor a signed change ("+5%").
  */
 export const HEADLINE_FIGURES = `(mainSelector) => {
   const main = document.querySelector(mainSelector) ?? document.body
@@ -24,7 +25,7 @@ export const HEADLINE_FIGURES = `(mainSelector) => {
     return { label: '' }
   }
   const filled = ({ label, box }) =>
-    text(box).split('\\n').some((part) => part.trim() !== label && /\\d/.test(part))
+    text(box).split('\\n').some((part) => /^[^-+\\u2212]*\\d/.test(part) && figure.test(part.trim()))
   return [...main.querySelectorAll('*')]
     .filter((element) => !element.children.length && element.checkVisibility({ visibilityProperty: true }) && !element.matches('input, select, textarea, img, br, hr, svg *'))
     .map((element) => ({ element, size: parseFloat(getComputedStyle(element).fontSize), value: text(element) }))

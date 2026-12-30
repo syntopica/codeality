@@ -1,5 +1,5 @@
 import { comparableText } from '@/pdf/comparableText.js'
-import { INKLESS_TEXT_MODES } from '@/pdf/INKLESS_TEXT_MODES.js'
+import { INVISIBLE_TEXT_MODE } from '@/pdf/INVISIBLE_TEXT_MODE.js'
 import type { PaintedCharacters } from '@/pdf/PaintedCharacters.js'
 import type { PdfShownText } from '@/pdf/PdfShownText.js'
 
@@ -17,7 +17,7 @@ export const paintedCharactersOf = (
     )
     painted.text += drawn
     for (let unit = 0; unit < drawn.length; unit += 1)
-      painted.hidden.push(INKLESS_TEXT_MODES.has(mode))
+      painted.hidden.push(mode === INVISIBLE_TEXT_MODE)
   }
   return painted
 }

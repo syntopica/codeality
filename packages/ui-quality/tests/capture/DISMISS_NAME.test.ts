@@ -11,6 +11,13 @@ describe('DISMISS_NAME', () => {
       'Clear selection',
       'Deselect all',
       'Cancelar',
+      '× Close',
+      'Close panel',
+      'Clear (3)',
+      'Clear filters',
+      'Cancel changes',
+      'Cancel (Esc)',
+      'No, keep it',
     ]
     const acts = [
       'Cancel orders',

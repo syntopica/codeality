@@ -27,6 +27,18 @@ describe('screenPartsOf', () => {
     expect(new Set(heights).size).toBe(1)
   }, 60_000)
 
+  it('keeps a header whose breadcrumb trail is a list', async () => {
+    const heightOf = async (trail: string) => {
+      const parts = await partsOf(
+        `<div>${trail}<h1>Orders</h1><p>All open orders</p></div>${table(3)}`,
+      )
+      return parts.headerHeight ?? 0
+    }
+    expect(await heightOf('<ol><li>Sales</li></ol>')).toBeGreaterThan(
+      await heightOf(''),
+    )
+  }, 60_000)
+
   it('reads a white oklch button as white, not as the primary one', async () => {
     const parts = await partsOf(`
       <div style="display:flex;justify-content:space-between;width:900px">
