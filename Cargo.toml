@@ -1,3 +1,5 @@
 [workspace]
 resolver = "3"
 members = ["packages/cargo-baseline"]
+# The template is its own project; CI builds it where it lies.
+exclude = ["templates/tauri-app/src-tauri"]

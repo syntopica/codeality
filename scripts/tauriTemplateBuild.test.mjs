@@ -49,3 +49,16 @@ test('the tauri-app template format check skips what Cargo writes', () => {
   assert.ok(lines.includes('src-tauri/target/'))
   assert.ok(lines.includes('src-tauri/gen/schemas/'))
 })
+
+test('this repository runs the Rust commands of the tauri-app template', () => {
+  const commands = (path) =>
+    readFileSync(new URL(path, import.meta.url), 'utf8').match(
+      /cargo (?:fmt|clippy|test|baseline check).*/g,
+    )
+  const ours = commands('../.github/workflows/ci.yml')
+  for (const command of commands(
+    '../templates/tauri-app/.github/workflows/ci.yml',
+  )) {
+    assert.ok(ours.includes(command), command)
+  }
+})
