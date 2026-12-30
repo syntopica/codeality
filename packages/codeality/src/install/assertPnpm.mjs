@@ -6,7 +6,7 @@
 export function assertPnpm(manager, what) {
   if (manager && manager !== 'pnpm') {
     throw new Error(
-      `${what} is written for pnpm and this project uses ${manager}: do it by hand, or move the project to pnpm and run install again`,
+      `${what} is written for pnpm and this project uses ${manager}: do it by hand, or move the project to pnpm and run this again`,
     )
   }
 }

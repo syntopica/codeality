@@ -6,6 +6,7 @@ import { readCatalog } from '../catalog/readCatalog.mjs'
 import { applyFixes } from '../conformance/applyFixes.mjs'
 import { formatFindings } from '../conformance/formatFindings.mjs'
 import { runConformance } from '../conformance/runConformance.mjs'
+import { assertPnpm } from '../install/assertPnpm.mjs'
 import { checkPeers } from '../scaffold/checkPeers.mjs'
 import { collectDeps } from '../scaffold/collectDeps.mjs'
 import { readManifest } from '../scaffold/readManifest.mjs'
@@ -17,6 +18,7 @@ import { hasEslintConfig } from './hasEslintConfig.mjs'
 import { missingBaseline } from './missingBaseline.mjs'
 import { missingQualityConfigs } from './missingQualityConfigs.mjs'
 import { parseLegacyFlags } from './parseLegacyFlags.mjs'
+import { repositoryPackageManager } from './repositoryPackageManager.mjs'
 import { todayIso } from './todayIso.mjs'
 import { TSCONFIG_PACKAGE } from './tsconfigPackage.mjs'
 
@@ -36,6 +38,19 @@ async function main() {
     exit(2)
   }
   const root = cwd()
+
+  // What --write and --fix put in package.json and CI calls pnpm.
+  if (flags.write || flags.fix) {
+    try {
+      assertPnpm(
+        await repositoryPackageManager(root),
+        `create-baseline ${flags.write ? '--write' : '--fix'}`,
+      )
+    } catch (error) {
+      console.error(error.message)
+      exit(2)
+    }
+  }
 
   // pnpm refuses to add to a workspace root without -w (ERR_PNPM_ADDING_TO_ROOT),
   // so a workspace repository must be handed a command that actually runs.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `create-baseline --write` and `--fix` exit 2 and change nothing in an npm,
+  Yarn or Bun project. They wrote scripts and a CI workflow that call pnpm.
 - `install` allows the `lefthook` install script of a pnpm workspace member in
   the `pnpm-workspace.yaml` of the workspace. It wrote one in the member, which
   made the member a workspace of its own.

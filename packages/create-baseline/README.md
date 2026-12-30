@@ -42,6 +42,9 @@ A `--check` finding can be waived by id in `baseline.exceptions.json` with a
 
 ### `--write`
 
+`--write` and `--fix` write for pnpm. In a project whose `packageManager` field
+or lockfile names npm, Yarn or Bun they change nothing and exit 2.
+
 Writes `knip.config.ts`, `lefthook.yml`, `.oxlintrc.json`,
 `.dependency-cruiser.cjs` and `.github/workflows/ci.yml` (running `check:ci`,
 `check:quality` and `check:security`) when they are absent, and adds the
