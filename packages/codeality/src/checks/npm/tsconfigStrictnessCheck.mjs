@@ -6,6 +6,7 @@ import { readReference } from '../../config/readReference.mjs'
 import { weakened } from '../../config/weakened.mjs'
 import { commentAbove } from '../../eslint/commentAbove.mjs'
 import { lineAt } from '../../eslint/lineAt.mjs'
+import { isGeneratedTsConfigPath } from '../../legacy/isGeneratedTsConfigPath.mjs'
 import { STRICT_FLAGS } from './strictFlags.mjs'
 
 /**
@@ -26,7 +27,9 @@ export const tsconfigStrictnessCheck = {
     const findings = []
     const paths = [
       'tsconfig.json',
-      ...(ctx.npm.tsconfigs?.leaves ?? []).map((leaf) => leaf.config),
+      ...(ctx.npm.tsconfigs?.leaves ?? [])
+        .map((leaf) => leaf.config)
+        .filter((config) => !isGeneratedTsConfigPath(config)),
     ]
     for (const path of paths) {
       const text = await readProjectFile(ctx.project.abs, path)

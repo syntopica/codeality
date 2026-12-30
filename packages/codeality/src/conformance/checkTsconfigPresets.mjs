@@ -1,3 +1,5 @@
+import { isGeneratedTsConfigPath } from '../legacy/isGeneratedTsConfigPath.mjs'
+
 /**
  * Every project tsconfig must extend an `@syntopica/tsconfig` preset.
  *
@@ -29,7 +31,12 @@ export function checkTsconfigPresets({ tsconfigs, deps }) {
   }
 
   return tsconfigs.leaves
-    .filter((leaf) => leaf.parsed && !extendsPreset(leaf.parsed))
+    .filter(
+      (leaf) =>
+        leaf.parsed &&
+        !isGeneratedTsConfigPath(leaf.config) &&
+        !extendsPreset(leaf.parsed),
+    )
     .map((leaf) => finding(leaf.config))
 }
 

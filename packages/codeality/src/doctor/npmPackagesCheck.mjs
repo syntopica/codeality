@@ -18,7 +18,7 @@ export const npmPackagesCheck = {
   ecosystem: 'npm',
   scope: 'project',
   description:
-    'Each package of the npm catalog is declared by the project root or one of its workspaces (`@syntopica/tsconfig` is not required where the tsconfig extends a framework-generated one; lefthook and commitlint are required at the repository root only, and lefthook not where the repository has other git hooks).',
+    'Each package of the npm catalog is declared by the project root or one of its workspaces (`@syntopica/tsconfig` is not required where the tsconfig extends a framework-generated one or only references generated ones; lefthook and commitlint are required at the repository root only, and lefthook not where the repository has other git hooks).',
   applies: (ctx) => ctx.project.adopted,
   plan: planMissingPackage,
   async inspect(ctx) {
