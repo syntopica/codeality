@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- An `install` dry run beside a running `install --write` says so. It reported
+  an interrupted write.
 - `create-baseline --write` reads a `package.json` saved with a byte order mark.
   It stopped on a JSON syntax error.
 - `install` adds `pnpm-lock.yaml` to `.prettierignore` along with the
