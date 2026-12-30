@@ -29,6 +29,8 @@ const DOCUMENTS = {
   overlap: `${INVOICE}${line(100, 173, 'Paid in full')}`,
   margin: `${INVOICE}${line(4, 400, 'Terms apply')}${line(-4, 500, 'Reference 77812')}`,
   drift: `${INVOICE}${line(83, 230, 'Bank transfer details')}`,
+  // A table prints its cells a padding in from the text around it.
+  padded: `<div style="padding:80px"><h1 style="margin:0">Invoice</h1><p>Alder Workshop</p><p>Oak shelf order</p><p>Due in ten days</p><table cellpadding="3" cellspacing="0"><tr><td>Oak shelf</td></tr><tr><td>Ash stool with a leather seat</td></tr></table></div>`,
 }
 
 beforeAll(async () => {
@@ -107,6 +109,10 @@ describe('codeality-ui pdf', () => {
 
   it('leaves a clean invoice alone', async () => {
     expect((await run('clean')).code).toBe(0)
+  })
+
+  it('takes a left edge that two runs share for a column of its own', async () => {
+    expect((await run('padded')).code).toBe(0)
   })
 
   it('refuses a file it cannot read', async () => {

@@ -488,13 +488,13 @@ configuration, and its findings carry the input as `route` and the page in
 `screens`. It exits 1 with findings and 2 when a file cannot be read. These
 findings are not part of the baseline.
 
-| Rule                    | Reports                                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `pdf-text-overlap`      | two runs of text printed over each other                                                                           |
-| `pdf-text-off-page`     | text that passes the page edge                                                                                     |
-| `pdf-text-margin`       | text closer to an edge than `--margin` points (24)                                                                 |
-| `pdf-left-drift`        | a run starting up to 4pt off a left edge three others share, unless its right edge or centre lines up with another |
-| `pdf-font-not-embedded` | a font the file names and does not carry                                                                           |
+| Rule                    | Reports                                                                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pdf-text-overlap`      | two runs of text printed over each other                                                                                                       |
+| `pdf-text-off-page`     | text that passes the page edge                                                                                                                 |
+| `pdf-text-margin`       | text closer to an edge than `--margin` points (24)                                                                                             |
+| `pdf-left-drift`        | a run starting up to 4pt off a left edge three others share, unless another run starts where it does or lines up with its right edge or centre |
+| `pdf-font-not-embedded` | a font the file names and does not carry                                                                                                       |
 
 Images, drawn shapes and rotated text are not measured, and text that a browser
 left out of the file because it was wholly off the page cannot be seen.
