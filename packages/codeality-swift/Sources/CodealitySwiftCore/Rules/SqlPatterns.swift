@@ -62,6 +62,6 @@ enum SqlPatterns {
   /// text.
   static let laidOut = #"(?:^|\n)[^\S\n]*select\s+(?:distinct\s+)?[^\s,]+[^\S\n]*\n\s*from\s+\S"#
 
-  /// A line comment, or where a block comment opens.
-  static let comment = #"/\*|(?:^|\n)[^\S\n]*--[^\n]*"#
+  /// A line comment. `stripSqlComments` finds block comments on its own.
+  static let lineComment = #"(?:^|\n)[^\S\n]*--[^\n]*"#
 }

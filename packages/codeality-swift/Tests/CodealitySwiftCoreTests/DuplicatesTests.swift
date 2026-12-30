@@ -30,7 +30,9 @@ private let block = """
 
   """
 
-@Suite struct DuplicatesTests {
+/// One test at a time: with an empty npm cache, as on CI, several `npx` that
+/// install jscpd at once break each other's install.
+@Suite(.serialized) struct DuplicatesTests {
   @Test func parsesClonesAndThePercentage() throws {
     let parsed = try parseJscpdReport(report)
     #expect(parsed.percentage == 2.5)

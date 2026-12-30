@@ -6,24 +6,24 @@ import Foundation
 func stripSqlComments(_ text: String) -> String {
   let source = text as NSString
   let lastCloser = source.range(of: "*/", options: [.backwards, .literal]).location
+  // One pass for all of them: on Linux every search of a regular expression
+  // converts the whole text first.
+  var lines = SqlChains.lineComment.matches(
+    in: text, range: NSRange(location: 0, length: source.length)
+  ).map(\.range)[...]
+  var block = nextBlockComment(in: source, from: 0, lastCloser: lastCloser)
   var kept: [String] = []
   var start = 0
-  var position = 0
-  // One walk over the matches would miss a comment opening inside what an
-  // earlier match took, so each is searched from where the last one ended.
-  while let match = SqlChains.comment.firstMatch(
-    in: text, options: [.withTransparentBounds, .withoutAnchoringBounds],
-    range: NSRange(location: position, length: source.length - position))
+  while let comment = [lines.first, block].compactMap({ $0 }).min(by: { $0.location < $1.location })
   {
-    position = NSMaxRange(match.range)
-    if source.substring(with: match.range) == "/*" {
-      if lastCloser == NSNotFound || position > lastCloser { continue }
-      let rest = NSRange(location: position, length: source.length - position)
-      position = NSMaxRange(source.range(of: "*/", options: .literal, range: rest))
-    }
     kept.append(
-      source.substring(with: NSRange(location: start, length: match.range.location - start)))
-    start = position
+      source.substring(with: NSRange(location: start, length: comment.location - start)))
+    start = NSMaxRange(comment)
+    // What opens inside the comment is part of it.
+    lines = lines.drop { $0.location < start }
+    if let open = block, open.location < start {
+      block = nextBlockComment(in: source, from: start, lastCloser: lastCloser)
+    }
   }
   return (kept + [source.substring(from: start)]).joined(separator: "\n")
 }
