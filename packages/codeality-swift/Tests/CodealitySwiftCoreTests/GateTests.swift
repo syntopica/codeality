@@ -109,7 +109,9 @@ private func stage(_ name: String, _ status: StageStatus, _ kind: StageKind = .r
     fixture.config("roots: [Sources]\n")
     fixture.write("Sources/A.swift", "struct A {}\n")
     fixture.write(".swift-format", "{")
-    let result = try runBinary(["gate", "--project", fixture.root])
+    // Stops before the duplicates stage: a second `npx` beside DuplicatesTests
+    // breaks its install of jscpd when the npm cache is empty.
+    let result = try runBinary(["gate", "--project", fixture.root, "--fail-fast"])
     #expect(result.status == 3)
     #expect(result.stdout.contains("Unable to read configuration"))
   }
