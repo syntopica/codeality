@@ -215,12 +215,13 @@ loads the matchers only where a DOM exists.
 
 `uncached-hook-lint` follows a hook command into package scripts, through
 `pnpm`, `npm`, `yarn`, `bun` and `npx`, lefthook's `jobs` and `commands`, nested
-groups and `.husky/` files. Each script is read with the arguments of its call,
-and with the `pre` and `post` scripts around it. A command that runs in another
-package (`cd web`, lefthook `root:`, `--prefix`, `--filter`) is not judged by
-the root's scripts, and that package's own scripts are not read.
-`--cache-location` alone is not a cache: ESLint and Prettier read it only with
-`--cache`.
+groups, the shell script files of `scripts:` and `script:` entries
+(`.lefthook/<hook>/`, or `source_dir`) and `.husky/` files. Each script is read
+with the arguments of its call, and with the `pre` and `post` scripts around it.
+A command that runs in another package (`cd web`, lefthook `root:`, `--prefix`,
+`--filter`) is not judged by the root's scripts, and that package's own scripts
+are not read. `--cache-location` alone is not a cache: ESLint and Prettier read
+it only with `--cache`.
 
 Hosted CI is not flagged for running ESLint cold: a cache can hold typed-rule
 results that a change elsewhere made stale, so a cold run there is the backstop

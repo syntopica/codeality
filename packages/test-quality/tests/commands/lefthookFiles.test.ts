@@ -7,6 +7,8 @@ import { commandIoFor } from '@tests/commands/commandIoFor.js'
 const HOOK =
   'pre-commit:\n  commands:\n    lint:\n      run: pnpm exec eslint .\n'
 
+const RULE = 'uncached-hook-lint'
+
 const check = async (files: Record<string, string>) => {
   const rooted = Object.fromEntries(
     Object.entries(files).map(([path, text]) => [`/repo/${path}`, text]),
@@ -20,6 +22,7 @@ const check = async (files: Record<string, string>) => {
     code,
     err: io.err.join(''),
     rules: report.findings.map((finding) => finding.rule),
+    observed: report.observations.map(({ name }) => name),
     unread: report.observations
       .filter(({ name }) => name === 'lefthook-unread')
       .flatMap(({ evidence }) => evidence),
@@ -33,7 +36,7 @@ describe('the lefthook config that check reads', () => {
       'cfg/a.yml': 'extends: [cfg/b.yml, lefthook.yml]\n',
       'cfg/b.yml': `extends: [cfg/a.yml]\n${HOOK}`,
     })
-    expect(result.rules).toEqual(['uncached-hook-lint'])
+    expect(result.rules).toEqual([RULE])
     expect(result.unread).toEqual([])
   })
 
@@ -53,7 +56,7 @@ describe('the lefthook config that check reads', () => {
     'names %s, which only one developer has, as not read',
     async (name) => {
       const result = await check({ 'lefthook.yml': HOOK, [name]: '' })
-      expect(result.rules).toEqual(['uncached-hook-lint'])
+      expect(result.rules).toEqual([RULE])
       expect(result.unread).toEqual([name])
     },
   )
@@ -96,5 +99,38 @@ describe('the lefthook config that check reads', () => {
     })
     expect(result.code).toBe(2)
     expect(result.err).toContain('cfg/a.yml is not valid YAML')
+  })
+
+  it.each([
+    'pre-commit:\n  scripts:\n    lint.sh:\n      runner: bash\n',
+    'pre-commit:\n  jobs:\n    - script: lint.sh\n      runner: sh\n',
+    'source_dir: hooks\npre-commit:\n  scripts:\n    lint.sh: {}\n',
+  ])('reads the script file a hook runs', async (config) => {
+    const folder = config.startsWith('source_dir') ? 'hooks' : '.lefthook'
+    const result = await check({
+      'lefthook.yml': config,
+      [`${folder}/pre-commit/lint.sh`]: '#!/bin/sh\npnpm exec eslint .\n',
+    })
+    expect(result.rules).toEqual([RULE])
+  })
+
+  it('sees the suite a script file runs', async () => {
+    const result = await check({
+      'lefthook.yml':
+        'pre-push:\n  scripts:\n    gate.sh:\n      runner: bash\n',
+      '.lefthook/pre-push/gate.sh': 'pnpm run lint\npnpm test\n',
+      'package.json':
+        '{"scripts":{"lint":"eslint . --cache","test":"vitest run"}}',
+    })
+    expect(result.observed).toContain('hook-runs-full-gate')
+  })
+
+  it('does not read a script another language runs as shell', async () => {
+    const result = await check({
+      'lefthook.yml':
+        'pre-commit:\n  scripts:\n    lint.js:\n      runner: node\n',
+      '.lefthook/pre-commit/lint.js': 'pnpm exec eslint .\n',
+    })
+    expect(result.rules).toEqual([])
   })
 })

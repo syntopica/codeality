@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 
 import type { CommandIo } from '@/commands/CommandIo.js'
+import { readHookScripts } from '@/commands/readHookScripts.js'
 import { readPackageScripts } from '@/commands/readPackageScripts.js'
 import { hookCommands } from '@/inventory/hookCommands.js'
 import { scriptsReachedFrom } from '@/inventory/scriptsReachedFrom.js'
@@ -18,6 +19,7 @@ export const hookReaches = (
       hook,
       lefthook.config,
       io.readText(join(io.root, '.husky', hook)),
+      readHookScripts(io, lefthook.config, hook),
     )
     return {
       commands,

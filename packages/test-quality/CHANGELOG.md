@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `check` reads the shell script files lefthook runs (`scripts:` and `script:`
+  entries), so what they run is judged like a `run:` line.
 - `check` reads the lefthook config as lefthook does: any of its file names
   (`.lefthook.yml`, `.config/lefthook.toml` and the rest) with the local files
   it `extends`. What it cannot read, a developer's `lefthook-local` included, is
