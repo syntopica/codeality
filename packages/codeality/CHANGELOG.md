@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `install` allows the `lefthook` install script of a pnpm workspace member in
+  the `pnpm-workspace.yaml` of the workspace. It wrote one in the member, which
+  made the member a workspace of its own.
 - `eslint:overrides` reads a preset passed through `.map()` whose callback
   returns an object literal, the form of the Next.js template.
 - The peer report lists `eslint-plugin-regexp` for the `base` ESLint subpath.

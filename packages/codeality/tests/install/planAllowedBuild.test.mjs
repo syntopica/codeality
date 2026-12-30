@@ -31,4 +31,17 @@ describe('planAllowedBuild', () => {
     const workspace = { 'pnpm-workspace.yaml': 'packages:\n  - .\n' }
     expect(await kinds('10.0.0', workspace)).toEqual(['file'])
   })
+
+  it('edits the workspace root for a member, not the member', async () => {
+    const root = await gitRepo(
+      await mkdtemp(join(tmpdir(), 'codeality-allow-')),
+      {
+        'package.json': JSON.stringify({ packageManager: 'pnpm@10.26.0' }),
+        'pnpm-workspace.yaml': 'packages:\n  - packages/*\n',
+        'packages/a/package.json': '{}',
+      },
+    )
+    const [operation] = await planAllowedBuild(root, { project: 'packages/a' })
+    expect(operation.path).toBe('pnpm-workspace.yaml')
+  })
 })

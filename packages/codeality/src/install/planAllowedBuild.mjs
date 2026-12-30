@@ -5,6 +5,7 @@ import { satisfies } from 'semver'
 
 import { findPackageManager } from './findPackageManager.mjs'
 import { inProject } from './inProject.mjs'
+import { pnpmWorkspaceDirectory } from './pnpmWorkspaceDirectory.mjs'
 
 /**
  * lefthook installs the hooks from its install script, and pnpm 11 fails a
@@ -18,7 +19,9 @@ import { inProject } from './inProject.mjs'
 export async function planAllowedBuild(root, base) {
   const { name, version } = await findPackageManager(root, base.project)
   if (name !== 'pnpm') return []
-  const path = inProject(base.project, 'pnpm-workspace.yaml')
+  // A file in a workspace member would make that member a root of its own.
+  const directory = await pnpmWorkspaceDirectory(root, base.project)
+  const path = inProject(directory, 'pnpm-workspace.yaml')
   const present = await access(resolve(root, path)).then(
     () => true,
     () => false,
