@@ -31,4 +31,16 @@ nextConfig.env = {
   APP_ASSET_PREFIX: nextConfig.assetPrefix ?? '',
 }
 
+// A build inlines the site address, so robots.txt and sitemap.xml keep it.
+if (
+  process.env.NODE_ENV === 'production' &&
+  (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://example.com').includes(
+    '//example.com',
+  )
+) {
+  console.warn(
+    'This build publishes the example address: set NEXT_PUBLIC_SITE_URL.',
+  )
+}
+
 export default nextConfig

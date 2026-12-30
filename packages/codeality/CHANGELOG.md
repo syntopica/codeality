@@ -30,6 +30,9 @@
   `yarn workspaces` as delegated, not as missing `--max-warnings 0`.
 - `lint-flag` reads `--max-warnings` on each ESLint command of a chained `lint`
   script; the flag of another tool no longer counts for ESLint.
+- A production build of the Next.js template warns when the site address is the
+  example one, which `robots.txt` and `sitemap.xml` would publish. In an
+  existing copy, copy the warning at the end of the template's `next.config.ts`.
 - The templates with `globals: true` type the Vitest globals, so a test that
   uses `test` or `expect` without an import passes `tsc`. In an existing copy,
   add `vitest-globals.d.ts` with `/// <reference types="vitest/globals" />` to
