@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest'
 
 import { fixtureFindings } from './fixtureFindings.js'
 
-// The sign-in keeps a token and a key that cannot be written to a state file.
+// The sign-in keeps a key that cannot be written to a state file, and in another
+// database a session name that can.
 const SIGN_IN = `<!doctype html><html lang="en"><title>Sign in</title><main><h1>Sign in</h1><form><label>Email <input type="email"></label><label>Password <input type="password"></label><button>Sign in</button></form></main><script>
 document.querySelector('form').addEventListener('submit', async (event) => {
   event.preventDefault()
@@ -16,11 +17,20 @@ document.querySelector('form').addEventListener('submit', async (event) => {
   open.onsuccess = () => {
     const write = open.result.transaction('keys', 'readwrite')
     write.objectStore('keys').put(key, 'main')
-    write.oncomplete = () => { localStorage.setItem('token', 'x'); location.replace('/') }
+    write.oncomplete = () => {
+      const second = indexedDB.open('account', 1)
+      second.onupgradeneeded = () => second.result.createObjectStore('session')
+      second.onsuccess = () => {
+        const kept = second.result.transaction('session', 'readwrite')
+        kept.objectStore('session').put('reader', 'name')
+        kept.oncomplete = () => { localStorage.setItem('token', 'x'); location.replace('/') }
+      }
+    }
   }
 })</script></html>`
 
-// Broken only when the stored key comes back as something else.
+// Broken only when the stored key comes back as something else, or when the
+// session name is lost.
 const HOME = `<!doctype html><html lang="en"><title>Home</title><main><h1>Home</h1></main><script>
 if (!localStorage.getItem('token')) location.replace('/login')
 const open = indexedDB.open('vault', 1)
@@ -31,10 +41,19 @@ open.onsuccess = () => {
     if (read.result && !(read.result instanceof CryptoKey))
       document.querySelector('main').insertAdjacentHTML('beforeend', '<img alt="Chart" src="missing.png">')
   }
+}
+const account = indexedDB.open('account', 1)
+account.onupgradeneeded = () => account.result.createObjectStore('session')
+account.onsuccess = () => {
+  const read = account.result.transaction('session').objectStore('session').get('name')
+  read.onsuccess = () => {
+    if (!read.result)
+      document.querySelector('main').insertAdjacentHTML('beforeend', '<img alt="Avatar" src="missing.png">')
+  }
 }</script></html>`
 
 describe('codeality-ui saved session with IndexedDB', () => {
-  it('does not restore a stored key as a plain object', async () => {
+  it('leaves out only the database whose key cannot be written', async () => {
     process.env['UIQ_TEST_USER'] = 'reader@example.com'
     process.env['UIQ_TEST_PASSWORD'] = 'not-a-secret'
     const server = createServer((request, response) => {

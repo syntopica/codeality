@@ -5,14 +5,15 @@ import type { Page } from 'playwright'
 
 import { gotoSettled } from '@/capture/gotoSettled.js'
 import { hashRouteOf } from '@/capture/hashRouteOf.js'
-import { INDEXED_DB_RESTORABLE_SCRIPT } from '@/capture/INDEXED_DB_RESTORABLE_SCRIPT.js'
 import { login } from '@/capture/login.js'
 import { needsSignIn } from '@/capture/needsSignIn.js'
 import { RESTORE_STORAGE_SCRIPT } from '@/capture/RESTORE_STORAGE_SCRIPT.js'
 import type { RouteRequest } from '@/capture/RouteRequest.js'
 import { samePage } from '@/capture/samePage.js'
+import { saveSession } from '@/capture/saveSession.js'
 import { signInFormOf } from '@/capture/signInFormOf.js'
 import { submitLogin } from '@/capture/submitLogin.js'
+import { UNRESTORABLE_DATABASES_SCRIPT } from '@/capture/UNRESTORABLE_DATABASES_SCRIPT.js'
 import { expectConfig } from '@/config/expectConfig.js'
 
 /**
@@ -55,9 +56,11 @@ export const openRoute = async (
   // The saved session must not carry this route's seeded entries to the others;
   // opening the route again writes them back.
   await page.evaluate(RESTORE_STORAGE_SCRIPT)
-  // Left out whole when a value would come back corrupted: the contexts that
-  // follow then start without it and sign in again if the app needs it.
-  const indexedDB = await page.evaluate<boolean>(INDEXED_DB_RESTORABLE_SCRIPT)
-  await page.context().storageState({ path: statePath, indexedDB })
+  // A database that would come back corrupted is left out: the contexts that
+  // follow start without it and sign in again if the app needs it.
+  const unrestorable = await page.evaluate<string[] | null>(
+    UNRESTORABLE_DATABASES_SCRIPT,
+  )
+  await saveSession(page, statePath, unrestorable)
   await gotoSettled(page, url)
 }
