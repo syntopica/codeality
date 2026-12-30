@@ -1,22 +1,22 @@
-import type { Page } from 'playwright'
-
 import { checkAction } from '@/capture/checkAction.js'
 import { checkPrematureEmptyState } from '@/capture/checkPrematureEmptyState.js'
 import { checkSelectionAction } from '@/capture/checkSelectionAction.js'
 import type { DisruptedReading } from '@/capture/DisruptedReading.js'
-import type { RouteConfig } from '@/config/RouteConfig.js'
+import type { ScreenRequest } from '@/capture/ScreenRequest.js'
 
 /**
  * The checks that break the screen on purpose, so they run after every
  * recorder has stopped: writes made to fail, the writes of a selection answered in
- * the browser, then data reads held back.
+ * the browser when the project asks for it, then data reads held back.
  */
-export const disruptiveChecksOf = async (
-  page: Page,
-  route: RouteConfig,
-  baseUrl: string,
-  enabled: string[] = [],
-): Promise<DisruptedReading> => {
+export const disruptiveChecksOf = async ({
+  page,
+  route,
+  baseUrl,
+  exercise,
+  disruptiveRules: enabled = [],
+}: ScreenRequest): Promise<DisruptedReading> => {
+  if (!exercise) return { behaviour: [] }
   const action: DisruptedReading = await checkAction(
     page,
     route.main,
@@ -26,7 +26,9 @@ export const disruptiveChecksOf = async (
     ...action,
     behaviour: [
       ...action.behaviour,
-      ...(await checkSelectionAction(page, route, baseUrl).catch(() => [])),
+      ...(enabled.includes('selection-partial')
+        ? await checkSelectionAction(page, route, baseUrl).catch(() => [])
+        : []),
       ...(await checkPrematureEmptyState(page, route, baseUrl).catch(() => [])),
     ],
   }

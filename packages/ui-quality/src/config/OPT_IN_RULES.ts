@@ -9,6 +9,7 @@ export const OPT_IN_RULES = [
   'phone-action-missing',
   'rainbow-icons',
   'searchable-dropdown',
+  'selection-partial',
   'sparkle-icon',
   'stock-phrase',
   'table-without-controls',

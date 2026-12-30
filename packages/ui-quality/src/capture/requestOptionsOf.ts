@@ -13,13 +13,15 @@ export const requestOptionsOf = ({
   | 'stress'
   | 'collectActions'
   | 'siblingRoutes'
-  | 'feedback'
+  | 'disruptiveRules'
   | 'slowRequestMs'
   | 'axe'
 > => ({
   stress,
   siblingRoutes: siblings.flat(),
-  feedback: enable.filter((id) => id.startsWith('action-feedback-')),
+  disruptiveRules: enable.filter(
+    (id) => id.startsWith('action-feedback-') || id === 'selection-partial',
+  ),
   collectActions: enable.includes('phone-action-missing'),
   slowRequestMs: rules.slowRequest.maxMs,
   axe,

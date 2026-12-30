@@ -21,8 +21,8 @@ export type ScreenRequest = RouteRequest & {
   collectActions?: boolean | undefined
   /** Routes whose shared parts are read for comparison. */
   siblingRoutes?: string[] | undefined
-  /** The opt-in rules that read how a failed action is told. */
-  feedback?: string[] | undefined
+  /** The opt-in rules whose checks press something that writes. */
+  disruptiveRules?: string[] | undefined
   /** Data requests slower than this are timed a second time. */
   slowRequestMs: number
   /** What axe leaves out and how long it may take. */

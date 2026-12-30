@@ -22,6 +22,7 @@ describe('codeality-ui selection-partial', () => {
   it('names a row a selection action drops in silence, without writing', async () => {
     const findings = await fixtureFindings({
       baseUrl: site.baseUrl,
+      enable: ['selection-partial'],
       routes: [
         { path: '/selection-action-silent.html' },
         { path: '/selection-action-said.html' },

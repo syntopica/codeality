@@ -18,7 +18,7 @@ const PAGES: Record<string, string> = {
   ),
   // A selection kept in the query, and a socket that hears of every change.
   '/socket': page(
-    `const socket = new WebSocket('ws://' + location.host); socket.onopen = () => socket.send('hello'); main.addEventListener('change', () => { history.replaceState(null, '', '?ticked=1'); document.querySelector('.bar').hidden = false; socket.send('tick') })`,
+    `const socket = new WebSocket('ws://' + location.host); socket.onopen = () => socket.send('hello'); main.addEventListener('change', () => { history.replaceState(null, '', '?ticked=1'); document.querySelector('.bar').hidden = false; socket.send('tick') }); document.querySelector('.bar button').onclick = () => socket.send('print')`,
   ),
 }
 
@@ -62,6 +62,7 @@ describe('codeality-ui ticking rows', () => {
       const findings = await fixtureFindings({
         baseUrl: `http://127.0.0.1:${String(port)}`,
         routes: Object.keys(PAGES),
+        enable: ['selection-partial'],
       })
       expect(writes).toEqual([])
       expect([...new Set(frames)]).toEqual(['hello'])

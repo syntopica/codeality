@@ -321,7 +321,7 @@ finding kept on purpose goes under `disable`.
 | `pagination-broken`        | an enabled "next page" leaves the same rows or cards, repeats over half of them, or "previous page" does not bring them back; beside a table, a "Next" counts as its pager only with a sign of one: a link to another page of the same address, a button named "next page", a pagination container, a numbered "2", text such as "Page 1 of 3", or a disabled "Previous"                                                                                |
 | `pagination-missing`       | the main table renders over 300 body rows, or its largest repeated list or card grid over 150 items, with no pager and no virtual scrolling                                                                                                                                                                                                                                                                                                             |
 | `action-silent`            | the first form of the main region, submitted while every write fails, changes nothing the user can see                                                                                                                                                                                                                                                                                                                                                  |
-| `selection-partial`        | with rows of the main list ticked, a button the selection brings up sends only some of them and nothing on screen names or counts what was left out                                                                                                                                                                                                                                                                                                     |
+| `selection-partial`        | with rows of the main list ticked, a button the selection brings up sends only some of them and nothing on screen names or counts what was left out; opt-in through `"enable": ["selection-partial"]`                                                                                                                                                                                                                                                   |
 | `headline-figure-blank`    | a large figure of the main region, named by the text of its panel, is 0, a dash or empty on more than half of the route's sample records (`routes[].samples`)                                                                                                                                                                                                                                                                                           |
 | `interaction-shift`        | a toggle group (`role=group` of `aria-pressed` buttons) whose sticky or surface bar changes height by over 4px as each option is pressed, moving everything below it; every option is put back as it was after                                                                                                                                                                                                                                          |
 | `modal-dismiss`            | a modal dialog or drawer (declared modal, or with a backdrop over the page) left open by the route's clicks that stays open after a click on its backdrop (the widest band of overlay outside the panel, when one covers the window) or after Escape; it is reopened with the route's clicks between the two tries and after them; alert dialogs are not judged                                                                                         |
@@ -419,10 +419,13 @@ checks, only the first viewport and colour scheme. They are opt-in through
 `selection-partial` ticks up to ten rows of the main list, then presses, one
 load each, up to five buttons that ticking brought up or enabled (cancel and
 clear aside), accepting the dialog one opens. Every write is answered with HTTP
-200 and `{}` in the browser, so none reaches the server; a WebSocket message is
-not held. A row is known by its checkbox value, a `data-id`, `data-row-id`,
-`data-row-key` or `data-key` attribute, its `id`, its link or a one-word cell
-with a digit. When the request names no row that way, nothing is reported.
+200 and `{}` in the browser and WebSocket messages are dropped, so neither
+reaches the server. A GET with side effects and the socket of a worker still do,
+so the rule is opt-in through `"enable": ["selection-partial"]`: use it only
+against a disposable environment. A row is known by its checkbox value, a
+`data-id`, `data-row-id`, `data-row-key` or `data-key` attribute, its `id`, its
+link or a one-word cell with a digit. When the request names no row that way,
+nothing is reported.
 
 Findings are fingerprinted on rule, route, element and, for colour rules only,
 colour scheme; viewports and pixel values are left out, so a defect seen at
