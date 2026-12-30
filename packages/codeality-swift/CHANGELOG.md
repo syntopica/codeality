@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 ### Action required
 
@@ -29,6 +29,25 @@
 - BSW005 reads more: strings are judged with their escapes resolved
   (`"SELECT id\nFROM t"`), and so are the literals inside another one's
   interpolation. A green project can turn red.
+- The duplicates stage may report new clones: an `exclude` or `generated`
+  pattern now means what it means in `check` instead of matching at any depth,
+  and folders such as `vendor`, `dist` or `build` inside a root, like gitignored
+  files, are compared. List what must stay out under `exclude`.
+- Sources reached only through a linked directory below a root are no longer
+  checked. Name the real directory under `roots`.
+- A script or hook that passes `check` a path matching no Swift file now gets
+  exit 2.
+- If `codeality.yml` has a `swift` job for a project in a subfolder and you add
+  a Swift project at the git root, rename that job to `swift-<path>` first: the
+  root project takes the id `swift`.
+- `gate` and the other commands exit 2 when `limits`, `roles` or `duplicates` is
+  not a mapping, when a line limit or `duplicates.min-tokens` is below 1, or
+  when `duplicates.threshold` is not between 0 and 100. Correct the value or
+  remove the key.
+- A gate that passed over a `swiftlint` on the `PATH` that cannot start now
+  exits 3. Fix or remove that binary.
+
+### Changes
 
 - Fix: an inline ignore on the closing line of a multi-line SQL string covers
   its BSW005; Swift allows no comment after the opening quotes.
@@ -99,31 +118,6 @@
 - Fix: a gate stage whose tool fails or cannot start says why and exits 3. An
   invalid `.swift-format` was reported as findings without any, and a
   `swiftlint` that could not start as not installed.
-
-### Action required
-
-- The duplicates stage may report new clones: an `exclude` or `generated`
-  pattern now means what it means in `check` instead of matching at any depth,
-  and folders such as `vendor`, `dist` or `build` inside a root, like gitignored
-  files, are compared. List what must stay out under `exclude`.
-
-- Sources reached only through a linked directory below a root are no longer
-  checked. Name the real directory under `roots`.
-
-- A script or hook that passes `check` a path matching no Swift file now gets
-  exit 2.
-
-- If `codeality.yml` has a `swift` job for a project in a subfolder and you add
-  a Swift project at the git root, rename that job to `swift-<path>` first: the
-  root project takes the id `swift`.
-
-- `gate` and the other commands exit 2 when `limits`, `roles` or `duplicates` is
-  not a mapping, when a line limit or `duplicates.min-tokens` is below 1, or
-  when `duplicates.threshold` is not between 0 and 100. Correct the value or
-  remove the key.
-
-- A gate that passed over a `swiftlint` on the `PATH` that cannot start now
-  exits 3. Fix or remove that binary.
 
 ## 0.2.0
 
