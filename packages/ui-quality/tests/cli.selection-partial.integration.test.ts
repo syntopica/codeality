@@ -26,12 +26,15 @@ describe('codeality-ui selection-partial', () => {
       routes: [
         { path: '/selection-action-silent.html' },
         { path: '/selection-action-said.html' },
+        // A body with a bare % is not percent encoded and is read as sent.
+        { path: '/selection-action-percent.html' },
         { path: '/selection-action-dialog.html' },
       ],
     })
     const partial = findings.filter(({ rule }) => rule === 'selection-partial')
     expect(partial.map(({ route }) => route)).toEqual([
       '/selection-action-dialog.html',
+      '/selection-action-percent.html',
       '/selection-action-silent.html',
     ])
     expect(partial[0]?.message).toContain('2 of 3')

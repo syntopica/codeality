@@ -4,6 +4,7 @@ import { selectionPartialFailureOf } from '@/behaviour/selectionPartialFailureOf
 import { answerWrites } from '@/capture/answerWrites.js'
 import { CLICK_TIMEOUT_MS } from '@/capture/CLICK_TIMEOUT_MS.js'
 import { confirmDialog } from '@/capture/confirmDialog.js'
+import { decodedRequestOf } from '@/capture/decodedRequestOf.js'
 import { parkPage } from '@/capture/parkPage.js'
 import { SELECTION_WRITE_WAIT_MS } from '@/capture/SELECTION_WRITE_WAIT_MS.js'
 import { settlePage } from '@/capture/settlePage.js'
@@ -50,7 +51,7 @@ export const pressSelectionAction = async (
     return selectionPartialFailureOf(
       action,
       rows,
-      writes.sent().map(decodeURIComponent).join('\n'),
+      writes.sent().map(decodedRequestOf).join('\n'),
       { before, after: await visibleTextLines(page) },
     )
   } finally {
