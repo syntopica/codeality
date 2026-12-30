@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `create-baseline --write` reads a `package.json` saved with a byte order mark.
+  It stopped on a JSON syntax error.
 - `install` adds `pnpm-lock.yaml` to `.prettierignore` along with the
   `format:check` script, which failed on the lockfile.
 - `create-baseline --write` and `--fix` exit 2 and change nothing in an npm,

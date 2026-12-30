@@ -39,4 +39,14 @@ describe('create-baseline arguments', () => {
     expect(await readdir(member)).toEqual(['package.json'])
     expect(await readFile(join(member, 'package.json'), 'utf8')).toBe('{}')
   })
+
+  it('writes into a package.json saved with a byte order mark', async () => {
+    const root = await gitRepo(
+      await mkdtemp(join(tmpdir(), 'codeality-create-')),
+      { 'package.json': '\uFEFF{}\n' },
+    )
+    expect(runIn(root, '--write').status).toBe(0)
+    const written = await readFile(join(root, 'package.json'), 'utf8')
+    expect(JSON.parse(written).scripts['check:ci']).toBeDefined()
+  })
 })

@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { stripBom } from '../config/stripBom.mjs'
+
 export async function extendsGeneratedTsConfig(root) {
   let raw
   try {
@@ -13,7 +15,7 @@ export async function extendsGeneratedTsConfig(root) {
   }
   let parsed
   try {
-    parsed = JSON.parse(raw)
+    parsed = JSON.parse(stripBom(raw))
   } catch {
     // JSONC (comments, trailing commas) is valid tsconfig input but not valid
     // JSON. Treat an unreadable config as authored rather than generated, so

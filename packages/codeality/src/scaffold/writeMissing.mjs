@@ -1,4 +1,4 @@
-import { access, readFile, writeFile } from 'node:fs/promises'
+import { access, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { findOtherHookManager } from '../hooks/findOtherHookManager.mjs'
@@ -6,6 +6,7 @@ import { baselineScripts } from './baselineScripts.mjs'
 import { detectFramework } from './detectFramework.mjs'
 import { graphSources } from './graphSources.mjs'
 import { hasTaduBacklog } from './hasTaduBacklog.mjs'
+import { readManifest } from './readManifest.mjs'
 import { wiringFiles } from './wiringFiles.mjs'
 import { writeCiWorkflow } from './writeCiWorkflow.mjs'
 import { writeNewScript } from './writeNewScript.mjs'
@@ -33,10 +34,7 @@ export async function writeMissing(root, deps) {
   const tadu = await hasTaduBacklog(root)
 
   const manifestPath = resolve(root, 'package.json')
-  // Fixed filename under the directory the caller chose to run in, which is
-  // the whole point of this tool - not untrusted input.
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
-  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+  const manifest = await readManifest(root)
   const otherHooks = await findOtherHookManager(root, manifest)
 
   const files = wiringFiles({ root, framework, tadu }).filter(
