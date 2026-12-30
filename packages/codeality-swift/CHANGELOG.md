@@ -4,6 +4,9 @@
 
 ### Action required
 
+- The CI job of `init --ci` verifies the build attestation of the binary it
+  downloads, and fails when a release has none or the binary was replaced. A job
+  written before reads as edited: run `init --ci --force` to replace it.
 - `check`, `baseline` and `gate` exit 2 when any of the `roots` is missing or is
   not a directory, and name it. Before, one existing root was enough and the
   rest only warned. Remove or correct the entry. A missing test root still only

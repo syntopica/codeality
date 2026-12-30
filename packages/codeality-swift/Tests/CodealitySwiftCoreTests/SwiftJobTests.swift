@@ -10,6 +10,18 @@ import Testing
     #expect(!job.contains("swift build"))
   }
 
+  @Test func theJobVerifiesTheAttestationBeforeItUnpacksTheBinary() throws {
+    let job = renderSwiftJob(jobId: "swift", workingDirectory: ".")
+    let verify = try #require(job.range(of: "attestation verify \"$file\""))
+    let unpack = try #require(job.range(of: "tar -xzf \"$file\""))
+    #expect(verify.upperBound < unpack.lowerBound)
+    let signer = "syntopica/codeality/.github/workflows/publish-swift.yml"
+    #expect(job.contains("--signer-workflow \(signer)"))
+    #expect(job.contains("--source-ref \"refs/tags/codeality-swift-v\(packageVersion)\""))
+    #expect(job.contains("|| { echo \"::error::"))
+    #expect(job.contains("GH_TOKEN: ${{ github.token }}"))
+  }
+
   @Test func aPathThatYamlWouldReadOtherwiseIsQuoted() {
     let job = renderSwiftJob(jobId: "swift-x", workingDirectory: "apps/it's #1")
     #expect(job.contains("name: 'codeality-swift (apps/it''s #1)'"))

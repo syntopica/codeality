@@ -98,10 +98,18 @@ jobs:
     permissions:
       # Creates the release of the pushed tag.
       contents: write
+      # Signs the build attestation of the binaries.
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           merge-multiple: true
+
+      # The generated CI job verifies this, so a replaced binary fails it.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: codeality-swift-*.tar.gz
 
       - name: Attach the binaries and their checksums
         env:

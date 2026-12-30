@@ -25,14 +25,24 @@ tar -xzf "$file"
 ./codeality-swift --version
 ```
 
+The checksums come from the same release, so they catch a damaged download and
+not a replaced binary. The binaries also carry a build attestation, which the
+GitHub CLI (2.49 or later, signed in) verifies:
+
+```sh
+gh attestation verify "$file" --repo syntopica/codeality \
+  --signer-workflow syntopica/codeality/.github/workflows/publish-swift.yml \
+  --source-ref "refs/tags/codeality-swift-v$version"
+```
+
 The `format` stage of `gate` still needs `swift format`, which comes with a
 Swift 6 toolchain. The CI job `codeality-swift init --ci` writes installs the
-binary of its own version.
+binary of its own version, and fails unless its attestation verifies.
 
 ## Releasing
 
 Set `packageVersion`, date the `CHANGELOG.md` entry, and push the tag
 `codeality-swift-v<version>`. `publish-swift.yml` tests, builds, runs each
-binary on a clean host and attaches them to the release.
+binary on a clean host, attests them and attaches them to the release.
 
 The full surface is described as it lands; see `CHANGELOG.md`.
