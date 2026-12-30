@@ -44,6 +44,8 @@ func TestLooksLikeSQL(t *testing.T) {
 }
 
 func TestLooksLikeSQLReadsALongStringQuickly(t *testing.T) {
+	t.Parallel()
+
 	units := []string{
 		"var a={b:function(c){return d.from(c).select(e)}};select x from y where;",
 		"select ", "SELECT ", "UPDATE a ", "; select a from b join c ",

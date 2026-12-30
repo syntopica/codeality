@@ -2,7 +2,6 @@ package rule
 
 import (
 	"regexp"
-	"slices"
 	"strings"
 )
 
@@ -13,7 +12,7 @@ var (
 	// sqlCased holds statements matched with their case: uppercase keywords,
 	// or a list of columns after a lowercase verb. "Select photos, videos from
 	// gallery" is a label.
-	sqlCased = compileSQL("",
+	sqlCased = regexp.MustCompile(sqlPattern("",
 		`\b<INSERT> \S`,
 		`\bUPDATE (?:OR [A-Z]+ |ONLY )?<name>(?: (?:AS |as )?\w+)? SET\b`,
 		`\bUPDATE .+? SET <name> ?=`,
@@ -23,12 +22,12 @@ var (
 		`^(?:<INSERT>|DELETE FROM|(?:CREATE|ALTER|DROP) <OBJECT>|TRUNCATE TABLE)$`,
 		`<start>(?:select|SELECT) (?:distinct )?<column>(?:, ?<column>)+ from <name><alias>(?:$| ?[;,)])`,
 		`<start>(?:select|SELECT) (?:distinct )?<column>(?:, ?<column>)+ from <name><alias> <clause>`,
-	)
+	))
 
 	// sqlAnyCase holds statements matched in any case, so each asks for more
 	// than its verb: a clause, a placeholder, a column type, a snake_case name
 	// or a closing semicolon.
-	sqlAnyCase = compileSQL("(?i)",
+	sqlAnyCase = regexp.MustCompile(sqlPattern("(?i)",
 		`<start>select .+? from <name><tail>`,
 		`<start>select .+? from <name><joined>.*?<on>`,
 		`\bselect (?:distinct |all )?(?:[^\s,]+\.)?\* from \S`,
@@ -54,7 +53,7 @@ var (
 		`<start>alter table (?:only )?<name> (?:add|drop|alter|rename|modify|change) (?:column|constraint|to)\b`,
 		`<start>alter table (?:only )?<name> (?:enable|disable|force) row level security`,
 		`<start>(?:(?:create|alter|drop) <object>|truncate table) (?:<snake> ?;?$|<name>(?: cascade)? ?;$)`,
-	)
+	))
 
 	// sqlSelect matches an uppercase SELECT ... FROM, with the text between the two captured.
 	sqlSelect = regexp.MustCompile(`\bSELECT (.+?) FROM(?:$|[ (])`)
@@ -83,8 +82,7 @@ func looksLikeSQL(text string) bool {
 	}
 
 	normalised := strings.Join(strings.Fields(raw), " ")
-	matches := func(shape *regexp.Regexp) bool { return shape.MatchString(normalised) }
-	if slices.ContainsFunc(sqlCased, matches) || slices.ContainsFunc(sqlAnyCase, matches) {
+	if sqlCased.MatchString(normalised) || sqlAnyCase.MatchString(normalised) {
 		return true
 	}
 
