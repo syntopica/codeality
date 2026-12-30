@@ -1,0 +1,17 @@
+{
+  "tadu": 2,
+  "id": "t-b404472f-3568-4915-8850-1eef43e0db8a",
+  "title": "Report a page that hangs after it has loaded instead of stopping the run",
+  "state": "pending",
+  "category": "ui-quality",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-30",
+  "notes": [
+    "page.evaluate has no limit in Playwright, so a page whose script starts an endless loop after the load leaves codeality-ui check waiting on that route for ever. Reproduced with setTimeout(() => { for (;;); }, 900) on the first of two routes: 85 s with no output after 'capturing /late.html'. parkPage can already leave such a page; what is missing is a limit on the capture of one screen."
+  ],
+  "done_when": [
+    "A test with a page that hangs after its load gets capture-failed for that route and the next route is measured"
+  ]
+}
