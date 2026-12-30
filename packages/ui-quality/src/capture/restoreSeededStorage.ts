@@ -8,18 +8,20 @@ import { RESTORE_STORAGE_SCRIPT } from '@/capture/RESTORE_STORAGE_SCRIPT.js'
  * redirecting destroys the document under the script, which then never ran, so
  * it is tried again on the document that follows. A hung page is not waited
  * for, and nothing is tried after the limit: it would reach the next route.
+ * Returns whether the page answered.
  */
-export const restoreSeededStorage = async (page: Page): Promise<void> => {
+export const restoreSeededStorage = async (page: Page): Promise<boolean> => {
   const limitMs = 5000
   const deadline = Date.now() + limitMs
-  const restore = async (): Promise<void> => {
+  const restore = async (): Promise<boolean> => {
     for (let attempt = 0; attempt < 3 && Date.now() < deadline; attempt += 1) {
       const restored = await page
         .evaluate(RESTORE_STORAGE_SCRIPT)
         .then(() => true)
         .catch(() => false)
-      if (restored) return
+      if (restored) return true
     }
+    return false
   }
-  await raceTimeout(restore(), limitMs, () => undefined)
+  return raceTimeout(restore(), limitMs, () => false)
 }
