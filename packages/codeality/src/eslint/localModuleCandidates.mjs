@@ -7,7 +7,7 @@ export function localModuleCandidates(specifier) {
   const stem = specifier.replace(/\.[cm]?[jt]s$/, '')
   return [
     specifier,
-    ...['.ts', '.mts', '.js', '.mjs', '.cjs'].map(
+    ...['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'].map(
       (extension) => `${stem}${extension}`,
     ),
   ]

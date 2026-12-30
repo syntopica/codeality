@@ -17,6 +17,7 @@
 - `install` allows the `lefthook` install script of a pnpm workspace member in
   the `pnpm-workspace.yaml` of the workspace. It wrote one in the member, which
   made the member a workspace of its own.
+- `doctor` reads a `.cts` module that an ESLint config spreads.
 - `lint-flag` treats a `lint` script that delegates with `npm --workspaces` or
   `yarn workspaces` as delegated, not as missing `--max-warnings 0`.
 - `lint-flag` reads `--max-warnings` on each ESLint command of a chained `lint`

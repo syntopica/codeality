@@ -87,6 +87,22 @@ describe('readEslintConfig', () => {
     )
   })
 
+  it('reads a .cts module the config spreads', async () => {
+    const config = await readEslintConfig(
+      await dirWith({
+        'eslint.config.ts': `import local from './eslint.local'
+export default [...local]
+`,
+        'eslint.local.cts': `export default [{ rules: { eqeqeq: 'off' } }]
+`,
+      }),
+    )
+    expect(config.dynamic).toBe(false)
+    expect(config.overrides).toMatchObject([
+      { path: 'eslint.local.cts', rule: 'eqeqeq' },
+    ])
+  })
+
   it('a spread of a local import is dynamic', async () => {
     const config = await readEslintConfig(
       await dirWith({
