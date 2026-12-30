@@ -2,8 +2,10 @@ name: Publish (Swift)
 
 # Pushing `codeality-swift-v<version>` attaches the binaries to the GitHub
 # release of that tag, which the CI job `codeality-swift init --ci` writes
-# downloads.
+# downloads. Started by hand it is a rehearsal: it builds, tests and runs every
+# binary and publishes nothing. Do one before the tag, which cannot be reused.
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'codeality-swift-v[0-9]+.[0-9]+.[0-9]+'
@@ -34,11 +36,19 @@ jobs:
           persist-credentials: false
 
       - name: The tag matches the package version
+        if: github.ref_type == 'tag'
         env:
           TAG: ${{ github.ref_name }}
         run: |
           grep -qF "packageVersion = \"${TAG##*-v}\"" \
             packages/codeality-swift/Sources/CodealitySwiftCore/PackageVersion.swift
+
+      # The duplicates tests run jscpd through npx, and the Swift image has no
+      # Node.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
 
       # No cache in a release workflow: a poisoned cache would ship.
       - name: Test and package
@@ -78,10 +88,11 @@ jobs:
 
       - name: Run the installed binary
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
           tar -xzf codeality-swift-*.tar.gz
-          test "$(./codeality-swift --version)" = "codeality-swift ${TAG##*-v}"
+          version="$(./codeality-swift --version)"
+          test -z "$TAG" || test "$version" = "codeality-swift ${TAG##*-v}"
           mkdir -p demo/Sources/Demo
           printf 'struct First {}\nstruct Second {}\n' > demo/Sources/Demo/utils.swift
           printf 'schema-version: 1\nroots: [Sources]\n' > demo/codeality-swift.yaml
@@ -93,6 +104,7 @@ jobs:
           grep -q BSW003 report.txt
 
   release:
+    if: github.event_name == 'push'
     needs: install
     runs-on: ubuntu-24.04
     permissions:

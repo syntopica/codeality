@@ -45,8 +45,10 @@ binary of its own version, and fails unless its attestation verifies.
 
 ## Releasing
 
-Set `packageVersion`, date the `CHANGELOG.md` entry, and push the tag
-`codeality-swift-v<version>`. `publish-swift.yml` tests, builds, runs each
-binary on a clean host, attests them and attaches them to the release.
+Set `packageVersion` and date the `CHANGELOG.md` entry. Rehearse with
+`gh workflow run publish-swift.yml`, which tests, builds and runs each binary on
+a clean host and publishes nothing. Once it is green, push the tag
+`codeality-swift-v<version>`: the same workflow then attests the binaries and
+attaches them to the release.
 
 The full surface is described as it lands; see `CHANGELOG.md`.
