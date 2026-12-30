@@ -86,5 +86,6 @@ overrides:
   'minimatch@>=10.0.0 <11.0.1': ^11.0.1 # via type-coverage-core, eslint-plugin-import-x, @stryker-mutator/core, glob
   'glob@>=11.0.0 <14.0.2': ^14.0.2 # via prisma-lint, @vue/test-utils>js-beautify, nitropack>@vercel/nft
   # Pair with the upstream runtime patch above. Tar 7 has no release fixing
-  # the archive advisories. Upstream adopted tar ^8.1.2 in #1037.
-  '@mapbox/node-pre-gyp@2.0.3>tar': ^8.1.2
+  # the archive advisories. Upstream adopted tar ^8.1.2 in #1037;
+  # GHSA-4fq2-59rh-c7cw is patched in 8.1.9.
+  '@mapbox/node-pre-gyp@2.0.3>tar': ^8.1.9
