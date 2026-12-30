@@ -1,14 +1,13 @@
-import { parseWorkflow } from '../ci/parseWorkflow.mjs'
-import { dartJobId } from './dartJobId.mjs'
 import { isNumberedJobId } from './isNumberedJobId.mjs'
+import { parseWorkflow } from './parseWorkflow.mjs'
 
 /**
- * The job id codeality-dart init gives the project at `projectPath` in
- * `workflow`, as `workflow_job_id.dart` computes it: paths that ask for one id
- * (`apps/a-b` and `apps/a/b`) get `-2` for the project that comes second.
+ * The job id an `init --ci` gives the project at `projectPath` in the text of
+ * codeality.yml, where `idOf` is the id a path asks for. Paths that ask for one
+ * id (`apps/a-b` and `apps/a/b`) get `-2` for the project that comes second.
  */
-export function dartWorkflowJobId(workflow, projectPath) {
-  const base = dartJobId(projectPath)
+export function workflowJobIdOf(workflow, projectPath, idOf) {
+  const base = idOf(projectPath)
   let jobs
   try {
     jobs = parseWorkflow({ name: 'codeality.yml', text: workflow }).jobs
@@ -25,7 +24,7 @@ export function dartWorkflowJobId(workflow, projectPath) {
   // Taken only by a job whose own path asks for this id.
   while (
     typeof owner(id) === 'string' &&
-    isNumberedJobId(id, dartJobId(owner(id)))
+    isNumberedJobId(id, idOf(owner(id)))
   ) {
     number += 1
     id = `${base}-${number}`

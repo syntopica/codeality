@@ -9,6 +9,7 @@ import { formatSwiftEstate } from '../src/estate/formatSwiftEstate.mjs'
 import { checkSwiftGateJob } from '../src/swift/checkSwiftGateJob.mjs'
 import { checkSwiftPin } from '../src/swift/checkSwiftPin.mjs'
 import { runSwiftConformance } from '../src/swift/runSwiftConformance.mjs'
+import { swiftWorkflowJobId } from '../src/swift/swiftWorkflowJobId.mjs'
 
 const VERSIONS = { 'codeality-swift': '0.1.0' }
 const CONFIG = 'schema-version: 1\nroots: [Sources]\n'
@@ -54,9 +55,43 @@ describe('findSwiftConsumers', () => {
 describe('checkSwiftGateJob', () => {
   it('flags a codeality.yml without the swift job', () => {
     const codealityWorkflow = WORKFLOW.replace('  swift:', '  dart:')
-    expect(checkSwiftGateJob({ codealityWorkflow }).map((f) => f.id)).toEqual([
-      'swift-gate-job-missing',
-    ])
+    expect(
+      checkSwiftGateJob({ codealityWorkflow, jobId: 'swift' }).map((f) => f.id),
+    ).toEqual(['swift-gate-job-missing'])
+  })
+
+  it('accepts the job init names after the path of a nested project', async () => {
+    const missing = async (workflow) => {
+      await project('.', {
+        '.git/HEAD': '',
+        '.github/workflows/codeality.yml': workflow,
+      })
+      const { findings } = await runSwiftConformance(
+        join(root, 'apps/mac'),
+        VERSIONS,
+      )
+      return findings.some(({ id }) => id === 'swift-gate-job-missing')
+    }
+    await project('apps/mac', { 'codeality-swift.yaml': CONFIG })
+    expect(await missing(WORKFLOW.replace('swift:', 'swift-apps-mac:'))).toBe(
+      false,
+    )
+    expect(await missing(WORKFLOW)).toBe(true)
+  })
+})
+
+// The cases of codeality-swift's own job id tests.
+describe('swiftWorkflowJobId', () => {
+  const job = (id, path) =>
+    `  ${id}:\n    defaults:\n      run:\n        working-directory: ${path}\n`
+
+  it.each([
+    ['', 'apps/a_b', 'swift-apps-a-b'],
+    ['', '.', 'swift'],
+    [job('swift', 'apps/a'), 'apps/a', 'swift'],
+    [job('swift-apps-a-b', 'apps/a-b'), 'apps/a/b', 'swift-apps-a-b-2'],
+  ])('reads %j and gives %s the id %s', (jobs, path, id) => {
+    expect(swiftWorkflowJobId(`jobs:\n${jobs}`, path)).toBe(id)
   })
 })
 

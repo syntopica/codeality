@@ -115,6 +115,27 @@ describe('planAdoption', () => {
     expect(written).toContain('@syntopica/test-quality/slow-tests')
     expect(await config({ 'vite.config.ts': '' })).toBeUndefined()
     expect(await config({}, { test: 'node --test' })).toBeUndefined()
+
+    const nested = async (files) =>
+      (
+        await adopt(
+          { 'package.json': '{}', 'apps/web/package.json': '{}', ...files },
+          { project: 'apps/web' },
+        )
+      ).created.includes('apps/web/vitest.config.ts')
+    expect(await nested({})).toBe(true)
+    expect(await nested({ 'vitest.config.ts': '' })).toBe(false)
+  })
+
+  it('names the slow tests only where Vitest lists its default reporters', async () => {
+    const written = async (vitest) =>
+      (
+        await adopt({ 'package.json': json({ devDependencies: { vitest } }) })
+      ).operations.find(({ path }) => path === 'vitest.config.ts').edit.content
+    expect(await written('^5.1.0')).toContain('slow-tests')
+    const older = await written('^4.0.0')
+    expect(older).toContain('autoUpdate: true')
+    expect(older).not.toContain('reporters')
   })
 
   it('keeps the lockfile out of the format check it adds', async () => {

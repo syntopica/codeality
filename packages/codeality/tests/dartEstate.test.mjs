@@ -4,12 +4,12 @@ import { join } from 'node:path'
 
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { workflowJobIdOf } from '../src/ci/workflowJobIdOf.mjs'
 import { checkDartPins } from '../src/dart/checkDartPins.mjs'
 import { checkGateJobs } from '../src/dart/checkGateJobs.mjs'
 import { checkLintsDependency } from '../src/dart/checkLintsDependency.mjs'
 import { dartJobId } from '../src/dart/dartJobId.mjs'
 import { dartToolPins } from '../src/dart/dartToolPins.mjs'
-import { dartWorkflowJobId } from '../src/dart/dartWorkflowJobId.mjs'
 import { runDartConformance } from '../src/dart/runDartConformance.mjs'
 import { findDartConsumers } from '../src/estate/findDartConsumers.mjs'
 import { formatDartEstate } from '../src/estate/formatDartEstate.mjs'
@@ -99,24 +99,25 @@ describe('dartJobId', () => {
 })
 
 // The collision of codeality-dart's plan_init_test.dart.
-describe('dartWorkflowJobId', () => {
+describe('workflowJobIdOf', () => {
+  const idOf = (workflow, path) => workflowJobIdOf(workflow, path, dartJobId)
   const job = (id, path) =>
     `  ${id}:\n    defaults:\n      run:\n        working-directory: ${path}\n`
   const taken = `jobs:\n${job('dart-apps-a-b', 'apps/a-b')}`
 
   it('keeps the plain id for the project that owns the job', () => {
-    expect(dartWorkflowJobId(taken, 'apps/a-b')).toBe('dart-apps-a-b')
+    expect(idOf(taken, 'apps/a-b')).toBe('dart-apps-a-b')
   })
 
   it('numbers the second path that asks for the id', () => {
-    expect(dartWorkflowJobId(taken, 'apps/a/b')).toBe('dart-apps-a-b-2')
+    expect(idOf(taken, 'apps/a/b')).toBe('dart-apps-a-b-2')
     const both = taken + job('dart-apps-a-b-2', 'apps/a/b')
-    expect(dartWorkflowJobId(both, 'apps/a/b')).toBe('dart-apps-a-b-2')
+    expect(idOf(both, 'apps/a/b')).toBe('dart-apps-a-b-2')
   })
 
   it('keeps the id of a job edited to run elsewhere', () => {
     const edited = `jobs:\n${job('dart-apps-a', 'tools')}`
-    expect(dartWorkflowJobId(edited, 'apps/a')).toBe('dart-apps-a')
+    expect(idOf(edited, 'apps/a')).toBe('dart-apps-a')
   })
 })
 

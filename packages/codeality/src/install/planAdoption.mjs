@@ -18,7 +18,9 @@ import { readManifest } from '../scaffold/readManifest.mjs'
 import { assertPnpm } from './assertPnpm.mjs'
 import { configTools } from './configTools.mjs'
 import { fitNextScripts } from './fitNextScripts.mjs'
+import { hasTestConfig } from './hasTestConfig.mjs'
 import { inProject } from './inProject.mjs'
+import { listsDefaultReporters } from './listsDefaultReporters.mjs'
 import { planActionUpdater } from './planActionUpdater.mjs'
 import { planAllowedBuild } from './planAllowedBuild.mjs'
 import { planPrettierIgnore } from './planPrettierIgnore.mjs'
@@ -31,8 +33,6 @@ import { vitestConfig } from './vitestConfig.mjs'
 
 const TEMPLATES = fileURLToPath(new URL('../../templates/', import.meta.url))
 const TEST_QUALITY = '@syntopica/test-quality'
-// A file the test runner reads its settings from, so none is written beside it.
-const TEST_CONFIG = /^(?:(?:vite|vitest|jest)\.config\.|vitest\.workspace\.)/
 
 // A template config is created only when the project has no file matching
 // its pattern (and, for Prettier, no `prettier` key in package.json).
@@ -145,12 +145,15 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
   }
 
   const runsVitest = /\bvitest\b/.test(manifest.scripts?.test ?? shipped.test)
-  if (runsVitest && !present.some((file) => TEST_CONFIG.test(file))) {
+  if (runsVitest && !(await hasTestConfig(root, project))) {
     operations.push({
       ...base,
       kind: 'file',
       path: inProject(project, 'vitest.config.ts'),
-      edit: { type: 'create', content: vitestConfig(testAudit) },
+      edit: {
+        type: 'create',
+        content: vitestConfig(testAudit && listsDefaultReporters(deps.vitest)),
+      },
     })
   }
 

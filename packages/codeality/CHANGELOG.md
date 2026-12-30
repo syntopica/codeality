@@ -6,6 +6,8 @@
   `server/tsconfig.json` of the template, so ESLint reads the server files.
 - `install` writes a `vitest.config.ts` with ratcheting coverage thresholds in a
   Vitest project that has no test-runner config, where it printed a manual line.
+  A config above a nested project counts, and the slow-tests reporter is named
+  only from Vitest 5: before it, naming one reporter hides the others.
 - An `install` dry run beside a running `install --write` says so. It reported
   an interrupted write.
 - `create-baseline --write` reads a `package.json` saved with a byte order mark.
@@ -44,8 +46,14 @@
   uses `test` or `expect` without an import passes `tsc`. In an existing copy,
   add `vitest-globals.d.ts` with `/// <reference types="vitest/globals" />` to
   `src/` (Nuxt: `app/` and `server/`).
+- The Nuxt template type-checks `test/`, which no program read. In an existing
+  copy, set `nitro.typescript.tsConfig.include` in `nuxt.config.ts` to
+  `['../test/*.ts', '../test/server/**/*.ts']`.
 - `doctor` looks for the `-2` job that `codeality-dart init` writes when two
-  project paths ask for one job id. It accepted the other project's job.
+  project paths ask for one job id. It accepted the other project's job. The
+  same holds for `codeality-go init`, and a Swift project below the repository
+  root is asked for the job `codeality-swift init` names after its path, not for
+  one called `swift`.
 - `eslint:overrides` reads a preset passed through `.map()` whose callback
   returns an object literal, the form of the Next.js template.
 - The peer report lists `eslint-plugin-regexp` for the `base` ESLint subpath.

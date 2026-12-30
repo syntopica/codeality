@@ -1,9 +1,10 @@
 import { relative, resolve } from 'node:path'
 
+import { workflowJobIdOf } from '../ci/workflowJobIdOf.mjs'
 import { readWorkflows } from '../conformance/readWorkflows.mjs'
 import { readText } from '../estate/readText.mjs'
 import { repositoryRoot } from '../python/repositoryRoot.mjs'
-import { dartWorkflowJobId } from './dartWorkflowJobId.mjs'
+import { dartJobId } from './dartJobId.mjs'
 
 /**
  * Everything the Dart conformance checks read, gathered once. Workflows
@@ -20,7 +21,7 @@ export async function loadDartContext(root, versions) {
     root,
     versions,
     projectPath,
-    jobId: dartWorkflowJobId(codealityWorkflow, projectPath),
+    jobId: workflowJobIdOf(codealityWorkflow, projectPath, dartJobId),
     pubspec: await readText(resolve(root, 'pubspec.yaml')),
     workflows,
     codealityWorkflow,
