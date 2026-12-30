@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- The first release with binaries. The 0.3.0 tag has none, because its release
+  run failed, so the CI job that its `init --ci` writes has nothing to download.
+  Nothing else changed: coming from 0.2.0, read the entry of 0.3.0 too.
+
 ## 0.3.0
 
 ### Action required
