@@ -87,6 +87,18 @@ describe('profileFor', () => {
 })
 
 describe('planAdoption', () => {
+  it('writes a Vitest config only when Vitest has none to read', async () => {
+    const config = async (files, scripts) =>
+      (
+        await adopt({ 'package.json': json({ scripts }), ...files })
+      ).operations.find(({ path }) => path === 'vitest.config.ts')?.edit.content
+    const written = await config({})
+    expect(written).toContain('autoUpdate: true')
+    expect(written).toContain('@syntopica/test-quality/slow-tests')
+    expect(await config({ 'vite.config.ts': '' })).toBeUndefined()
+    expect(await config({}, { test: 'node --test' })).toBeUndefined()
+  })
+
   it('keeps the lockfile out of the format check it adds', async () => {
     const ignored = async (files) =>
       (await adopt({ 'package.json': '{}', ...files })).operations.find(
@@ -126,6 +138,7 @@ describe('planAdoption', () => {
       'lefthook.yml',
       'prettier.config.mjs',
       'tsconfig.json',
+      'vitest.config.ts',
     ])
     expect(plan.scripts).toMatchObject({
       lint: 'eslint . --max-warnings 0 --cache --cache-strategy content --cache-location node_modules/.cache/eslint/',
@@ -186,6 +199,7 @@ describe('planAdoption', () => {
       '.oxlintrc.json',
       '.prettierignore',
       'lefthook.yml',
+      'vitest.config.ts',
     ])
     expect(plan.scripts.lint).toBeUndefined()
     expect(plan.scripts.test).toBe('vitest run --coverage')

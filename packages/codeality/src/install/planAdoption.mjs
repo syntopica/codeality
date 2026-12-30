@@ -26,9 +26,12 @@ import { planWiringFiles } from './planWiringFiles.mjs'
 import { profileFor } from './profileFor.mjs'
 import { readConfigTemplate } from './readConfigTemplate.mjs'
 import { REPOSITORY_FILES } from './repositoryFiles.mjs'
+import { vitestConfig } from './vitestConfig.mjs'
 
 const TEMPLATES = fileURLToPath(new URL('../../templates/', import.meta.url))
 const TEST_QUALITY = '@syntopica/test-quality'
+// A file the test runner reads its settings from, so none is written beside it.
+const TEST_CONFIG = /^(?:(?:vite|vitest|jest)\.config\.|vitest\.workspace\.)/
 
 // A template config is created only when the project has no file matching
 // its pattern (and, for Prettier, no `prettier` key in package.json).
@@ -132,6 +135,16 @@ export async function planAdoption(ctx, finding, { profile } = {}) {
   // The lockfile lies at the repository root.
   if (!nested && created.includes('format:check')) {
     operations.push(...(await planPrettierIgnore(root, base)))
+  }
+
+  const runsVitest = /\bvitest\b/.test(manifest.scripts?.test ?? shipped.test)
+  if (runsVitest && !present.some((file) => TEST_CONFIG.test(file))) {
+    operations.push({
+      ...base,
+      kind: 'file',
+      path: inProject(project, 'vitest.config.ts'),
+      edit: { type: 'create', content: vitestConfig(testAudit) },
+    })
   }
 
   const generated = await extendsGeneratedTsConfig(directory)

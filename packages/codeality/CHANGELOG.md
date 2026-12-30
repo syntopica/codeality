@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `install` writes a `vitest.config.ts` with ratcheting coverage thresholds in a
+  Vitest project that has no test-runner config, where it printed a manual line.
 - An `install` dry run beside a running `install --write` says so. It reported
   an interrupted write.
 - `create-baseline --write` reads a `package.json` saved with a byte order mark.

@@ -68,7 +68,11 @@ key that does not exist), `run` (a package manager command), `conflict` and
   scripts, hooks and workflow are written for pnpm, so a project of npm, Yarn or
   Bun gets a `manual` line. With the `format:check` script comes a
   `.prettierignore` naming the lockfile, the build and coverage folders and the
-  tadu backlog; an existing one only gets the lockfile.
+  tadu backlog; an existing one only gets the lockfile. A project that tests
+  with Vitest and has no `vitest.config.*`, `vite.config.*` or `jest.config.*`
+  gets a `vitest.config.ts` whose coverage thresholds ratchet up from zero. It
+  is not the template's config, which assumes the template's folders and starts
+  at 80.
 - **Workflows that exist**, in any repository: each action pinned to a tag moves
   to the commit that tag points at now, so the same code keeps running and the
   updater offers later releases, a workflow that only reads gets
