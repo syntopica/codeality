@@ -10,16 +10,17 @@ it('reports a page that hangs after it loaded and measures the next one', async 
   const root = mkdtempSync(join(tmpdir(), 'uiq-'))
   const site = join(root, 'site')
   mkdirSync(site)
+  // Trigger the hang after navigation. Fast captures can finish before a timer fires.
   writeFileSync(
     join(site, 'late.html'),
-    '<main><h1>Late</h1></main><script>setTimeout(() => { for (;;); }, 900)</script>',
+    '<main><h1>Late</h1><button id="open" onclick="for (;;);">Open</button></main>',
   )
   writeFileSync(join(site, 'ok.html'), '<main><h1>Ok</h1></main>')
   writeFileSync(
     join(root, 'codeality-ui.json'),
     JSON.stringify({
       baseUrl: `file://${site}`,
-      routes: ['/late.html', '/ok.html'],
+      routes: [{ path: '/late.html', click: ['#open'] }, '/ok.html'],
       viewports: [{ width: 1440, height: 900 }],
       colorSchemes: ['light'],
       axe: { timeoutMs: 3000 },
