@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Independent actions</title>
+    <style>
+      div {
+        display: flex;
+        margin: 16px;
+        gap: 8px;
+      }
+      button {
+        border-radius: 8px;
+        padding: 8px;
+      }
+      .fractional {
+        display: grid;
+        width: 323px;
+        margin-left: 16.5px;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tight {
+        gap: 4px;
+      }
+      .wrap {
+        width: 160px;
+        flex-wrap: wrap;
+        row-gap: 0;
+      }
+      .wrap button {
+        width: 130px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="tight">
+        <button id="fiber">Fibre</button><button><span>Two lines</span></button>
+      </div>
+      <div class="wrap">
+        <button id="view">View services</button><button>Check balance</button>
+      </div>
+      <div><button>Details</button><button>History</button></div>
+      <div class="fractional">
+        <button>Account</button><button>Payments</button>
+      </div>
+      <div class="tight" role="tablist">
+        <button role="tab">First</button><button role="tab">Second</button>
+      </div>
+    </main>
+  </body>
+</html>

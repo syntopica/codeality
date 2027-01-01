@@ -610,6 +610,16 @@ export default (mainSelector) => {
       y: Math.round(rect.top + window.scrollY),
       width: Math.round(rect.width),
       height: Math.round(rect.height),
+      ...(element.matches('button, [role="button"]')
+        ? {
+            buttonRect: {
+              x: rect.left + window.scrollX,
+              y: rect.top + window.scrollY,
+              width: rect.width,
+              height: rect.height,
+            },
+          }
+        : {}),
       text: text.slice(0, 80),
       textLength: text.length,
       textTail: text.slice(-3),

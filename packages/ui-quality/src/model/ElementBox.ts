@@ -6,16 +6,15 @@ import type { TapRect } from '@/model/TapRect.js'
 
 /** One visible element as the in-page probe serialises it; boxes are in document pixels. */
 export type ElementBox = ElementNames &
-  ElementSvg & {
+  ElementSvg &
+  TapRect & {
     id: number
     parent: number | null
     tag: string
+    /** Unrounded edges avoid a one-pixel error between fractional grid tracks. */
+    buttonRect?: TapRect
     signature: string
     selector: string
-    x: number
-    y: number
-    width: number
-    height: number
     /** The element's own text, whitespace collapsed, first 80 characters. */
     text: string
     textLength: number
