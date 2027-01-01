@@ -40,7 +40,7 @@ export type PageSnapshot = ProbeResult & {
   selectableRows?: number
   /** Ticking the rows sent a write or left the page, so the screen is not a selection state. */
   selectionWrote?: boolean
-  /** The value written into the rows of a stressed screen; null when no row could take it. */
+  /** Sample stress value or description label, null when no row or field could take it. */
   stressed?: string | null
   /** The shared parts of a route in a `siblings` group, read at rest. */
   parts?: ScreenParts

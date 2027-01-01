@@ -6,6 +6,17 @@ const routes = ['/stress.html', '/stress-wraps.html']
 const viewports = [{ width: 390, height: 844 }]
 
 describe('codeality-ui stress pass', () => {
+  it('catches a clipped amount on a detail screen without a list', async () => {
+    const findings = await fixtureFindings({
+      routes: ['/stress-detail.html'],
+      viewports,
+      stress: true,
+    })
+    const amount = findings.find(({ rule }) => rule === 'value-truncated')
+    expect(amount?.screens).toContain('390x844 light stressed maximum amount')
+    expect(amount?.message).toContain('9.999.999.999,99')
+  }, 120_000)
+
   it('reports what an extreme value breaks and names it', async () => {
     const findings = await fixtureFindings({ routes, viewports, stress: true })
     const overflow = findings.filter(

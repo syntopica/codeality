@@ -124,8 +124,27 @@ Playwright 1.57 or later is needed.
   clipped, cut and overlapping text, row alignment, truncated values), and only
   what the screen does not show with its own data is reported, naming the value.
   It is off by default and takes up to seven more captures per screen. Grids of
-  cards built from plain elements are not rewritten, and a page that renders
+  cards built from plain elements need the markers below. A page that renders
   again while it is measured puts its own data back.
+
+  For standalone records or repeated values, set `"stress": true` and mark
+  visible text leaves inside the main region in your fixture:
+
+  ```html
+  <h1 data-ui-stress="name">Example</h1>
+  <span data-ui-stress="amount">1.234,56 EUR</span>
+  <p data-ui-stress="description">Delivery instructions</p>
+  ```
+
+  Run `codeality-ui check --json`. Every matching leaf is exercised, even on a
+  page without a list. The unbroken name has 250 characters. The long name pass
+  uses over 8,000 characters for descriptions. Amounts exercise ten digits
+  before the decimal, retaining the displayed currency and separators where
+  identifiable. Use one text node for the complete amount. Mark the text itself,
+  outside controls and editable regions. Inspect stressed captures if there are
+  no findings. Unmarked details and nested markup are not evidence of coverage.
+  Test actual input, persistence and inheritance separately.
+
 - `routes[].samples` lists the paths of other records of the same screen. With
   the route's own path they make the sample: once a run, each is opened and its
   large figures read for `headline-figure-blank`, which needs three of them. The

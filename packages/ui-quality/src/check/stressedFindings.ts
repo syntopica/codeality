@@ -44,7 +44,7 @@ export const stressedFindings = (
           {
             ...raw,
             identity: `stressed ${raw.identity}`,
-            message: `${raw.message} (${stress}: ${value} written into a row)`,
+            message: `${raw.message} (${stress}: ${value} written into a row or marked field)`,
           },
           screen,
         ),

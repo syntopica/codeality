@@ -214,6 +214,8 @@ promised saving.
 - **Eyes for the UI** (ui-quality): an agent cannot see the page it built. The
   gate renders your routes in light and dark at several widths and reports
   contrast, clipping, misaligned columns and off-palette colours.
+  [Stress standalone fields](packages/ui-quality/README.md#configure) to check
+  long names, descriptions and monetary amounts even without a list.
 - **Database checks** (db-quality): Supabase migrations and Prisma/Drizzle
   schemas linted before they reach production.
 - **Checks at commit time** (lefthook): problems surface in seconds on the
